@@ -1063,6 +1063,24 @@ pub(super) fn parse_audio_devices(json: &str) -> Vec<(String, String)> {
 mod tests {
     use super::{dir_writable, parse_audio_devices};
 
+    /// `dynaudnorm` retient environ `f × g` ms d'audio avant sa première sortie, et la première image n'apparaît qu'ensuite
+    /// (mesuré : `f=250:g=31` = 6 à 7 s de vidéo figée à chaque live). Ce garde-fou empêche d'y revenir sans le voir.
+    #[test]
+    fn normalisation_audio_sans_attente_au_demarrage() {
+        let filtre = crate::app::NORMALIZE_FILTER;
+        let valeur = |cle: &str| -> u32 {
+            let debut = filtre.find(cle).expect(cle) + cle.len();
+            filtre[debut..]
+                .chars()
+                .take_while(char::is_ascii_digit)
+                .collect::<String>()
+                .parse()
+                .expect(cle)
+        };
+        let (f, g) = (valeur("f="), valeur(":g="));
+        assert!(f * g <= 2000, "retenue d'environ {} ms : {filtre}", f * g);
+    }
+
     #[test]
     fn dossier_des_captures_doit_accepter_l_ecriture() {
         let dir = std::env::temp_dir().join(format!("velka-test-captures-{}", std::process::id()));

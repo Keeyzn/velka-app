@@ -1082,10 +1082,15 @@ fn custom_path(s: &Settings, tool: Tool) -> &str {
     }
 }
 
+/// Égalisation dynamique du volume (`dynaudnorm`). Fenêtre courte (`g`) : le filtre retient environ
+/// `f × g` ms d'audio avant sa première sortie, et mpv n'ouvre la sortie audio (donc ne montre la première image,
+/// `video-sync=audio`) qu'à ce moment. Avec `f=250:g=31` la vidéo restait figée ~6 s à chaque live ; ici moins d'1 s.
+const NORMALIZE_FILTER: &str = "lavfi=[dynaudnorm=f=150:g=9:p=0.9]";
+
 /// Filtre audio mpv : égalisation dynamique du volume, ou aucun filtre.
 fn audio_filter(on: bool) -> &'static str {
     if on {
-        "lavfi=[dynaudnorm=f=250:g=31:p=0.9]"
+        NORMALIZE_FILTER
     } else {
         ""
     }
