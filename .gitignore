@@ -21,3 +21,7 @@ cles.enc
 
 # Rapports d'audit locaux
 AUDIT*.md
+
+# Outils de vérification du site (skill de design) : jamais publiés
+.taste-skill/
+site/.taste-skill/
