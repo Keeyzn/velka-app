@@ -70,6 +70,10 @@ impl Thumbs {
             let tex = ctx.load_texture(format!("thumb-{login}"), img, egui::TextureOptions::LINEAR);
             self.textures.insert(login, tex);
         }
+        // Aperçu plus demandé depuis deux renouvellements (chaîne hors ligne ou plus affichée) : texture libérée.
+        self.requested.retain(|_, t| t.elapsed() < 2 * REFRESH);
+        let requested = &self.requested;
+        self.textures.retain(|l, _| requested.contains_key(l));
     }
 
     /// Texture de l'aperçu s'il est prêt (l'ancien reste affiché pendant le renouvellement).
@@ -99,5 +103,23 @@ mod tests {
         );
         assert!(preview_url("../x").is_none());
         assert!(preview_url("Mauvais Nom").is_none());
+    }
+
+    /// Un aperçu qui n'est plus affiché depuis deux renouvellements quitte la mémoire ; un aperçu affiché reste.
+    #[test]
+    fn apercus_plus_affiches_liberes() {
+        let ctx = egui::Context::default();
+        let mut t = Thumbs::new(&ctx);
+        let image = || egui::ColorImage::filled([2, 2], egui::Color32::BLACK);
+        for login in ["ancien", "recent"] {
+            let tex = ctx.load_texture(login, image(), egui::TextureOptions::LINEAR);
+            t.textures.insert(login.to_string(), tex);
+        }
+        let old = Instant::now().checked_sub(2 * REFRESH + Duration::from_secs(1));
+        t.requested.insert("ancien".into(), old.unwrap());
+        t.requested.insert("recent".into(), Instant::now());
+        t.poll(&ctx);
+        assert!(!t.textures.contains_key("ancien") && !t.requested.contains_key("ancien"));
+        assert!(t.textures.contains_key("recent"));
     }
 }
