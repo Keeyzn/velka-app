@@ -22,6 +22,9 @@ cles.enc
 # Rapports d'audit locaux
 AUDIT*.md
 
+# Graphe de connaissances local (graphify)
+graphify-out/
+
 # Outils de vérification du site (skill de design) : jamais publiés
 .taste-skill/
 site/.taste-skill/
