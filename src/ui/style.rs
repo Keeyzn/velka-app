@@ -33,9 +33,46 @@ pub const CLAIR: Palette = Palette {
     live: Color32::from_rgb(0xe5, 0x48, 0x4d),
 };
 
-/// Thème courant. shortcut: clair seul ; le sombre et le contraste élevé viendront après validation de leur maquette.
+/// Maquette du thème « Dark » (noir) : accent blanc, texte noir dessus.
+pub const SOMBRE_NOIR: Palette = Palette {
+    fond: Color32::from_rgb(0x0a, 0x0a, 0x0a),
+    surface: Color32::from_rgb(0x1a, 0x1a, 0x1a),
+    texte: Color32::from_rgb(0xff, 0xff, 0xff),
+    discret: Color32::from_rgb(0xa1, 0xa1, 0xa1),
+    trait_: Color32::from_rgb(0x2a, 0x2a, 0x2a),
+    accent: Color32::from_rgb(0xff, 0xff, 0xff),
+    sur_accent: Color32::from_rgb(0x00, 0x00, 0x00),
+    live: Color32::from_rgb(0xe5, 0x48, 0x4d),
+};
+
+/// Maquette du thème « Sombre » (bleu nuit peu saturé).
+pub const SOMBRE_BLEU: Palette = Palette {
+    fond: Color32::from_rgb(0x0e, 0x11, 0x17),
+    surface: Color32::from_rgb(0x1a, 0x1f, 0x29),
+    texte: Color32::from_rgb(0xf2, 0xf4, 0xf8),
+    discret: Color32::from_rgb(0x9a, 0xa3, 0xb2),
+    trait_: Color32::from_rgb(0x2a, 0x31, 0x3e),
+    accent: Color32::from_rgb(0xf2, 0xf4, 0xf8),
+    sur_accent: Color32::from_rgb(0x0e, 0x11, 0x17),
+    live: Color32::from_rgb(0xe5, 0x48, 0x4d),
+};
+
+/// Palette affichée (0 = clair, 1 = noir, 2 = bleu nuit).
+static PALETTE: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
+
+/// Choisit la palette. shortcut: seule la galerie l'appelle (maquette des thèmes sombres) ; le branchement au
+/// réglage « Thème » et au contraste élevé viendra après validation.
+pub fn choisir_palette(n: u8) {
+    PALETTE.store(n, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// Thème courant.
 pub fn palette() -> &'static Palette {
-    &CLAIR
+    match PALETTE.load(std::sync::atomic::Ordering::Relaxed) {
+        1 => &SOMBRE_NOIR,
+        2 => &SOMBRE_BLEU,
+        _ => &CLAIR,
+    }
 }
 
 /// Fond gris léger au survol : la surface sur le fond blanc, un cran plus foncé sur une surface grise.
@@ -265,7 +302,12 @@ mod tests {
 
     #[test]
     fn contrastes_du_theme_clair() {
-        let p = &CLAIR;
+        for p in [&CLAIR, &SOMBRE_NOIR, &SOMBRE_BLEU] {
+            contrastes(p);
+        }
+    }
+
+    fn contrastes(p: &Palette) {
         assert!(contrast(p.texte, p.fond) >= 7.0);
         assert!(contrast(p.discret, p.fond) >= 4.5);
         assert!(contrast(p.discret, p.surface) >= 4.5);

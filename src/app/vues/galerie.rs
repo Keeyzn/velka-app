@@ -224,13 +224,7 @@ impl VelkaApp {
                     bande.right_bottom() - vec2(style::espace(2), style::espace(2)),
                 );
                 match lives.first().and_then(|l| l.thumb) {
-                    Some(t) => c::image_arrondie(
-                        ui.painter(),
-                        img,
-                        t,
-                        c::RATIO_VIGNETTE,
-                        style::R_IMAGE_VEDETTE,
-                    ),
+                    Some(t) => c::apercu(ui.painter(), img, t, style::R_IMAGE_VEDETTE),
                     None => {
                         ui.painter().rect_filled(
                             img,

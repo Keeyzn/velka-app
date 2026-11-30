@@ -1152,6 +1152,13 @@ impl eframe::App for VelkaApp {
         }
         self.tick_all(&ctx);
         if apercu_style() {
+            crate::ui::style::choisir_palette(
+                match std::env::var("VELKA_APERCU_STYLE").as_deref() {
+                    Ok("noir") => 1,
+                    Ok("bleu") => 2,
+                    _ => 0,
+                },
+            );
             self.title_bar_panel(ui, &ctx);
             egui::CentralPanel::default()
                 .frame(

@@ -252,6 +252,23 @@ pub fn image_arrondie(
     );
 }
 
+/// Léger zoom des aperçus : un live qui n'est pas tout à fait en 16:9 ne laisse aucun rebord dans le cadre.
+pub const ZOOM_APERCU: f32 = 1.08;
+
+/// Coordonnées de texture d'un aperçu de live dans une zone `cible` : couvre la zone, puis zoome de `ZOOM_APERCU`.
+pub fn uv_apercu(cible: egui::Vec2) -> Rect {
+    let uv = uv_couvrir(cible, RATIO_VIGNETTE);
+    Rect::from_center_size(uv.center(), uv.size() / ZOOM_APERCU)
+}
+
+/// Aperçu de live arrondi : remplit `rect` (taille du cadre inchangée), légèrement zoomé.
+pub fn apercu(painter: &egui::Painter, rect: Rect, image: TextureId, rayon: u8) {
+    painter.add(
+        egui::epaint::RectShape::filled(rect, CornerRadius::same(rayon), Color32::WHITE)
+            .with_texture(image, uv_apercu(rect.size())),
+    );
+}
+
 /// Avatar rond, point « en direct » en bas à droite, anneau noir sur le live en cours.
 pub fn avatar(
     painter: &egui::Painter,
@@ -355,7 +372,7 @@ pub fn carte(
     let k = echelle(ui, &resp);
     let img = reduit(zi.translate(rect.min.to_vec2()), k);
     match image {
-        Some(t) => image_arrondie(ui.painter(), img, t, RATIO_VIGNETTE, style::R_CARTE),
+        Some(t) => apercu(ui.painter(), img, t, style::R_CARTE),
         None => {
             ui.painter()
                 .rect_filled(img, CornerRadius::same(style::R_CARTE), p.surface);
@@ -417,6 +434,14 @@ mod tests {
         assert!((uv.min.x - 0.125).abs() < 1e-4 && (uv.max.x - 0.875).abs() < 1e-4);
         assert_eq!((uv.min.y, uv.max.y), (0.0, 1.0));
         // Zone plus large que l'image : on coupe en haut et en bas.
+        // Aperçu : même centre, zoomé de ZOOM_APERCU, et toujours dans l'image.
+        let (a, b) = (
+            uv_couvrir(vec2(312.0, 234.0), RATIO_VIGNETTE),
+            uv_apercu(vec2(312.0, 234.0)),
+        );
+        assert!((a.center() - b.center()).length() < 1e-5);
+        assert!((a.width() / b.width() - ZOOM_APERCU).abs() < 1e-4);
+        assert!(a.contains_rect(b));
         let uv = uv_couvrir(vec2(320.0, 90.0), RATIO_VIGNETTE);
         assert_eq!((uv.min.x, uv.max.x), (0.0, 1.0));
         assert!(uv.min.y > 0.0 && (uv.min.y + uv.max.y - 1.0).abs() < 1e-4);

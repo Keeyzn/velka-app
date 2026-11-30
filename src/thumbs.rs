@@ -33,10 +33,47 @@ fn download(agent: &ureq::Agent, login: &str) -> Option<egui::ColorImage> {
         .read_to_vec()
         .ok()?;
     let img = image::load_from_memory(&bytes).ok()?.to_rgba8();
-    Some(egui::ColorImage::from_rgba_unmultiplied(
-        [img.width() as usize, img.height() as usize],
-        img.as_raw(),
-    ))
+    Some(recadrer(&img))
+}
+
+/// Écart maximal (par canal) pour qu'une colonne compte comme une bande unie.
+const BANDE_ECART: i16 = 10;
+
+/// Colonnes du contenu (début inclus, fin exclue), sans les bandes unies de gauche et de droite qu'ajoutent les lives
+/// qui ne sont pas en 16:9. Au plus 30 % de la largeur de chaque côté ; une image entièrement unie reste entière.
+fn colonnes_utiles(img: &image::RgbaImage) -> (u32, u32) {
+    let (w, h) = img.dimensions();
+    if w == 0 || h == 0 {
+        return (0, w);
+    }
+    let unie = |x: u32| {
+        let r = img.get_pixel(x, 0).0;
+        (0..h).all(|y| {
+            let p = img.get_pixel(x, y).0;
+            (0..3).all(|c| (p[c] as i16 - r[c] as i16).abs() <= BANDE_ECART)
+        })
+    };
+    let max = w * 3 / 10;
+    let gauche = (0..max).take_while(|&x| unie(x)).count() as u32;
+    let droite = (0..max).take_while(|&i| unie(w - 1 - i)).count() as u32;
+    if gauche == max && droite == max {
+        return (0, w);
+    }
+    (gauche, w - droite)
+}
+
+/// Aperçu sans bandes latérales, ramené en 16:9 (centré) pour que les cartes et la vedette le coupent sans le
+/// déformer ni montrer de bord gris.
+fn recadrer(img: &image::RgbaImage) -> egui::ColorImage {
+    let (x0, x1) = colonnes_utiles(img);
+    let (w, h) = (x1 - x0, img.height());
+    let h_utile = ((w * 9 + 8) / 16).clamp(1, h.max(1));
+    let y0 = (h - h_utile) / 2;
+    let vue = image::imageops::crop_imm(img, x0, y0, w, h_utile).to_image();
+    egui::ColorImage::from_rgba_unmultiplied(
+        [vue.width() as usize, vue.height() as usize],
+        vue.as_raw(),
+    )
 }
 
 impl Thumbs {
@@ -103,6 +140,31 @@ mod tests {
         );
         assert!(preview_url("../x").is_none());
         assert!(preview_url("Mauvais Nom").is_none());
+    }
+
+    /// Image 16:9 avec des bandes unies à gauche et à droite (live diffusé en 4:3) : les bandes sont coupées et
+    /// l'image reste en 16:9 (le haut et le bas du contenu sont recadrés).
+    #[test]
+    fn bandes_laterales_coupees() {
+        let (w, h) = (160u32, 90u32);
+        let mut img = image::RgbaImage::from_pixel(w, h, image::Rgba([35, 35, 35, 255]));
+        // Contenu de x = 20 à 139, avec du relief (pas uni).
+        for x in 20..140 {
+            for y in 0..h {
+                img.put_pixel(x, y, image::Rgba([(x * 2) as u8, (y * 2) as u8, 90, 255]));
+            }
+        }
+        assert_eq!(colonnes_utiles(&img), (20, 140));
+        let c = recadrer(&img);
+        assert_eq!(c.size, [120, 68]);
+        // Aucune colonne grise de bord ne reste.
+        assert_ne!(c.pixels[0], egui::Color32::from_rgb(35, 35, 35));
+        assert_ne!(c.pixels[119], egui::Color32::from_rgb(35, 35, 35));
+        // Image sans bandes : inchangée ; image entièrement unie : inchangée.
+        let plein = image::RgbaImage::from_fn(w, h, |x, y| image::Rgba([x as u8, y as u8, 0, 255]));
+        assert_eq!(colonnes_utiles(&plein), (0, w));
+        let uni = image::RgbaImage::from_pixel(w, h, image::Rgba([0, 0, 0, 255]));
+        assert_eq!(colonnes_utiles(&uni), (0, w));
     }
 
     /// Un aperçu qui n'est plus affiché depuis deux renouvellements quitte la mémoire ; un aperçu affiché reste.
