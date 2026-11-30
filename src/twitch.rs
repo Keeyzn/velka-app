@@ -155,23 +155,22 @@ fn post_query(query: &str) -> Result<Value, ureq::Error> {
 
 /// Interroge Twitch (bloquant : à appeler depuis un thread). Pendant un recul, rien n'est demandé et les statuts
 /// déjà connus sont gardés (carte vide).
+/// Par paquets de `MAX_ALIASES` chaînes (au-delà, Twitch répond 400) ; un paquet qui échoue n'empêche pas les autres.
 pub fn fetch_status(logins: &[String]) -> HashMap<String, LiveStatus> {
-    let unknown = || {
-        logins
-            .iter()
-            .map(|l| (l.clone(), LiveStatus::Unknown))
-            .collect()
-    };
-    if logins.is_empty() || !crate::net::allowed(crate::net::Service::Gql) {
-        return HashMap::new();
-    }
-    match post_query(&build_query(logins)) {
-        Ok(body) => parse_response(logins, &body),
-        Err(e) => {
-            crate::logging::log(&format!("Statut live indisponible : {e}"));
-            unknown()
+    let mut out = HashMap::new();
+    for chunk in logins.chunks(MAX_ALIASES) {
+        if !crate::net::allowed(crate::net::Service::Gql) {
+            break;
+        }
+        match post_query(&build_query(chunk)) {
+            Ok(body) => out.extend(parse_response(chunk, &body)),
+            Err(e) => {
+                crate::logging::log(&format!("Statut live indisponible : {e}"));
+                out.extend(chunk.iter().map(|l| (l.clone(), LiveStatus::Unknown)));
+            }
         }
     }
+    out
 }
 
 /// Requête groupée des photos de profil (alias `u0`, `u1`, …). Les noms invalides sont ignorés.

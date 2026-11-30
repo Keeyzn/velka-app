@@ -175,11 +175,7 @@ impl VelkaApp {
             .map_or(Duration::ZERO, |iv| crate::net::random_delay(iv / 10));
         let (tx, ctx) = (self.tx.clone(), ctx.clone());
         std::thread::spawn(move || {
-            let mut all = HashMap::new();
-            for chunk in logins.chunks(10) {
-                all.extend(twitch::fetch_status(chunk));
-            }
-            let _ = tx.send(Msg::Statuses(all));
+            let _ = tx.send(Msg::Statuses(twitch::fetch_status(&logins)));
             ctx.request_repaint();
         });
     }
