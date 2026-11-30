@@ -1,0 +1,424 @@
+//! Composants de base du style « Pilule » : boutons, pastilles, recherche, lignes de navigation, avatars, cartes.
+//! Chaque composant cliquable a un nom pour le lecteur d'écran, un anneau de focus clavier et l'appui à 0,98.
+use crate::ui::icones::{self, Icone};
+use crate::ui::style::{self, Graisse};
+use eframe::egui::{
+    self, pos2, vec2, Color32, CornerRadius, Rect, Response, Sense, Stroke, StrokeKind, TextureId,
+    Ui,
+};
+
+/// Échelle animée d'un élément appuyé (1 au repos, `APPUI` bouton enfoncé).
+fn echelle(ui: &Ui, resp: &Response) -> f32 {
+    let cible = if resp.is_pointer_button_down_on() {
+        style::APPUI
+    } else {
+        1.0
+    };
+    style::anime(ui.ctx(), resp.id.with("appui"), cible, style::DUREE_COURTE)
+}
+
+fn reduit(rect: Rect, k: f32) -> Rect {
+    Rect::from_center_size(rect.center(), rect.size() * k)
+}
+
+/// Anneau de focus clavier : 2 pt de la couleur du texte, à 2 pt du bord.
+fn anneau_focus(ui: &Ui, resp: &Response, rect: Rect, rayon: u8) {
+    if resp.has_focus() && crate::ui::theme::focus_visible() {
+        ui.painter().rect_stroke(
+            rect.expand(2.0),
+            CornerRadius::same(rayon.saturating_add(2)),
+            Stroke::new(2.0, style::palette().texte),
+            StrokeKind::Outside,
+        );
+    }
+}
+
+fn nommer(ui: &Ui, resp: &Response, genre: egui::Role, nom: &str) {
+    let actif = ui.is_enabled();
+    resp.widget_info(|| egui::WidgetInfo::labeled(genre, actif, nom));
+}
+
+/// Couleur `a` rapprochée de `b` de `t` (0 à 1).
+fn melange(a: Color32, b: Color32, t: f32) -> Color32 {
+    let m = |x: u8, y: u8| (x as f32 + (y as f32 - x as f32) * t).round() as u8;
+    Color32::from_rgb(m(a.r(), b.r()), m(a.g(), b.g()), m(a.b(), b.b()))
+}
+
+/// Bouton principal : pilule noire, texte blanc.
+pub fn bouton_principal(ui: &mut Ui, texte: &str) -> Response {
+    let p = style::palette();
+    let galley = ui.painter().layout_no_wrap(
+        texte.to_owned(),
+        style::police(style::T_TEXTE, Graisse::Moyen),
+        p.sur_accent,
+    );
+    let taille = vec2(galley.size().x + style::espace(8), style::espace(9));
+    let (rect, resp) = ui.allocate_exact_size(taille, Sense::click());
+    nommer(ui, &resp, egui::Role::Button, texte);
+    let r = reduit(rect, echelle(ui, &resp));
+    let survol = style::anime(
+        ui.ctx(),
+        resp.id.with("survol"),
+        resp.hovered() as u8 as f32,
+        style::DUREE,
+    );
+    let fond = melange(p.accent, p.discret, 0.25 * survol);
+    ui.painter()
+        .rect_filled(r, CornerRadius::same(style::R_PILULE), fond);
+    ui.painter()
+        .galley(r.center() - galley.size() / 2.0, galley, p.sur_accent);
+    anneau_focus(ui, &resp, rect, style::R_PILULE);
+    resp
+}
+
+/// Pastille (catégories) : noire quand elle est active, grise sinon.
+pub fn pastille(ui: &mut Ui, texte: &str, active: bool) -> Response {
+    let p = style::palette();
+    let couleur = if active { p.sur_accent } else { p.texte };
+    let galley = ui.painter().layout_no_wrap(
+        texte.to_owned(),
+        style::police(style::T_TEXTE, Graisse::Moyen),
+        couleur,
+    );
+    let taille = vec2(galley.size().x + style::espace(7), style::espace(8));
+    let (rect, resp) = ui.allocate_exact_size(taille, Sense::click());
+    let actif = active;
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, actif, texte));
+    let r = reduit(rect, echelle(ui, &resp));
+    let fond = if active {
+        p.accent
+    } else if resp.hovered() {
+        style::survol(true)
+    } else {
+        p.surface
+    };
+    ui.painter()
+        .rect_filled(r, CornerRadius::same(style::R_PILULE), fond);
+    ui.painter()
+        .galley(r.center() - galley.size() / 2.0, galley, couleur);
+    anneau_focus(ui, &resp, rect, style::R_PILULE);
+    resp
+}
+
+/// Champ de recherche : pilule blanche, loupe à gauche. Prend toute la largeur disponible.
+pub fn champ_recherche(ui: &mut Ui, texte: &mut String, indication: &str) -> Response {
+    let p = style::palette();
+    let h = style::espace(9);
+    let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), h), Sense::hover());
+    let icone = Rect::from_center_size(
+        pos2(rect.left() + style::espace(3) + 8.0, rect.center().y),
+        vec2(16.0, 16.0),
+    );
+    let zone = Rect::from_min_max(
+        pos2(icone.right() + style::espace(2), rect.top()),
+        pos2(rect.right() - style::espace(4), rect.bottom()),
+    );
+    // Fond réservé avant le champ (peint dessous), rempli après : sa bordure dépend du focus.
+    let fond = ui.painter().add(egui::Shape::Noop);
+    let resp = ui.put(
+        zone,
+        egui::TextEdit::singleline(texte)
+            .frame(egui::Frame::NONE)
+            .font(style::police(style::T_TEXTE, Graisse::Normal))
+            .text_color(p.texte)
+            .align(egui::Align2::LEFT_CENTER)
+            .desired_width(zone.width()),
+    );
+    let bord = if resp.has_focus() {
+        Stroke::new(1.5, p.texte)
+    } else {
+        Stroke::new(1.0, p.trait_)
+    };
+    ui.painter().set(
+        fond,
+        egui::epaint::RectShape::new(
+            rect,
+            CornerRadius::same(style::R_PILULE),
+            p.fond,
+            bord,
+            StrokeKind::Inside,
+        ),
+    );
+    icones::dessiner(ui.painter(), icone, Icone::Recherche, p.discret);
+    // Indication dessinée ici : celle d'egui est pâlie et passerait sous 4,5:1.
+    if texte.is_empty() {
+        ui.painter().text(
+            pos2(zone.left() + 2.0, zone.center().y),
+            egui::Align2::LEFT_CENTER,
+            indication,
+            style::police(style::T_TEXTE, Graisse::Normal),
+            p.discret,
+        );
+    }
+    resp
+}
+
+/// Ligne de la barre latérale : icône, libellé, compteur éventuel. Pilule noire quand elle est active.
+pub fn ligne_nav(
+    ui: &mut Ui,
+    icone: Icone,
+    texte: &str,
+    active: bool,
+    compteur: Option<usize>,
+) -> Response {
+    let p = style::palette();
+    let (rect, resp) =
+        ui.allocate_exact_size(vec2(ui.available_width(), style::espace(9)), Sense::click());
+    let actif = active;
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, actif, texte));
+    let r = reduit(rect, echelle(ui, &resp));
+    let (fond, encre) = if active {
+        (Some(p.accent), p.sur_accent)
+    } else if resp.hovered() {
+        (Some(style::survol(true)), p.texte)
+    } else {
+        (None, p.texte)
+    };
+    if let Some(f) = fond {
+        ui.painter()
+            .rect_filled(r, CornerRadius::same(style::R_PILULE), f);
+    }
+    let x = r.left() + style::espace(3);
+    let zone_icone = Rect::from_center_size(pos2(x + 10.0, r.center().y), vec2(20.0, 20.0));
+    icones::dessiner(ui.painter(), zone_icone, icone, encre);
+    ui.painter().text(
+        pos2(zone_icone.right() + style::espace(3), r.center().y),
+        egui::Align2::LEFT_CENTER,
+        texte,
+        style::police(style::T_TEXTE, Graisse::Moyen),
+        encre,
+    );
+    if let Some(n) = compteur {
+        ui.painter().text(
+            pos2(r.right() - style::espace(4), r.center().y),
+            egui::Align2::RIGHT_CENTER,
+            n.to_string(),
+            style::chiffres(style::T_PETIT),
+            if active { p.sur_accent } else { p.discret },
+        );
+    }
+    anneau_focus(ui, &resp, rect, style::R_PILULE);
+    resp
+}
+
+/// Bouton rond avec une icône ; fond gris au survol. `sur_surface` : posé sur une surface grise.
+pub fn bouton_icone(ui: &mut Ui, icone: Icone, infobulle: &str, sur_surface: bool) -> Response {
+    let p = style::palette();
+    let (rect, resp) =
+        ui.allocate_exact_size(vec2(style::espace(8), style::espace(8)), Sense::click());
+    nommer(ui, &resp, egui::Role::Button, infobulle);
+    let r = reduit(rect, echelle(ui, &resp));
+    if resp.hovered() {
+        ui.painter()
+            .circle_filled(r.center(), r.width() / 2.0, style::survol(sur_surface));
+    }
+    icones::dessiner(
+        ui.painter(),
+        Rect::from_center_size(r.center(), vec2(20.0, 20.0)),
+        icone,
+        p.texte,
+    );
+    anneau_focus(ui, &resp, rect, style::R_PILULE);
+    resp.on_hover_text(infobulle)
+}
+
+/// Vignettes Twitch : 16:9.
+pub const RATIO_VIGNETTE: f32 = 16.0 / 9.0;
+
+/// Coordonnées de texture qui remplissent une zone de taille `cible` avec une image de proportions
+/// `ratio_source` (largeur / hauteur), sans la déformer : le surplus est coupé de part et d'autre.
+pub fn uv_couvrir(cible: egui::Vec2, ratio_source: f32) -> Rect {
+    let ratio = cible.x / cible.y.max(1.0);
+    if ratio < ratio_source {
+        let l = ratio / ratio_source;
+        Rect::from_min_max(pos2((1.0 - l) / 2.0, 0.0), pos2((1.0 + l) / 2.0, 1.0))
+    } else {
+        let h = ratio_source / ratio;
+        Rect::from_min_max(pos2(0.0, (1.0 - h) / 2.0), pos2(1.0, (1.0 + h) / 2.0))
+    }
+}
+
+/// Image arrondie qui remplit `rect` sans déformation.
+pub fn image_arrondie(
+    painter: &egui::Painter,
+    rect: Rect,
+    image: TextureId,
+    ratio_source: f32,
+    rayon: u8,
+) {
+    painter.add(
+        egui::epaint::RectShape::filled(rect, CornerRadius::same(rayon), Color32::WHITE)
+            .with_texture(image, uv_couvrir(rect.size(), ratio_source)),
+    );
+}
+
+/// Avatar rond, point « en direct » en bas à droite, anneau noir sur le live en cours.
+pub fn avatar(
+    painter: &egui::Painter,
+    rect: Rect,
+    image: Option<TextureId>,
+    initiale: char,
+    live: bool,
+    en_cours: bool,
+) {
+    let p = style::palette();
+    let rayon = rect.width().min(rect.height()) / 2.0;
+    let c = rect.center();
+    match image {
+        Some(t) => image_arrondie(
+            painter,
+            Rect::from_center_size(c, vec2(rayon, rayon) * 2.0),
+            t,
+            1.0,
+            style::R_PILULE,
+        ),
+        None => {
+            painter.circle_filled(c, rayon, p.trait_);
+            painter.text(
+                c,
+                egui::Align2::CENTER_CENTER,
+                initiale.to_uppercase().to_string(),
+                style::police((rayon * 0.9).max(10.0), Graisse::DemiGras),
+                p.texte,
+            );
+        }
+    }
+    if en_cours {
+        painter.circle_stroke(c, rayon + 3.0, Stroke::new(2.0, p.texte));
+    }
+    if live {
+        let point = c + vec2(rayon, rayon) * std::f32::consts::FRAC_1_SQRT_2;
+        painter.circle_filled(point, 5.5, p.fond);
+        painter.circle_filled(point, 4.0, p.live);
+    }
+}
+
+/// Hauteur du texte sous l'image d'une carte : nom (14) puis « jeu ● spectateurs » (12).
+const TEXTE_CARTE: f32 = 40.0;
+
+/// Zones d'une carte de `largeur` : l'image 4:3, puis le texte **sous** l'image (jamais dessus).
+pub fn zones_carte(largeur: f32) -> (Rect, Rect) {
+    let image = Rect::from_min_size(pos2(0.0, 0.0), vec2(largeur, largeur * 3.0 / 4.0));
+    let texte = Rect::from_min_size(
+        pos2(0.0, image.bottom() + style::espace(2)),
+        vec2(largeur, TEXTE_CARTE),
+    );
+    (image, texte)
+}
+
+/// Ligne « jeu ● spectateurs » (12, discret ; chiffres en Space Grotesk), posée à partir de `x`.
+pub fn ligne_jeu(
+    painter: &egui::Painter,
+    gauche: egui::Pos2,
+    max_x: f32,
+    jeu: &str,
+    spectateurs: Option<u64>,
+) {
+    let p = style::palette();
+    let mut x = gauche.x;
+    if !jeu.is_empty() {
+        let g = painter.layout(
+            jeu.to_owned(),
+            style::police(style::T_PETIT, Graisse::Normal),
+            p.discret,
+            (max_x - x - 60.0).max(20.0),
+        );
+        let largeur = g.size().x;
+        painter.galley(pos2(x, gauche.y - g.size().y / 2.0), g, p.discret);
+        x += largeur + style::espace(2);
+    }
+    if let Some(n) = spectateurs {
+        painter.circle_filled(pos2(x + 3.0, gauche.y), 3.0, p.live);
+        painter.text(
+            pos2(x + 3.0 + style::espace(2), gauche.y),
+            egui::Align2::LEFT_CENTER,
+            crate::login::format_viewers(n),
+            style::chiffres(style::T_PETIT),
+            p.discret,
+        );
+    }
+}
+
+/// Carte de live : image 4:3 arrondie, puis nom et « jeu ● spectateurs » dessous. Anneau fin au survol.
+pub fn carte(
+    ui: &mut Ui,
+    largeur: f32,
+    image: Option<TextureId>,
+    nom: &str,
+    jeu: &str,
+    spectateurs: Option<u64>,
+) -> Response {
+    let p = style::palette();
+    let (zi, zt) = zones_carte(largeur);
+    let (rect, resp) = ui.allocate_exact_size(vec2(largeur, zt.bottom()), Sense::click());
+    nommer(ui, &resp, egui::Role::Button, nom);
+    let k = echelle(ui, &resp);
+    let img = reduit(zi.translate(rect.min.to_vec2()), k);
+    match image {
+        Some(t) => image_arrondie(ui.painter(), img, t, RATIO_VIGNETTE, style::R_CARTE),
+        None => {
+            ui.painter()
+                .rect_filled(img, CornerRadius::same(style::R_CARTE), p.surface);
+        }
+    }
+    let survol = style::anime(
+        ui.ctx(),
+        resp.id.with("survol"),
+        resp.hovered() as u8 as f32,
+        style::DUREE,
+    );
+    if survol > 0.01 {
+        ui.painter().rect_stroke(
+            img.expand(3.0),
+            CornerRadius::same(style::R_CARTE + 3),
+            Stroke::new(1.5, p.discret.gamma_multiply(survol)),
+            StrokeKind::Outside,
+        );
+    }
+    let t = zt.translate(rect.min.to_vec2());
+    let nom_g = ui.painter().layout(
+        nom.to_owned(),
+        style::police(style::T_TEXTE, Graisse::DemiGras),
+        p.texte,
+        t.width(),
+    );
+    let h_nom = nom_g.size().y;
+    ui.painter().galley(t.left_top(), nom_g, p.texte);
+    ligne_jeu(
+        ui.painter(),
+        pos2(t.left(), t.top() + h_nom + style::espace(1) + 8.0),
+        t.right(),
+        jeu,
+        spectateurs,
+    );
+    anneau_focus(ui, &resp, img, style::R_CARTE);
+    resp
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn carte_infos_sous_l_image() {
+        let (image, texte) = zones_carte(312.0);
+        assert_eq!(image.size(), vec2(312.0, 234.0));
+        assert!(
+            texte.top() >= image.bottom(),
+            "le texte (spectateurs compris) ne touche jamais l'image"
+        );
+        assert_eq!(texte.width(), 312.0);
+    }
+
+    #[test]
+    fn vignette_coupee_sans_deformation() {
+        // Vignette 16:9 dans une carte 4:3 : on garde toute la hauteur et les 3/4 du milieu de la largeur.
+        let uv = uv_couvrir(vec2(312.0, 234.0), RATIO_VIGNETTE);
+        assert!((uv.min.x - 0.125).abs() < 1e-4 && (uv.max.x - 0.875).abs() < 1e-4);
+        assert_eq!((uv.min.y, uv.max.y), (0.0, 1.0));
+        // Zone plus large que l'image : on coupe en haut et en bas.
+        let uv = uv_couvrir(vec2(320.0, 90.0), RATIO_VIGNETTE);
+        assert_eq!((uv.min.x, uv.max.x), (0.0, 1.0));
+        assert!(uv.min.y > 0.0 && (uv.min.y + uv.max.y - 1.0).abs() < 1e-4);
+    }
+}

@@ -67,6 +67,11 @@ pub(crate) fn apercu_outils() -> bool {
     cfg!(debug_assertions) && std::env::var_os("VELKA_APERCU_OUTILS").is_some()
 }
 
+/// Galerie du nouveau style (version de développement seulement, variable `VELKA_APERCU_STYLE`).
+pub(crate) fn apercu_style() -> bool {
+    cfg!(debug_assertions) && std::env::var_os("VELKA_APERCU_STYLE").is_some()
+}
+
 /// Aperçu en thème Clair (`VELKA_APERCU_OUTILS=clair`), sans toucher au réglage enregistré.
 pub(crate) fn apercu_clair() -> bool {
     apercu_outils() && std::env::var("VELKA_APERCU_OUTILS").is_ok_and(|v| v == "clair")
@@ -1146,6 +1151,17 @@ impl eframe::App for VelkaApp {
             crate::procs::round_window_corners();
         }
         self.tick_all(&ctx);
+        if apercu_style() {
+            self.title_bar_panel(ui, &ctx);
+            egui::CentralPanel::default()
+                .frame(
+                    egui::Frame::new()
+                        .fill(crate::ui::style::palette().fond)
+                        .inner_margin(egui::Margin::same(32)),
+                )
+                .show(ui, |ui| self.galerie_ui(ui));
+            return;
+        }
         // Plein écran et PiP : la vidéo occupe toute la fenêtre, sans décor.
         if self.view == View::Watch && (self.fullscreen || self.pip) {
             egui::CentralPanel::default()

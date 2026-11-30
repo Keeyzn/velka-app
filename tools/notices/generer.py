@@ -51,9 +51,12 @@ dynamic library that the user can replace in Settings > Advanced and System > Cu
   https://github.com/Keeyzn/velka-composants-mac et https://github.com/Keeyzn/velka-composants-linux
   (Python de https://github.com/astral-sh/python-build-standalone, licence PSF).
 
-Police Inter (SIL Open Font License 1.1), incluse dans l'application : Copyright (c) The Inter Project Authors
-(https://github.com/rsms/inter). Texte complet plus bas, avec ceux des polices par défaut d'egui (crate
-epaint_default_fonts : Hack, Ubuntu, Noto Emoji, emoji-icon-font).
+Polices incluses dans l'application (SIL Open Font License 1.1) : Geist, Copyright (c) The Geist Project Authors
+(https://github.com/vercel/geist-font) ; Space Grotesk, Copyright (c) The Space Grotesk Project Authors
+(https://github.com/floriankarsten/space-grotesk) ; Inter, Copyright (c) The Inter Project Authors
+(https://github.com/rsms/inter). Icônes Lucide (licence ISC, https://lucide.dev), tracés recopiés dans le code.
+Textes complets plus bas, avec ceux des polices par défaut d'egui (crate epaint_default_fonts : Hack, Ubuntu,
+Noto Emoji, emoji-icon-font).
 """
 
 
@@ -190,9 +193,15 @@ def main():
         for texte in standard:
             h = hashlib.sha256(texte.encode("utf-8")).hexdigest()
             textes.setdefault(h, (texte, []))[1].append(etiquette)
-    # Police Inter (fichier du dépôt, pas une crate).
-    inter = (RACINE / "assets" / "fonts" / "Inter-LICENSE.txt").read_bytes().decode("utf-8").replace("\r\n", "\n").strip()
-    textes.setdefault(hashlib.sha256(inter.encode("utf-8")).hexdigest(), (inter, []))[1].append("police Inter (incluse dans l'application)")
+    # Polices et icônes (fichiers du dépôt, pas des crates).
+    for fichier, etiquette in [
+        ("fonts/Inter-LICENSE.txt", "police Inter (incluse dans l'application)"),
+        ("fonts/Geist-LICENSE.txt", "police Geist (incluse dans l'application)"),
+        ("fonts/SpaceGrotesk-LICENSE.txt", "police Space Grotesk (incluse dans l'application)"),
+        ("icones/Lucide-LICENSE.txt", "icônes Lucide (tracés inclus dans l'application)"),
+    ]:
+        texte = (RACINE / "assets" / fichier).read_bytes().decode("utf-8").replace("\r\n", "\n").strip()
+        textes.setdefault(hashlib.sha256(texte.encode("utf-8")).hexdigest(), (texte, []))[1].append(etiquette)
     if sans_licence:
         print("Aucun fichier de licence pour :", ", ".join(sans_licence), file=sys.stderr)
         sys.exit(1)

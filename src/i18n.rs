@@ -29,6 +29,14 @@ pub struct Language {
     table: Option<&'static str>,
 }
 
+impl Language {
+    /// Table de traduction brute (« français<TAB>traduction » par ligne) ; `None` pour le français et l'anglais.
+    #[cfg(test)]
+    pub fn table_text(&self) -> Option<&'static str> {
+        self.table
+    }
+}
+
 const fn lang(
     code: &'static str,
     native: &'static str,

@@ -2,6 +2,7 @@
 //! faut : rien n'est ajouté à l'exécutable et la mémoire n'est utilisée que pour ces langues.
 use crate::i18n::Cjk;
 use eframe::egui;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 
 /// Polices installées avec Windows, par ordre de préférence : (fichier, n° de la police dans le fichier).
@@ -22,6 +23,8 @@ fn candidates(c: Cjk) -> &'static [(&'static str, u32)] {
 
 /// Écritures dont la police est actuellement chargée.
 static INSTALLED: Mutex<Vec<Cjk>> = Mutex::new(Vec::new());
+/// Vrai quand les polices installées mettent Inter en tête (langue de `style::LANGUES_INTER`).
+static INTER: AtomicBool = AtomicBool::new(false);
 
 /// Chargement en arrière-plan : écritures demandées et polices lues, prêtes à être installées.
 type Loaded = Vec<(String, egui::FontData)>;
@@ -77,12 +80,14 @@ pub fn ensure(ctx: &egui::Context, carousel: bool) {
     let Ok(mut installed) = INSTALLED.lock() else {
         return;
     };
-    if *installed == want {
+    let inter = crate::ui::style::LANGUES_INTER.contains(&crate::i18n::current().code);
+    if *installed == want && INTER.load(Ordering::Relaxed) == inter {
         return;
     }
     if want.is_empty() {
         crate::ui::theme::install_fonts_with(ctx, Vec::new());
         *installed = want;
+        INTER.store(inter, Ordering::Relaxed);
         return;
     }
     // La lecture des fichiers de police se fait en arrière-plan : l'interface ne fige pas.
@@ -93,6 +98,7 @@ pub fn ensure(ctx: &egui::Context, carousel: bool) {
         if c == want {
             crate::ui::theme::install_fonts_with(ctx, fonts);
             *installed = want;
+            INTER.store(inter, Ordering::Relaxed);
             ctx.request_repaint(); // la liste des langues attend cette installation pour se dérouler
             return;
         }

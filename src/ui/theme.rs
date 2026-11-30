@@ -879,41 +879,7 @@ pub fn install_fonts(ctx: &egui::Context) {
 /// Comme `install_fonts`, avec des polices de repli en plus après Inter (nom et données, réglages compris) :
 /// sert au chinois, au japonais et au coréen, absents d'Inter.
 pub fn install_fonts_with(ctx: &egui::Context, extra: Vec<(String, egui::FontData)>) {
-    let mut fonts = egui::FontDefinitions::default();
-    for (i, (name, data)) in extra.into_iter().enumerate() {
-        fonts
-            .font_data
-            .insert(name.clone(), std::sync::Arc::new(data));
-        // Texte courant : juste après Inter (inséré ensuite en tête) ; police à chasse fixe : en dernier recours.
-        if let Some(list) = fonts.families.get_mut(&egui::FontFamily::Proportional) {
-            list.insert(i.min(list.len()), name.clone());
-        }
-        if let Some(list) = fonts.families.get_mut(&egui::FontFamily::Monospace) {
-            list.push(name);
-        }
-    }
-    fonts.font_data.insert(
-        "Inter".to_owned(),
-        std::sync::Arc::new(egui::FontData::from_static(include_bytes!(
-            "../../assets/fonts/Inter-Regular.otf"
-        ))),
-    );
-    if let Some(family) = fonts.families.get_mut(&egui::FontFamily::Proportional) {
-        family.insert(0, "Inter".to_owned());
-    }
-    // Graisse « semi-grasse » (Inter SemiBold) pour les noms de chaîne ; mêmes polices de repli que le texte courant.
-    fonts.font_data.insert(
-        "InterSemiBold".to_owned(),
-        std::sync::Arc::new(egui::FontData::from_static(include_bytes!(
-            "../../assets/fonts/Inter-SemiBold.otf"
-        ))),
-    );
-    let mut semi = vec!["InterSemiBold".to_owned()];
-    if let Some(family) = fonts.families.get(&egui::FontFamily::Proportional) {
-        semi.extend(family.iter().cloned());
-    }
-    fonts.families.insert(name_family(), semi);
-    ctx.set_fonts(fonts);
+    crate::ui::style::installer_polices(ctx, extra);
 }
 
 pub fn apply(ctx: &egui::Context, theme: u8) {

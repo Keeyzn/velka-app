@@ -1,5 +1,6 @@
 //! Vues : tout ce qui dessine. Elles lisent l'état et appellent la logique (`super::logique`).
 pub(in crate::app) mod bandeaux;
+pub(in crate::app) mod galerie;
 pub(in crate::app) mod home;
 pub(in crate::app) mod mini;
 pub(in crate::app) mod multi;
