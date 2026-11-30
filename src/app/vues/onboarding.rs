@@ -1,7 +1,7 @@
 //! Didacticiel de bienvenue : quatre courtes étapes (présentation, apparence, lecture, notifications), affichées une
 //! seule fois sur l'accueil d'une nouvelle installation. « Passer » (ou Échap) le ferme à tout moment ; chaque
 //! réglage proposé s'applique tout de suite et reste modifiable dans les Réglages.
-use super::*;
+use crate::app::*;
 
 /// Nombre d'étapes.
 const STEPS: usize = 4;
@@ -23,12 +23,12 @@ fn ease_out_back(x: f32) -> f32 {
 
 impl VelkaApp {
     /// Le didacticiel doit-il s'afficher maintenant ?
-    pub(super) fn onboarding_active(&self) -> bool {
+    pub(in crate::app) fn onboarding_active(&self) -> bool {
         !self.settings.onboarding_done && self.view == View::Home && !self.busy
     }
 
     /// Relance le didacticiel depuis les Réglages : retour à l'accueil, première étape, entrée animée comme neuve.
-    pub(super) fn restart_onboarding(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn restart_onboarding(&mut self, ctx: &egui::Context) {
         self.settings.onboarding_done = false;
         self.onb_step = 0;
         self.onb_closing = false;
@@ -40,9 +40,9 @@ impl VelkaApp {
         self.onb_closing = true;
     }
 
-    pub(super) fn onboarding_ui(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn onboarding_ui(&mut self, ctx: &egui::Context) {
         let screen = ctx.content_rect();
-        let bar_h = fenetre::TITLE_BAR_H;
+        let bar_h = crate::app::vues::bandeaux::TITLE_BAR_H;
         let backdrop_id = egui::Id::unique("onb_backdrop");
         let bar_id = egui::Id::unique("onb_titlebar");
         let modal_id = egui::Id::unique("onb_modal");

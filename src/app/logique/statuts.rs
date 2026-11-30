@@ -1,5 +1,5 @@
 //! Statuts des chaînes (en direct, spectateurs), suggestions de recherche et notifications.
-use super::*;
+use crate::app::*;
 
 /// Intervalle minimal quand la fenêtre est réduite ou qu'une autre application est au premier plan.
 const BACKGROUND_INTERVAL: Duration = Duration::from_secs(120);
@@ -9,7 +9,7 @@ const IDLE_AFTER: Duration = Duration::from_secs(180);
 
 /// Intervalle effectif d'actualisation : le réglage choisi quand on utilise l'application, au moins
 /// 60 s au repos, au moins 120 s en arrière-plan ou fenêtre réduite. `None` (actualisation manuelle) reste `None`.
-pub(super) fn effective_interval(
+pub(in crate::app) fn effective_interval(
     base: Option<Duration>,
     focused: bool,
     minimized: bool,
@@ -27,7 +27,7 @@ pub(super) fn effective_interval(
 
 impl VelkaApp {
     /// Intervalle d'actualisation pour l'état actuel de la fenêtre.
-    pub(super) fn poll_interval(&self, ctx: &egui::Context) -> Option<Duration> {
+    pub(in crate::app) fn poll_interval(&self, ctx: &egui::Context) -> Option<Duration> {
         let (focused, minimized) = ctx.input(|i| {
             (
                 i.viewport().focused.unwrap_or(true),
@@ -43,7 +43,7 @@ impl VelkaApp {
     }
 
     /// Validation du jeton Twitch au plus une fois par heure, quelle que soit la vue (exigence Twitch).
-    pub(super) fn tick_identity(&mut self) {
+    pub(in crate::app) fn tick_identity(&mut self) {
         if !self.connected()
             || !self.token_usable()
             || self
@@ -66,7 +66,7 @@ impl VelkaApp {
 
     /// Enregistre un statut. L'apparition ou la fin d'un direct est prise en compte tout de suite ;
     /// le nombre de spectateurs d'un live déjà affiché n'est renouvelé qu'une fois par minute.
-    pub(super) fn set_status(&mut self, login: String, mut st: LiveStatus) {
+    pub(in crate::app) fn set_status(&mut self, login: String, mut st: LiveStatus) {
         let now = Instant::now();
         // Un favori qui passe de « hors ligne » à « en direct » : notification (jamais au premier relevé).
         if self.settings.notify_live
@@ -104,12 +104,12 @@ impl VelkaApp {
     }
 
     /// Chaîne ouverte dans le lecteur (en grand ou en mini-lecteur).
-    pub(super) fn watching_login(&self) -> Option<&str> {
+    pub(in crate::app) fn watching_login(&self) -> Option<&str> {
         self.watch.as_ref().map(|w| w.login.as_str())
     }
 
     /// Notifications actives hors de l'accueil : relevé des favoris au plus une fois par minute.
-    pub(super) fn tick_notify_poll(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn tick_notify_poll(&mut self, ctx: &egui::Context) {
         if !self.settings.notify_live || self.settings.favorites.is_empty() || self.status_inflight
         {
             return;
@@ -124,7 +124,7 @@ impl VelkaApp {
     }
 
     /// Demande les chaînes qui commencent comme la saisie, 250 ms après la dernière touche.
-    pub(super) fn tick_suggest(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn tick_suggest(&mut self, ctx: &egui::Context) {
         let source = if self.startup_editing {
             &self.startup_draft
         } else if self.multi_editing {
@@ -163,7 +163,7 @@ impl VelkaApp {
         });
     }
 
-    pub(super) fn request_statuses(&mut self, ctx: &egui::Context, logins: Vec<String>) {
+    pub(in crate::app) fn request_statuses(&mut self, ctx: &egui::Context, logins: Vec<String>) {
         if self.status_inflight || logins.is_empty() {
             return;
         }
@@ -181,7 +181,7 @@ impl VelkaApp {
     }
 
     /// Une chaîne vient d'être suivie : son statut est demandé tout de suite (sans décaler l'actualisation périodique).
-    pub(super) fn refresh_after_follow(&mut self, ctx: &egui::Context, login: &str) {
+    pub(in crate::app) fn refresh_after_follow(&mut self, ctx: &egui::Context, login: &str) {
         if self.status_inflight {
             // Une requête est en cours : la suivante (immédiate) redemandera tout, y compris cette chaîne.
             self.last_status_req = None;
@@ -193,7 +193,7 @@ impl VelkaApp {
     }
 
     /// Vérification différée de la saisie, cache de 25 s, rafraîchissement toutes les 60 s.
-    pub(super) fn tick_status(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn tick_status(&mut self, ctx: &egui::Context) {
         let now = Instant::now();
         if self.input != self.last_input {
             self.last_input = self.input.clone();

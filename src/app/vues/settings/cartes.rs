@@ -16,13 +16,13 @@ impl VelkaApp {
     // Cartes d'options : chacune est une méthode (voir `settings_content` pour l'ordre d'affichage).
     /// Lit une fois, à l'ouverture des réglages, la taille du cache et l'état du démarrage avec Windows.
     /// Fait en arrière-plan (parcours du cache, registre) pour que l'ouverture ne fige pas l'interface.
-    pub(super) fn settings_prepare(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn settings_prepare(&mut self, ctx: &egui::Context) {
         if (self.cache_size.is_none() || self.startup_on.is_none()) && !self.settings_info_inflight
         {
             self.settings_info_inflight = true;
             let (tx, ctx) = (self.tx.clone(), ctx.clone());
             std::thread::spawn(move || {
-                let _ = tx.send(super::super::Msg::SettingsInfo(
+                let _ = tx.send(crate::app::Msg::SettingsInfo(
                     cache_bytes(),
                     crate::procs::startup_enabled(),
                 ));
@@ -32,7 +32,7 @@ impl VelkaApp {
     }
 
     /// Son : normalisation, volume au lancement, volume maximum. Renvoie `true` si la normalisation a changé.
-    pub(super) fn card_sound(
+    pub(in crate::app) fn card_sound(
         &mut self,
         cols: &mut [egui::Ui],
         pick: &mut dyn FnMut(f32) -> usize,
@@ -66,7 +66,7 @@ impl VelkaApp {
             }
             if self.audio_dev_lost {
                 ui.label(
-                    egui::RichText::new(tr(super::super::lecteur::AUDIO_DEVICE_LOST))
+                    egui::RichText::new(tr(crate::app::lecteur::AUDIO_DEVICE_LOST))
                         .color(t::MUTED())
                         .size(12.5),
                 );
@@ -122,7 +122,7 @@ impl VelkaApp {
     }
 
     /// Lecteur : fenêtre, contrôles, souris sur la vidéo, minuteur de veille, mini-lecteur.
-    pub(super) fn card_player(
+    pub(in crate::app) fn card_player(
         &mut self,
         cols: &mut [egui::Ui],
         pick: &mut dyn FnMut(f32) -> usize,
@@ -199,7 +199,7 @@ impl VelkaApp {
     /// Groupe « Captures d'écran » de « Lecture vidéo » : dossier d'enregistrement (par défaut Images\Velka), avec
     /// « Parcourir… » et « Ouvrir le dossier ». Un dossier n'est retenu que s'il accepte l'écriture ; s'il disparaît
     /// plus tard, le réglage revient au dossier par défaut avec un message.
-    pub(super) fn card_screenshots(
+    pub(in crate::app) fn card_screenshots(
         &mut self,
         cols: &mut [egui::Ui],
         pick: &mut dyn FnMut(f32) -> usize,
@@ -230,7 +230,7 @@ impl VelkaApp {
                 .clicked();
             });
             let dir = if self.settings.screenshot_dir.is_empty() {
-                super::super::lecteur::default_screenshot_dir()
+                crate::app::lecteur::default_screenshot_dir()
             } else {
                 std::path::PathBuf::from(&self.settings.screenshot_dir)
             };
@@ -245,14 +245,14 @@ impl VelkaApp {
             if self.shot_dir_err {
                 ui.add_space(t::SP_S);
                 ui.label(
-                    egui::RichText::new(tr(super::super::lecteur::SHOT_DIR_REFUSED))
+                    egui::RichText::new(tr(crate::app::lecteur::SHOT_DIR_REFUSED))
                         .color(t::NEGATIVE())
                         .size(12.5),
                 );
             } else if self.shot_dir_lost {
                 ui.add_space(t::SP_S);
                 ui.label(
-                    egui::RichText::new(tr(super::super::lecteur::SHOT_DIR_LOST))
+                    egui::RichText::new(tr(crate::app::lecteur::SHOT_DIR_LOST))
                         .color(t::MUTED())
                         .size(12.5),
                 );
@@ -272,7 +272,7 @@ impl VelkaApp {
     /// Groupe « Accueil et barre latérale » de l'onglet « Général » (sous « Démarrage et fenêtre ») : actualisation,
     /// aperçus, chaînes suivies et leurs limites, jeu mémorisé, clic sur une carte. Les deux limites ne s'affichent que
     /// si « Chaînes suivies sur Twitch » est activé (comme avant le déplacement depuis l'onglet « Accueil »).
-    pub(super) fn card_home_sidebar(
+    pub(in crate::app) fn card_home_sidebar(
         &mut self,
         cols: &mut [egui::Ui],
         pick: &mut dyn FnMut(f32) -> usize,
@@ -400,7 +400,7 @@ impl VelkaApp {
 
     /// Groupe « Affichage et lisibilité » de l'onglet « Chat » : taille du texte, position du chat, surimpression en plein
     /// écran, horodatage.
-    pub(super) fn card_chat(
+    pub(in crate::app) fn card_chat(
         &mut self,
         cols: &mut [egui::Ui],
         pick: &mut dyn FnMut(f32) -> usize,
@@ -459,7 +459,7 @@ impl VelkaApp {
     }
 
     /// Groupe « Filtrage et alertes » de l'onglet « Chat » : bots masqués et mots surlignés.
-    pub(super) fn card_chat_filter(
+    pub(in crate::app) fn card_chat_filter(
         &mut self,
         cols: &mut [egui::Ui],
         pick: &mut dyn FnMut(f32) -> usize,
@@ -494,7 +494,7 @@ impl VelkaApp {
     }
 
     /// Emotes des extensions, emotes animées et badges.
-    pub(super) fn card_emotes(
+    pub(in crate::app) fn card_emotes(
         &mut self,
         cols: &mut [egui::Ui],
         pick: &mut dyn FnMut(f32) -> usize,
@@ -528,7 +528,7 @@ impl VelkaApp {
     }
 
     /// Groupe « Recommandations » de l'onglet « Général » (sous « Accueil et barre latérale »).
-    pub(super) fn card_reco(
+    pub(in crate::app) fn card_reco(
         &mut self,
         cols: &mut [egui::Ui],
         pick: &mut dyn FnMut(f32) -> usize,
@@ -560,7 +560,7 @@ impl VelkaApp {
     /// Groupe « Mise à l'échelle » de l'onglet « Apparence » (sous « Couleur d'accent ») : taille de l'interface. La
     /// taille n'est appliquée qu'au relâchement du curseur, pour que celui-ci ne bouge pas sous la souris. Les
     /// raccourcis Ctrl + / Ctrl − / Ctrl 0 (voir `app/mod.rs`) ne changent pas.
-    pub(super) fn card_scale(
+    pub(in crate::app) fn card_scale(
         &mut self,
         cols: &mut [egui::Ui],
         pick: &mut dyn FnMut(f32) -> usize,
@@ -595,7 +595,7 @@ impl VelkaApp {
 
     /// Groupe « Mouvement et lisibilité » de l'onglet « Accessibilité » : animations (complet, réduit, désactivé) et
     /// contraste élevé. Même logique qu'avant leur regroupement : `apply_animations` et `apply_access`.
-    pub(super) fn card_motion(
+    pub(in crate::app) fn card_motion(
         &mut self,
         cols: &mut [egui::Ui],
         pick: &mut dyn FnMut(f32) -> usize,
@@ -618,7 +618,7 @@ impl VelkaApp {
             });
             if motion_changed {
                 self.settings.set_motion_level(level);
-                super::super::apply_animations(ctx, &self.settings);
+                crate::app::apply_animations(ctx, &self.settings);
             }
             let mut contrast_changed = false;
             t::control_row(ui, tr("Contraste élevé"), |ui| {
@@ -629,7 +629,7 @@ impl VelkaApp {
                 );
             });
             if contrast_changed {
-                super::super::apply_access(ctx, &self.settings);
+                crate::app::apply_access(ctx, &self.settings);
             }
         });
         cols[c].add_space(t::SP_M);
@@ -637,7 +637,7 @@ impl VelkaApp {
 
     /// Groupe « Navigation et souris » de l'onglet « Accessibilité » : focus clavier renforcé, boutons Précédent /
     /// Suivant de la souris, main sur les éléments cliquables et vitesse de défilement (aides à la navigation).
-    pub(super) fn card_navigation(
+    pub(in crate::app) fn card_navigation(
         &mut self,
         cols: &mut [egui::Ui],
         pick: &mut dyn FnMut(f32) -> usize,
@@ -657,7 +657,7 @@ impl VelkaApp {
             )
             .changed()
             {
-                super::super::apply_access(ctx, &self.settings);
+                crate::app::apply_access(ctx, &self.settings);
             }
             t::switch_row(
                 ui,
@@ -687,7 +687,7 @@ impl VelkaApp {
                     t::value_slider(ui, &mut self.settings.scroll_speed, 0.5, 3.0, 0.1, 160.0);
             });
             if speed_changed {
-                super::super::apply_scroll_speed(ctx, self.settings.scroll_speed);
+                crate::app::apply_scroll_speed(ctx, self.settings.scroll_speed);
             }
         });
         cols[c].add_space(t::SP_M);
@@ -697,7 +697,7 @@ impl VelkaApp {
     /// personnalisée, « Améliorer le contraste » et « Rétablir ». Une couleur dont le texte blanc des boutons aurait
     /// moins de 4,5:1 (7:1 en contraste élevé) n'est jamais appliquée : on le dit en toutes lettres et on propose la
     /// couleur conforme la plus proche. « Contraste élevé » reste dans « Accessibilité ».
-    pub(super) fn card_colors(
+    pub(in crate::app) fn card_colors(
         &mut self,
         cols: &mut [egui::Ui],
         pick: &mut dyn FnMut(f32) -> usize,
@@ -974,13 +974,13 @@ impl VelkaApp {
                 }
             });
             if changed {
-                super::super::apply_access(ctx, &self.settings);
+                crate::app::apply_access(ctx, &self.settings);
             }
         });
         cols[c].add_space(t::SP_M);
     }
 
-    pub(super) fn card_shortcuts(
+    pub(in crate::app) fn card_shortcuts(
         &mut self,
         cols: &mut [egui::Ui],
         pick: &mut dyn FnMut(f32) -> usize,
@@ -992,7 +992,7 @@ impl VelkaApp {
             ui.set_width(ui.available_width());
             t::card_title(ui, tr("Raccourcis clavier"));
             ui.add_space(t::SP_S);
-            for (id, label, _) in super::super::SHORTCUTS {
+            for (id, label, _) in crate::app::SHORTCUTS {
                 let current = self.shortcut_key(id);
                 let capturing = self.capture_shortcut == Some(id);
                 let mut clicked = false;
@@ -1047,7 +1047,7 @@ impl VelkaApp {
                     self.capture_shortcut = None;
                     if k != egui::Key::Escape {
                         // Une touche ne sert qu'à une seule action.
-                        for (other, _, _) in super::super::SHORTCUTS {
+                        for (other, _, _) in crate::app::SHORTCUTS {
                             if other != action && self.shortcut_key(other) == Some(k) {
                                 self.settings
                                     .shortcuts
@@ -1081,7 +1081,7 @@ impl VelkaApp {
 
     /// Encart informatif « Raccourcis non modifiables » (sous la liste des raccourcis) : touches fixes de l'application.
     /// Chaque ligne est indexée dans la recherche des Réglages.
-    pub(super) fn card_shortcuts_fixed(
+    pub(in crate::app) fn card_shortcuts_fixed(
         &mut self,
         cols: &mut [egui::Ui],
         pick: &mut dyn FnMut(f32) -> usize,
@@ -1119,7 +1119,11 @@ impl VelkaApp {
     }
 
     /// Version de l'application, licence, dépôt, non-affiliation et soutien (section « À propos »).
-    pub(super) fn card_about(&mut self, cols: &mut [egui::Ui], pick: &mut dyn FnMut(f32) -> usize) {
+    pub(in crate::app) fn card_about(
+        &mut self,
+        cols: &mut [egui::Ui],
+        pick: &mut dyn FnMut(f32) -> usize,
+    ) {
         let tr = crate::i18n::tr;
         let c = pick(280.0);
         t::card(&mut cols[c], |ui| {
@@ -1168,13 +1172,13 @@ impl VelkaApp {
     }
 
     /// Mises à jour : recherche automatique (section « À propos », sous la version).
-    pub(super) fn card_updates(
+    pub(in crate::app) fn card_updates(
         &mut self,
         cols: &mut [egui::Ui],
         pick: &mut dyn FnMut(f32) -> usize,
         ctx: &egui::Context,
     ) {
-        use super::super::maj::UpdateCheck;
+        use crate::app::maj::UpdateCheck;
         let tr = crate::i18n::tr;
         let c = pick(190.0);
         let (mut search, mut install) = (false, false);
@@ -1268,7 +1272,7 @@ impl VelkaApp {
     }
 
     /// Aide : relancer le didacticiel (section « À propos », sous les mises à jour). Le clic ferme les Réglages (voir l'appelant).
-    pub(super) fn card_help(
+    pub(in crate::app) fn card_help(
         &mut self,
         cols: &mut [egui::Ui],
         pick: &mut dyn FnMut(f32) -> usize,
@@ -1293,7 +1297,7 @@ impl VelkaApp {
     /// Licences des composants (section « À propos », sous l'aide) : libmpv et FFmpeg sont sous LGPL. La
     /// licence demande de prévenir l'utilisateur, de pouvoir remplacer la bibliothèque (chemin personnalisé de
     /// « Avancé et Système ») et de donner accès aux sources : le lien mène au dépôt qui compile les builds utilisés.
-    pub(super) fn card_licenses(
+    pub(in crate::app) fn card_licenses(
         &mut self,
         cols: &mut [egui::Ui],
         pick: &mut dyn FnMut(f32) -> usize,
@@ -1321,7 +1325,7 @@ impl VelkaApp {
 
     /// Groupe « Démarrage et fenêtre » de l'onglet « Général » (sous « Langue ») : réglages d'ouverture de l'application,
     /// « Démarrer avec Windows » et « Chaîne ouverte au démarrage ».
-    pub(super) fn card_startup(
+    pub(in crate::app) fn card_startup(
         &mut self,
         cols: &mut [egui::Ui],
         pick: &mut dyn FnMut(f32) -> usize,
@@ -1350,7 +1354,7 @@ impl VelkaApp {
                 let (tx, ctx) = (self.tx.clone(), ctx.clone());
                 std::thread::spawn(move || {
                     let ok = crate::procs::set_startup(on);
-                    let _ = tx.send(super::super::Msg::StartupSet(on, ok));
+                    let _ = tx.send(crate::app::Msg::StartupSet(on, ok));
                     ctx.request_repaint();
                 });
             }
@@ -1496,7 +1500,7 @@ impl VelkaApp {
     }
 
     /// Section « Notifications » : alerte quand un favori passe en direct, et notification de test.
-    pub(super) fn card_notifications(
+    pub(in crate::app) fn card_notifications(
         &mut self,
         cols: &mut [egui::Ui],
         pick: &mut dyn FnMut(f32) -> usize,
@@ -1552,7 +1556,7 @@ impl VelkaApp {
     /// Groupe « Stockage et configuration » de la section « Avancé et Système » : cache des images et « Redémarrer
     /// l'application ». Renvoie `true` quand le redémarrage est demandé (les notifications ont leur propre section, le
     /// démarrage est dans « Général »).
-    pub(super) fn card_system(
+    pub(in crate::app) fn card_system(
         &mut self,
         cols: &mut [egui::Ui],
         pick: &mut dyn FnMut(f32) -> usize,
@@ -1579,7 +1583,7 @@ impl VelkaApp {
                 let (tx, ctx) = (self.tx.clone(), ctx.clone());
                 std::thread::spawn(move || {
                     clear_cache();
-                    let _ = tx.send(super::super::Msg::CacheCleared);
+                    let _ = tx.send(crate::app::Msg::CacheCleared);
                     ctx.request_repaint();
                 });
             }

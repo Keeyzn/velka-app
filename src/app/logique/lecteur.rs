@@ -1,9 +1,9 @@
 //! Lecteur : démarrage et arrêt du flux, son, plein écran et picture-in-picture.
-use super::*;
+use crate::app::*;
 
 impl VelkaApp {
     /// Crée le lecteur au premier besoin (le contexte OpenGL est courant pendant `ui`).
-    pub(super) fn ensure_player(&mut self, ctx: &egui::Context) -> Result<(), String> {
+    pub(in crate::app) fn ensure_player(&mut self, ctx: &egui::Context) -> Result<(), String> {
         if self.player.is_some() {
             return Ok(());
         }
@@ -28,7 +28,7 @@ impl VelkaApp {
         Ok(())
     }
 
-    pub(super) fn start_watch(&mut self, ctx: &egui::Context, login: String) {
+    pub(in crate::app) fn start_watch(&mut self, ctx: &egui::Context, login: String) {
         // Un live ouvert dans le lecteur principal met le multistream de côté : un seul ensemble de lives joue à la fois,
         // et les lives du multistream sont relancés au retour sur sa page.
         self.multi_suspend();
@@ -113,7 +113,7 @@ impl VelkaApp {
     }
 
     /// Ajoute la chaîne aux récents une fois son statut confirmé (jamais pour une chaîne inexistante).
-    pub(super) fn remember_channel(&mut self, login: &str) {
+    pub(in crate::app) fn remember_channel(&mut self, login: &str) {
         self.history.push(login);
         if let Err(e) = self.history.save() {
             crate::logging::log(&format!("Historique non enregistré : {e}"));
@@ -121,12 +121,12 @@ impl VelkaApp {
     }
 
     /// Relance uniquement le flux (changement de qualité), le chat et le volume restent.
-    pub(super) fn restart_stream(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn restart_stream(&mut self, ctx: &egui::Context) {
         self.relaunch_stream(ctx, WatchState::Switching);
     }
 
     /// Actualisation demandée depuis la barre du haut : mêmes réglages, nouvelle connexion au flux.
-    pub(super) fn refresh_stream(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn refresh_stream(&mut self, ctx: &egui::Context) {
         self.relaunch_stream(ctx, WatchState::Refreshing);
     }
 
@@ -143,7 +143,7 @@ impl VelkaApp {
         }
     }
 
-    pub(super) fn begin_stream(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn begin_stream(&mut self, ctx: &egui::Context) {
         let Some(login) = self.watch.as_ref().map(|w| w.login.clone()) else {
             return;
         };
@@ -172,13 +172,13 @@ impl VelkaApp {
         }
     }
 
-    pub(super) fn set_state(&mut self, state: WatchState) {
+    pub(in crate::app) fn set_state(&mut self, state: WatchState) {
         if let Some(w) = &mut self.watch {
             w.state = state;
         }
     }
 
-    pub(super) fn stop_stream(&mut self) {
+    pub(in crate::app) fn stop_stream(&mut self) {
         self.stream = None; // `Drop` tue Streamlink
         if let Some(p) = &self.player {
             p.stop();
@@ -186,7 +186,7 @@ impl VelkaApp {
     }
 
     /// Emotes 7TV/BTTV/FFZ et badges : chargés une fois par live (et de nouveau si l'option change).
-    pub(super) fn tick_chat_extras(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn tick_chat_extras(&mut self, ctx: &egui::Context) {
         let (emotes, badges) = (self.settings.chat_third_party, self.settings.chat_badges);
         if !(emotes || badges) {
             return;
@@ -215,7 +215,7 @@ impl VelkaApp {
     /// Pendant un live : sonde la connexion Internet toutes les 3 s. Après 3 échecs de suite (environ 10 s), le flux
     /// est arrêté et le message de coupure s'affiche au milieu de l'écran ; la sonde continue et le live est relancé
     /// tout seul dès que la connexion revient (comme « Réessayer »).
-    pub(super) fn tick_connection(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn tick_connection(&mut self, ctx: &egui::Context) {
         const EVERY: Duration = Duration::from_secs(3);
         // Live en cours (surveillance) ou live arrêté faute d'Internet (attente du retour de la connexion).
         if !self
@@ -248,7 +248,7 @@ impl VelkaApp {
     /// Minuteur de veille : arrête le live une fois le délai écoulé.
     /// Le décompte du minuteur de veille repart de zéro pour le live en cours (changement de durée, depuis les Réglages
     /// ou le menu du lecteur : même fonction, même réglage `sleep_timer`).
-    pub(super) fn reset_sleep_timer(&mut self) {
+    pub(in crate::app) fn reset_sleep_timer(&mut self) {
         self.sleep_deadline = self
             .watch
             .as_ref()
@@ -256,7 +256,7 @@ impl VelkaApp {
             .map(|d| Instant::now() + d);
     }
 
-    pub(super) fn tick_sleep(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn tick_sleep(&mut self, ctx: &egui::Context) {
         let Some(deadline) = self.sleep_deadline else {
             return;
         };
@@ -275,7 +275,7 @@ impl VelkaApp {
     }
 
     /// Enregistre l'image en cours dans le dossier des captures (par défaut « Images\Velka », touche S).
-    pub(super) fn take_screenshot(&mut self) {
+    pub(in crate::app) fn take_screenshot(&mut self) {
         let playing = self
             .watch
             .as_ref()
@@ -323,7 +323,7 @@ impl VelkaApp {
 
     /// Dossier des captures : celui des Réglages s'il existe et accepte l'écriture, sinon le dossier par défaut (le
     /// réglage est alors vidé, avec un message clair).
-    pub(super) fn screenshot_dir(&mut self) -> PathBuf {
+    pub(in crate::app) fn screenshot_dir(&mut self) -> PathBuf {
         if self.settings.screenshot_dir.is_empty() {
             return default_screenshot_dir();
         }
@@ -342,7 +342,7 @@ impl VelkaApp {
     }
 
     /// Réglages > Lecture vidéo > Captures d'écran : contrôle du dossier choisi toutes les 2 s tant que la page est visible.
-    pub(super) fn check_screenshot_dir(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn check_screenshot_dir(&mut self, ctx: &egui::Context) {
         if self.settings.screenshot_dir.is_empty() {
             return;
         }
@@ -355,7 +355,7 @@ impl VelkaApp {
     }
 
     /// Ouvre la fenêtre de choix d'un dossier (fil dédié) ; la réponse est reprise par `tick_screenshot_dir`.
-    pub(super) fn browse_screenshot_dir(&mut self) {
+    pub(in crate::app) fn browse_screenshot_dir(&mut self) {
         if self.shot_pick.is_some() {
             return;
         }
@@ -377,7 +377,7 @@ impl VelkaApp {
     }
 
     /// Reprend le dossier choisi dans la fenêtre : il n'est enregistré que s'il accepte l'écriture.
-    pub(super) fn tick_screenshot_dir(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn tick_screenshot_dir(&mut self, ctx: &egui::Context) {
         let Some(rx) = &self.shot_pick else {
             return;
         };
@@ -411,7 +411,7 @@ impl VelkaApp {
     }
 
     /// La capture est écrite en arrière-plan : si le fichier n'existe toujours pas après 4 s, on le signale.
-    pub(super) fn tick_screenshot(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn tick_screenshot(&mut self, ctx: &egui::Context) {
         let Some((file, t0)) = &self.shot_check else {
             return;
         };
@@ -430,7 +430,7 @@ impl VelkaApp {
     }
 
     /// Valeurs du panneau d'infos techniques (libellé, valeur), relues au plus deux fois par seconde.
-    pub(super) fn tech_values(&mut self) -> Vec<(&'static str, String)> {
+    pub(in crate::app) fn tech_values(&mut self) -> Vec<(&'static str, String)> {
         if let Some((t0, v)) = &self.tech_cache {
             if t0.elapsed() < Duration::from_millis(500) {
                 return v.clone();
@@ -487,7 +487,7 @@ impl VelkaApp {
         out
     }
 
-    pub(super) fn stop_watch(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn stop_watch(&mut self, ctx: &egui::Context) {
         self.leave_immersive(ctx);
         self.generation += 1;
         self.chat_epoch += 1;
@@ -500,7 +500,7 @@ impl VelkaApp {
         }
     }
 
-    pub(super) fn apply_volume(&self) {
+    pub(in crate::app) fn apply_volume(&self) {
         if let Some(p) = &self.player {
             p.set_volume(self.settings.volume);
         }
@@ -508,7 +508,7 @@ impl VelkaApp {
 
     /// Netteté et agrandissement de l'image (Réglages). Tant qu'aucune des deux options n'a été activée,
     /// le lecteur n'est pas modifié (comportement d'origine).
-    pub(super) fn apply_video_options(&mut self) {
+    pub(in crate::app) fn apply_video_options(&mut self) {
         let (sharpen, upscale) = (
             self.settings.video_sharpen.min(3),
             self.settings.video_upscale,
@@ -554,7 +554,7 @@ impl VelkaApp {
     /// de `mpv::MPV_OPTIONS` (`auto-safe`). « Activé » = `auto` (essaie tous les décodeurs de la carte graphique ; mpv revient seul
     /// au décodage normal s'ils échouent), « Désactivé » = `no`. Appelé avant chaque chargement de flux ; les Réglages
     /// relancent le live en cours quand ce réglage change. Revenir sur « Automatique » restaure la valeur d'origine relue au premier changement.
-    pub(super) fn apply_hwdec(&mut self) {
+    pub(in crate::app) fn apply_hwdec(&mut self) {
         let mode = self.settings.hw_decode.min(2);
         if mode == 0 && !self.hwdec_set {
             return;
@@ -597,7 +597,7 @@ impl VelkaApp {
     /// Applique le périphérique de sortie choisi (Réglages > Lecture vidéo > Audio). Vide = périphérique par défaut :
     /// rien n'est touché tant que l'utilisateur n'a rien choisi (comportement d'origine), puis `auto` est remis si besoin.
     /// Un périphérique absent de la liste (casque débranché) est abandonné : retour au choix par défaut et message discret.
-    pub(super) fn apply_audio_device(&mut self) {
+    pub(in crate::app) fn apply_audio_device(&mut self) {
         if self.settings.audio_device.is_empty() && !self.audio_dev_set {
             return;
         }
@@ -631,9 +631,9 @@ impl VelkaApp {
 
     /// Surveille la liste des périphériques toutes les 2 s, seulement si un périphérique précis est choisi ou si la page
     /// « Lecture vidéo » des Réglages est ouverte (liste à jour au branchement). Aucun réveil en fond pour le choix par défaut.
-    pub(super) fn tick_audio_device(&mut self, ctx: &egui::Context) {
-        let settings_open =
-            self.view == View::Settings && self.settings_tab == super::settings::TAB_PLAYBACK;
+    pub(in crate::app) fn tick_audio_device(&mut self, ctx: &egui::Context) {
+        let settings_open = self.view == View::Settings
+            && self.settings_tab == crate::app::logique::recherche::TAB_PLAYBACK;
         if self.player.is_none() && settings_open && !self.audio_dev_tried {
             // Le lecteur est créé ici pour pouvoir lister les périphériques sans avoir ouvert de live.
             self.audio_dev_tried = true;
@@ -663,7 +663,7 @@ impl VelkaApp {
     }
 
     /// Applique (ou retire) la normalisation du son sur le flux en cours.
-    pub(super) fn apply_audio_filter(&self) {
+    pub(in crate::app) fn apply_audio_filter(&self) {
         if let Some(p) = &self.player {
             if let Err(e) = p.set_property("af", audio_filter(self.settings.normalize_audio)) {
                 crate::logging::log(&format!("Filtre audio : {e}"));
@@ -672,7 +672,7 @@ impl VelkaApp {
     }
 
     /// Change le volume (molette, flèches) et affiche l'indication sur la vidéo.
-    pub(super) fn change_volume(&mut self, delta: f32) {
+    pub(in crate::app) fn change_volume(&mut self, delta: f32) {
         self.volume_acc += delta;
         let whole = self.volume_acc.trunc();
         if whole != 0.0 {
@@ -685,21 +685,21 @@ impl VelkaApp {
         self.volume_toast = Some(Instant::now());
     }
 
-    pub(super) fn toggle_pause(&mut self) {
+    pub(in crate::app) fn toggle_pause(&mut self) {
         self.paused = !self.paused;
         if let Some(p) = &self.player {
             p.set_pause(self.paused);
         }
     }
 
-    pub(super) fn toggle_mute(&mut self) {
+    pub(in crate::app) fn toggle_mute(&mut self) {
         self.muted = !self.muted;
         if let Some(p) = &self.player {
             let _ = p.set_property("mute", if self.muted { "yes" } else { "no" });
         }
     }
 
-    pub(super) fn set_fullscreen(&mut self, ctx: &egui::Context, on: bool) {
+    pub(in crate::app) fn set_fullscreen(&mut self, ctx: &egui::Context, on: bool) {
         if on && self.pip {
             self.exit_pip(ctx);
         }
@@ -712,7 +712,7 @@ impl VelkaApp {
         crate::procs::set_window_corners(!on);
     }
 
-    pub(super) fn toggle_pip(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn toggle_pip(&mut self, ctx: &egui::Context) {
         if self.pip {
             self.exit_pip(ctx);
         } else {
@@ -720,7 +720,7 @@ impl VelkaApp {
         }
     }
 
-    pub(super) fn enter_pip(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn enter_pip(&mut self, ctx: &egui::Context) {
         self.pip_wait = None;
         // macOS : le plein écran (celui de l'appli comme celui du bouton vert) est un Bureau à part, quitté avec une
         // animation. Réduire la fenêtre pendant celle-ci la laisse dans ce Bureau, sur fond noir, impossible à déplacer :
@@ -798,7 +798,7 @@ impl VelkaApp {
 
     /// Option « Fenêtre PiP au format de la vidéo » : ajuste la hauteur (ou la largeur, au minimum) de la fenêtre au
     /// format du live. Vérifié deux fois par seconde, jamais pendant un déplacement ou un redimensionnement.
-    pub(super) fn pip_fit_ratio(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn pip_fit_ratio(&mut self, ctx: &egui::Context) {
         if !self.settings.pip_fit
             || self.pip_fit_at.elapsed() < Duration::from_millis(500)
             || ctx.input(|i| i.pointer.any_down())
@@ -833,14 +833,18 @@ impl VelkaApp {
 
     /// Option « Lecteur au format de la vidéo » : réduit la zone vidéo au format du live, centrée dans la place
     /// disponible (sans bandes autour de l'image). Sans format connu, la zone reste entière.
-    pub(super) fn fit_video_rect(&mut self, ctx: &egui::Context, rect: egui::Rect) -> egui::Rect {
+    pub(in crate::app) fn fit_video_rect(
+        &mut self,
+        ctx: &egui::Context,
+        rect: egui::Rect,
+    ) -> egui::Rect {
         let ratio = self.video_ratio(ctx);
         fit_ratio(rect, ratio)
     }
 
     /// Format (largeur / hauteur) de l'image du live : lu dans mpv (au plus deux fois par seconde), sinon le dernier
     /// connu, sinon 16/9.
-    pub(super) fn video_ratio(&mut self, ctx: &egui::Context) -> f32 {
+    pub(in crate::app) fn video_ratio(&mut self, ctx: &egui::Context) -> f32 {
         // Le dernier format connu (lu avec les réglages) sert dès l'ouverture : aucun saut quand le flux démarre.
         let mut ratio = if self.settings.video_ratio.is_finite() && self.settings.video_ratio > 0.2
         {
@@ -878,7 +882,7 @@ impl VelkaApp {
         ratio
     }
 
-    pub(super) fn exit_pip(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn exit_pip(&mut self, ctx: &egui::Context) {
         if !self.pip {
             return;
         }
@@ -917,7 +921,7 @@ impl VelkaApp {
     /// l'animation du système, que winit ne signale pas : il annonce la sortie dès la demande) et quand la taille de la
     /// fenêtre n'a plus bougé depuis 0,3 s ; abandonné si le live est fermé, ou si le plein écran n'est toujours pas
     /// quitté au bout de 4 s.
-    pub(super) fn tick_pip_wait(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn tick_pip_wait(&mut self, ctx: &egui::Context) {
         const CALME: Duration = Duration::from_millis(300);
         const ANIMATION: Duration = Duration::from_millis(1000);
         let Some((start, last, changed)) = self.pip_wait else {
@@ -962,7 +966,7 @@ impl VelkaApp {
         }
     }
 
-    pub(super) fn leave_immersive(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn leave_immersive(&mut self, ctx: &egui::Context) {
         if self.fullscreen {
             self.set_fullscreen(ctx, false);
         }
@@ -971,7 +975,7 @@ impl VelkaApp {
 }
 
 /// Plus grand rectangle de ce format, centré dans `rect`.
-pub(super) fn fit_ratio(rect: egui::Rect, ratio: f32) -> egui::Rect {
+pub(in crate::app) fn fit_ratio(rect: egui::Rect, ratio: f32) -> egui::Rect {
     if ratio <= 0.0 || rect.width() < 1.0 || rect.height() < 1.0 {
         return rect;
     }
@@ -1006,22 +1010,22 @@ fn sharpen_shader(level: u8) -> Option<String> {
 }
 
 /// Texte du message (bulle et Réglages) quand le dossier des captures choisi a disparu.
-pub(super) const SHOT_DIR_LOST: &str =
+pub(in crate::app) const SHOT_DIR_LOST: &str =
     "Le dossier des captures n'est plus disponible : retour au dossier par défaut.";
 
 /// Texte affiché quand le dossier choisi dans la fenêtre n'accepte pas l'écriture (il n'est pas retenu).
-pub(super) const SHOT_DIR_REFUSED: &str =
+pub(in crate::app) const SHOT_DIR_REFUSED: &str =
     "Ce dossier n'accepte pas l'écriture : choisissez-en un autre.";
 
 /// Dossier d'origine des captures : « Images\Velka » (à défaut, un dossier « captures » des données de l'application).
-pub(super) fn default_screenshot_dir() -> PathBuf {
+pub(in crate::app) fn default_screenshot_dir() -> PathBuf {
     directories::UserDirs::new()
         .and_then(|d| d.picture_dir().map(|p| p.join("Velka")))
         .unwrap_or_else(|| crate::logging::data_dir().join("captures"))
 }
 
 /// Vrai si le dossier existe et accepte l'écriture (un petit fichier d'essai est créé puis supprimé).
-pub(super) fn dir_writable(dir: &std::path::Path) -> bool {
+pub(in crate::app) fn dir_writable(dir: &std::path::Path) -> bool {
     if !dir.is_dir() {
         return false;
     }
@@ -1032,12 +1036,12 @@ pub(super) fn dir_writable(dir: &std::path::Path) -> bool {
 }
 
 /// Texte du message (bulle et Réglages) quand le périphérique audio choisi a disparu.
-pub(super) const AUDIO_DEVICE_LOST: &str =
+pub(in crate::app) const AUDIO_DEVICE_LOST: &str =
     "Le périphérique audio choisi n'est plus disponible : retour au périphérique par défaut.";
 
 /// Périphériques réels (nom mpv, description) d'après la propriété `audio-device-list` (JSON). L'entrée `auto` (choix
 /// par défaut de mpv) est écartée : elle correspond à « Périphérique par défaut du système ». JSON illisible : liste vide.
-pub(super) fn parse_audio_devices(json: &str) -> Vec<(String, String)> {
+pub(in crate::app) fn parse_audio_devices(json: &str) -> Vec<(String, String)> {
     let Ok(serde_json::Value::Array(items)) = serde_json::from_str::<serde_json::Value>(json)
     else {
         return Vec::new();

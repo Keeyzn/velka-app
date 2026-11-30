@@ -1,11 +1,10 @@
 //! Multistream : jusqu'à 4 lives en même temps sur une seule page, chacun avec son lecteur (libmpv) et son Streamlink.
 //! Un seul live a le son à la fois (clic sur une vignette pour l'écouter) ; les autres sont muets.
-use super::*;
+use crate::app::logique::multi::*;
+use crate::app::*;
 use crate::ui::theme as t;
 use eframe::egui::{Color32, CornerRadius, Pos2, Rect, RichText, Sense, Vec2};
 
-/// Nombre maximal de lives affichés ensemble.
-pub(super) const MULTI_MAX: usize = 4;
 /// Écart entre deux vignettes (points).
 const TILE_GAP: f32 = 12.0;
 /// Arrondi du fond des vignettes (chargement, message) ; la vidéo et son contour restent à angles droits.
@@ -30,35 +29,6 @@ const FIST_OFFSET: Vec2 = Vec2::new(3.0, 8.0);
 /// Durée pendant laquelle les vignettes glissent vers leur nouvelle place après un échange.
 const SWAP_GLIDE: Duration = Duration::from_millis(700);
 
-/// État d'une vignette.
-#[derive(PartialEq, Clone)]
-pub(super) enum SlotState {
-    /// Statut de la chaîne demandé à Twitch.
-    Checking,
-    /// Streamlink lancé, flux pas encore prêt.
-    Starting,
-    /// Flux relancé après un changement de qualité.
-    Switching,
-    Playing,
-    Error(String),
-}
-
-/// Un live du multistream.
-pub(super) struct Slot {
-    /// Numéro unique, jamais réutilisé : les messages d'un live déjà retiré sont ignorés.
-    id: u64,
-    login: String,
-    state: SlotState,
-    player: Option<Player>,
-    /// `Drop` arrête Streamlink.
-    stream: Option<Stream>,
-    /// Volume propre à ce live (0 à `volume_max`), au départ celui des Réglages.
-    volume: u8,
-    /// Format de l'image (largeur / hauteur) et heure de sa dernière lecture dans mpv.
-    ratio: f32,
-    ratio_at: Option<Instant>,
-}
-
 /// Action demandée depuis une vignette (appliquée après le dessin).
 enum TileAction {
     Remove,
@@ -69,21 +39,10 @@ enum TileAction {
     Volume(u8),
 }
 
-/// Lives qui ont le son après un clic sur `id` : `id` seul, ou ajouté à ceux qui l'ont déjà (réglage « Cumuler le son
-/// des lives en Multistream », jusqu'à tous les lives affichés).
-fn sounds_after_listen(current: &[u64], id: u64, mix: bool) -> Vec<u64> {
-    if !mix {
-        return vec![id];
-    }
-    let mut v: Vec<u64> = current.iter().copied().filter(|x| *x != id).collect();
-    v.push(id);
-    v
-}
-
 /// Rectangles des vignettes pour `n` lives dans `area` : 1 = toute la place ; 2 = côte à côte (l'un sous l'autre si la
 /// zone est haute) ; 3 ou 4 = grille 2 x 2 (avec 3, le dernier est centré sur sa ligne). Toutes les vignettes ont la
 /// même taille, au format 16:9, et l'ensemble est centré dans la zone.
-pub(super) fn tile_rects(area: Rect, n: usize) -> Vec<Rect> {
+pub(in crate::app) fn tile_rects(area: Rect, n: usize) -> Vec<Rect> {
     let (cols, rows): (usize, usize) = match n {
         0 => return Vec::new(),
         1 => (1, 1),
@@ -167,415 +126,9 @@ fn drop_target(tiles: &[(u64, Rect)], held: u64, pointer: Pos2) -> Option<(u64, 
 }
 
 impl VelkaApp {
-    /// Libère des vignettes sans figer l'interface : chaque lecteur est coupé tout de suite (son et image), l'arrêt des
-    /// Streamlink (qui attend la fin de chaque processus) se fait dans un fil à part, et les lecteurs sont détruits un
-    /// par image (`multi_free_one`), la fin de leur destruction se faisant elle aussi dans un fil à part.
-    fn multi_release(&mut self, slots: Vec<Slot>) {
-        let mut streams: Vec<Stream> = Vec::new();
-        for mut s in slots {
-            if let Some(st) = s.stream.take() {
-                streams.push(st);
-            }
-            if let Some(mut p) = s.player.take() {
-                let _ = p.set_property("mute", "yes");
-                p.stop();
-                p.destroy_in_background();
-                self.multi_dying.push(p);
-            }
-        }
-        if !streams.is_empty() {
-            std::thread::spawn(move || drop(streams));
-        }
-    }
-
-    /// Fermeture de l'application : arrête tout de suite les Streamlink des vignettes (sans toucher aux lecteurs).
-    pub(super) fn multi_kill_streams(&mut self) {
-        for s in &mut self.multi {
-            s.stream = None;
-        }
-    }
-
-    /// Détruit un lecteur libéré (au plus un par image, contexte OpenGL courant : début de `ui`).
-    pub(super) fn multi_free_one(&mut self, ctx: &egui::Context) {
-        if self.multi_dying.pop().is_some() && !self.multi_dying.is_empty() {
-            ctx.request_repaint();
-        }
-    }
-
-    /// Ajoute une chaîne au multistream (au plus `MULTI_MAX`). Un live du lecteur principal ou du mini-lecteur est
-    /// arrêté d'abord : sinon deux sons joueraient ensemble.
-    pub(super) fn multi_add(&mut self, ctx: &egui::Context, login: String) {
-        if self.multi.iter().any(|s| s.login == login) {
-            self.multi_msg = Some((Instant::now(), "Cette chaîne est déjà affichée."));
-            return;
-        }
-        if self.multi.len() >= MULTI_MAX {
-            self.multi_msg = Some((Instant::now(), "4 lives au maximum."));
-            return;
-        }
-        if self.watch.is_some() {
-            self.stop_watch(ctx);
-        }
-        self.multi_msg = None;
-        self.multi_next += 1;
-        let id = self.multi_next;
-        let mut slot = Slot {
-            id,
-            login: login.clone(),
-            state: SlotState::Checking,
-            player: None,
-            stream: None,
-            volume: self.settings.volume.min(self.settings.volume_max),
-            ratio: 16.0 / 9.0,
-            ratio_at: None,
-        };
-        match self.multi_player(ctx) {
-            Ok(p) => {
-                slot.player = Some(p);
-                let (tx, ctx) = (self.tx.clone(), ctx.clone());
-                std::thread::spawn(move || {
-                    let st = twitch::fetch_status(std::slice::from_ref(&login))
-                        .remove(&login)
-                        .unwrap_or(LiveStatus::Unknown);
-                    if st == LiveStatus::Unknown && !crate::net::internet_up() {
-                        let _ = tx.send(Msg::MultiStream(
-                            id,
-                            StreamEvent::Failed(StreamError::NoInternet),
-                        ));
-                    } else {
-                        let _ = tx.send(Msg::MultiStatus(id, st));
-                    }
-                    ctx.request_repaint();
-                });
-            }
-            Err(e) => slot.state = SlotState::Error(e),
-        }
-        crate::logging::log(&format!("Multistream : {} ajoutée", slot.login));
-        // Le premier live a le son ; les suivants arrivent muets.
-        if self.multi.is_empty() {
-            self.multi_audio = vec![id];
-        }
-        self.multi.push(slot);
-    }
-
-    /// Lecteur d'une vignette (contexte OpenGL courant : appelé pendant `ui`). Pas de journal `mpv.log` ici.
-    fn multi_player(&self, ctx: &egui::Context) -> Result<Player, String> {
-        let dll = tools::detect(Tool::Libmpv, &self.settings.libmpv_path).ok_or(
-            crate::i18n::tr("libmpv est introuvable. Réinstallez les outils depuis les réglages."),
-        )?;
-        let get_proc = self
-            .get_proc
-            .clone()
-            .ok_or(crate::i18n::tr("Le rendu OpenGL n'est pas disponible."))?;
-        let player = Player::new(get_proc, ctx, &dll, None, &crate::mpv::default_options())?;
-        player.set_background(Color32::BLACK);
-        Ok(player)
-    }
-
-    /// Statut reçu : hors ligne ou inexistante = message dans la vignette ; sinon Streamlink est lancé.
-    pub(super) fn on_multi_status(&mut self, ctx: &egui::Context, id: u64, st: LiveStatus) {
-        let error = match st {
-            LiveStatus::Offline => Some(crate::i18n::tr("La chaîne est hors ligne.")),
-            LiveStatus::Missing => Some(crate::i18n::tr("Cette chaîne n'existe pas.")),
-            _ => None,
-        };
-        if let Some(m) = error {
-            if let Some(s) = self.multi.iter_mut().find(|s| s.id == id) {
-                s.state = SlotState::Error(m.to_string());
-            }
-            return;
-        }
-        self.multi_begin_stream(ctx, id, SlotState::Starting);
-    }
-
-    /// Lance le Streamlink d'une vignette (mêmes arguments que le lecteur principal, qualité choisie sur la page).
-    /// `shown` : état affiché pendant le démarrage (connexion ou changement de qualité).
-    fn multi_begin_stream(&mut self, ctx: &egui::Context, id: u64, shown: SlotState) {
-        let Some(login) = self
-            .multi
-            .iter()
-            .find(|s| s.id == id)
-            .map(|s| s.login.clone())
-        else {
-            return;
-        };
-        let result: Result<Stream, String> = (|| {
-            let exe = tools::detect(Tool::Streamlink, &self.settings.streamlink_path).ok_or(
-                crate::i18n::tr(
-                    "Streamlink est introuvable. Réinstallez les outils depuis les réglages.",
-                ),
-            )?;
-            let port =
-                stream::free_port().ok_or(crate::i18n::tr("Aucun port local disponible."))?;
-            let s = &self.settings;
-            let args = stream::build_args(&login, s.multi_quality, s.low_latency, port);
-            let (tx, ctx) = (self.tx.clone(), ctx.clone());
-            Stream::start(&exe, &args, port, move |ev| {
-                let _ = tx.send(Msg::MultiStream(id, ev));
-                ctx.request_repaint();
-            })
-        })();
-        if let Some(s) = self.multi.iter_mut().find(|s| s.id == id) {
-            match result {
-                Ok(st) => {
-                    s.stream = Some(st);
-                    s.state = shown;
-                }
-                Err(e) => s.state = SlotState::Error(e),
-            }
-        }
-    }
-
-    /// Qualité changée sur la page : les lives en cours (ou en démarrage) sont relancés dans la nouvelle qualité. Ceux
-    /// dont le statut est encore attendu la prendront à leur démarrage ; une chaîne hors ligne reste telle quelle.
-    fn multi_restart_streams(&mut self, ctx: &egui::Context) {
-        let ids: Vec<u64> = self
-            .multi
-            .iter()
-            .filter(|s| {
-                matches!(
-                    s.state,
-                    SlotState::Starting | SlotState::Switching | SlotState::Playing
-                )
-            })
-            .map(|s| s.id)
-            .collect();
-        for id in ids {
-            if let Some(s) = self.multi.iter_mut().find(|s| s.id == id) {
-                if let Some(old) = s.stream.take() {
-                    std::thread::spawn(move || drop(old));
-                }
-                if let Some(p) = &s.player {
-                    p.stop();
-                }
-            }
-            self.multi_begin_stream(ctx, id, SlotState::Switching);
-        }
-    }
-
-    /// Événement du Streamlink d'une vignette : flux prêt (lecture), pub (ignorée ici), arrêt (message).
-    pub(super) fn on_multi_stream(&mut self, id: u64, ev: StreamEvent) {
-        let audible = self.multi_audio.contains(&id);
-        let (low_latency, hw) = (self.settings.low_latency, self.settings.hw_decode.min(2));
-        let Some(s) = self.multi.iter_mut().find(|s| s.id == id) else {
-            return;
-        };
-        match ev {
-            StreamEvent::Ready(port) => {
-                let Some(p) = &s.player else {
-                    return;
-                };
-                p.set_volume(s.volume);
-                let _ = p.set_property("mute", if audible { "no" } else { "yes" });
-                let _ = p.set_property(
-                    "profile",
-                    if low_latency {
-                        "low-latency"
-                    } else {
-                        "default"
-                    },
-                );
-                // Décodage matériel : « Automatique » garde la valeur de `mpv::MPV_OPTIONS` (comme le lecteur principal).
-                match hw {
-                    1 => {
-                        let _ = p.set_property("hwdec", "auto");
-                    }
-                    2 => {
-                        let _ = p.set_property("hwdec", "no");
-                    }
-                    _ => {}
-                }
-                s.state = match p.load(&format!("http://127.0.0.1:{port}/")) {
-                    Ok(()) => SlotState::Playing,
-                    Err(e) => SlotState::Error(e),
-                };
-            }
-            StreamEvent::Break(_) => {}
-            StreamEvent::Failed(e) => {
-                s.stream = None;
-                if let Some(p) = &s.player {
-                    p.stop();
-                }
-                let was_playing = s.state == SlotState::Playing;
-                s.state = SlotState::Error(if e == StreamError::NoInternet && was_playing {
-                    crate::i18n::tr("La connexion Internet s'est coupée.").to_string()
-                } else {
-                    e.message()
-                });
-            }
-        }
-    }
-
-    /// Retire une vignette (Streamlink arrêté, lecteur libéré). Si elle avait le son, il passe à la première restante.
-    fn multi_remove(&mut self, id: u64) {
-        let (gone, kept) = std::mem::take(&mut self.multi)
-            .into_iter()
-            .partition(|s| s.id == id);
-        self.multi = kept;
-        self.multi_release(gone);
-        let had_sound = self.multi_audio.contains(&id);
-        self.multi_audio.retain(|x| *x != id);
-        // Plus aucun son : il passe au premier live restant.
-        if had_sound && self.multi_audio.is_empty() {
-            if let Some(n) = self.multi.first().map(|s| s.id) {
-                self.multi_audio = vec![n];
-                self.multi_apply_sounds();
-            }
-        }
-    }
-
-    /// Arrête tous les lives du multistream et oublie ceux mis de côté (« Tout arrêter », redémarrage, désinstallation).
-    pub(super) fn multi_stop_all(&mut self) {
-        if !self.multi.is_empty() {
-            crate::logging::log("Multistream : tous les lives arrêtés");
-        }
-        let all = std::mem::take(&mut self.multi);
-        self.multi_release(all);
-        self.multi_audio.clear();
-        self.multi_saved.clear();
-        self.multi_saved_audio.clear();
-    }
-
-    /// Arrête les lives du multistream en les mettant de côté (live ouvert seul, fenêtre cachée) : ils sont relancés
-    /// tous ensemble au retour sur la page « Multistream », le son sur le même live.
-    pub(super) fn multi_suspend(&mut self) {
-        if self.multi.is_empty() {
-            return;
-        }
-        crate::logging::log("Multistream mis de côté : relancé au retour sur la page");
-        self.multi_saved = self.multi.iter().map(|s| s.login.clone()).collect();
-        self.multi_saved_audio = self
-            .multi
-            .iter()
-            .filter(|s| self.multi_audio.contains(&s.id))
-            .map(|s| s.login.clone())
-            .collect();
-        let all = std::mem::take(&mut self.multi);
-        self.multi_release(all);
-        self.multi_audio.clear();
-    }
-
-    /// Relance les lives mis de côté (page « Multistream » rouverte), un par image pour ne pas figer l'interface ; une
-    /// fois le dernier relancé, le son revient sur les mêmes lives qu'avant.
-    fn multi_resume_step(&mut self, ctx: &egui::Context) {
-        if self.multi_saved.is_empty() {
-            return;
-        }
-        let login = self.multi_saved.remove(0);
-        self.multi_add(ctx, login);
-        if self.multi_saved.is_empty() {
-            let audio = std::mem::take(&mut self.multi_saved_audio);
-            self.multi_audio = self
-                .multi
-                .iter()
-                .filter(|s| audio.contains(&s.login))
-                .map(|s| s.id)
-                .collect();
-            self.multi_apply_sounds();
-        } else {
-            ctx.request_repaint();
-        }
-    }
-
-    /// Coupe ou rétablit le son de chaque lecteur selon `multi_audio`.
-    fn multi_apply_sounds(&self) {
-        for s in &self.multi {
-            if let Some(p) = &s.player {
-                let _ = p.set_property(
-                    "mute",
-                    if self.multi_audio.contains(&s.id) {
-                        "no"
-                    } else {
-                        "yes"
-                    },
-                );
-            }
-        }
-    }
-
-    /// Donne le son à une vignette : elle seule, ou en plus des autres avec « Cumuler le son des lives en Multistream ».
-    /// Le contour d'accent s'affiche quelques secondes.
-    fn multi_listen(&mut self, id: u64) {
-        self.multi_audio =
-            sounds_after_listen(&self.multi_audio, id, self.settings.multi_mix_sounds);
-        self.multi_audio_at = Some(Instant::now());
-        self.multi_apply_sounds();
-    }
-
-    /// Bouton du haut de la page : coupe le son de tous les lives (en retenant lesquels l'avaient), ou le rétablit sur
-    /// ces mêmes lives (le premier live si aucun n'est retenu).
-    fn multi_toggle_all_sound(&mut self) {
-        if self.multi_audio.is_empty() {
-            let mut back: Vec<u64> = std::mem::take(&mut self.multi_muted)
-                .into_iter()
-                .filter(|id| self.multi.iter().any(|s| s.id == *id))
-                .collect();
-            if back.is_empty() {
-                back.extend(self.multi.first().map(|s| s.id));
-            }
-            self.multi_audio = back;
-        } else {
-            self.multi_muted = std::mem::take(&mut self.multi_audio);
-        }
-        self.multi_apply_sounds();
-    }
-
-    /// Coupe le son d'une vignette.
-    fn multi_mute(&mut self, id: u64) {
-        self.multi_audio.retain(|x| *x != id);
-        self.multi_apply_sounds();
-    }
-
-    /// Volume d'un live. Le régler lui donne aussi le son (un live muet n'aurait rien à régler).
-    fn multi_set_volume(&mut self, id: u64, volume: u8) {
-        let volume = volume.min(self.settings.volume_max);
-        if let Some(s) = self.multi.iter_mut().find(|s| s.id == id) {
-            s.volume = volume;
-            if let Some(p) = &s.player {
-                p.set_volume(volume);
-            }
-        }
-        if !self.multi_audio.contains(&id) {
-            self.multi_listen(id);
-        }
-    }
-
-    /// Format de l'image de chaque live, relu dans mpv au plus deux fois par seconde (contour et image ajustés).
-    fn multi_read_ratios(&mut self) {
-        for s in &mut self.multi {
-            if s.state != SlotState::Playing
-                || s.ratio_at
-                    .is_some_and(|t| t.elapsed() < Duration::from_millis(500))
-            {
-                continue;
-            }
-            s.ratio_at = Some(Instant::now());
-            let Some(p) = &s.player else {
-                continue;
-            };
-            let num = |name: &str| {
-                p.get_property(name)
-                    .and_then(|v| v.parse::<f32>().ok())
-                    .filter(|v| *v > 0.0)
-            };
-            if let (Some(w), Some(h)) = (num("dwidth"), num("dheight")) {
-                s.ratio = w / h;
-            }
-        }
-    }
-
-    /// En fin d'image : les lecteurs non dessinés (autre page affichée) continuent d'avancer, pour rester au direct.
-    pub(super) fn multi_keep_live(&self, ctx: &egui::Context) {
-        for s in &self.multi {
-            if let Some(p) = &s.player {
-                p.keep_live(ctx);
-            }
-        }
-    }
-
     /// Page « Multistream » : champ pour ajouter une chaîne (avec autocomplétion Twitch), qualité des lives, chaînes en
     /// direct proposées, puis les vignettes.
-    pub(super) fn multi_main(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
+    pub(in crate::app) fn multi_main(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
         let tr = crate::i18n::tr;
         // Relance des lives mis de côté seulement si la page est toujours celle affichée : un live ouvert depuis la barre
         // latérale pendant cette image a déjà changé de page (sinon il serait aussitôt arrêté par la relance).
@@ -641,7 +194,7 @@ impl VelkaApp {
             }
             ui.add_space(t::SP_S);
             // Qualité : même largeur que « Ajouter ».
-            quality_changed = super::settings::quality_dropdown_min(
+            quality_changed = crate::app::settings::quality_dropdown_min(
                 ui,
                 &mut self.settings.multi_quality,
                 t::BTN_H,
@@ -723,7 +276,7 @@ impl VelkaApp {
                 ui.horizontal_wrapped(|ui| {
                     ui.spacing_mut().item_spacing = Vec2::new(8.0, 8.0);
                     for l in &quick {
-                        if super::home::chip(ui, l, true).clicked() {
+                        if crate::app::home::chip(ui, l, true).clicked() {
                             add = Some(l.clone());
                         }
                     }
@@ -889,7 +442,7 @@ impl VelkaApp {
                     p.rect_filled(f, CornerRadius::same(TILE_RADIUS), Color32::BLACK);
                     match (&s.state, &s.player) {
                         (SlotState::Playing, Some(player)) if self.settings.multi_quality != 3 => {
-                            player.paint(ui, snap(super::lecteur::fit_ratio(f, s.ratio), ppp));
+                            player.paint(ui, snap(crate::app::lecteur::fit_ratio(f, s.ratio), ppp));
                         }
                         _ => {
                             p.rect_filled(f, CornerRadius::same(TILE_RADIUS), t::SURFACE_1());
@@ -920,7 +473,7 @@ impl VelkaApp {
         }
         if let Some(p) = pointer {
             ctx.set_cursor_icon(egui::CursorIcon::None);
-            super::mini::paint_hand(ctx, p + FIST_OFFSET, true);
+            crate::app::mini::paint_hand(ctx, p + FIST_OFFSET, true);
         }
         ctx.request_repaint();
     }
@@ -1096,13 +649,13 @@ impl VelkaApp {
             return Some(resp);
         }
         let video = snap(
-            super::lecteur::fit_ratio(rect, s.ratio),
+            crate::app::lecteur::fit_ratio(rect, s.ratio),
             ctx.pixels_per_point(),
         );
         let audio_only = self.settings.multi_quality == 3;
         match &s.state {
             SlotState::Playing if audio_only => {
-                super::watch::paint_placeholder(
+                crate::app::watch::paint_placeholder(
                     ui,
                     rect,
                     TILE_RADIUS,
@@ -1118,7 +671,7 @@ impl VelkaApp {
                 }
             }
             SlotState::Checking | SlotState::Starting => {
-                super::watch::paint_placeholder(
+                crate::app::watch::paint_placeholder(
                     ui,
                     rect,
                     TILE_RADIUS,
@@ -1127,7 +680,7 @@ impl VelkaApp {
                 );
             }
             SlotState::Switching => {
-                super::watch::paint_placeholder(
+                crate::app::watch::paint_placeholder(
                     ui,
                     rect,
                     TILE_RADIUS,
@@ -1356,19 +909,5 @@ mod tests {
         assert_eq!(drop_target(&places, 1, r[0].center()), None);
         let gap = Pos2::new((r[0].right() + r[1].left()) / 2.0, r[0].center().y);
         assert_eq!(drop_target(&places, 1, gap), None);
-    }
-
-    #[test]
-    fn son_d_un_ou_de_plusieurs_lives() {
-        // Réglage coupé : le live cliqué a seul le son.
-        assert_eq!(sounds_after_listen(&[1], 2, false), [2]);
-        assert_eq!(sounds_after_listen(&[1, 2], 3, false), [3]);
-        // Réglage activé : le son s'ajoute, jusqu'aux quatre lives.
-        assert_eq!(sounds_after_listen(&[1], 2, true), [1, 2]);
-        assert_eq!(sounds_after_listen(&[1, 2], 3, true), [1, 2, 3]);
-        assert_eq!(sounds_after_listen(&[1, 2, 3], 4, true), [1, 2, 3, 4]);
-        assert_eq!(sounds_after_listen(&[], 4, true), [4]);
-        // Un live qui a déjà le son passe en dernier (le plus récent), sans doublon.
-        assert_eq!(sounds_after_listen(&[1, 2], 1, true), [2, 1]);
     }
 }

@@ -1,8 +1,8 @@
 //! Navigation entre les pages (Précédent/Suivant) et curseur « main ».
-use super::*;
+use crate::app::*;
 
 impl VelkaApp {
-    pub(super) fn nav_point(&self) -> Option<NavPoint> {
+    pub(in crate::app) fn nav_point(&self) -> Option<NavPoint> {
         match self.view {
             View::FirstRun => None,
             View::Home => Some(NavPoint::Home),
@@ -15,7 +15,7 @@ impl VelkaApp {
         }
     }
 
-    pub(super) fn nav_goto(&mut self, ctx: &egui::Context, target: NavPoint) {
+    pub(in crate::app) fn nav_goto(&mut self, ctx: &egui::Context, target: NavPoint) {
         self.nav_cur = target.clone();
         let view = match target {
             NavPoint::Home => View::Home,
@@ -32,7 +32,7 @@ impl VelkaApp {
 
     /// Enregistre chaque changement de page, et réagit aux boutons Précédent / Suivant de la souris
     /// (ou Alt + flèche gauche / droite), comme dans un navigateur.
-    pub(super) fn tick_nav(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn tick_nav(&mut self, ctx: &egui::Context) {
         if let Some(now) = self.nav_point() {
             if now != self.nav_cur {
                 let old = std::mem::replace(&mut self.nav_cur, now);
@@ -74,7 +74,7 @@ impl VelkaApp {
 
     /// Main pointée sur tout élément cliquable (sauf la vidéo elle-même et les champs de saisie,
     /// qui gardent leur curseur).
-    pub(super) fn update_cursor(&self, ctx: &egui::Context) {
+    pub(in crate::app) fn update_cursor(&self, ctx: &egui::Context) {
         if !self.settings.hand_cursor {
             return;
         }

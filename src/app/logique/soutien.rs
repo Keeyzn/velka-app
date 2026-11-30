@@ -1,6 +1,6 @@
 //! Rappel de soutien : de temps en temps, un bandeau sur l'accueil propose de soutenir le projet (lien de don).
 //! Jamais aux premiers lancements, et au plus une fois tous les `INTERVALLE_JOURS`.
-use super::*;
+use crate::app::*;
 
 /// Formulaire de don de la page Ko-fi du projet (dons sans contrepartie), ouvert directement, sans le reste de la
 /// page.
@@ -25,7 +25,7 @@ fn support_due(launches: u32, first_day: u32, last_day: u32, today: u32) -> bool
 impl VelkaApp {
     /// Au démarrage : compte le lancement et décide si le bandeau s'affiche pendant cette session. S'il s'affiche, la
     /// date est retenue tout de suite : un bandeau ignoré ne revient qu'au prochain intervalle.
-    pub(super) fn init_support_reminder(&mut self) {
+    pub(in crate::app) fn init_support_reminder(&mut self) {
         if crate::smoke::enabled() {
             return;
         }
@@ -39,38 +39,6 @@ impl VelkaApp {
             support_due(s.launch_count, s.first_use_day, s.support_last_day, today);
         if self.support_visible {
             s.support_last_day = today;
-        }
-    }
-
-    /// Bandeau de soutien (accueil et multistream), avec le bouton vers la page de don.
-    pub(super) fn support_banner(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
-        if !self.support_visible {
-            return;
-        }
-        let tr = crate::i18n::tr;
-        let (mut support, mut later) = (false, false);
-        egui::Frame::new()
-            .fill(theme::SURFACE_2())
-            .stroke(egui::Stroke::new(1.0, theme::ACCENT_LINE()))
-            .corner_radius(egui::CornerRadius::same(theme::RADIUS_INNER))
-            .inner_margin(egui::Margin::symmetric(12, 8))
-            .show(ui, |ui| {
-                ui.set_width(ui.available_width());
-                ui.horizontal_wrapped(|ui| {
-                    ui.label(
-                        egui::RichText::new(tr("Velka est gratuit et le restera. Si l'application vous plaît, un petit don aide à la faire vivre."))
-                            .color(theme::TEXT()),
-                    );
-                    support = theme::icon_text_button(ui, theme::BtnKind::Primary, theme::NavIcon::Star, tr("Soutenir le projet")).clicked();
-                    later = theme::icon_text_button(ui, theme::BtnKind::Secondary, theme::NavIcon::Close, tr("Plus tard")).clicked();
-                });
-            });
-        ui.add_space(theme::SP_M);
-        if support {
-            ctx.open_url(egui::OpenUrl::new_tab(SUPPORT_URL));
-        }
-        if support || later {
-            self.support_visible = false;
         }
     }
 }

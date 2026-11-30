@@ -17,9 +17,9 @@ publication et manifeste de mise à jour signé, sur le PC du mainteneur).
 | Module | Rôle |
 |---|---|
 | `main.rs`, `cli.rs` | Entrée, instance unique, géométrie de fenêtre, options (`velka <chaîne> [--pip] [--no-chat] …`, valables pour la session). |
-| `app/mod.rs` + `app/*.rs` | `VelkaApp`, `View`, `Msg`, boucle `ui`. Un fichier par thème : `maj`, `nav`, `statuts`, `lecteur`, `compte`, `outils`, `messages`, `fenetre`. |
-| `app/home.rs`, `sidebar.rs`, `watch.rs`, `mini.rs`, `multi.rs` | Accueil, barre latérale, page lecteur, mini-lecteur flottant, multistream (4 lives). |
-| `app/settings.rs` + `settings/cartes.rs` | Réglages en overlay ; une méthode par carte ; recherche `SEARCH_INDEX`. |
+| `app/mod.rs` | `VelkaApp`, `View`, `Msg`, boucle `ui` : appelle `tick_all` (logique), puis dessine la vue courante. |
+| `app/logique/` | Logique sans dessin, un fichier par thème : `boucle` (`tick_all`, tâches de chaque image), `lecteur`, `statuts`, `compte`, `messages`, `maj`, `outils`, `nav`, `fenetre`, `soutien`, `accueil` (lives à montrer, tri, jeux), `multi` (lives du multistream, son), `recherche` (sections et recherche des réglages). Aucun `egui::Ui` : le test `logique_sans_dessin` le vérifie. |
+| `app/vues/` | Tout ce qui dessine : `home`, `sidebar`, `watch`, `mini`, `multi`, `onboarding`, `settings` + `settings/cartes`, `bandeaux` (mise à jour, soutien, barre de titre). Sens unique : une vue lit l'état et appelle la logique ; la logique n'appelle jamais une vue. |
 | `chat/` | Client IRC WebSocket, analyse des messages, emotes (Twitch, 7TV, BTTV, FFZ), badges. |
 | `ui/` | `theme.rs` (charte, composants), `chat.rs`, `first_run.rs`, `fonts.rs` (polices CJK du système à la demande), `logo.rs`. |
 | `mpv.rs` | Bindings libmpv + rendu OpenGL dans egui (FBO puis blit dans le `PaintCallback`) ; options du lecteur `MPV_OPTIONS`. |

@@ -1,9 +1,9 @@
 //! Compte Twitch : connexion, jeton et chaînes suivies.
-use super::*;
+use crate::app::*;
 
 impl VelkaApp {
     /// Lance « Se connecter avec Twitch » : la page d'autorisation s'ouvre dans le navigateur.
-    pub(super) fn start_login(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn start_login(&mut self, ctx: &egui::Context) {
         if self.auth_cancel.is_some() || !auth::available() {
             return;
         }
@@ -27,7 +27,7 @@ impl VelkaApp {
 
     /// Annule la connexion en cours (bouton « Annuler ») : on peut aussitôt réessayer. L'annulation est annoncée comme
     /// telle (« Connexion annulée »), pas comme une erreur.
-    pub(super) fn cancel_login(&mut self) {
+    pub(in crate::app) fn cancel_login(&mut self) {
         if let Some(c) = self.auth_cancel.take() {
             c.store(true, std::sync::atomic::Ordering::Relaxed);
             self.auth_cancelled_at = Some(Instant::now());
@@ -36,7 +36,7 @@ impl VelkaApp {
         self.auth_code = None;
     }
 
-    pub(super) fn logout(&mut self) {
+    pub(in crate::app) fn logout(&mut self) {
         // Jeton révoqué chez Twitch en arrière-plan, puis effacé ici.
         let token = std::mem::take(&mut self.settings.oauth_token);
         crate::auth::forget_identity();
@@ -53,12 +53,12 @@ impl VelkaApp {
         self.logout_armed_account = None;
     }
 
-    pub(super) fn connected(&self) -> bool {
+    pub(in crate::app) fn connected(&self) -> bool {
         !self.settings.oauth_token.is_empty() && !self.settings.account_login.is_empty()
     }
 
     /// Charge les chaînes suivies au démarrage, après la connexion, puis toutes les 10 minutes.
-    pub(super) fn tick_follows(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn tick_follows(&mut self, ctx: &egui::Context) {
         // Rien en arrière-plan pendant qu'on regarde un live : on actualise seulement sur l'accueil.
         if self.view != View::Home
             || !self.settings.show_follows
@@ -105,13 +105,17 @@ impl VelkaApp {
     }
 
     /// Chaînes suivies sur Twitch en direct, hors favoris, les plus regardées d'abord.
-    pub(super) fn live_followed(&self, limit: usize) -> Vec<String> {
+    pub(in crate::app) fn live_followed(&self, limit: usize) -> Vec<String> {
         self.live_followed_with(limit, false)
     }
 
     /// Comme `live_followed`, avec `with_favorites` : garde aussi les chaînes qui sont aussi dans les favoris
     /// (barre latérale : une chaîne suivie sur Twitch passe devant, même si elle est en favori).
-    pub(super) fn live_followed_with(&self, limit: usize, with_favorites: bool) -> Vec<String> {
+    pub(in crate::app) fn live_followed_with(
+        &self,
+        limit: usize,
+        with_favorites: bool,
+    ) -> Vec<String> {
         if !self.settings.show_follows {
             return Vec::new();
         }
@@ -131,7 +135,7 @@ impl VelkaApp {
 
     /// Jeton utilisé pour le chat : celui du compte connecté, sinon aucun (lecture anonyme).
     /// (Le jeton du compte n'est jamais transmis à Streamlink.)
-    pub(super) fn chat_token(&self) -> &str {
+    pub(in crate::app) fn chat_token(&self) -> &str {
         if self.settings.account_login.is_empty() {
             ""
         } else {
@@ -141,7 +145,7 @@ impl VelkaApp {
 
     /// Lance en arrière-plan le renouvellement du jeton s'il expire bientôt (jamais sur le fil d'interface).
     /// Après une coupure réseau, on réessaie au plus une fois par `TOKEN_RETRY`.
-    pub(super) fn start_token_refresh(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn start_token_refresh(&mut self, ctx: &egui::Context) {
         let s = &self.settings;
         if s.oauth_refresh.is_empty() || !auth::needs_refresh(s.oauth_expires_at, auth::now_secs())
         {
@@ -167,12 +171,12 @@ impl VelkaApp {
     }
 
     /// Le jeton du compte peut encore servir (pas expiré) : sinon on attend le renouvellement.
-    pub(super) fn token_usable(&self) -> bool {
+    pub(in crate::app) fn token_usable(&self) -> bool {
         auth::is_valid(self.settings.oauth_expires_at, auth::now_secs())
     }
 
     /// Résultat du renouvellement : seul un refus explicite de Twitch déconnecte le compte.
-    pub(super) fn on_token_refreshed(
+    pub(in crate::app) fn on_token_refreshed(
         &mut self,
         sent: String,
         res: Result<auth::Tokens, auth::RefreshError>,

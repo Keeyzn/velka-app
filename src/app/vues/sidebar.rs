@@ -1,5 +1,5 @@
 //! Barre latérale : logo, recherche, navigation, chaînes suivies.
-use super::{VelkaApp, View};
+use crate::app::{VelkaApp, View};
 use crate::twitch::LiveStatus;
 use crate::ui::theme as t;
 use eframe::egui::{self, Align2, FontId, Pos2, RichText, Sense, Vec2};
@@ -62,7 +62,7 @@ fn skeleton_rows(ui: &mut egui::Ui, ctx: &egui::Context, rows: usize, compact: b
 }
 
 impl VelkaApp {
-    pub(super) fn sidebar_ui(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
+    pub(in crate::app) fn sidebar_ui(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
         let mut to_watch: Option<String> = None;
         let mut remove_fav: Option<String> = None;
         let mut goto: Option<View> = None;
@@ -373,7 +373,7 @@ impl VelkaApp {
 
         if self.settings.show_follows
             && self.connected()
-            && self.follows_state == super::FollowsState::NeedsReconnect
+            && self.follows_state == crate::app::FollowsState::NeedsReconnect
         {
             ui.label(
                 RichText::new(crate::i18n::tr(
@@ -408,7 +408,7 @@ impl VelkaApp {
         let scroll_down = std::mem::take(&mut self.sidebar_scroll_down);
         // Chargement en cours : lignes « squelette » à la place de la liste.
         let loading = (self.settings.show_follows
-            && self.follows_state == super::FollowsState::Loading
+            && self.follows_state == crate::app::FollowsState::Loading
             && items.is_empty())
             || (!self.settings.favorites.is_empty()
                 && self
@@ -443,7 +443,7 @@ impl VelkaApp {
                     && self.connected()
                     && matches!(
                         self.follows_state,
-                        super::FollowsState::Idle | super::FollowsState::Loading
+                        crate::app::FollowsState::Idle | crate::app::FollowsState::Loading
                     )
                     && items.iter().all(|(_, f)| *f);
                 let mut twitch_header = false;
@@ -783,7 +783,7 @@ impl VelkaApp {
     }
 
     /// Barre latérale réduite : seulement des icônes et les photos des chaînes.
-    pub(super) fn sidebar_collapsed_ui(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
+    pub(in crate::app) fn sidebar_collapsed_ui(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
         let mut to_watch: Option<String> = None;
         let mut goto: Option<View> = None;
         let w = ui.available_width();
@@ -889,7 +889,7 @@ impl VelkaApp {
             .chain(favs.into_iter().map(|l| (l, true)))
             .collect();
         let loading = (self.settings.show_follows
-            && self.follows_state == super::FollowsState::Loading
+            && self.follows_state == crate::app::FollowsState::Loading
             && items.is_empty())
             || (!self.settings.favorites.is_empty()
                 && self

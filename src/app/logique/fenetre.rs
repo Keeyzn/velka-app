@@ -1,8 +1,8 @@
 //! Raccourcis clavier, géométrie de la fenêtre et sauvegarde des réglages.
-use super::*;
+use crate::app::*;
 
 impl VelkaApp {
-    pub(super) fn handle_shortcuts(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn handle_shortcuts(&mut self, ctx: &egui::Context) {
         if self.view != View::Watch || ctx.egui_wants_keyboard_input() {
             return;
         }
@@ -55,32 +55,9 @@ impl VelkaApp {
         }
     }
 
-    /// Barre de titre intégrée (la fenêtre n'a pas de bordure Windows) : zone de déplacement (double-clic = agrandir
-    /// ou restaurer) et boutons Réduire, Agrandir / Restaurer, Fermer en haut à droite, comme ceux de Windows.
-    /// `salt` distingue les identifiants quand la barre est aussi dessinée au-dessus de l'overlay des Réglages.
-    pub(super) fn title_bar(&mut self, ui: &mut egui::Ui, ctx: &egui::Context, salt: &str) {
-        let tr = crate::i18n::tr;
-        theme::window_title_bar(
-            ui,
-            ctx,
-            salt,
-            [tr("Réduire"), tr("Agrandir"), tr("Restaurer"), tr("Fermer")],
-        );
-    }
-
-    /// Barre de titre posée en haut de la zone restante (toute la largeur, ou à droite de la barre latérale).
-    pub(super) fn title_bar_panel(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
-        egui::Panel::top("title_bar")
-            .exact_size(TITLE_BAR_H)
-            .resizable(false)
-            .show_separator_line(false)
-            .frame(egui::Frame::NONE)
-            .show(ui, |ui| self.title_bar(ui, ctx, "bar"));
-    }
-
     /// Bords de la fenêtre sans bordure : redimensionnement à la souris (sauf agrandie), et liseré fin quand elle
     /// flotte (Windows 11 dessine en plus ses coins arrondis).
-    pub(super) fn window_edges(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn window_edges(&mut self, ctx: &egui::Context) {
         if self.fullscreen || self.pip {
             return;
         }
@@ -88,7 +65,7 @@ impl VelkaApp {
     }
 
     /// Mémorise taille, position et état maximisé (hors plein écran et PiP).
-    pub(super) fn track_window(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn track_window(&mut self, ctx: &egui::Context) {
         if self.fullscreen || self.pip || Instant::now() < self.geometry_hold {
             return;
         }
@@ -122,7 +99,7 @@ impl VelkaApp {
 
     /// Option « Réduire dans la zone de notification à la fermeture » : icône permanente, menu de l'icône, et la croix
     /// de fermeture qui cache la fenêtre au lieu de quitter. Sans l'option, rien de tout cela n'existe.
-    pub(super) fn tick_tray(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn tick_tray(&mut self, ctx: &egui::Context) {
         let tr = crate::i18n::tr;
         let want = self.settings.close_to_tray;
         if want && (!self.tray_on || self.tray_lang != self.settings.language) {
@@ -180,7 +157,7 @@ impl VelkaApp {
     }
 
     /// Réaffiche la fenêtre (icône de la zone de notification, clic sur une notification de live).
-    pub(super) fn restore_from_tray(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn restore_from_tray(&mut self, ctx: &egui::Context) {
         self.hidden_in_tray = None;
         crate::procs::show_own_window();
         ctx.send_viewport_cmd(egui::ViewportCommand::Visible(true));
@@ -190,7 +167,7 @@ impl VelkaApp {
 
     /// Réglages à écrire sur le disque : les options de la ligne de commande, tant que
     /// l'utilisateur ne les a pas changées lui-même, ne sont pas mémorisées.
-    pub(super) fn persistable(&self) -> Settings {
+    pub(in crate::app) fn persistable(&self) -> Settings {
         let mut s = self.settings.clone();
         if let Some((before, after)) = &self.cli_guard {
             macro_rules! guard {
@@ -209,8 +186,8 @@ impl VelkaApp {
     }
 
     /// Enregistre les réglages modifiés (sans écrire à chaque image pendant un glissement).
-    pub(super) fn save_settings_if_changed(&mut self, ctx: &egui::Context) {
-        if super::apercu_outils() {
+    pub(in crate::app) fn save_settings_if_changed(&mut self, ctx: &egui::Context) {
+        if crate::app::apercu_outils() {
             return; // aperçu : aucun réglage écrit
         }
         if self.settings.on_top != self.saved_settings.on_top {
@@ -231,6 +208,3 @@ impl VelkaApp {
         }
     }
 }
-
-/// Hauteur de la barre de titre intégrée (définie dans `theme.rs`, partagée avec l'outil d'admin).
-pub(super) const TITLE_BAR_H: f32 = theme::TITLE_BAR_H;

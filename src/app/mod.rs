@@ -1,20 +1,11 @@
 //! État global et navigation entre les vues.
-mod compte;
-mod fenetre;
-mod home;
-mod lecteur;
-mod maj;
-mod messages;
-mod mini;
-mod multi;
-mod nav;
-mod onboarding;
-mod outils;
-mod settings;
-mod sidebar;
-mod soutien;
-mod statuts;
-mod watch;
+mod logique;
+mod vues;
+
+// Anciens chemins (`crate::app::lecteur::…`) gardés : chaque module vit dans `logique` ou `vues`.
+use logique::multi;
+use logique::{lecteur, maj, soutien};
+use vues::{home, mini, settings, watch};
 
 use crate::auth;
 use crate::chat::client::{AuthState, ChatClient, ChatEvent};
@@ -835,57 +826,6 @@ impl VelkaApp {
         ctx.request_repaint();
     }
 
-    /// Redémarrage en cours : voile noir sur toute la fenêtre (clics et clavier bloqués) et barre de chargement orange
-    /// qui tourne en boucle ; la fenêtre se ferme quand `RESTART_SHOW` est écoulé et le processus caché relance l'appli.
-    fn restart_overlay(&mut self, ctx: &egui::Context) {
-        const RESTART_SHOW: Duration = Duration::from_millis(1400);
-        let Some(start) = self.restarting else {
-            return;
-        };
-        let screen = ctx.content_rect();
-        let id = egui::Id::unique("restart_overlay");
-        ctx.memory_mut(|m| m.set_modal_layer(egui::LayerId::new(egui::Order::Tooltip, id)));
-        let k = (start.elapsed().as_secs_f32() / 0.18).clamp(0.0, 1.0);
-        egui::Area::new(id)
-            .order(egui::Order::Tooltip)
-            .fixed_pos(screen.min)
-            .show(ctx, |ui| {
-                let (r, _) = ui.allocate_exact_size(screen.size(), egui::Sense::click_and_drag());
-                let p = ui.painter();
-                p.rect_filled(
-                    r,
-                    egui::CornerRadius::ZERO,
-                    egui::Color32::from_black_alpha((225.0 * k) as u8),
-                );
-                // Barre indéterminée : un segment orange (couleur d'accent) traverse la piste en boucle, sans fin.
-                let track = egui::Rect::from_center_size(r.center(), egui::vec2(240.0, 6.0));
-                p.rect_filled(
-                    track,
-                    egui::CornerRadius::same(3),
-                    egui::Color32::from_white_alpha((36.0 * k) as u8),
-                );
-                let phase = ((ctx.input(|i| i.time) * 0.9) % 1.0) as f32;
-                let seg = track.width() * 0.35;
-                let x0 = track.left() - seg + phase * (track.width() + seg);
-                let part = egui::Rect::from_min_max(
-                    egui::pos2(x0.max(track.left()), track.top()),
-                    egui::pos2((x0 + seg).min(track.right()), track.bottom()),
-                );
-                if part.width() > 0.0 {
-                    p.rect_filled(
-                        part,
-                        egui::CornerRadius::same(3),
-                        theme::ACCENT().gamma_multiply(k),
-                    );
-                }
-            });
-        ctx.request_repaint();
-        if start.elapsed() >= RESTART_SHOW {
-            self.quitting = true;
-            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
-        }
-    }
-
     /// Supprime toutes les données de l'application, puis la ferme.
     fn uninstall(&mut self, ctx: &egui::Context) {
         if self.watch.is_some() {
@@ -1205,84 +1145,7 @@ impl eframe::App for VelkaApp {
         if !std::mem::replace(&mut self.corners_done, true) {
             crate::procs::round_window_corners();
         }
-        crate::smoke::tick(&ctx, self.get_proc.as_ref());
-        self.poll(&ctx);
-        self.tick_tray(&ctx);
-        if self.view != View::Settings {
-            self.advanced_visible_prev = false;
-            ctx.data_mut(|d| d.remove::<bool>(settings::overlay_open_id()));
-        }
-        // Premier lancement après une mise à jour de l'application : on contrôle l'état des composants.
-        // Chaîne choisie pour le démarrage : ouverte systématiquement, une seule fois, dès que l'accueil est affiché (ni
-        // activation, ni didacticiel). Hors ligne, la page du lecteur affiche son message habituel avec « Réessayer ».
-        if !self.startup_ch_done && self.view == View::Home && !self.onboarding_active() {
-            self.startup_ch_done = true;
-            if let Some(login) = crate::login::normalize(&self.settings.startup_channel) {
-                if self.watch.is_none() && self.pending_channel.is_none() {
-                    self.start_watch(&ctx, login);
-                }
-            }
-        }
-        // Autocomplétion du Multistream : seulement sur sa page (dessinée aussi sous l'overlay des Réglages).
-        if self.view != View::Multi
-            && !(self.view == View::Settings && self.overlay_base == View::Multi)
-        {
-            self.multi_editing = false;
-            self.multi_hover = false;
-            // Page quittée pendant un glisser-déposer : il est abandonné (aucun échange au retour).
-            self.multi_drag = None;
-            self.multi_press = None;
-        }
-        if self.view != View::Settings {
-            self.startup_editing = false;
-            // Réglages fermés avec l'option « chaîne au démarrage » activée mais sans chaîne validée : elle se désactive.
-            if self.startup_armed && self.settings.startup_channel.is_empty() {
-                self.startup_armed = false;
-                self.startup_draft.clear();
-                self.startup_focus = false;
-            }
-        }
-        if !std::mem::replace(&mut self.tools_boot_checked, true) {
-            let current = env!("CARGO_PKG_VERSION");
-            let version_changed = self.settings.tools_checked_version != current;
-            if version_changed {
-                self.settings.tools_checked_version = current.to_string();
-            }
-            if version_changed || self.tools_update_after_check {
-                self.start_tools_check(&ctx, true);
-            }
-        }
-        {
-            // Clic sur la notification d'un live : la fenêtre revient au premier plan et la chaîne s'ouvre.
-            if let Some(login) = crate::procs::take_notification_click() {
-                self.restore_from_tray(&ctx);
-                self.start_watch(&ctx, login);
-            }
-            if self.view == View::Home {
-                self.tick_status(&ctx);
-            } else {
-                self.tick_notify_poll(&ctx);
-            }
-            self.emotes.set_animate(self.settings.chat_animated);
-            self.emotes.poll(&ctx);
-            self.tick_chat_extras(&ctx);
-            self.avatars.poll(&ctx);
-            self.thumbs.poll(&ctx);
-            self.request_avatars();
-            self.tick_suggest(&ctx);
-            self.tick_follows(&ctx);
-            self.tick_identity();
-            self.tick_update(&ctx);
-            self.run_pending(&ctx);
-            self.tick_nav(&ctx);
-            self.handle_shortcuts(&ctx);
-            self.tick_sleep(&ctx);
-            self.tick_connection(&ctx);
-            self.tick_audio_device(&ctx);
-            self.tick_screenshot(&ctx);
-            self.tick_screenshot_dir(&ctx);
-        }
-        self.track_window(&ctx);
+        self.tick_all(&ctx);
         // Plein écran et PiP : la vidéo occupe toute la fenêtre, sans décor.
         if self.view == View::Watch && (self.fullscreen || self.pip) {
             egui::CentralPanel::default()

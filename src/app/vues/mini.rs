@@ -1,6 +1,6 @@
 //! Mini-lecteur : quand on quitte la page lecteur (Retour, Réglages), le live continue dans
 //! une petite fenêtre flottante en bas à droite ; un clic la rouvre en grand, avec animation.
-use super::{VelkaApp, View, WatchState};
+use crate::app::{VelkaApp, View, WatchState};
 use crate::ui::theme as t;
 use eframe::egui::{self, Color32, CornerRadius, Pos2, Rect, RichText, Sense, Vec2};
 use std::time::{Duration, Instant};
@@ -240,7 +240,7 @@ fn hand_shapes() -> &'static (HandShape, HandShape) {
 /// Main pleine dessinée à la place du curseur système (Windows n'a pas de main qui attrape : « Grab » y donne une
 /// croix) : remplissage blanc, contour sombre fin et arrondi. `closed` : poing fermé (le mini-lecteur est attrapé) ;
 /// sinon main ouverte. Le point chaud est au centre de la paume.
-pub(super) fn paint_hand(ctx: &egui::Context, at: Pos2, closed: bool) {
+pub(in crate::app) fn paint_hand(ctx: &egui::Context, at: Pos2, closed: bool) {
     let (open, fist) = hand_shapes();
     let shape = if closed { fist } else { open };
     let p = ctx.layer_painter(egui::LayerId::new(
@@ -363,13 +363,13 @@ fn snap_to_edge(ctx: &egui::Context, pos: Pos2, size: Vec2) -> [f32; 2] {
 
 impl VelkaApp {
     /// Le mini-lecteur est visible quand un live est ouvert mais qu'on est ailleurs.
-    pub(super) fn mini_visible(&self) -> bool {
+    pub(in crate::app) fn mini_visible(&self) -> bool {
         // Pas pendant l'overlay des Réglages : il passerait par-dessus.
         self.watch.is_some() && matches!(self.view, View::Home | View::Multi)
     }
 
     /// Quitte la page lecteur sans arrêter le live.
-    pub(super) fn minimize_watch(&mut self, ctx: &egui::Context, to: View) {
+    pub(in crate::app) fn minimize_watch(&mut self, ctx: &egui::Context, to: View) {
         if self.watch.is_none() {
             return;
         }
@@ -402,7 +402,7 @@ impl VelkaApp {
     }
 
     /// Rouvre le live en grand.
-    pub(super) fn restore_watch(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn restore_watch(&mut self, ctx: &egui::Context) {
         if self.watch.is_none() {
             return;
         }
@@ -428,7 +428,7 @@ impl VelkaApp {
     /// Plein écran demandé par l'utilisateur (F, Échap, double-clic, bouton) : la vidéo grandit depuis sa place jusqu'à
     /// tout l'écran, ou rétrécit vers sa place en sortant (le chat apparaît en fondu). Les autres chemins (PiP, quitter
     /// la page) appellent `set_fullscreen` directement, sans animation.
-    pub(super) fn toggle_fullscreen(&mut self, ctx: &egui::Context, on: bool) {
+    pub(in crate::app) fn toggle_fullscreen(&mut self, ctx: &egui::Context, on: bool) {
         // Point de départ : la vidéo telle qu'elle est dessinée (si une animation tourne encore, pas sa place finale).
         let rect = self.shown_video_rect;
         let animate = on != self.fullscreen
@@ -450,7 +450,7 @@ impl VelkaApp {
     }
 
     /// Progression de l'agrandissement : rectangle de départ et avancement 0..1.
-    pub(super) fn expand_progress(&mut self, ctx: &egui::Context) -> Option<(Rect, f32)> {
+    pub(in crate::app) fn expand_progress(&mut self, ctx: &egui::Context) -> Option<(Rect, f32)> {
         let a = self.anim.as_mut().filter(|a| a.expanding)?;
         if let Some((old, asked)) = a.wait {
             if ctx.content_rect().size() == old && asked.elapsed() < FS_WAIT {
@@ -527,7 +527,7 @@ impl VelkaApp {
     }
 
     /// Dessine le mini-lecteur (au-dessus de l'accueil ou des réglages).
-    pub(super) fn mini_ui(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn mini_ui(&mut self, ctx: &egui::Context) {
         // Redimensionnement tenu : appliqué dès le début de l'image, d'après la position actuelle du pointeur (aucun retard).
         self.apply_mini_resize(ctx);
         // Retour à la taille d'origine : la largeur glisse vers sa valeur (même ressort que le déplacement).

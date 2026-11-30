@@ -1,19 +1,10 @@
 //! Accueil : statistiques, résultat de recherche, chaînes suivies en direct, récents.
-use super::VelkaApp;
+use crate::app::logique::accueil::{games_of, LiveInfo};
+use crate::app::VelkaApp;
 use crate::history::toggle_favorite;
 use crate::twitch::LiveStatus;
 use crate::ui::theme as t;
 use eframe::egui::{self, Color32, Pos2, Rect, RichText, Sense, Vec2};
-
-#[derive(Clone)]
-struct LiveInfo {
-    login: String,
-    viewers: u64,
-    game: String,
-    title: String,
-    avatar: Option<egui::TextureId>,
-    thumb: Option<egui::TextureId>,
-}
 
 fn status_text(st: &LiveStatus) -> (String, Color32) {
     match st {
@@ -49,7 +40,7 @@ fn status_text(st: &LiveStatus) -> (String, Color32) {
 }
 
 /// Puce de l'historique : pastille verte si en direct, grise sinon (dessinée, sans glyphe).
-pub(super) fn chip(ui: &mut egui::Ui, login: &str, live: bool) -> egui::Response {
+pub(in crate::app) fn chip(ui: &mut egui::Ui, login: &str, live: bool) -> egui::Response {
     let b = egui::Button::new(
         RichText::new(format!("    {login}"))
             .font(t::name_font(14.0))
@@ -493,42 +484,6 @@ fn forget_gone_cards(ctx: &egui::Context, infos: &[LiveInfo], slot: u8) {
     ctx.data_mut(|d| d.insert_temp(id, all));
 }
 
-/// Trie les cards : le jeu choisi d'abord (s'il y en a un), puis spectateurs décroissants (0) ou croissants (1).
-fn sort_infos(v: &mut [LiveInfo], mode: u8, game: Option<&str>) {
-    let chosen = |l: &LiveInfo| game.is_some_and(|g| l.game.eq_ignore_ascii_case(g));
-    v.sort_by(|a, b| {
-        (!chosen(a)).cmp(&!chosen(b)).then_with(|| {
-            if mode == 1 {
-                a.viewers.cmp(&b.viewers)
-            } else {
-                b.viewers.cmp(&a.viewers)
-            }
-        })
-    });
-}
-
-/// Jeux en direct dans les listes, avec le nombre de chaînes : les plus représentés d'abord.
-fn games_of(lists: &[&[LiveInfo]]) -> Vec<(String, usize)> {
-    let mut counts: Vec<(String, usize)> = Vec::new();
-    for l in lists.iter().flat_map(|l| l.iter()) {
-        if l.game.is_empty() {
-            continue;
-        }
-        match counts
-            .iter_mut()
-            .find(|(g, _)| g.eq_ignore_ascii_case(&l.game))
-        {
-            Some((_, n)) => *n += 1,
-            None => counts.push((l.game.clone(), 1)),
-        }
-    }
-    counts.sort_by(|a, b| {
-        b.1.cmp(&a.1)
-            .then_with(|| a.0.to_lowercase().cmp(&b.0.to_lowercase()))
-    });
-    counts
-}
-
 /// Pastille de choix d'un jeu (couleur d'accent quand elle est sélectionnée).
 fn game_chip(ui: &mut egui::Ui, name: &str, count: usize, selected: bool) -> egui::Response {
     // Nom en texte normal, nombre de chaînes à la couleur d'accent (blanc sur la pastille choisie).
@@ -566,52 +521,6 @@ fn game_chip(ui: &mut egui::Ui, name: &str, count: usize, selected: bool) -> egu
 }
 
 impl VelkaApp {
-    fn live_followed_infos(&mut self) -> Vec<LiveInfo> {
-        // Une chaîne suivie sur Twitch y reste même si elle est aussi en favori (comme dans la barre latérale).
-        let logins = self.live_followed_with(self.settings.home_limit(), true);
-        let mut v = self.live_infos(logins);
-        sort_infos(&mut v, self.settings.home_sort, self.home_game.as_deref());
-        v
-    }
-
-    fn live_favorites(&mut self) -> Vec<LiveInfo> {
-        let twitch = self.live_followed_with(self.settings.home_limit(), true);
-        let logins: Vec<String> = self
-            .settings
-            .favorites
-            .iter()
-            .filter(|f| !twitch.contains(f))
-            .cloned()
-            .collect();
-        let mut v = self.live_infos(logins);
-        sort_infos(&mut v, self.settings.home_sort, self.home_game.as_deref());
-        v
-    }
-
-    fn live_infos(&mut self, logins: Vec<String>) -> Vec<LiveInfo> {
-        let show_thumbs = self.settings.show_thumbnails;
-        let (avatars, thumbs) = (&mut self.avatars, &mut self.thumbs);
-        logins
-            .iter()
-            .filter_map(|l| match self.status_cache.get(l).map(|(_, s)| s) {
-                Some(LiveStatus::Live {
-                    viewers,
-                    game,
-                    title,
-                    ..
-                }) => Some(LiveInfo {
-                    login: l.clone(),
-                    viewers: *viewers,
-                    game: game.clone(),
-                    title: title.clone(),
-                    avatar: avatars.get(l),
-                    thumb: if show_thumbs { thumbs.get(l) } else { None },
-                }),
-                _ => None,
-            })
-            .collect()
-    }
-
     /// Bouton de tri par spectateurs (et « Actualiser » en mode manuel), à poser dans une disposition de droite à
     /// gauche : le tri est tout à droite, « Actualiser » à sa gauche. Un seul bouton de tri : chaque clic alterne entre
     /// décroissant (flèche vers le bas) et croissant (flèche vers le haut) ; l'infobulle décrit l'ordre actuel.
@@ -768,7 +677,7 @@ impl VelkaApp {
         }
     }
 
-    pub(super) fn home_main(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
+    pub(in crate::app) fn home_main(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
         let mut to_watch: Option<String> = None;
         let mut toggle_fav: Option<String> = None;
         let mut remove_hist: Option<String> = None;
@@ -805,7 +714,7 @@ impl VelkaApp {
         let typed = crate::login::normalize(&self.input);
         // Chargement en cours : on montre des squelettes au lieu d'une page vide.
         let follows_loading = self.settings.show_follows
-            && matches!(self.follows_state, super::FollowsState::Loading);
+            && matches!(self.follows_state, crate::app::FollowsState::Loading);
         let favs_loading = !self.settings.favorites.is_empty()
             && self
                 .settings
@@ -1059,65 +968,5 @@ impl VelkaApp {
         if let Some(l) = to_watch {
             self.start_watch(ctx, l);
         }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn info(login: &str, viewers: u64, game: &str) -> LiveInfo {
-        LiveInfo {
-            login: login.into(),
-            viewers,
-            game: game.into(),
-            title: String::new(),
-            avatar: None,
-            thumb: None,
-        }
-    }
-
-    #[test]
-    fn tri_des_lives() {
-        let mut v = vec![
-            info("a", 10, "Valorant"),
-            info("b", 500, "GTA"),
-            info("c", 50, "GTA"),
-            info("d", 5, "Apex"),
-        ];
-        let names = |v: &[LiveInfo]| {
-            v.iter()
-                .map(|l| l.login.clone())
-                .collect::<Vec<_>>()
-                .join("")
-        };
-        sort_infos(&mut v, 0, None);
-        assert_eq!(names(&v), "bcad");
-        sort_infos(&mut v, 1, None);
-        assert_eq!(names(&v), "dacb");
-        // Le jeu choisi passe devant, puis l'ordre des spectateurs s'applique dans chaque groupe.
-        sort_infos(&mut v, 0, Some("valorant"));
-        assert_eq!(names(&v), "abcd");
-        sort_infos(&mut v, 1, Some("GTA"));
-        assert_eq!(names(&v), "cbda");
-    }
-
-    #[test]
-    fn jeux_en_direct() {
-        let a = vec![
-            info("a", 1, "GTA"),
-            info("b", 2, "Valorant"),
-            info("x", 3, ""),
-        ];
-        let b = vec![info("c", 1, "gta"), info("d", 1, "Apex")];
-        let g = games_of(&[&a, &b]);
-        assert_eq!(
-            g,
-            vec![
-                ("GTA".to_string(), 2),
-                ("Apex".to_string(), 1),
-                ("Valorant".to_string(), 1)
-            ]
-        );
     }
 }

@@ -1,12 +1,12 @@
 //! Outils (Streamlink, libmpv) : installation, détection et contrôle des versions.
-use super::*;
+use crate::app::*;
 
 /// Une dernière version connue reste valable ce temps (évite d'interroger GitHub à chaque ouverture de « Avancé »).
 const LATEST_FRESH_SECS: u64 = 300;
 
 impl VelkaApp {
     /// Installe les composants qui manquent (écran de premier lancement).
-    pub(super) fn start_install(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn start_install(&mut self, ctx: &egui::Context) {
         let todo: Vec<Tool> = self
             .rows
             .iter()
@@ -17,7 +17,7 @@ impl VelkaApp {
     }
 
     /// Met à jour TOUS les composants qui en ont besoin (d'après la dernière vérification), l'un après l'autre.
-    pub(super) fn start_tools_update(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn start_tools_update(&mut self, ctx: &egui::Context) {
         if self.busy {
             return; // pas de mises à jour simultanées ni de double clic
         }
@@ -38,7 +38,7 @@ impl VelkaApp {
         }
         let tx = self.tx.clone();
         let ctx = ctx.clone();
-        if super::apercu_outils() {
+        if crate::app::apercu_outils() {
             // Aperçu du design : progression simulée (environ 6 s par composant), aucun téléchargement, aucun fichier
             // écrit ; chaque composant se termine par un échec factice, l'écran reste donc affiché.
             std::thread::spawn(move || {
@@ -85,7 +85,7 @@ impl VelkaApp {
 
     /// Vérifie l'état des composants : version installée (relue sur le disque) et dernière version disponible.
     /// `force` : interroge GitHub même si une version récente est déjà connue.
-    pub(super) fn start_tools_check(&mut self, ctx: &egui::Context, force: bool) {
+    pub(in crate::app) fn start_tools_check(&mut self, ctx: &egui::Context, force: bool) {
         if self.busy || matches!(self.tools_check, tools::ToolsCheck::Checking) {
             return;
         }
@@ -114,7 +114,7 @@ impl VelkaApp {
         });
     }
 
-    pub(super) fn on_tools_checked(
+    pub(in crate::app) fn on_tools_checked(
         &mut self,
         ctx: &egui::Context,
         res: Result<Vec<tools::ToolReport>, String>,
@@ -138,7 +138,7 @@ impl VelkaApp {
 
     /// Bouton « Redémarrage nécessaire » : note la mise à jour à faire, ferme l'application et la relance ; la mise à
     /// jour se fait au démarrage suivant. En cas d'impossibilité, on le dit et on ne ferme rien.
-    pub(super) fn restart_to_update_tools(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn restart_to_update_tools(&mut self, ctx: &egui::Context) {
         if self.busy {
             return;
         }
@@ -160,7 +160,7 @@ impl VelkaApp {
         }
     }
 
-    pub(super) fn redetect_tools(&mut self) {
+    pub(in crate::app) fn redetect_tools(&mut self) {
         for r in &mut self.rows {
             if matches!(r.status, ToolStatus::Installing(..)) {
                 continue;
@@ -172,7 +172,7 @@ impl VelkaApp {
         }
     }
 
-    pub(super) fn set_tool(&mut self, tool: Tool, status: ToolStatus) {
+    pub(in crate::app) fn set_tool(&mut self, tool: Tool, status: ToolStatus) {
         if let Some(r) = self.rows.iter_mut().find(|r| r.tool == tool) {
             r.status = status;
         }

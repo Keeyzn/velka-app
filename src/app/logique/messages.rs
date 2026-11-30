@@ -1,8 +1,8 @@
 //! Messages des fils d'arrière-plan (flux, chat, réseau) et envoi dans le chat.
-use super::*;
+use crate::app::*;
 
 impl VelkaApp {
-    pub(super) fn poll(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn poll(&mut self, ctx: &egui::Context) {
         while let Ok(msg) = self.rx.try_recv() {
             match msg {
                 Msg::Progress(t, f, m) => self.set_tool(t, ToolStatus::Installing(f, m)),
@@ -24,7 +24,7 @@ impl VelkaApp {
                 }
                 Msg::Finished => {
                     self.busy = false;
-                    if super::apercu_outils() {
+                    if crate::app::apercu_outils() {
                         continue; // aperçu : pas de relecture du disque ni de contrôle de versions
                     }
                     if self.view == View::FirstRun {
@@ -327,7 +327,7 @@ impl VelkaApp {
     /// Envoie un message dans le chat (jeton valide requis) et l'affiche tout de suite.
     /// Chat en mode followers-only alors que le compte ne suit pas la chaîne : Twitch refuserait le message (il
     /// s'afficherait ici sans être publié). Faux si la liste des chaînes suivies n'est pas chargée (on ne sait pas).
-    pub(super) fn followers_locked(&self) -> bool {
+    pub(in crate::app) fn followers_locked(&self) -> bool {
         if !self.chat.followers_only
             || self.chat.exempt
             || self.follows_state != FollowsState::Ready
@@ -343,7 +343,7 @@ impl VelkaApp {
         !own && !self.followed.iter().any(|f| f.to_lowercase() == login)
     }
 
-    pub(super) fn send_chat(&mut self, text: &str) {
+    pub(in crate::app) fn send_chat(&mut self, text: &str) {
         let AuthState::Authenticated(me) = self.chat.auth.clone() else {
             return;
         };

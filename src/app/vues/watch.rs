@@ -1,6 +1,6 @@
 //! Page lecteur : vidéo dans une card, chat à côté, infos du stream dessous.
 //! Modes : normal, plein écran (F) et picture-in-picture (P).
-use super::{VelkaApp, View, WatchState};
+use crate::app::{VelkaApp, View, WatchState};
 use crate::twitch::{format_duration, LiveStatus};
 use crate::ui::theme as t;
 use eframe::egui::{
@@ -54,7 +54,13 @@ fn scrim(ctx: &egui::Context, id: &'static str, rect: Rect, from: u8, to: u8) {
 
 /// Placeholder du lecteur : fond des cartes de l'accueil avec un reflet qui défile, logo qui tourne sur lui-même
 /// et libellé dessous. `animated` faux (ou animations réduites) : cadre fixe, logo immobile.
-pub(super) fn paint_placeholder(ui: &egui::Ui, rect: Rect, radius: u8, text: &str, animated: bool) {
+pub(in crate::app) fn paint_placeholder(
+    ui: &egui::Ui,
+    rect: Rect,
+    radius: u8,
+    text: &str,
+    animated: bool,
+) {
     let ctx = ui.ctx();
     let cr = CornerRadius::same(radius);
     let p = ui.painter();
@@ -156,7 +162,7 @@ impl VelkaApp {
         }
     }
 
-    pub(super) fn watch_view(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
+    pub(in crate::app) fn watch_view(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
         let chat_opts = crate::ui::chat::ChatOpts {
             scale: self.settings.chat_font_scale,
             timestamps: self.settings.chat_timestamps,
@@ -425,7 +431,7 @@ impl VelkaApp {
             ui.painter()
                 .rect_filled(r, CornerRadius::same(6), Color32::BLACK);
             if let Some(p) = &self.player {
-                p.paint(ui, super::lecteur::fit_ratio(r, ratio));
+                p.paint(ui, crate::app::lecteur::fit_ratio(r, ratio));
             }
             return None;
         }
@@ -439,7 +445,7 @@ impl VelkaApp {
         ui.painter()
             .rect_filled(rect, CornerRadius::same(radius), bg);
         if let Some(p) = &self.player {
-            p.paint(ui, super::lecteur::fit_ratio(rect, ratio));
+            p.paint(ui, crate::app::lecteur::fit_ratio(rect, ratio));
         }
         let w = self.watch.as_ref()?;
         let (login, state, status, on_break) = (
@@ -941,7 +947,7 @@ impl VelkaApp {
                                                 crate::i18n::tr("Options du lecteur"),
                                             );
                                             (latency_changed, sleep_changed) =
-                                                super::settings::player_options_menu(
+                                                crate::app::settings::player_options_menu(
                                                     ui,
                                                     &gear,
                                                     rect,
@@ -959,10 +965,10 @@ impl VelkaApp {
                                                 + 120.0
                                                 + pill_w
                                                 + 8.0 * 8.0
-                                                + super::settings::quality_segmented_width(ui)
+                                                + crate::app::settings::quality_segmented_width(ui)
                                                 + 16.0;
                                             if bar_w < needed {
-                                                restart = super::settings::quality_dropdown(
+                                                restart = crate::app::settings::quality_dropdown(
                                                     ui,
                                                     &mut self.settings.quality,
                                                     BAR_H,
@@ -973,7 +979,7 @@ impl VelkaApp {
                                                 }
                                             } else {
                                                 ui.spacing_mut().interact_size.y = BAR_H - 8.0;
-                                                restart = super::settings::quality_segmented(
+                                                restart = crate::app::settings::quality_segmented(
                                                     ui,
                                                     &mut self.settings.quality,
                                                     false,
@@ -1701,7 +1707,7 @@ impl VelkaApp {
         }
         if pin_toggle {
             self.pip_on_top = !self.pip_on_top;
-            super::apply_on_top(ctx, self.pip_on_top);
+            crate::app::apply_on_top(ctx, self.pip_on_top);
         }
         if stop {
             self.stop_watch(ctx);
