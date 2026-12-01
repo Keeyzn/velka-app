@@ -1325,24 +1325,14 @@ impl VelkaApp {
                 tr("Ajouter aux favoris")
             };
             // Bouton en pilule « ★ Favori » à droite de la carte, centré en hauteur.
-            let texte = ui.painter().layout_no_wrap(
-                tr("Favori").to_owned(),
-                style::police(style::T_TEXTE, Graisse::Moyen),
-                p.texte,
+            let mut b = ui.new_child(
+                egui::UiBuilder::new()
+                    .max_rect(info_rect)
+                    .layout(egui::Layout::right_to_left(egui::Align::Center)),
             );
-            let taille_btn = vec2(
-                texte.size().x + 16.0 + style::espace(2) + style::espace(8),
-                style::espace(9),
-            );
-            let zone_btn = Rect::from_min_size(
-                pos2(
-                    info_rect.right() - taille_btn.x,
-                    info_rect.center().y - taille_btn.y / 2.0,
-                ),
-                taille_btn,
-            );
-            let mut b = ui.new_child(egui::UiBuilder::new().max_rect(zone_btn));
-            toggle_follow = bouton_favori(&mut b, favori, aide, zone_btn.size()).clicked();
+            let bouton = c::bouton_bascule(&mut b, Icone::Etoile, tr("Favori"), favori, aide);
+            toggle_follow = bouton.clicked();
+            let zone_btn = bouton.rect;
             let x = info_rect.left();
             let max_x = zone_btn.left() - style::espace(4);
             let painter = ui.painter_at(info_rect);
@@ -1463,43 +1453,6 @@ impl VelkaApp {
         }
         to_send
     }
-}
-
-/// Bouton favori de la carte d'infos : pilule « ★ Favori » cerclée ; pleine (accent) quand la chaîne est en favori.
-fn bouton_favori(ui: &mut egui::Ui, favori: bool, aide: &str, taille: Vec2) -> egui::Response {
-    let p = style::palette();
-    let (rect, resp) = ui.allocate_exact_size(taille, Sense::click());
-    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, favori, aide));
-    let rayon = CornerRadius::same(style::R_PILULE);
-    let encre = if favori {
-        ui.painter().rect_filled(rect, rayon, p.accent);
-        p.sur_accent
-    } else {
-        if resp.hovered() {
-            ui.painter().rect_filled(rect, rayon, style::survol(true));
-        }
-        ui.painter().rect_stroke(
-            rect,
-            rayon,
-            egui::Stroke::new(1.0, p.trait_),
-            egui::StrokeKind::Inside,
-        );
-        p.texte
-    };
-    let icone = Rect::from_center_size(
-        pos2(rect.left() + style::espace(4) + 8.0, rect.center().y),
-        vec2(16.0, 16.0),
-    );
-    crate::ui::icones::dessiner(ui.painter(), icone, Icone::Etoile, encre);
-    ui.painter().text(
-        pos2(icone.right() + style::espace(2), rect.center().y),
-        egui::Align2::LEFT_CENTER,
-        tr("Favori"),
-        style::police(style::T_TEXTE, Graisse::Moyen),
-        encre,
-    );
-    t::focus_ring(ui, &resp, rect, style::R_PILULE);
-    resp.on_hover_text(aide)
 }
 
 /// Masque les coins de `rect` dans la couleur `fond` : l'image de mpv, dessinée à angles droits, paraît arrondie.

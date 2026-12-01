@@ -523,8 +523,8 @@ pub fn quality_segmented(ui: &mut egui::Ui, quality: &mut u8, with_tips: bool) -
 
 /// Icône de chaque section (même ordre que `SETTINGS_TABS`).
 const TAB_ICONS: [Icone; 10] = [
-    Icone::Compte,
     Icone::Curseurs,
+    Icone::Compte,
     Icone::Palette,
     Icone::Lecture,
     Icone::Chat,
@@ -1963,8 +1963,8 @@ mod tests {
         assert_eq!(
             super::SETTINGS_TABS,
             [
-                "Compte",
                 "Général",
+                "Compte",
                 "Apparence",
                 "Lecture vidéo",
                 "Chat",

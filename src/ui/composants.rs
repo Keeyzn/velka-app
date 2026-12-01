@@ -89,6 +89,65 @@ pub fn bouton_principal(ui: &mut Ui, texte: &str) -> Response {
     resp
 }
 
+/// Bouton à bascule avec icône et texte (favori) : pilule cerclée au repos, pleine (accent) quand il est actif ;
+/// passage animé de l'un à l'autre, survol et appui comme les autres boutons.
+pub fn bouton_bascule(ui: &mut Ui, icone: Icone, texte: &str, actif: bool, aide: &str) -> Response {
+    let p = style::palette();
+    let police = style::police(style::T_TEXTE, Graisse::Moyen);
+    let largeur_texte = ui
+        .painter()
+        .layout_no_wrap(texte.to_owned(), police.clone(), p.texte)
+        .size()
+        .x;
+    let taille = vec2(
+        16.0 + style::espace(2) + largeur_texte + style::espace(8),
+        style::espace(9),
+    );
+    let (rect, resp) = ui.allocate_exact_size(taille, Sense::click());
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, actif, aide));
+    let r = reduit(rect, echelle(ui, &resp));
+    let k = style::anime(
+        ui.ctx(),
+        resp.id.with("actif"),
+        actif as u8 as f32,
+        style::DUREE,
+    );
+    let survol = style::anime(
+        ui.ctx(),
+        resp.id.with("survol"),
+        resp.hovered() as u8 as f32,
+        style::DUREE,
+    );
+    let rayon = CornerRadius::same(style::R_PILULE);
+    // Repos : survol gris + trait ; actif : accent (éclairci au survol, comme le bouton principal).
+    let repos = melange(p.surface, style::survol(true), survol);
+    let plein = melange(p.accent, p.discret, 0.25 * survol);
+    ui.painter().rect_filled(r, rayon, melange(repos, plein, k));
+    if k < 1.0 {
+        ui.painter().rect_stroke(
+            r,
+            rayon,
+            Stroke::new(1.0, p.trait_.gamma_multiply(1.0 - k)),
+            StrokeKind::Inside,
+        );
+    }
+    let encre = melange(p.texte, p.sur_accent, k);
+    let zone_icone = Rect::from_center_size(
+        pos2(r.left() + style::espace(4) + 8.0, r.center().y),
+        vec2(16.0, 16.0),
+    );
+    icones::dessiner(ui.painter(), zone_icone, icone, encre);
+    ui.painter().text(
+        pos2(zone_icone.right() + style::espace(2), r.center().y),
+        egui::Align2::LEFT_CENTER,
+        texte,
+        police,
+        encre,
+    );
+    anneau_focus(ui, &resp, rect, style::R_PILULE);
+    resp.on_hover_text(aide)
+}
+
 /// Pastille (catégories) : noire quand elle est active, grise sinon.
 pub fn pastille(ui: &mut Ui, texte: &str, active: bool) -> Response {
     let p = style::palette();

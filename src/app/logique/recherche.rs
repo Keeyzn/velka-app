@@ -34,8 +34,8 @@ pub(in crate::app) fn format_minutes(m: u32) -> String {
 /// niveaux au plus (une section, puis un groupe replié : la liste des langues dans « Général », les chemins
 /// personnalisés dans « Avancé et Système »).
 pub(in crate::app) const SETTINGS_TABS: [&str; 10] = [
-    "Compte",
     "Général",
+    "Compte",
     "Apparence",
     "Lecture vidéo",
     "Chat",
@@ -47,10 +47,10 @@ pub(in crate::app) const SETTINGS_TABS: [&str; 10] = [
 ];
 
 /// Section « Compte » (compte Twitch).
-pub(in crate::app) const TAB_ACCOUNT: u8 = 0;
+pub(in crate::app) const TAB_ACCOUNT: u8 = 1;
 
 /// Section « Général » (langue, démarrage et fenêtre, accueil et barre latérale, recommandations).
-pub(in crate::app) const TAB_GENERAL: u8 = 1;
+pub(in crate::app) const TAB_GENERAL: u8 = 0;
 
 /// Section « Apparence » (thème, couleur, mise à l'échelle).
 pub(in crate::app) const TAB_APPEARANCE: u8 = 2;
