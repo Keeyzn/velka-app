@@ -49,9 +49,12 @@ pub enum Icone {
     Plume,
     Marche,
     Annuler,
+    PanneauDroit,
+    ReplierGauche,
+    ReplierDroite,
 }
 
-pub const TOUTES: [Icone; 43] = [
+pub const TOUTES: [Icone; 46] = [
     Icone::Maison,
     Icone::Grille,
     Icone::Reglages,
@@ -95,6 +98,9 @@ pub const TOUTES: [Icone; 43] = [
     Icone::Plume,
     Icone::Marche,
     Icone::Annuler,
+    Icone::PanneauDroit,
+    Icone::ReplierGauche,
+    Icone::ReplierDroite,
 ];
 
 /// Épaisseur du trait dans le repère 24 × 24.
@@ -145,6 +151,17 @@ fn elements(i: Icone) -> &'static [Element] {
             Chemin("M16 21h3a2 2 0 0 0 2-2v-3"),
         ],
         Icone::BarreLaterale => &[R(3.0, 3.0, 18.0, 18.0, 2.0), Chemin("M9 3v18")],
+        Icone::PanneauDroit => &[R(3.0, 3.0, 18.0, 18.0, 2.0), Chemin("M15 3v18")],
+        Icone::ReplierGauche => &[
+            R(3.0, 3.0, 18.0, 18.0, 2.0),
+            Chemin("M9 3v18"),
+            Chemin("m16 15-3-3 3-3"),
+        ],
+        Icone::ReplierDroite => &[
+            R(3.0, 3.0, 18.0, 18.0, 2.0),
+            Chemin("M15 3v18"),
+            Chemin("m8 9 3 3-3 3"),
+        ],
         Icone::TriDecroissant => &[
             Chemin("m3 16 4 4 4-4"),
             Chemin("M7 20V4"),

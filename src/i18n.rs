@@ -753,6 +753,8 @@ pub(crate) fn english(fr: &str) -> Option<&'static str> {
         "Aucun live pour ce jeu en ce moment." => "No live for this game right now.",
         "Chaînes recommandées" => "Recommended channels",
         "Replier le chat" => "Collapse chat",
+        "Chat du live" => "Live chat",
+        "Changer le côté du chat" => "Move chat to the other side",
         "Afficher le chat" => "Show chat",
         "Qualité maximale proposée par la chaîne, sans réduction." => "Highest quality the channel offers, with no downscaling.",
         "Ajouter aux favoris" => "Add to favorites",

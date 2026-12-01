@@ -280,6 +280,7 @@ impl VelkaApp {
                 egui::Panel::right("chat_panel")
             };
             let mut hide_chat = false;
+            let mut changer_cote = false;
             // Séparateur du chat : le chat se rétrécit jusqu'à CHAT_MIN_W (messages lisibles), puis le séparateur se bloque ;
             // il faut continuer à tirer sur CHAT_CLOSE_PULL pour que le chat se ferme (il s'estompe pendant ce temps).
             let edge_id = egui::Id::unique("chat_edge_x");
@@ -347,25 +348,37 @@ impl VelkaApp {
                             if content_k < 1.0 {
                                 ui.set_opacity(content_k);
                             }
-                            // « Chat » à gauche, bouton de repli à droite (flèche vers le bord où le chat se range).
+                            // « Chat du live » à gauche ; à droite, changer le chat de côté (le panneau montre le côté
+                            // d'arrivée) puis le replier (vers le bord où il se range).
                             ui.horizontal(|ui| {
                                 ui.label(
-                                    RichText::new(tr("Chat"))
-                                        .font(style::police(style::T_TEXTE, Graisse::DemiGras))
+                                    RichText::new(tr("Chat du live"))
+                                        .font(style::police(style::T_TEXTE, Graisse::Gras))
                                         .color(style::palette().texte),
                                 );
                                 ui.with_layout(
                                     egui::Layout::right_to_left(egui::Align::Center),
                                     |ui| {
-                                        let icone = if left {
-                                            Icone::ChevronGauche
+                                        ui.spacing_mut().item_spacing.x = style::espace(1);
+                                        let (replier, cote) = if left {
+                                            (Icone::ReplierGauche, Icone::PanneauDroit)
                                         } else {
-                                            Icone::ChevronDroite
+                                            (Icone::ReplierDroite, Icone::BarreLaterale)
                                         };
-                                        if c::bouton_icone(ui, icone, tr("Replier le chat"), true)
+                                        if c::bouton_icone(ui, replier, tr("Replier le chat"), true)
                                             .clicked()
                                         {
                                             hide_chat = true;
+                                        }
+                                        if c::bouton_icone(
+                                            ui,
+                                            cote,
+                                            tr("Changer le côté du chat"),
+                                            true,
+                                        )
+                                        .clicked()
+                                        {
+                                            changer_cote = true;
                                         }
                                     },
                                 );
@@ -401,6 +414,9 @@ impl VelkaApp {
             }
             if hide_chat {
                 chat_open = false;
+            }
+            if changer_cote {
+                self.settings.chat_left = !self.settings.chat_left;
             }
             self.settings.chat_visible = chat_open;
         }
