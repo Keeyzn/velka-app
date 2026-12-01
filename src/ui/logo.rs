@@ -58,17 +58,6 @@ pub fn paint(ui: &egui::Ui, rect: Rect, color: Color32) {
     }
 }
 
-/// Comme `paint`, tourné de `angle` radians autour du centre de `rect`.
-pub fn paint_rotated(ui: &egui::Ui, rect: Rect, color: Color32, angle: f32) {
-    if let Some(tex) = texture(ui.ctx()) {
-        let uv = Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0));
-        let mut mesh = egui::epaint::Mesh::with_texture(tex.id());
-        mesh.add_rect_with_uv(padded(&tex, rect), uv, color);
-        mesh.rotate(egui::emath::Rot2::from_angle(angle), rect.center());
-        ui.painter().add(egui::Shape::mesh(mesh));
-    }
-}
-
 /// Réserve un carré et y dessine le logo ; renvoie la réponse de la zone.
 pub fn show(ui: &mut egui::Ui, size: f32, color: Color32, sense: egui::Sense) -> egui::Response {
     let (r, resp) = ui.allocate_exact_size(Vec2::splat(size), sense);

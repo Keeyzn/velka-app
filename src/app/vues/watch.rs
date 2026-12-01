@@ -64,85 +64,14 @@ fn scrim(ctx: &egui::Context, id: &'static str, rect: Rect, from: u8, to: u8) {
     painter.add(egui::Shape::mesh(mesh));
 }
 
-/// Placeholder du lecteur : fond gris, logo qui tourne sur lui-même et libellé dessous. `animated` faux (ou animations réduites) : cadre fixe, logo immobile.
-pub(in crate::app) fn paint_placeholder(
-    ui: &egui::Ui,
-    rect: Rect,
-    radius: u8,
-    text: &str,
-    animated: bool,
-) {
-    let ctx = ui.ctx();
-    let cr = CornerRadius::same(radius);
-    let p = ui.painter();
-    p.rect_filled(rect, cr, style::palette().surface);
-    let loading = animated;
-    let animated = animated && t::moves(ctx);
-    let time = ctx.input(|i| i.time);
-    // Chargement : le logo et le libellé n'apparaissent (en fondu) qu'après `LOADER_DELAY`, pour qu'une connexion
-    // rapide ne fasse pas clignoter un logo. Message fixe (audio seul) : affiché tout de suite.
-    let (age, shown) = if loading {
-        let age = loader_age(ctx, time);
-        let fade = f64::from(t::anim_secs(ctx, LOADER_FADE));
-        let k = if fade > 0.0 {
-            ((age - LOADER_DELAY) / fade).clamp(0.0, 1.0)
-        } else if age >= LOADER_DELAY {
-            1.0
-        } else {
-            0.0
-        };
-        if k < 1.0 {
-            ctx.request_repaint();
-        }
-        (age, egui::emath::easing::cubic_out(k as f32))
-    } else {
-        (0.0, 1.0)
-    };
-    let size = (rect.width().min(rect.height()) * 0.22).clamp(26.0, 64.0);
-    let show_text = rect.height() >= 110.0 && rect.width() >= 140.0;
-    let gap = 14.0;
-    let font = style::police(style::T_TEXTE, Graisse::Normal);
-    let galley = p.layout_no_wrap(
-        text.to_string(),
-        font,
-        style::palette().discret.gamma_multiply(shown),
-    );
-    let group_h = size
-        + if show_text {
-            gap + galley.size().y
-        } else {
-            0.0
-        };
-    let top = rect.center().y - group_h / 2.0;
-    let logo = Rect::from_center_size(
-        Pos2::new(rect.center().x, top + size / 2.0),
-        Vec2::splat(size),
-    );
-    if animated {
-        // Rotation à vitesse constante (un tour par cycle), comme un indicateur d'attente : elle part du logo droit
-        // à son apparition.
-        let k = (((age - LOADER_DELAY).max(0.0) / LOADER_TURN_SECS) % 1.0) as f32;
-        crate::ui::logo::paint_rotated(
-            ui,
-            logo,
-            style::palette().texte.gamma_multiply(shown),
-            k * std::f32::consts::TAU,
-        );
-        ctx.request_repaint();
-    } else {
-        crate::ui::logo::paint(ui, logo, style::palette().discret.gamma_multiply(shown));
-    }
-    if show_text {
-        let pos = Pos2::new(rect.center().x - galley.size().x / 2.0, logo.bottom() + gap);
-        ui.painter().galley(pos, galley, style::palette().discret);
-    }
-}
-
 /// Ce que montre l'écran de connexion à un live : la chaîne, sa photo et le fond flou tiré de son aperçu.
 pub(in crate::app) struct Chargement<'a> {
     pub login: &'a str,
     pub avatar: Option<egui::TextureId>,
     pub fond: Option<egui::TextureId>,
+    /// Vrai pendant une attente (connexion, qualité, actualisation) : anneau qui tourne, apparition après un court
+    /// délai. Faux pour un état durable (audio seul) : photo et texte tout de suite, anneau fixe.
+    pub attente: bool,
 }
 
 /// Écran de connexion à un live (« Connexion en cours »), à la place de l'image : aperçu du live flou et assombri,
@@ -163,14 +92,18 @@ pub(in crate::app) fn paint_chargement(ui: &egui::Ui, rect: Rect, text: &str, ch
         p.rect_filled(rect, CornerRadius::ZERO, Color32::from_black_alpha(150));
     }
     // Apparition en fondu après un court délai (une connexion rapide ne fait rien clignoter).
-    let age = loader_age(ctx, time);
-    let fade = f64::from(t::anim_secs(ctx, LOADER_FADE)).max(0.001);
-    let k = (((age - LOADER_DELAY) / fade).clamp(0.0, 1.0)) as f32;
-    ctx.request_repaint();
+    let k = if ch.attente {
+        let age = loader_age(ctx, time);
+        let fade = f64::from(t::anim_secs(ctx, LOADER_FADE)).max(0.001);
+        ctx.request_repaint();
+        (((age - LOADER_DELAY) / fade).clamp(0.0, 1.0)) as f32
+    } else {
+        1.0
+    };
     if k <= 0.0 {
         return;
     }
-    let bouge = t::moves(ctx);
+    let bouge = ch.attente && t::moves(ctx);
     // Accent clair (celui des thèmes sombres) : lisible sur le fond sombre, quel que soit le thème.
     let accent = style::palette_de(1, false).accent.gamma_multiply(k);
     let blanc = Color32::WHITE.gamma_multiply(k);
@@ -209,7 +142,9 @@ pub(in crate::app) fn paint_chargement(ui: &egui::Ui, rect: Rect, text: &str, ch
             centre + vec2(a.cos(), a.sin()) * r
         })
         .collect();
-    p.add(egui::Shape::line(points, egui::Stroke::new(3.0, accent)));
+    if ch.attente {
+        p.add(egui::Shape::line(points, egui::Stroke::new(3.0, accent)));
+    }
     if montre_texte {
         let y = centre.y + r + style::espace(4);
         let nom = c::une_ligne(
@@ -232,10 +167,9 @@ pub(in crate::app) fn paint_chargement(ui: &egui::Ui, rect: Rect, text: &str, ch
     }
 }
 
-/// Délai (secondes) avant que le logo et le libellé d'un chargement apparaissent, durée de leur fondu, et durée d'un tour du logo.
+/// Délai (secondes) avant que la photo et le texte d'un chargement apparaissent, et durée de leur fondu.
 const LOADER_DELAY: f64 = 0.25;
 const LOADER_FADE: f32 = 0.15;
-const LOADER_TURN_SECS: f64 = 1.6;
 
 /// Secondes écoulées depuis le début de l'attente en cours. Une attente est continue tant que le placeholder est dessiné
 /// à chaque image ; s'il disparaît plus de 0,25 s, la suivante repart de zéro.
@@ -562,15 +496,14 @@ impl VelkaApp {
             WatchState::Error(_) => None,
             WatchState::Playing => None,
         };
-        if matches!(state, WatchState::Checking | WatchState::Starting) {
+        if let Some((text, attente)) = placeholder {
             let ch = Chargement {
                 login: &login,
                 avatar: self.avatars.get(&login),
                 fond: self.thumbs.ambiance(&login).map(|a| a.texture),
+                attente,
             };
-            paint_chargement(ui, rect, crate::i18n::tr("Connexion en cours"), &ch);
-        } else if let Some((text, animated)) = placeholder {
-            paint_placeholder(ui, rect, radius, text, animated);
+            paint_chargement(ui, rect, text, &ch);
         }
 
         // Interactions directes avec la vidéo : double-clic, déplacement et bords du PiP.
@@ -1379,7 +1312,16 @@ impl VelkaApp {
                     max_x - x,
                 );
                 let x2 = x + nom.size().x + style::espace(3);
-                painter.galley(pos2(x, cy - nom.size().y / 2.0), nom, p.texte);
+                let haut_nom = cy - nom.size().y / 2.0;
+                // Petit texte posé sur la même ligne de base que le nom (bas des lettres alignés, pas les centres).
+                let petit = painter.layout_no_wrap(
+                    "Ag".to_owned(),
+                    style::police(style::T_PETIT, Graisse::Normal),
+                    p.discret,
+                );
+                let cy =
+                    haut_nom + ligne_de_base(&nom) - ligne_de_base(&petit) + petit.size().y / 2.0;
+                painter.galley(pos2(x, haut_nom), nom, p.texte);
                 if offline {
                     painter.text(
                         pos2(x2, cy),
@@ -1555,6 +1497,14 @@ pub(in crate::app) fn coins_arrondis(
         }
         painter.add(egui::Shape::mesh(mesh));
     }
+}
+
+/// Ligne de base de la première ligne d'un texte mis en page (depuis son haut).
+fn ligne_de_base(g: &egui::Galley) -> f32 {
+    g.rows
+        .first()
+        .and_then(|r| r.row.glyphs.first().map(|gl| r.pos.y + gl.pos.y))
+        .unwrap_or(g.size().y * 0.8)
 }
 
 /// Partage de la zone du lecteur (mode normal) entre la vidéo et la carte d'infos dessous. La vidéo garde au moins

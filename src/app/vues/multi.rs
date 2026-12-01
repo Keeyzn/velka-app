@@ -693,12 +693,17 @@ impl VelkaApp {
         let audio_only = self.settings.multi_quality == 3;
         match &s.state {
             SlotState::Playing if audio_only => {
-                crate::app::vues::watch::paint_placeholder(
+                let ch = crate::app::vues::watch::Chargement {
+                    login: &s.login,
+                    avatar,
+                    fond: self.thumbs.ambiance(&s.login).map(|a| a.texture),
+                    attente: false,
+                };
+                crate::app::vues::watch::paint_chargement(
                     ui,
                     rect,
-                    TILE_RADIUS,
                     tr("Audio du live uniquement"),
-                    false,
+                    &ch,
                 );
             }
             SlotState::Playing => {
@@ -719,16 +724,22 @@ impl VelkaApp {
                     login: &s.login,
                     avatar,
                     fond: self.thumbs.ambiance(&s.login).map(|a| a.texture),
+                    attente: true,
                 };
                 crate::app::vues::watch::paint_chargement(ui, rect, tr("Connexion en cours"), &ch);
             }
             SlotState::Switching => {
-                crate::app::vues::watch::paint_placeholder(
+                let ch = crate::app::vues::watch::Chargement {
+                    login: &s.login,
+                    avatar,
+                    fond: self.thumbs.ambiance(&s.login).map(|a| a.texture),
+                    attente: true,
+                };
+                crate::app::vues::watch::paint_chargement(
                     ui,
                     rect,
-                    TILE_RADIUS,
                     tr("Changement de qualité…"),
-                    true,
+                    &ch,
                 );
             }
             SlotState::Error(msg) => {
