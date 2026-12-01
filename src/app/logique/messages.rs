@@ -54,7 +54,7 @@ impl VelkaApp {
                     let manual = std::mem::take(&mut self.update_manual);
                     match res {
                         Ok(info) => {
-                            self.update_info = info;
+                            self.update_info = info.or_else(crate::app::apercu_maj);
                             if manual {
                                 self.update_check = maj::UpdateCheck::Done;
                             }

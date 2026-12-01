@@ -66,6 +66,19 @@ pub(crate) fn apercu_outils() -> bool {
     cfg!(debug_assertions) && std::env::var_os("VELKA_APERCU_OUTILS").is_some()
 }
 
+/// Aperçu du bandeau de mise à jour (version de développement seulement, variable `VELKA_APERCU_MAJ`) : une fausse
+/// version est proposée ; son adresse est vide, « Mettre à jour » échoue sans rien télécharger (état d'erreur visible).
+pub(crate) fn apercu_maj() -> Option<crate::update::Info> {
+    (cfg!(debug_assertions) && std::env::var_os("VELKA_APERCU_MAJ").is_some()).then(|| {
+        crate::update::Info {
+            version: "9.9.9".into(),
+            size: 0,
+            sha256: String::new(),
+            url: String::new(),
+        }
+    })
+}
+
 /// Galerie du nouveau style (version de développement seulement, variable `VELKA_APERCU_STYLE`).
 pub(crate) fn apercu_style() -> bool {
     cfg!(debug_assertions) && std::env::var_os("VELKA_APERCU_STYLE").is_some()
@@ -679,7 +692,7 @@ impl VelkaApp {
             logout_armed_account: None,
             token_refresh_inflight: false,
             token_retry_at: None,
-            update_info: None,
+            update_info: apercu_maj(),
             update_progress: None,
             update_error: None,
             update_checked: None,

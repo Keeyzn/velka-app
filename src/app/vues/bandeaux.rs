@@ -14,7 +14,7 @@ impl VelkaApp {
             .corner_radius(egui::CornerRadius::same(crate::ui::style::R_CARTE))
             .inner_margin(egui::Margin::symmetric(16, 12))
             .show(ui, |ui| {
-                ui.set_width(ui.available_width());
+                // Largeur du contenu seulement (texte et bouton), pas toute la page.
                 ui.horizontal(|ui| {
                     if let Some(f) = self.update_progress {
                         ui.label(

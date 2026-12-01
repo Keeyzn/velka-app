@@ -70,7 +70,8 @@ fn main() -> eframe::Result<()> {
         procs::wait_for_exit(pid, std::time::Duration::from_secs(30));
     }
     // L'essai de démarrage a son propre dossier : il ne transmet rien à une instance déjà ouverte.
-    if !smoke::enabled() && !take_single_instance(relaunched) {
+    // Instance isolée (`VELKA_DATA_DIR`, développement) : ses propres données, elle peut tourner à côté de l'autre.
+    if !smoke::enabled() && logging::isolated_dir().is_none() && !take_single_instance(relaunched) {
         let args: Vec<String> = std::env::args().skip(1).collect();
         cli::send_to_running(&args);
         procs::focus_existing_window();
