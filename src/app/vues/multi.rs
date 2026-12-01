@@ -195,7 +195,7 @@ impl VelkaApp {
             }
             ui.add_space(t::SP_S);
             // Qualité : même largeur que « Ajouter ».
-            quality_changed = crate::app::settings::quality_dropdown_min(
+            quality_changed = crate::app::vues::settings::quality_dropdown_min(
                 ui,
                 &mut self.settings.multi_quality,
                 style::espace(9),
@@ -442,7 +442,10 @@ impl VelkaApp {
                     p.rect_filled(f, CornerRadius::same(TILE_RADIUS), Color32::BLACK);
                     match (&s.state, &s.player) {
                         (SlotState::Playing, Some(player)) if self.settings.multi_quality != 3 => {
-                            player.paint(ui, snap(crate::app::lecteur::fit_ratio(f, s.ratio), ppp));
+                            player.paint(
+                                ui,
+                                snap(crate::app::logique::lecteur::fit_ratio(f, s.ratio), ppp),
+                            );
                         }
                         _ => {
                             p.rect_filled(f, CornerRadius::same(TILE_RADIUS), t::SURFACE_1());
@@ -475,7 +478,7 @@ impl VelkaApp {
         }
         if let Some(p) = pointer {
             ctx.set_cursor_icon(egui::CursorIcon::None);
-            crate::app::mini::paint_hand(ctx, p + FIST_OFFSET, true);
+            crate::app::vues::mini::paint_hand(ctx, p + FIST_OFFSET, true);
         }
         ctx.request_repaint();
     }
@@ -662,13 +665,13 @@ impl VelkaApp {
             return Some(resp);
         }
         let video = snap(
-            crate::app::lecteur::fit_ratio(rect, s.ratio),
+            crate::app::logique::lecteur::fit_ratio(rect, s.ratio),
             ctx.pixels_per_point(),
         );
         let audio_only = self.settings.multi_quality == 3;
         match &s.state {
             SlotState::Playing if audio_only => {
-                crate::app::watch::paint_placeholder(
+                crate::app::vues::watch::paint_placeholder(
                     ui,
                     rect,
                     TILE_RADIUS,
@@ -682,7 +685,7 @@ impl VelkaApp {
                 if let Some(p) = &s.player {
                     p.paint(ui, video);
                 }
-                crate::app::watch::coins_arrondis(
+                crate::app::vues::watch::coins_arrondis(
                     ui.painter(),
                     rect,
                     f32::from(TILE_RADIUS),
@@ -690,7 +693,7 @@ impl VelkaApp {
                 );
             }
             SlotState::Checking | SlotState::Starting => {
-                crate::app::watch::paint_placeholder(
+                crate::app::vues::watch::paint_placeholder(
                     ui,
                     rect,
                     TILE_RADIUS,
@@ -699,7 +702,7 @@ impl VelkaApp {
                 );
             }
             SlotState::Switching => {
-                crate::app::watch::paint_placeholder(
+                crate::app::vues::watch::paint_placeholder(
                     ui,
                     rect,
                     TILE_RADIUS,
@@ -790,7 +793,7 @@ impl VelkaApp {
         mesh.add_triangle(0, 1, 2);
         mesh.add_triangle(0, 2, 3);
         ui.painter().add(egui::Shape::mesh(mesh));
-        crate::app::watch::coins_arrondis(
+        crate::app::vues::watch::coins_arrondis(
             ui.painter(),
             rect,
             f32::from(TILE_RADIUS),

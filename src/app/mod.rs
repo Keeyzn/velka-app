@@ -2,10 +2,9 @@
 mod logique;
 mod vues;
 
-// Anciens chemins (`crate::app::lecteur::…`) gardés : chaque module vit dans `logique` ou `vues`.
-use logique::multi;
-use logique::{lecteur, maj, soutien};
-use vues::{mini, settings, watch};
+// Noms courts des modules les plus utilisés de `logique` et `vues` (accessibles à toute l'application via `crate::app::*`).
+use logique::{maj, multi, soutien};
+use vues::{mini, settings};
 
 use crate::auth;
 use crate::chat::client::{AuthState, ChatClient, ChatEvent};

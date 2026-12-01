@@ -1,11 +1,21 @@
 # Velka — conventions d'interface et d'accessibilité
 
-Charte : dark premium, bordures hairline, une seule couleur d'accent (orange par défaut, `#CA4F24`).
-Interface **native egui** : WCAG 2.2 AA appliqué via WCAG2ICT, sans CSS ni ARIA. Tout passe par `src/ui/theme.rs`.
+Charte « Pilule » : fond blanc, surfaces grises `#f3f3f3`, texte noir, accent **noir** (blanc dans les thèmes sombres),
+rouge `#e5484d` pour le seul point « en direct » ; cartes rayon 16, boutons, champs et pastilles en pilule ; Geist pour
+le texte, Space Grotesk 500 pour les chiffres ; icônes Lucide (trait arrondi 1,75). L'accent n'est pas réglable.
+Interface **native egui** : WCAG 2.2 AA appliqué via WCAG2ICT, sans CSS ni ARIA.
+- `src/ui/style.rs` : jetons (palettes Clair / Dark / Sombre et leurs variantes à contraste élevé, rayons, tailles,
+  espacements de 4, polices, courbe et durées de mouvement).
+- `src/ui/icones.rs` : icônes Lucide ; `src/ui/composants.rs` : boutons, pastilles, recherche, lignes de navigation,
+  avatars, cartes, commandes sur la vidéo.
+- `src/ui/theme.rs` : composants des Réglages, du didacticiel et des écrans secondaires (lignes de réglage,
+  interrupteurs, segments, boutons à icône) ; ses couleurs (`t::TEXT()`…) viennent de `style.rs`.
 
 ## Couleurs
-- Jamais de couleur codée en dur dans un écran : fonctions `t::TEXT()`, `t::MUTED()`, `t::FAINT()`, `t::POSITIVE()`,
-  `t::NEGATIVE()`, `t::FOCUS()`… (elles suivent le thème Dark / Sombre / Clair : « Dark » = noir, valeur 0 ; « Sombre » = bleu nuit, valeur 1).
+- Jamais de couleur codée en dur dans un écran : `style::palette()` (nouveaux écrans) ou `t::TEXT()`, `t::MUTED()`,
+  `t::POSITIVE()`, `t::NEGATIVE()`, `t::ACCENT()`, `t::ON_ACCENT()`… (même source ; elles suivent le thème Dark / Sombre /
+  Clair : « Dark » = noir, valeur 0 ; « Sombre » = bleu nuit, valeur 1). Survol = gris léger, jamais un remplissage
+  d'accent ; élément choisi = pilule d'accent avec `ON_ACCENT` dessus.
 - Texte : **4,5:1 minimum** sur `bg`, `surface-1` et `surface-2` dans les trois thèmes, verrouillé par le test
   `contrastes_du_texte_aa`. `FAINT` reste le niveau le plus discret, mais il est lisible (aides, listes vides, placeholders).
 - Couleurs venues de l'extérieur (pseudos du chat) : passer par `t::readable_on(couleur, fond)`.
@@ -41,34 +51,28 @@ texte et leur position) ; texte des contrôles désactivés (exempté par WCAG 1
   (80 à 150 %, `ui_zoom`, mémorisé ; Ctrl +/− met aussi le réglage à jour). Le curseur applique la taille au relâchement
   (au clavier : tout de suite). Les listes se réorganisent.
 - **Contraste élevé** (`high_contrast` : 0 Automatique = suit le thème de contraste de Windows, 1 Activé, 2 Désactivé) :
-  palettes `*_HC` (mêmes surfaces, texte et valeurs positive/négative ≥ 7:1, bordures ≥ 3:1), verrouillé par le test
-  `contraste_eleve_7_a_1`. Toute nouvelle couleur de texte doit exister dans les trois palettes `*_HC`.
+  palettes `*_CONTRASTE` de `style.rs` (mêmes fonds, texte discret ≥ 7:1, traits ≥ 3:1 ; test `contrastes_du_theme_clair`)
+  et, pour les messages positifs / négatifs et les bordures de l'ancien code, les palettes `*_HC` de `theme.rs`.
 - **Focus clavier renforcé** (`focus_strong`) : anneau de `t::focus_width()` (3,5 px au lieu de 2), double contour,
   visible dès qu'un élément a le focus (même après un clic). Tout anneau dessiné à la main utilise `t::focus_width()`.
-- `app::apply_access` applique contraste, focus, couleur d'accent et zoom (démarrage, Réglages, réinitialisation).
-- **Couleurs** (onglet Réglages > Accessibilité, carte « Couleurs ») : `palette` (0 à 4 =
-  `theme::PALETTES`, 5 = personnalisée, orange par défaut) et `accent_custom` (RVB). L'accent n'est plus une constante : `t::ACCENT()`
-  (fond des boutons, texte blanc dessus), `t::ACCENT_HOVER()`, `t::ACCENT_TEXT()` (texte, lien, anneau), `t::ACCENT_LINE()`
-  (contours), `t::ACCENT_GFX()`, `t::ACCENT_SOFT()`. Sans couleur choisie, l'accent est l'orange par défaut.
-  Une couleur choisie doit donner **4,5:1 avec le texte blanc** (7:1 en contraste élevé) : sinon elle n'est pas appliquée,
-  le texte l'explique et propose `t::nearest_compliant_fill` (même teinte, assombrie). Les variantes pour texte et
-  traits sont dérivées automatiquement pour tenir le minimum sur les fonds de chaque thème (`compute_accent`) ;
-  l'accent s'adapte donc au thème Système et au contraste élevé. Tests : `palettes_conformes`,
-  `alternative_conforme_la_plus_proche`, `accent_par_defaut_orange`. Le verdict est toujours écrit en toutes lettres.
-- Gabarits : lignes de réglage 38 px (50 avec précision), boutons 32 px (constantes `ROW_H`, `ROW_H_HINT`, `BTN_H` de `theme.rs`), texte courant 14–14,5 px, secondaire 11,5–12,5 px.
+- `app::apply_access` applique contraste, focus et zoom (démarrage, Réglages, réinitialisation).
+- Couleur d'accent personnalisable : **supprimée** (décembre 2026). Un ancien `settings.json` qui contient `palette`,
+  `accent_custom` ou `accent_boost` se lit toujours (champs ignorés, test `ancienne_couleur_d_accent_ignoree`).
+- Gabarits : tailles 12 / 14 / 20 / 28, grille de 4 (`style::espace`) ; lignes de réglage 38 px (50 avec précision)
+  (`ROW_H`, `ROW_H_HINT` de `theme.rs`).
 
 ## Fenêtre, thème et langues
 - Fenêtre sans bordure Windows : barre de titre de 36 px dessinée par l'app (boutons 46 × 36, survol gris, Fermer rouge
   `#C42B1C` comme Windows 11), bords redimensionnables, coins arrondis par Windows 11.
 - Thème « Système » : suit Windows (clair → Clair, sombre → Sombre), choisi par défaut à la première installation.
-- Réglages : overlay centré sur un voile noir à 65 %, menu de 236 px à gauche (surface-1, entrées texte `t::menu_item`),
-  contenu à droite, bouton rond de fermeture avec « Échap » dessous (`t::close_button`).
+- Réglages : panneau centré sur un voile noir, menu gris de 236 px à gauche (« Réglages », recherche en pilule
+  `composants::champ_recherche`, sections en `composants::ligne_nav` avec icônes Lucide), contenu à droite, croix
+  (`composants::bouton_icone`) ; Échap ferme. Fenêtre étroite : barre d'icônes (`composants::bouton_icone_actif`).
 - Langue : liste de lignes de 46 px (`t::choice_row`) : radio à gauche (rempli + liseré d'accent quand choisi), nom dans la
   langue, nom traduit à droite, pas de drapeaux. Chinois, japonais et coréen utilisent les polices « UI » de Windows.
-- Menu de résultats de la recherche : posé exactement sous le champ, même largeur (`search_input` renvoie le cadre).
 
 ## Lecteur d'écran
 - Fonction `accesskit` d'eframe activée (Narrateur, NVDA via UI Automation ; environ +0,3 Mo sur l'exe).
-- Composants maison nommés avec `resp.widget_info(...)` ; élément sans texte visible : `t::a11y_label`.
+- Composants maison nommés avec `resp.widget_info(...)`.
 - Dans `control_row`, segments et curseurs prennent le libellé de la ligne (« Qualité par défaut : 720p », boutons radio).
 - Vérifié par UI Automation (liste des éléments exposés) ; pas encore essayé à l'oreille avec Narrateur.

@@ -396,7 +396,7 @@ impl VelkaApp {
             ui.painter()
                 .rect_filled(r, CornerRadius::same(6), Color32::BLACK);
             if let Some(p) = &self.player {
-                p.paint(ui, crate::app::lecteur::fit_ratio(r, ratio));
+                p.paint(ui, crate::app::logique::lecteur::fit_ratio(r, ratio));
             }
             return None;
         }
@@ -414,7 +414,7 @@ impl VelkaApp {
         ui.painter()
             .rect_filled(rect, CornerRadius::same(radius), bg);
         if let Some(p) = &self.player {
-            let image = crate::app::lecteur::fit_ratio(rect, ratio);
+            let image = crate::app::logique::lecteur::fit_ratio(rect, ratio);
             p.paint(ui, image);
             if mode == Mode::Normal {
                 coins_arrondis(ui.painter(), image, radius as f32, bg);
@@ -571,7 +571,7 @@ impl VelkaApp {
         let mut mute_toggled = false;
         // Mode normal : les commandes sont posées sur l'image elle-même, pas sur les bandes autour.
         let image = if mode == Mode::Normal {
-            crate::app::lecteur::fit_ratio(rect, ratio)
+            crate::app::logique::lecteur::fit_ratio(rect, ratio)
         } else {
             rect
         };
@@ -741,7 +741,7 @@ impl VelkaApp {
                                         tr("Options du lecteur"),
                                     );
                                     (latency_changed, sleep_changed) =
-                                        crate::app::settings::player_options_menu(
+                                        crate::app::vues::settings::player_options_menu(
                                             ui,
                                             &gear,
                                             rect,
@@ -750,7 +750,7 @@ impl VelkaApp {
                                             &mut self.settings.sleep_custom_min,
                                             sleep_left,
                                         );
-                                    restart = crate::app::settings::quality_dropdown(
+                                    restart = crate::app::vues::settings::quality_dropdown(
                                         ui,
                                         &mut self.settings.quality,
                                         BAR_H,

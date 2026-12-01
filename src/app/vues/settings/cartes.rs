@@ -66,7 +66,7 @@ impl VelkaApp {
             }
             if self.audio_dev_lost {
                 ui.label(
-                    egui::RichText::new(tr(crate::app::lecteur::AUDIO_DEVICE_LOST))
+                    egui::RichText::new(tr(crate::app::logique::lecteur::AUDIO_DEVICE_LOST))
                         .color(t::MUTED())
                         .size(12.5),
                 );
@@ -224,7 +224,7 @@ impl VelkaApp {
                 .clicked();
             });
             let dir = if self.settings.screenshot_dir.is_empty() {
-                crate::app::lecteur::default_screenshot_dir()
+                crate::app::logique::lecteur::default_screenshot_dir()
             } else {
                 std::path::PathBuf::from(&self.settings.screenshot_dir)
             };
@@ -239,14 +239,14 @@ impl VelkaApp {
             if self.shot_dir_err {
                 ui.add_space(t::SP_S);
                 ui.label(
-                    egui::RichText::new(tr(crate::app::lecteur::SHOT_DIR_REFUSED))
+                    egui::RichText::new(tr(crate::app::logique::lecteur::SHOT_DIR_REFUSED))
                         .color(t::NEGATIVE())
                         .size(12.5),
                 );
             } else if self.shot_dir_lost {
                 ui.add_space(t::SP_S);
                 ui.label(
-                    egui::RichText::new(tr(crate::app::lecteur::SHOT_DIR_LOST))
+                    egui::RichText::new(tr(crate::app::logique::lecteur::SHOT_DIR_LOST))
                         .color(t::MUTED())
                         .size(12.5),
                 );
@@ -871,8 +871,9 @@ impl VelkaApp {
             let resp = t::icon_text_button(ui, t::BtnKind::Secondary, t::NavIcon::Star, label);
             t::paint_highlight(ui, resp.rect, label);
             if resp.clicked() {
-                ui.ctx()
-                    .open_url(egui::OpenUrl::new_tab(crate::app::soutien::SUPPORT_URL));
+                ui.ctx().open_url(egui::OpenUrl::new_tab(
+                    crate::app::logique::soutien::SUPPORT_URL,
+                ));
             }
         });
         cols[c].add_space(t::SP_M);
@@ -885,7 +886,7 @@ impl VelkaApp {
         pick: &mut dyn FnMut(f32) -> usize,
         ctx: &egui::Context,
     ) {
-        use crate::app::maj::UpdateCheck;
+        use crate::app::logique::maj::UpdateCheck;
         let tr = crate::i18n::tr;
         let c = pick(190.0);
         let (mut search, mut install) = (false, false);

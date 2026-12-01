@@ -8,7 +8,7 @@ et restent invisibles. Priorités : 1) une vraie application intégrée, 2) lég
 ## Pile
 Rust stable, édition 2021. `eframe`/`egui` 0.37 (`glow`, `default_fonts`, `clipboard`, `links` : ne pas retirer),
 `libloading` (libmpv chargée dynamiquement), `ureq` 3, `tungstenite`, `serde`, `zip`, `sevenz-rust2`, `image`,
-`windows` 0.62, `winresource`. Police Inter embarquée. Release : `lto`, `panic="abort"`, `strip`, `debug = false`.
+`windows` 0.62, `winresource`. Polices embarquées : Geist, Space Grotesk (chiffres), Inter (grec). Release : `lto`, `panic="abort"`, `strip`, `debug = false`.
 `.cargo/config.toml` : `crt-static` sous Windows (ne pas retirer). Espace de travail Cargo : application `velka`,
 `crates/commun` (signatures de publication, composants tiers, secrets chiffrés) et `tools/sign-release` (clé de
 publication et manifeste de mise à jour signé, sur le PC du mainteneur).
@@ -21,7 +21,7 @@ publication et manifeste de mise à jour signé, sur le PC du mainteneur).
 | `app/logique/` | Logique sans dessin, un fichier par thème : `boucle` (`tick_all`, tâches de chaque image), `lecteur`, `statuts`, `compte`, `messages`, `maj`, `outils`, `nav`, `fenetre`, `soutien`, `accueil` (lives à montrer, tri, jeux), `multi` (lives du multistream, son), `recherche` (sections et recherche des réglages). Aucun `egui::Ui` : le test `logique_sans_dessin` le vérifie. |
 | `app/vues/` | Tout ce qui dessine : `barre` (barre latérale et colonne fine du lecteur), `home`, `watch`, `mini`, `multi`, `onboarding`, `settings` + `settings/cartes`, `bandeaux` (mise à jour, soutien, barre de titre). Sens unique : une vue lit l'état et appelle la logique ; la logique n'appelle jamais une vue. |
 | `chat/` | Client IRC WebSocket, analyse des messages, emotes (Twitch, 7TV, BTTV, FFZ), badges. |
-| `ui/` | Nouveau style « Pilule » : `style.rs` (couleurs, rayons, tailles, polices Geist et Space Grotesk, mouvement), `icones.rs` (icônes Lucide dessinées sans moteur SVG), `composants.rs` (boutons, pastilles, recherche, lignes, avatars, cartes). Ancien style, remplacé écran par écran : `theme.rs`. Aussi `chat.rs`, `first_run.rs`, `fonts.rs` (polices CJK du système à la demande), `logo.rs`. Galerie du style : `app/vues/galerie.rs`, version de développement avec `VELKA_APERCU_STYLE=1`. |
+| `ui/` | Nouveau style « Pilule » : `style.rs` (couleurs, rayons, tailles, polices Geist et Space Grotesk, mouvement), `icones.rs` (icônes Lucide dessinées sans moteur SVG), `composants.rs` (boutons, pastilles, recherche, lignes, avatars, cartes). `theme.rs` : composants des Réglages et des écrans secondaires, aux couleurs de `style.rs`. Aussi `chat.rs`, `first_run.rs`, `fonts.rs` (polices CJK du système à la demande), `logo.rs`. Galerie du style : `app/vues/galerie.rs`, version de développement avec `VELKA_APERCU_STYLE=1`. |
 | `mpv.rs` | Bindings libmpv + rendu OpenGL dans egui (FBO puis blit dans le `PaintCallback`) ; options du lecteur `MPV_OPTIONS`. |
 | `stream.rs` | Streamlink en processus caché, serveur HTTP local ; arguments `STREAMLINK_ARGS`. |
 | `procs*.rs` | Fonctions système par plateforme : Job Object (Windows), notifications, démarrage avec le système, instance unique. |
@@ -55,7 +55,7 @@ jamais envoyé), `mpv.log` (seulement avec `--diag`), `tools/`, `cache/`.
 - Clippy `-D warnings` (pas de `#![allow(dead_code)]`), aucun `unwrap()`/`expect()` hors tests.
 - Tout texte visible : `crate::i18n::tr("…")` + anglais dans `i18n.rs` + une ligne dans chaque `src/lang/*.tsv` (test `chaque_langue_est_complete`). Ne jamais réordonner `i18n::LANGUAGES`.
 - Nouveau réglage : champ + défaut (= comportement d'origine) + bornes dans `config.rs`, ligne `t::switch_row`/`t::control_row`, aide dans `help.rs`, entrée dans `SEARCH_INDEX`.
-- Couleurs par `t::TEXT()` etc. ; pas d'emoji ni de glyphe spécial (Inter ne les a pas) ; icônes dessinées ; infobulles `t::show_tip` ; `t::focus_ring` sur tout composant dessiné à la main. Conventions : `DESIGN.md`.
+- Couleurs par `style::palette()` ou `t::TEXT()` etc. ; pas d'emoji ni de glyphe spécial ; icônes Lucide (`ui/icones.rs`) ; infobulles `t::show_tip` ; `t::focus_ring` sur tout composant dessiné à la main. Conventions : `DESIGN.md`.
 - Ne jamais coder d'URL de téléchargement d'outil (elles viennent de l'API GitHub) ; ne jamais journaliser un jeton.
 
 ## Pièges
