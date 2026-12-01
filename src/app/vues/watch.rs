@@ -353,12 +353,9 @@ impl VelkaApp {
             (avail, None)
         };
 
-        // Option « Lecteur au format de la vidéo » : la vidéo prend le format du live, la carte d'infos se colle dessous
-        // et l'ensemble est centré dans la place disponible.
+        // La vidéo prend toujours le format du live, la carte d'infos se colle dessous et l'ensemble est centré dans la
+        // place disponible.
         let (rect, info_rect) = match info_rect {
-            // Refonte : la vidéo prend toujours le format du live, infos collées dessous, l'ensemble centré (les bandes
-            // autour de l'image ne se voient plus). L'option `fit_video` n'a donc plus d'effet visible : à revoir avec
-            // l'utilisateur à l'étape des Réglages.
             Some(_) if mode == Mode::Normal => {
                 let v = self.fit_video_rect(ctx, rect);
                 let group_h = v.height() + ECART_INFO + INFO_HEIGHT;

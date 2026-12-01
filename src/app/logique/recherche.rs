@@ -92,7 +92,6 @@ pub(in crate::app) const SEARCH_INDEX: &[(&str, u8)] = &[
     ("Volume maximum", TAB_PLAYBACK),
     ("Toujours au premier plan", TAB_PLAYBACK),
     ("Fenêtre PiP au format de la vidéo", TAB_PLAYBACK),
-    ("Lecteur au format de la vidéo", TAB_PLAYBACK),
     ("Masquage des contrôles", TAB_PLAYBACK),
     ("Molette de la souris sur la vidéo = volume", TAB_PLAYBACK),
     ("Clic sur la vidéo = pause", TAB_PLAYBACK),

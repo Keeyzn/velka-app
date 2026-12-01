@@ -22,7 +22,6 @@ const HELP: &[(&str, &str)] = &[
     ("Chat à gauche de la vidéo", "Place le chat à gauche de la vidéo au lieu de la droite."),
     ("Toujours au premier plan", "Garde la fenêtre devant toutes les autres applications."),
     ("Fenêtre PiP au format de la vidéo", "En mini-fenêtre PiP, la fenêtre prend le format du live pour supprimer les bandes noires."),
-    ("Lecteur au format de la vidéo", "Dans la fenêtre principale, l'image prend exactement le format du live (coins arrondis, sans bandes autour) et reste centrée."),
     (
         "Chat en surimpression en plein écran",
         "Affiche le chat par-dessus la vidéo quand vous êtes en plein écran.",

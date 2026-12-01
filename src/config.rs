@@ -104,8 +104,6 @@ pub struct Settings {
     pub hand_cursor: bool,
     /// Fenêtre PiP au format de la vidéo (pas de bandes noires).
     pub pip_fit: bool,
-    /// Lecteur principal au format de la vidéo (pas de bandes autour de l'image).
-    pub fit_video: bool,
     /// Chaîne dont le live s'ouvre au lancement si elle est en direct (vide = aucune).
     pub startup_channel: String,
     /// Dernier format d'image connu (largeur / hauteur) : le lecteur s'ouvre directement à ces proportions.
@@ -288,7 +286,6 @@ impl Default for Settings {
             check_updates: true,
             hand_cursor: true,
             pip_fit: false,
-            fit_video: false,
             startup_channel: String::new(),
             video_ratio: 16.0 / 9.0,
             animations: true,

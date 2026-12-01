@@ -154,12 +154,6 @@ impl VelkaApp {
             );
             t::switch_row(
                 ui,
-                tr("Lecteur au format de la vidéo"),
-                None,
-                &mut self.settings.fit_video,
-            );
-            t::switch_row(
-                ui,
                 tr("Molette de la souris sur la vidéo = volume"),
                 None,
                 &mut self.settings.wheel_volume,

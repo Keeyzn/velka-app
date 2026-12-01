@@ -831,7 +831,7 @@ impl VelkaApp {
         )));
     }
 
-    /// Option « Lecteur au format de la vidéo » : réduit la zone vidéo au format du live, centrée dans la place
+    /// Lecteur au format de la vidéo : réduit la zone vidéo au format du live, centrée dans la place
     /// disponible (sans bandes autour de l'image). Sans format connu, la zone reste entière.
     pub(in crate::app) fn fit_video_rect(
         &mut self,
