@@ -1,8 +1,9 @@
 # Velka — conventions d'interface et d'accessibilité
 
-Charte « Pilule » : fond blanc, surfaces grises `#f3f3f3`, texte noir, accent **noir** (blanc dans les thèmes sombres),
-rouge `#e5484d` pour le seul point « en direct » ; cartes rayon 16, boutons, champs et pastilles en pilule ; Geist pour
-le texte, Space Grotesk 500 pour les chiffres ; icônes Lucide (trait arrondi 1,75). L'accent n'est pas réglable.
+Charte « Pilule » : fond blanc, surfaces grises `#f3f3f3`, texte noir, accent de la **couleur choisie** (Réglages >
+Apparence > Couleur, bleu par défaut ; « Neutre » = noir, blanc dans les thèmes sombres), rouge `#e5484d` pour le seul
+point « en direct » ; cartes rayon 16 (images au format 16:9), boutons, champs et pastilles en pilule ; Geist pour le
+texte, Space Grotesk 500 pour les chiffres ; icônes Lucide (trait arrondi 1,75).
 Interface **native egui** : WCAG 2.2 AA appliqué via WCAG2ICT, sans CSS ni ARIA.
 - `src/ui/style.rs` : jetons (palettes Clair / Dark / Sombre et leurs variantes à contraste élevé, rayons, tailles,
   espacements de 4, polices, courbe et durées de mouvement).
@@ -56,8 +57,11 @@ texte et leur position) ; texte des contrôles désactivés (exempté par WCAG 1
 - **Focus clavier renforcé** (`focus_strong`) : anneau de `t::focus_width()` (3,5 px au lieu de 2), double contour,
   visible dès qu'un élément a le focus (même après un clic). Tout anneau dessiné à la main utilise `t::focus_width()`.
 - `app::apply_access` applique contraste, focus et zoom (démarrage, Réglages, réinitialisation).
-- Couleur d'accent personnalisable : **supprimée** (décembre 2026). Un ancien `settings.json` qui contient `palette`,
-  `accent_custom` ou `accent_boost` se lit toujours (champs ignorés, test `ancienne_couleur_d_accent_ignoree`).
+- Couleur (`settings.couleur`, 0 = Neutre, 1 à 9 = `style::COULEURS`) : chaque couleur a une teinte foncée pour le
+  Clair (texte blanc dessus) et une claire pour les sombres ; elle colore aussi légèrement fond, surfaces et traits
+  (`style::teinter_avec`, sauf en contraste élevé), le texte discret et le point « en direct » restant lisibles (test
+  `couleurs_lisibles`). L'ancienne couleur libre (`palette`, `accent_custom`, `accent_boost`) est ignorée à la lecture
+  (test `ancienne_couleur_d_accent_ignoree`).
 - Gabarits : tailles 12 / 14 / 20 / 28, grille de 4 (`style::espace`) ; lignes de réglage 38 px (50 avec précision)
   (`ROW_H`, `ROW_H_HINT` de `theme.rs`).
 

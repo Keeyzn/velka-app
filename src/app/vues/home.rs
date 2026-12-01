@@ -10,10 +10,10 @@ use eframe::egui::{self, pos2, vec2, Color32, CornerRadius, Rect, RichText, Sens
 /// Espace entre deux cartes de la grille.
 const ECART: f32 = 16.0;
 
-/// Grille des cartes : autant de colonnes d'au moins 200 points que la largeur `dispo` en permet, cartes élargies pour
+/// Grille des cartes : autant de colonnes d'au moins 260 points que la largeur `dispo` en permet, cartes élargies pour
 /// remplir la ligne. Renvoie la largeur d'une carte (arrondie vers le bas pour que la ligne ne passe jamais à la suivante).
 fn largeur_carte(dispo: f32) -> f32 {
-    let colonnes = ((dispo + ECART) / (200.0 + ECART)).floor().max(1.0);
+    let colonnes = ((dispo + ECART) / (260.0 + ECART)).floor().max(1.0);
     ((dispo - ECART * (colonnes - 1.0)) / colonnes).floor()
 }
 
@@ -163,7 +163,7 @@ fn vedette(
         ui.painter().rect_stroke(
             img,
             CornerRadius::same(style::R_IMAGE_VEDETTE),
-            egui::Stroke::new(1.5, p.discret.gamma_multiply(survol)),
+            egui::Stroke::new(1.5, style::anneau_survol().gamma_multiply(survol)),
             egui::StrokeKind::Inside,
         );
     }
@@ -184,10 +184,27 @@ fn vedette(
         max_x - x,
     );
     let h_nom = nom.size().y;
-    let bloc = h_nom + style::espace(1) + 16.0 + style::espace(5) + style::espace(9);
+    // Titre du live sous le nom (une ligne, coupé avec « … »).
+    let titre = c::une_ligne(
+        ui.painter(),
+        &info.title,
+        style::police(style::T_TEXTE, Graisse::Normal),
+        texte,
+        max_x - x,
+    );
+    let h_titre = if info.title.is_empty() {
+        0.0
+    } else {
+        titre.size().y + style::espace(1)
+    };
+    let bloc = h_nom + style::espace(1) + h_titre + 16.0 + style::espace(5) + style::espace(9);
     let haut = bande.center().y - bloc / 2.0;
     ui.painter().galley(pos2(x, haut), nom, texte);
-    let y_jeu = haut + h_nom + style::espace(1) + 8.0;
+    if h_titre > 0.0 {
+        ui.painter()
+            .galley(pos2(x, haut + h_nom + style::espace(1)), titre, texte);
+    }
+    let y_jeu = haut + h_nom + style::espace(1) + h_titre + 8.0;
     c::ligne_jeu(
         ui.painter(),
         pos2(x, y_jeu),
@@ -359,7 +376,7 @@ impl VelkaApp {
                     ui.horizontal_wrapped(|ui| {
                         ui.spacing_mut().item_spacing = vec2(ECART, style::espace(6));
                         for l in &lives {
-                            let resp = c::carte(ui, w, l.thumb, &l.login, &l.game, Some(l.viewers));
+                            let resp = c::carte(ui, w, l.thumb, &l.login, &l.title, &l.game, Some(l.viewers));
                             let resp = titre_en_infobulle(resp, l);
                             if l.thumb.is_none() {
                                 avatar_au_centre(
@@ -435,8 +452,8 @@ mod tests {
     #[test]
     fn grille_et_vedette_bornes() {
         assert_eq!(largeur_carte(100.0), 100.0);
-        assert_eq!(largeur_carte(880.0), 208.0);
-        assert_eq!(largeur_carte(1000.0), 238.0);
+        assert_eq!(largeur_carte(880.0), 282.0);
+        assert_eq!(largeur_carte(1000.0), 322.0);
         assert_eq!(hauteur_vedette(200.0, 1000.0), 180.0);
         assert_eq!(hauteur_vedette(4000.0, 2000.0), 360.0);
         assert!((hauteur_vedette(1400.0, 700.0) - 238.0).abs() < 0.01);

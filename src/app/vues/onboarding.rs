@@ -397,7 +397,7 @@ impl VelkaApp {
                     slot.center(),
                     egui::Vec2::splat(60.0 * s.max(0.01)),
                 );
-                crate::ui::logo::paint(ui, logo, theme::ACCENT_GFX());
+                crate::ui::logo::paint(ui, logo, style::marque());
                 ui.add_space(14.0);
                 Self::onb_title(
                     ui,
@@ -441,7 +441,7 @@ impl VelkaApp {
                 Self::onb_title(
                     ui,
                     tr("Choisissez votre style"),
-                    tr("Thème de l'application."),
+                    tr("Thème et couleur de l'application."),
                 );
                 Self::onb_row(ui, e, 0, |ui| {
                     theme::control_row(ui, tr("Thème"), |ui| {
@@ -450,6 +450,29 @@ impl VelkaApp {
                             &mut self.settings.theme,
                             &theme::theme_names(),
                         ) {
+                            self.begin_theme_change(ctx);
+                        }
+                    });
+                });
+                ui.add_space(style::espace(4));
+                Self::onb_row(ui, e, 1, |ui| {
+                    ui.horizontal(|ui| {
+                        ui.add_space(theme::SP_M);
+                        ui.label(
+                            egui::RichText::new(tr("Couleur"))
+                                .font(style::police(style::T_TEXTE, Graisse::Normal))
+                                .color(theme::TEXT()),
+                        );
+                        ui.label(
+                            egui::RichText::new(tr(style::nom_couleur(self.settings.couleur)))
+                                .font(style::police(style::T_PETIT, Graisse::Normal))
+                                .color(theme::MUTED()),
+                        );
+                    });
+                    ui.add_space(style::espace(2));
+                    ui.horizontal(|ui| {
+                        ui.add_space(theme::SP_M);
+                        if crate::ui::composants::choix_couleur(ui, &mut self.settings.couleur) {
                             self.begin_theme_change(ctx);
                         }
                     });

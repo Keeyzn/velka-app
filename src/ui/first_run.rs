@@ -21,7 +21,7 @@ pub fn show(ui: &mut egui::Ui, rows: &[ToolRow], busy: bool) -> bool {
     let mut install = false;
     ui.vertical_centered(|ui| {
         ui.add_space(40.0);
-        crate::ui::logo::show(ui, 56.0, t::ACCENT_GFX(), egui::Sense::hover());
+        crate::ui::logo::show(ui, 56.0, crate::ui::style::marque(), egui::Sense::hover());
         ui.add_space(14.0);
         ui.label(
             RichText::new(crate::i18n::tr("Bienvenue dans Velka"))

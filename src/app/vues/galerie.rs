@@ -258,11 +258,35 @@ impl VelkaApp {
                 titre(ui, "Cartes");
                 ui.horizontal(|ui| {
                     if lives.is_empty() {
-                        c::carte(ui, 264.0, None, "Camille", "Valorant", Some(3400));
-                        c::carte(ui, 264.0, None, "Tom", "Just Chatting", Some(1200));
+                        c::carte(
+                            ui,
+                            264.0,
+                            None,
+                            "Camille",
+                            "Classées ce soir",
+                            "Valorant",
+                            Some(3400),
+                        );
+                        c::carte(
+                            ui,
+                            264.0,
+                            None,
+                            "Tom",
+                            "On discute",
+                            "Just Chatting",
+                            Some(1200),
+                        );
                     }
                     for l in lives.iter().take(3) {
-                        c::carte(ui, 264.0, l.thumb, &l.login, &l.game, Some(l.viewers));
+                        c::carte(
+                            ui,
+                            264.0,
+                            l.thumb,
+                            &l.login,
+                            &l.title,
+                            &l.game,
+                            Some(l.viewers),
+                        );
                         ui.add_space(style::espace(4));
                     }
                 });

@@ -155,7 +155,7 @@ fn mix(a: Color32, b: Color32, k: f32) -> Color32 {
 }
 
 /// Accent du nouveau style (noir en Clair, blanc ou presque en sombre) : la couleur d'accent n'est plus réglable.
-fn accent_courant() -> &'static crate::ui::style::Palette {
+fn accent_courant() -> crate::ui::style::Palette {
     nouvelle(CURRENT.load(Ordering::Relaxed))
 }
 
@@ -255,16 +255,14 @@ fn palette_for(theme: u8, high_contrast: bool) -> &'static Palette {
 }
 
 /// Palette du nouveau style pour un thème (0 = noir, 1 = bleu nuit, 2 = Clair), contraste élevé compris.
-fn nouvelle(theme: u8) -> &'static crate::ui::style::Palette {
-    use crate::ui::style::*;
-    match (theme, HIGH_CONTRAST.load(Ordering::Relaxed)) {
-        (0, false) => &SOMBRE_NOIR,
-        (1, false) => &SOMBRE_BLEU,
-        (0, true) => &SOMBRE_NOIR_CONTRASTE,
-        (1, true) => &SOMBRE_BLEU_CONTRASTE,
-        (_, true) => &CLAIR_CONTRASTE,
-        _ => &CLAIR,
-    }
+fn nouvelle(theme: u8) -> crate::ui::style::Palette {
+    // Numéros du nouveau style : 0 = clair, 1 = noir, 2 = bleu nuit.
+    let n = match theme {
+        0 => 1,
+        1 => 2,
+        _ => 0,
+    };
+    crate::ui::style::palette_de(n, HIGH_CONTRAST.load(Ordering::Relaxed))
 }
 
 /// Couleurs de l'ancien code prises dans le nouveau style : les écrans suivent tous le nouveau style. Rouge et vert
@@ -2733,16 +2731,20 @@ pub fn window_edges(ctx: &egui::Context) {
         return;
     }
     let rect = ctx.content_rect();
-    ctx.layer_painter(egui::LayerId::new(
+    // Liseré sur les côtés et en bas seulement : en haut, il dessinait une barre claire au-dessus de la barre de titre.
+    let painter = ctx.layer_painter(egui::LayerId::new(
         egui::Order::Foreground,
         egui::Id::unique("window_border"),
-    ))
-    .rect_stroke(
-        rect,
-        CornerRadius::ZERO,
-        Stroke::new(1.0, BORDER_HOVER()),
-        egui::StrokeKind::Inside,
-    );
+    ));
+    let trait_ = Stroke::new(1.0, BORDER_HOVER());
+    let r = rect.shrink(0.5);
+    for seg in [
+        [r.left_top(), r.left_bottom()],
+        [r.right_top(), r.right_bottom()],
+        [r.left_bottom(), r.right_bottom()],
+    ] {
+        painter.line_segment(seg, trait_);
+    }
     if let Some(pos) = ctx.input(|i| i.pointer.hover_pos()) {
         if let Some((dir, icon)) = resize_zone(rect, pos, 5.0) {
             ctx.set_cursor_icon(icon);
@@ -2776,8 +2778,12 @@ mod tests {
     fn noms_des_themes_noir_et_bleu_nuit() {
         let names = theme_names();
         assert_eq!((names[0], names[1], names[2]), ("Dark", "Sombre", "Clair"));
-        // Valeur 0 : presque noir, quasi neutre ; valeur 1 : bleuté (B nettement au-dessus de R).
-        let (noir, bleu) = (palette_of(0).bg, palette_of(1).bg);
+        // Valeur 0 : presque noir, quasi neutre ; valeur 1 : bleuté (B nettement au-dessus de R). Palettes de base, avant
+        // la teinte de la couleur d'accent.
+        let (noir, bleu) = (
+            crate::ui::style::SOMBRE_NOIR.fond,
+            crate::ui::style::SOMBRE_BLEU.fond,
+        );
         assert!(noir.r() < 16 && noir.b() <= noir.r() + 3, "valeur 0 = noir");
         assert!(bleu.b() > bleu.r() + 8, "valeur 1 = bleu nuit");
     }

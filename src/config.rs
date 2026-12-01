@@ -32,6 +32,9 @@ pub struct Settings {
     pub on_top: bool,
     /// 0 = noir (affiché « Dark »), 1 = bleu nuit (affiché « Sombre »), 2 = Clair, 3 = Système (suit Windows).
     pub theme: u8,
+    /// Couleur de l'interface : 0 = neutre (noir en Clair, blanc en sombre), 1 à 9 = `style::COULEURS` (orange, ambre,
+    /// framboise, violet, indigo, bleu, cyan, sarcelle, vert).
+    pub couleur: u8,
     /// Indice dans `i18n::LANGUAGES` (0 = français, 1 = anglais…).
     pub language: u8,
     pub chat_visible: bool,
@@ -245,6 +248,7 @@ impl Default for Settings {
             on_top: false,
             // Nouvelle installation : thème et langue de Windows (les réglages déjà enregistrés ne changent pas).
             theme: crate::ui::theme::THEME_SYSTEM,
+            couleur: crate::ui::style::COULEUR_DEFAUT,
             language: crate::i18n::default_index(),
             chat_visible: true,
             wheel_volume: false,
@@ -421,6 +425,7 @@ impl Settings {
         self.video_sharpen = self.video_sharpen.min(3);
         self.hw_decode = self.hw_decode.min(2);
         self.theme = self.theme.min(crate::ui::theme::THEME_SYSTEM);
+        self.couleur = self.couleur.min(crate::ui::style::COULEURS.len() as u8);
         self.scroll_speed = self.scroll_speed.clamp(0.5, 3.0);
         if self.home_sort > 1 {
             self.home_sort = 0; // ancienne valeur « par jeu » : retour au tri par défaut

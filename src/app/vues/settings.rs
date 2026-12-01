@@ -563,6 +563,7 @@ impl VelkaApp {
     /// seconde) : ici, chaque image du fondu ne dessine qu'un rectangle.
     pub(in crate::app) fn begin_theme_change(&mut self, ctx: &egui::Context) {
         if t::anim_secs(ctx, 1.0) <= 0.0 {
+            crate::ui::style::choisir_couleur(self.settings.couleur);
             t::apply(ctx, self.settings.theme);
             self.theme_fade = None;
             return;
@@ -594,6 +595,7 @@ impl VelkaApp {
                     egui::ImageData::Color(image),
                     egui::TextureOptions::LINEAR,
                 );
+                crate::ui::style::choisir_couleur(self.settings.couleur);
                 t::apply(ctx, self.settings.theme);
                 self.theme_fade = Some(ThemeShot::Fading {
                     tex,
@@ -601,6 +603,7 @@ impl VelkaApp {
                 });
             } else if since.elapsed() > Duration::from_millis(600) {
                 // Pas de photo (capture indisponible) : changement direct, sans fondu.
+                crate::ui::style::choisir_couleur(self.settings.couleur);
                 t::apply(ctx, self.settings.theme);
                 self.theme_fade = None;
             } else {
@@ -1390,6 +1393,24 @@ impl VelkaApp {
                                     self.begin_theme_change(ctx);
                                 }
                             });
+                        });
+                        cols[c].add_space(t::SP_M);
+                        let c = pick(130.0);
+                        t::card(&mut cols[c], |ui| {
+                            ui.set_width(ui.available_width());
+                            let tr = crate::i18n::tr;
+                            let titre = t::card_title(ui, tr("Couleur"));
+                            t::paint_highlight(ui, titre.rect, tr("Couleur"));
+                            ui.add_space(t::SP_S);
+                            if c::choix_couleur(ui, &mut self.settings.couleur) {
+                                // Même fondu que pour le thème.
+                                self.begin_theme_change(ctx);
+                            }
+                            ui.label(
+                                RichText::new(tr(style::nom_couleur(self.settings.couleur)))
+                                    .font(style::police(style::T_PETIT, style::Graisse::Normal))
+                                    .color(t::MUTED()),
+                            );
                         });
                         cols[c].add_space(t::SP_M);
                         self.card_scale(cols, &mut pick, ctx);

@@ -4,6 +4,7 @@ use eframe::egui::{self, Color32, FontFamily, FontId};
 use std::sync::Arc;
 
 /// Couleurs d'un thème.
+#[derive(Clone, Copy)]
 pub struct Palette {
     /// Fond de la fenêtre et des pages.
     pub fond: Color32,
@@ -94,15 +95,209 @@ pub fn choisir_contraste(on: bool) {
 }
 
 /// Thème courant.
-pub fn palette() -> &'static Palette {
-    let fort = CONTRASTE.load(std::sync::atomic::Ordering::Relaxed);
-    match (PALETTE.load(std::sync::atomic::Ordering::Relaxed), fort) {
-        (1, false) => &SOMBRE_NOIR,
-        (2, false) => &SOMBRE_BLEU,
-        (1, true) => &SOMBRE_NOIR_CONTRASTE,
-        (2, true) => &SOMBRE_BLEU_CONTRASTE,
-        (_, true) => &CLAIR_CONTRASTE,
-        _ => &CLAIR,
+pub fn palette() -> Palette {
+    palette_de(
+        PALETTE.load(std::sync::atomic::Ordering::Relaxed),
+        CONTRASTE.load(std::sync::atomic::Ordering::Relaxed),
+    )
+}
+
+/// Palette `n` (0 = clair, 1 = noir, 2 = bleu nuit), contraste élevé ou non, dans la couleur choisie. Toutes calculées
+/// une fois (lues des milliers de fois par image).
+pub fn palette_de(n: u8, fort: bool) -> Palette {
+    static P: std::sync::OnceLock<Vec<[Palette; 6]>> = std::sync::OnceLock::new();
+    let toutes = P.get_or_init(|| {
+        (0..=COULEURS.len())
+            .map(|c| {
+                let couleur = c
+                    .checked_sub(1)
+                    .and_then(|i| COULEURS.get(i))
+                    .map(|&(_, clair, sombre)| (clair, sombre));
+                // Contraste élevé : la couleur sans teinte des surfaces (traits et texte discret gardent leur contraste).
+                let t = |p: Palette, fort: bool| teinter_avec(p, couleur, if fort { 0 } else { 2 });
+                [
+                    t(CLAIR, false),
+                    t(SOMBRE_NOIR, false),
+                    t(SOMBRE_BLEU, false),
+                    t(CLAIR_CONTRASTE, true),
+                    t(SOMBRE_NOIR_CONTRASTE, true),
+                    t(SOMBRE_BLEU_CONTRASTE, true),
+                ]
+            })
+            .collect()
+    });
+    let c = usize::from(COULEUR.load(std::sync::atomic::Ordering::Relaxed)).min(COULEURS.len());
+    toutes[c][usize::from(n.min(2)) + if fort { 3 } else { 0 }]
+}
+
+/// Couleurs proposées (réglage « Couleur ») : (nom, accent du thème Clair avec texte blanc dessus, accent des thèmes
+/// sombres avec le texte du fond dessus). Le réglage vaut 0 pour « Neutre », puis 1 à 9 dans cet ordre (ne pas
+/// réordonner : la valeur est enregistrée). Contrastes vérifiés par `couleurs_lisibles`.
+pub const COULEURS: [(&str, Color32, Color32); 9] = [
+    (
+        "Orange",
+        Color32::from_rgb(0xc2, 0x41, 0x0c),
+        Color32::from_rgb(0xfb, 0x92, 0x3c),
+    ),
+    (
+        "Ambre",
+        Color32::from_rgb(0xb4, 0x53, 0x09),
+        Color32::from_rgb(0xfb, 0xbf, 0x24),
+    ),
+    (
+        "Framboise",
+        Color32::from_rgb(0xbe, 0x18, 0x5d),
+        Color32::from_rgb(0xf4, 0x72, 0xb6),
+    ),
+    (
+        "Violet",
+        Color32::from_rgb(0x7c, 0x3a, 0xed),
+        Color32::from_rgb(0xa7, 0x8b, 0xfa),
+    ),
+    (
+        "Indigo",
+        Color32::from_rgb(0x4f, 0x46, 0xe5),
+        Color32::from_rgb(0x81, 0x8c, 0xf8),
+    ),
+    (
+        "Bleu",
+        Color32::from_rgb(0x25, 0x63, 0xeb),
+        Color32::from_rgb(0x60, 0xa5, 0xfa),
+    ),
+    (
+        "Cyan",
+        Color32::from_rgb(0x0e, 0x74, 0x90),
+        Color32::from_rgb(0x22, 0xd3, 0xee),
+    ),
+    (
+        "Sarcelle",
+        Color32::from_rgb(0x0f, 0x76, 0x6e),
+        Color32::from_rgb(0x2d, 0xd4, 0xbf),
+    ),
+    (
+        "Vert",
+        Color32::from_rgb(0x15, 0x80, 0x3d),
+        Color32::from_rgb(0x4a, 0xde, 0x80),
+    ),
+];
+
+/// Couleur par défaut d'une nouvelle installation (et d'un ancien fichier de réglages) : bleu.
+pub const COULEUR_DEFAUT: u8 = 6;
+
+/// Nom de la couleur `n` du réglage (« Neutre » pour 0), en français (traduit à l'affichage).
+pub fn nom_couleur(n: u8) -> &'static str {
+    usize::from(n)
+        .checked_sub(1)
+        .and_then(|i| COULEURS.get(i))
+        .map_or("Neutre", |c| c.0)
+}
+
+/// Pastille de la couleur `n` dans le thème courant (celle des boutons ; « Neutre » : noir en Clair, blanc en sombre).
+pub fn pastille_couleur(n: u8) -> Color32 {
+    let p = palette();
+    let fonce = p.fond.r() < 128;
+    usize::from(n)
+        .checked_sub(1)
+        .and_then(|i| COULEURS.get(i))
+        .map_or(
+            if fonce {
+                Color32::WHITE
+            } else {
+                Color32::BLACK
+            },
+            |&(_, clair, sombre)| {
+                if fonce {
+                    sombre
+                } else {
+                    clair
+                }
+            },
+        )
+}
+
+/// Couleur affichée (réglage « Couleur », voir `theme::apply`).
+static COULEUR: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(COULEUR_DEFAUT);
+
+/// Choisit la couleur de l'interface (0 = neutre, 1 à 9 = `COULEURS`) ; à appeler avant `theme::apply`.
+pub fn choisir_couleur(n: u8) {
+    COULEUR.store(n, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn melanger(a: Color32, b: Color32, k: f32) -> Color32 {
+    let m = |x: u8, y: u8| (f32::from(x) + (f32::from(y) - f32::from(x)) * k).round() as u8;
+    Color32::from_rgb(m(a.r(), b.r()), m(a.g(), b.g()), m(a.b(), b.b()))
+}
+
+/// `couleur` remplace l'accent ; `teinte` (0 à 2) glisse un peu de cette couleur dans les surfaces et les traits (et,
+/// au niveau 2, dans le fond et le texte discret, ramené ensuite à 4,5:1 au moins).
+fn teinter_avec(p: Palette, couleur: Option<(Color32, Color32)>, teinte: u8) -> Palette {
+    let Some((clair, sombre)) = couleur else {
+        return p;
+    };
+    let fonce = p.fond.r() < 128;
+    let mut q = if fonce {
+        Palette {
+            accent: sombre,
+            sur_accent: p.fond,
+            ..p
+        }
+    } else {
+        Palette {
+            accent: clair,
+            sur_accent: Color32::WHITE,
+            ..p
+        }
+    };
+    if teinte == 0 {
+        return q;
+    }
+    let k = if teinte >= 2 { 0.14 } else { 0.07 };
+    q.surface = melanger(p.surface, q.accent, k);
+    q.trait_ = melanger(p.trait_, q.accent, k * 1.4);
+    if teinte >= 2 {
+        q.fond = melanger(p.fond, q.accent, 0.03);
+        q.discret = melanger(p.discret, q.accent, 0.2);
+    }
+    // Texte discret toujours lisible sur le fond et les surfaces teintés : rapproché du texte si besoin.
+    let mut i = 0;
+    while i < 20
+        && (crate::ui::theme::contrast(q.discret, q.surface) < 4.5
+            || crate::ui::theme::contrast(q.discret, q.fond) < 4.5)
+    {
+        q.discret = melanger(q.discret, q.texte, 0.1);
+        i += 1;
+    }
+    // Point « en direct » : au moins 3:1 sur la surface teintée (rouge un peu plus soutenu si besoin).
+    let mut i = 0;
+    while i < 20 && crate::ui::theme::contrast(q.live, q.surface) < 3.0 {
+        q.live = melanger(q.live, q.texte, 0.05);
+        i += 1;
+    }
+    q
+}
+
+/// Vrai quand une couleur est choisie : le logo et les anneaux de survol prennent alors la couleur.
+fn colore() -> bool {
+    COULEUR.load(std::sync::atomic::Ordering::Relaxed) != 0
+}
+
+/// Couleur du logo : la couleur choisie, le texte en « Neutre ».
+pub fn marque() -> Color32 {
+    let p = palette();
+    if colore() {
+        p.accent
+    } else {
+        p.texte
+    }
+}
+
+/// Anneau de survol des cartes et de l'aperçu vedette.
+pub fn anneau_survol() -> Color32 {
+    let p = palette();
+    if colore() {
+        p.accent
+    } else {
+        p.discret
     }
 }
 
@@ -344,6 +539,36 @@ mod tests {
             assert!(contrast(p.discret, p.surface) >= 7.0);
             assert!(contrast(p.trait_, p.fond) >= 3.0);
         }
+    }
+
+    /// Chaque couleur d'accent, à chaque niveau de teinte, garde les contrastes des thèmes.
+    #[test]
+    fn couleurs_lisibles() {
+        for &(nom, clair, sombre) in &COULEURS {
+            for teinte in 0..=2 {
+                for p in [CLAIR, SOMBRE_NOIR, SOMBRE_BLEU] {
+                    let q = teinter_avec(p, Some((clair, sombre)), teinte);
+                    contrastes(&q);
+                    assert!(
+                        contrast(q.accent, q.fond) >= 4.5 && contrast(q.accent, q.surface) >= 3.0,
+                        "{nom}, teinte {teinte}"
+                    );
+                }
+            }
+        }
+    }
+
+    /// Chaque nom de couleur proposé dans les Réglages a sa traduction.
+    #[test]
+    fn noms_des_couleurs_traduits() {
+        for n in 0..=COULEURS.len() as u8 {
+            assert!(
+                crate::i18n::english(nom_couleur(n)).is_some(),
+                "{}",
+                nom_couleur(n)
+            );
+        }
+        assert_eq!(nom_couleur(COULEUR_DEFAUT), "Bleu");
     }
 
     fn contrastes(p: &Palette) {

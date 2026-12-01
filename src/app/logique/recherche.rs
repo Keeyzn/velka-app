@@ -52,7 +52,7 @@ pub(in crate::app) const TAB_ACCOUNT: u8 = 0;
 /// Section « Général » (langue, démarrage et fenêtre, accueil et barre latérale, recommandations).
 pub(in crate::app) const TAB_GENERAL: u8 = 1;
 
-/// Section « Apparence » (thème, couleur d'accent, mise à l'échelle).
+/// Section « Apparence » (thème, couleur, mise à l'échelle).
 pub(in crate::app) const TAB_APPEARANCE: u8 = 2;
 
 /// Section « Lecture vidéo » (qualité et flux, audio, lecteur et comportement).
@@ -119,6 +119,7 @@ pub(in crate::app) const SEARCH_INDEX: &[(&str, u8)] = &[
     ("Recommandations de chaînes", TAB_GENERAL),
     ("Nombre de recommandations", TAB_GENERAL),
     ("Thème", TAB_APPEARANCE),
+    ("Couleur", TAB_APPEARANCE),
     ("Taille de l'interface", TAB_APPEARANCE),
     ("Contraste élevé", TAB_ACCESSIBILITY),
     ("Focus clavier renforcé", TAB_ACCESSIBILITY),

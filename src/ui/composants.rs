@@ -362,12 +362,13 @@ pub fn avatar(
     }
 }
 
-/// Hauteur du texte sous l'image d'une carte : nom (14) puis « jeu ● spectateurs » (12).
-const TEXTE_CARTE: f32 = 40.0;
+/// Hauteur du texte sous l'image d'une carte : nom (16), titre du live (12), puis « jeu ● spectateurs » (12).
+const TEXTE_CARTE: f32 = 64.0;
 
-/// Zones d'une carte de `largeur` : l'image 4:3, puis le texte **sous** l'image (jamais dessus).
+/// Zones d'une carte de `largeur` : l'image au format de la vidéo (16:9), puis le texte **sous** l'image (jamais
+/// dessus).
 pub fn zones_carte(largeur: f32) -> (Rect, Rect) {
-    let image = Rect::from_min_size(pos2(0.0, 0.0), vec2(largeur, largeur * 3.0 / 4.0));
+    let image = Rect::from_min_size(pos2(0.0, 0.0), vec2(largeur, largeur * 9.0 / 16.0));
     let texte = Rect::from_min_size(
         pos2(0.0, image.bottom() + style::espace(2)),
         vec2(largeur, TEXTE_CARTE),
@@ -521,6 +522,7 @@ pub fn carte(
     largeur: f32,
     image: Option<TextureId>,
     nom: &str,
+    titre: &str,
     jeu: &str,
     spectateurs: Option<u64>,
 ) -> Response {
@@ -547,7 +549,7 @@ pub fn carte(
         ui.painter().rect_stroke(
             img.expand(3.0),
             CornerRadius::same(style::R_CARTE + 3),
-            Stroke::new(1.5, p.discret.gamma_multiply(survol)),
+            Stroke::new(1.5, style::anneau_survol().gamma_multiply(survol)),
             StrokeKind::Outside,
         );
     }
@@ -555,15 +557,27 @@ pub fn carte(
     let nom_g = une_ligne(
         ui.painter(),
         nom,
-        style::police(style::T_TEXTE, Graisse::DemiGras),
+        style::police(16.0, Graisse::DemiGras),
         p.texte,
         t.width(),
     );
     let h_nom = nom_g.size().y;
     ui.painter().galley(t.left_top(), nom_g, p.texte);
+    // Titre du live sous le nom (une ligne, coupé avec « … »).
+    let titre_g = une_ligne(
+        ui.painter(),
+        titre,
+        style::police(style::T_PETIT, Graisse::Normal),
+        p.texte,
+        t.width(),
+    );
+    let y_titre = t.top() + h_nom + style::espace(1);
+    let h_titre = titre_g.size().y;
+    ui.painter()
+        .galley(pos2(t.left(), y_titre), titre_g, p.texte);
     ligne_jeu(
         ui.painter(),
-        pos2(t.left(), t.top() + h_nom + style::espace(1) + 8.0),
+        pos2(t.left(), y_titre + h_titre + style::espace(1) + 8.0),
         t.right(),
         jeu,
         spectateurs,
@@ -743,6 +757,57 @@ pub fn ligne_chaine(
     resp
 }
 
+/// Choix de la couleur de l'interface : une pastille ronde par couleur (« Neutre » d'abord), coche et anneau sur la
+/// couleur choisie, nom en infobulle et pour le lecteur d'écran. Renvoie `true` si le choix change.
+pub fn choix_couleur(ui: &mut Ui, valeur: &mut u8) -> bool {
+    let p = style::palette();
+    let mut change = false;
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing = vec2(style::espace(1), style::espace(1));
+        for n in 0..=style::COULEURS.len() as u8 {
+            let nom = crate::i18n::tr(style::nom_couleur(n));
+            let (rect, resp) =
+                ui.allocate_exact_size(vec2(style::espace(9), style::espace(9)), Sense::click());
+            let choisie = *valeur == n;
+            resp.widget_info(|| {
+                egui::WidgetInfo::selected(egui::Role::RadioButton, ui.is_enabled(), choisie, nom)
+            });
+            let c = rect.center();
+            let teinte = style::pastille_couleur(n);
+            if resp.hovered() && !choisie {
+                ui.painter().circle_filled(c, 17.0, style::survol(true));
+            }
+            let r = 12.0 * echelle(ui, &resp);
+            ui.painter().circle_filled(c, r, teinte);
+            // « Neutre » est noir ou blanc comme le fond qui l'entoure : un trait fin le détache.
+            ui.painter().circle_stroke(c, r, Stroke::new(1.0, p.trait_));
+            if choisie {
+                ui.painter()
+                    .circle_stroke(c, 16.0, Stroke::new(2.0, p.texte));
+                let encre = if crate::ui::theme::contrast(Color32::WHITE, teinte)
+                    >= crate::ui::theme::contrast(Color32::BLACK, teinte)
+                {
+                    Color32::WHITE
+                } else {
+                    Color32::BLACK
+                };
+                icones::dessiner(
+                    ui.painter(),
+                    Rect::from_center_size(c, vec2(14.0, 14.0)),
+                    Icone::Coche,
+                    encre,
+                );
+            }
+            anneau_focus(ui, &resp, rect, style::R_PILULE);
+            if resp.on_hover_text(nom).clicked() && !choisie {
+                *valeur = n;
+                change = true;
+            }
+        }
+    });
+    change
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -757,13 +822,13 @@ mod tests {
 
     #[test]
     fn carte_infos_sous_l_image() {
-        let (image, texte) = zones_carte(312.0);
-        assert_eq!(image.size(), vec2(312.0, 234.0));
+        let (image, texte) = zones_carte(320.0);
+        assert_eq!(image.size(), vec2(320.0, 180.0));
         assert!(
             texte.top() >= image.bottom(),
             "le texte (spectateurs compris) ne touche jamais l'image"
         );
-        assert_eq!(texte.width(), 312.0);
+        assert_eq!(texte.width(), 320.0);
     }
 
     #[test]

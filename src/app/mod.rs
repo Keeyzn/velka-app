@@ -1030,6 +1030,7 @@ pub(crate) fn apply_access(ctx: &egui::Context, s: &Settings) {
     use crate::ui::theme;
     theme::set_high_contrast(s.high_contrast_on(crate::procs::system_high_contrast()));
     theme::set_focus_strong(s.focus_strong);
+    crate::ui::style::choisir_couleur(s.couleur);
     theme::apply(ctx, s.theme);
     ctx.set_zoom_factor(s.ui_zoom);
 }
