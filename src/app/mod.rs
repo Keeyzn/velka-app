@@ -181,6 +181,9 @@ struct Watch {
     status: Option<LiveStatus>,
     /// Streamlink signale une coupure du flux : pastille « Reprise dans un instant… ».
     on_break: bool,
+    /// Flux confié à mpv mais première image pas encore prête : état d'avant (son écran d'attente reste affiché, sans
+    /// écran vide entre les deux) et heure du lancement.
+    image_attendue: Option<(WatchState, Instant)>,
 }
 
 impl Watch {

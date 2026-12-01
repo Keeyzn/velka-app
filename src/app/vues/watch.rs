@@ -514,12 +514,12 @@ impl VelkaApp {
             }
         }
         let w = self.watch.as_ref()?;
-        let (login, state, status, on_break) = (
-            w.login.clone(),
-            w.state.clone(),
-            w.status.clone(),
-            w.on_break,
-        );
+        // Flux lancé mais première image pas encore prête : l'écran d'attente d'avant reste affiché.
+        let state = match &w.image_attendue {
+            Some((avant, _)) => avant.clone(),
+            None => w.state.clone(),
+        };
+        let (login, status, on_break) = (w.login.clone(), w.status.clone(), w.on_break);
         // Connexion, changement de qualité ou de source : grand placeholder animé à la place de l'image.
         // En audio seul (flux lancé), le même cadre reste fixe avec un simple message.
         let audio_only = self.settings.quality == 3;

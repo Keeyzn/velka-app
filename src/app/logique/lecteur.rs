@@ -87,6 +87,7 @@ impl VelkaApp {
             state: WatchState::Checking,
             status: None,
             on_break: false,
+            image_attendue: None,
         };
         if let Err(e) = self.ensure_player(ctx) {
             watch.state = WatchState::Error(e);
@@ -174,7 +175,30 @@ impl VelkaApp {
 
     pub(in crate::app) fn set_state(&mut self, state: WatchState) {
         if let Some(w) = &mut self.watch {
+            // Passage en lecture : l'écran d'attente reste jusqu'à la première image (`attendre_image`).
+            w.image_attendue = (state == WatchState::Playing && w.state != WatchState::Playing)
+                .then(|| (w.state.clone(), Instant::now()));
             w.state = state;
+        }
+    }
+
+    /// Première image du flux : mpv a configuré sa sortie vidéo (ou 10 s écoulées, ou audio seul). Jusque-là, la vue
+    /// garde l'écran d'attente de l'état précédent au lieu d'une zone vide.
+    pub(in crate::app) fn attendre_image(&mut self, ctx: &egui::Context) {
+        let audio_seul = self.settings.quality == 3;
+        let (Some(w), Some(p)) = (&mut self.watch, &self.player) else {
+            return;
+        };
+        let Some((_, depuis)) = &w.image_attendue else {
+            return;
+        };
+        if audio_seul
+            || depuis.elapsed() > Duration::from_secs(10)
+            || p.get_property("vo-configured").as_deref() == Some("yes")
+        {
+            w.image_attendue = None;
+        } else {
+            ctx.request_repaint_after(Duration::from_millis(30));
         }
     }
 
