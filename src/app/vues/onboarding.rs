@@ -7,7 +7,7 @@ use crate::app::*;
 const STEPS: usize = 4;
 const CARD_W: f32 = 560.0;
 /// Hauteur utile de chaque étape ; la carte prend la plus grande pour ne pas déplacer les boutons.
-const PAGE_H: [f32; STEPS] = [540.0, 390.0, 530.0, 500.0];
+const PAGE_H: [f32; STEPS] = [564.0, 400.0, 552.0, 520.0];
 
 /// Sortie douce : démarrage vif, arrivée lente.
 fn ease_out(x: f32) -> f32 {
@@ -343,7 +343,7 @@ impl VelkaApp {
         if k > 0.0 {
             ui.painter().rect_filled(
                 rect,
-                egui::CornerRadius::same(theme::RADIUS_INNER),
+                egui::CornerRadius::same(theme::RADIUS_PILL),
                 theme::SURFACE_2().gamma_multiply(k),
             );
         }
@@ -354,7 +354,7 @@ impl VelkaApp {
             egui::FontId::proportional(14.0),
             col,
         );
-        theme::focus_ring(ui, &resp, rect, theme::RADIUS_INNER);
+        theme::focus_ring(ui, &resp, rect, theme::RADIUS_PILL);
         resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
         resp.clicked()
     }
@@ -363,8 +363,10 @@ impl VelkaApp {
     fn onb_title(ui: &mut egui::Ui, title: &str, sub: &str) {
         ui.label(
             egui::RichText::new(title)
-                .size(24.0)
-                .strong()
+                .font(crate::ui::style::police(
+                    crate::ui::style::T_GRAND,
+                    crate::ui::style::Graisse::Gras,
+                ))
                 .color(theme::TEXT()),
         );
         ui.add_space(4.0);

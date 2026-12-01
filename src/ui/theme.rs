@@ -126,6 +126,7 @@ static FOCUS_STRONG: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBo
 /// À appeler avant `apply` : choisit les palettes à contraste élevé.
 pub fn set_high_contrast(on: bool) {
     HIGH_CONTRAST.store(on, Ordering::Relaxed);
+    crate::ui::style::choisir_contraste(on);
 }
 
 pub fn set_focus_strong(on: bool) {
@@ -253,33 +254,43 @@ fn palette_for(theme: u8, high_contrast: bool) -> &'static Palette {
     }
 }
 
-/// Palette du nouveau style pour un thème (0 = noir, 1 = bleu nuit, 2 = Clair).
+/// Palette du nouveau style pour un thème (0 = noir, 1 = bleu nuit, 2 = Clair), contraste élevé compris.
 fn nouvelle(theme: u8) -> &'static crate::ui::style::Palette {
-    use crate::ui::style::{CLAIR, SOMBRE_BLEU, SOMBRE_NOIR};
-    match theme {
-        0 => &SOMBRE_NOIR,
-        1 => &SOMBRE_BLEU,
+    use crate::ui::style::*;
+    match (theme, HIGH_CONTRAST.load(Ordering::Relaxed)) {
+        (0, false) => &SOMBRE_NOIR,
+        (1, false) => &SOMBRE_BLEU,
+        (0, true) => &SOMBRE_NOIR_CONTRASTE,
+        (1, true) => &SOMBRE_BLEU_CONTRASTE,
+        (_, true) => &CLAIR_CONTRASTE,
         _ => &CLAIR,
     }
 }
 
-/// Couleurs de l'ancien code prises dans le nouveau style (le contraste élevé garde ses palettes) : les écrans pas
-/// encore refaits suivent ainsi le nouveau style. Rouge et vert des messages : ceux de l'ancienne palette, lisibles
-/// comme texte (le rouge « en direct » ne l'est pas).
+/// Couleurs de l'ancien code prises dans le nouveau style : les écrans suivent tous le nouveau style. Rouge et vert
+/// des messages : ceux de l'ancienne palette (renforcés en contraste élevé), lisibles comme texte (le rouge « en
+/// direct » ne l'est pas). En contraste élevé, les traits gardent les bordures marquées de l'ancienne palette.
 fn palette_of(theme: u8) -> Palette {
     let hc = HIGH_CONTRAST.load(Ordering::Relaxed);
     let old = *palette_for(theme, hc);
-    if hc {
-        return old;
-    }
     let n = nouvelle(theme);
+    let (border, border_hover) = if hc {
+        (old.border, old.border_hover)
+    } else {
+        (n.trait_, mix(n.trait_, n.discret, 0.5))
+    };
     Palette {
         bg: n.fond,
         s1: n.surface,
         s2: n.fond,
-        s3: n.trait_,
-        border: n.trait_,
-        border_hover: mix(n.trait_, n.discret, 0.5),
+        // Survols et pistes : en contraste élevé, le trait (très marqué) serait trop foncé comme fond.
+        s3: if hc {
+            mix(n.surface, n.trait_, 0.3)
+        } else {
+            n.trait_
+        },
+        border,
+        border_hover,
         text: n.texte,
         muted: n.discret,
         faint: n.discret,
@@ -1276,9 +1287,6 @@ pub enum NavIcon {
     Back,
     Stop,
     Play,
-    /// Utilisé par l'outil d'administration des clés (qui partage ce fichier).
-    #[allow(dead_code)]
-    Plus,
     Check,
     Close,
     Login,
@@ -1294,16 +1302,39 @@ pub enum NavIcon {
     Feather,
     /// Bouton marche / arrêt (redémarrer).
     Power,
-    /// Étoile (favori) : contour, ou pleine quand la chaîne est en favori.
+    /// Étoile (favori).
     Star,
-    StarFilled,
-    /// Multistream : quatre carrés arrondis (grille 2 x 2).
     /// Haut-parleur avec deux ondes (son actif) ou barré d'une croix (son coupé).
     Sound,
     SoundOff,
 }
 
-/// Icône dessinée à l'échelle `scale` autour de son centre `c` (traits compris). À 1 : `paint_nav_icon`.
+/// Icône Lucide d'un ancien bouton (`NavIcon`).
+fn lucide(icon: NavIcon) -> crate::ui::icones::Icone {
+    use crate::ui::icones::Icone;
+    match icon {
+        NavIcon::Back => Icone::Retour,
+        NavIcon::Stop => Icone::Arreter,
+        NavIcon::Play => Icone::Lecture,
+        NavIcon::Check => Icone::Coche,
+        NavIcon::Close => Icone::Fermer,
+        NavIcon::Login => Icone::Connexion,
+        NavIcon::Logout => Icone::Deconnexion,
+        NavIcon::Refresh => Icone::Actualiser,
+        NavIcon::Trash => Icone::Corbeille,
+        NavIcon::Folder => Icone::Dossier,
+        NavIcon::Download => Icone::Telechargement,
+        NavIcon::Pip => Icone::Pip,
+        NavIcon::Panel => Icone::BarreLaterale,
+        NavIcon::Feather => Icone::Plume,
+        NavIcon::Power => Icone::Marche,
+        NavIcon::Star => Icone::Etoile,
+        NavIcon::Sound => Icone::Volume,
+        NavIcon::SoundOff => Icone::Muet,
+    }
+}
+
+/// Icône de 16 points (× `scale`) centrée sur `c`, dessinée avec les tracés Lucide.
 pub fn paint_nav_icon_scaled(
     p: &egui::Painter,
     c: Pos2,
@@ -1311,227 +1342,16 @@ pub fn paint_nav_icon_scaled(
     color: Color32,
     scale: f32,
 ) {
-    if (scale - 1.0).abs() < f32::EPSILON {
-        paint_nav_icon(p, c, icon, color);
-        return;
-    }
-    let layer = p.layer_id();
-    let start = p.ctx().graphics_mut(|g| g.entry(layer).next_idx());
-    paint_nav_icon(p, c, icon, color);
-    let end = p.ctx().graphics_mut(|g| g.entry(layer).next_idx());
-    let tr = egui::emath::TSTransform::new(c.to_vec2() * (1.0 - scale), scale);
-    p.ctx()
-        .graphics_mut(|g| g.entry(layer).transform_range(start, end, tr));
+    crate::ui::icones::dessiner(
+        p,
+        Rect::from_center_size(c, Vec2::splat(16.0 * scale)),
+        lucide(icon),
+        color,
+    );
 }
 
 pub fn paint_nav_icon(p: &egui::Painter, c: Pos2, icon: NavIcon, color: Color32) {
-    let st = Stroke::new(1.5, color);
-    let v = |x: f32, y: f32| Pos2::new(c.x + x, c.y + y);
-    let line = |pts: Vec<Pos2>| {
-        p.add(egui::Shape::line(pts, st));
-    };
-    match icon {
-        NavIcon::Back => {
-            line(vec![v(7.0, 0.0), v(-7.0, 0.0)]);
-            line(vec![v(-2.0, -5.0), v(-7.0, 0.0), v(-2.0, 5.0)]);
-        }
-        NavIcon::Stop => {
-            p.rect_filled(
-                Rect::from_center_size(c, Vec2::splat(9.0)),
-                CornerRadius::same(2),
-                color,
-            );
-        }
-        NavIcon::Play => {
-            p.add(egui::Shape::convex_polygon(
-                vec![v(-3.5, -6.0), v(-3.5, 6.0), v(6.5, 0.0)],
-                color,
-                Stroke::NONE,
-            ));
-        }
-        NavIcon::Plus => {
-            line(vec![v(-6.0, 0.0), v(6.0, 0.0)]);
-            line(vec![v(0.0, -6.0), v(0.0, 6.0)]);
-        }
-        NavIcon::Check => line(vec![v(-5.5, 0.5), v(-1.8, 4.5), v(5.5, -4.5)]),
-        NavIcon::Close => {
-            line(vec![v(-5.0, -5.0), v(5.0, 5.0)]);
-            line(vec![v(-5.0, 5.0), v(5.0, -5.0)]);
-        }
-        NavIcon::Login => {
-            // Silhouette : tête + épaules.
-            p.circle_stroke(v(0.0, -3.5), 3.2, st);
-            let shoulders: Vec<Pos2> = (0..=8)
-                .map(|i| {
-                    let t = i as f32 / 8.0 * std::f32::consts::PI;
-                    v(6.5 * t.cos(), 7.0 - 5.0 * t.sin())
-                })
-                .collect();
-            line(shoulders);
-        }
-        NavIcon::Logout => {
-            line(vec![
-                v(-1.0, -6.5),
-                v(-6.5, -6.5),
-                v(-6.5, 6.5),
-                v(-1.0, 6.5),
-            ]);
-            line(vec![v(-2.0, 0.0), v(7.0, 0.0)]);
-            line(vec![v(3.5, -3.5), v(7.0, 0.0), v(3.5, 3.5)]);
-        }
-        NavIcon::Refresh => {
-            // Arc de 270 degrés (ouvert en haut à droite) terminé par une pointe de flèche pleine.
-            let radius = 5.8;
-            let a0 = 60.0_f32.to_radians();
-            let a1 = a0 + 270.0_f32.to_radians();
-            let at = |a: f32| v(radius * a.cos(), -radius * a.sin());
-            let arc: Vec<Pos2> = (0..=24)
-                .map(|i| at(a0 + (a1 - a0) * i as f32 / 24.0))
-                .collect();
-            line(arc);
-            let end = at(a1);
-            // Sens de parcours à l'arrivée (écran : y vers le bas) et perpendiculaire.
-            let dir = Vec2::new(-a1.sin(), -a1.cos());
-            let perp = Vec2::new(-dir.y, dir.x);
-            p.add(egui::Shape::convex_polygon(
-                vec![
-                    end + dir * 3.2,
-                    end - dir * 1.2 + perp * 3.6,
-                    end - dir * 1.2 - perp * 3.6,
-                ],
-                color,
-                Stroke::NONE,
-            ));
-        }
-        NavIcon::Trash => {
-            line(vec![v(-6.5, -4.0), v(6.5, -4.0)]);
-            line(vec![
-                v(-2.5, -4.0),
-                v(-2.5, -6.5),
-                v(2.5, -6.5),
-                v(2.5, -4.0),
-            ]);
-            line(vec![v(-5.0, -4.0), v(-4.0, 6.5), v(4.0, 6.5), v(5.0, -4.0)]);
-        }
-        NavIcon::Folder => {
-            line(vec![
-                v(-7.0, -5.0),
-                v(-2.0, -5.0),
-                v(0.0, -3.0),
-                v(7.0, -3.0),
-                v(7.0, 5.5),
-                v(-7.0, 5.5),
-                v(-7.0, -5.0),
-            ]);
-        }
-        NavIcon::Download => {
-            line(vec![v(0.0, -6.5), v(0.0, 3.0)]);
-            line(vec![v(-4.0, -1.0), v(0.0, 3.0), v(4.0, -1.0)]);
-            line(vec![v(-6.5, 6.5), v(6.5, 6.5)]);
-        }
-        NavIcon::Panel => {
-            p.rect_stroke(
-                Rect::from_center_size(c, Vec2::new(15.0, 12.0)),
-                CornerRadius::same(2),
-                st,
-                egui::StrokeKind::Middle,
-            );
-            line(vec![v(-2.5, -6.0), v(-2.5, 6.0)]);
-        }
-        NavIcon::Feather => {
-            // Plume : contour en fuseau le long de la diagonale, tige qui dépasse en bas à gauche, nervure centrale.
-            let (base, tip) = (Vec2::new(-4.0, 4.0), Vec2::new(6.5, -6.5));
-            let axis = tip - base;
-            let norm = Vec2::new(axis.y, -axis.x).normalized();
-            let at = |t: f32, side: f32| {
-                let w = 4.2 * (std::f32::consts::PI * t).sin() * (1.0 - 0.25 * t);
-                let q = base + axis * t + norm * (w * side);
-                v(q.x, q.y)
-            };
-            let mut outline: Vec<Pos2> = (0..=16).map(|i| at(i as f32 / 16.0, 1.0)).collect();
-            outline.extend((0..=16).rev().map(|i| at(i as f32 / 16.0, -1.0)));
-            line(outline);
-            line(vec![
-                v(-7.0, 7.0),
-                v(base.x + axis.x * 0.8, base.y + axis.y * 0.8),
-            ]);
-        }
-        NavIcon::Star | NavIcon::StarFilled => {
-            let pts: Vec<Pos2> = (0..10)
-                .map(|i| {
-                    let a = -std::f32::consts::FRAC_PI_2 + i as f32 * std::f32::consts::PI / 5.0;
-                    let r = if i % 2 == 0 { 7.6 } else { 3.3 };
-                    v(r * a.cos(), 0.6 + r * a.sin())
-                })
-                .collect();
-            if icon == NavIcon::StarFilled {
-                let mut mesh = egui::epaint::Mesh::default();
-                mesh.colored_vertex(c + Vec2::new(0.0, 0.6), color);
-                for q in &pts {
-                    mesh.colored_vertex(*q, color);
-                }
-                for i in 0..10u32 {
-                    mesh.add_triangle(0, 1 + i, 1 + (i + 1) % 10);
-                }
-                p.add(egui::Shape::mesh(mesh));
-            }
-            let mut closed = pts;
-            closed.push(closed[0]);
-            p.add(egui::Shape::line(closed, Stroke { width: 1.4, color }));
-        }
-        NavIcon::Power => {
-            // Arc ouvert en haut, avec le trait vertical du symbole « marche / arrêt ».
-            let radius = 6.0;
-            let (a0, a1) = (125.0_f32.to_radians(), 415.0_f32.to_radians());
-            let arc: Vec<Pos2> = (0..=24)
-                .map(|i| {
-                    let a = a0 + (a1 - a0) * i as f32 / 24.0;
-                    v(radius * a.cos(), 0.8 - radius * a.sin())
-                })
-                .collect();
-            line(arc);
-            line(vec![v(0.0, -7.0), v(0.0, -1.0)]);
-        }
-        NavIcon::Pip => {
-            p.rect_stroke(
-                Rect::from_center_size(c, Vec2::new(15.0, 11.0)),
-                CornerRadius::same(2),
-                st,
-                egui::StrokeKind::Middle,
-            );
-            p.rect_filled(
-                Rect::from_min_size(v(0.5, 0.5), Vec2::new(5.5, 3.5)),
-                CornerRadius::same(1),
-                color,
-            );
-        }
-        NavIcon::Sound | NavIcon::SoundOff => {
-            // Même dessin que le haut-parleur du lecteur (`Icon::Speaker`), à la taille des icônes de navigation.
-            let pts = vec![
-                v(-7.0, -2.2),
-                v(-4.1, -2.2),
-                v(0.7, -6.4),
-                v(0.7, 6.4),
-                v(-4.1, 2.2),
-                v(-7.0, 2.2),
-            ];
-            p.add(egui::Shape::convex_polygon(pts, color, Stroke::NONE));
-            if icon == NavIcon::Sound {
-                for r in [3.8_f32, 7.0] {
-                    let arc: Vec<Pos2> = (-3..=3)
-                        .map(|i| {
-                            let a = i as f32 * 0.22;
-                            v(1.3 + r * a.cos(), r * a.sin())
-                        })
-                        .collect();
-                    line(arc);
-                }
-            } else {
-                line(vec![v(3.2, -2.6), v(8.4, 2.6)]);
-                line(vec![v(3.2, 2.6), v(8.4, -2.6)]);
-            }
-        }
-    }
+    paint_nav_icon_scaled(p, c, icon, color, 1.0);
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -2872,105 +2692,6 @@ fn paint_one_line_font(
     job.wrap.overflow_character = Some('…');
     let galley = p.layout_job(job);
     p.galley(pos, galley, color);
-}
-
-// ---------- Icônes dessinées (sans glyphes ni emojis) ----------
-
-#[derive(Clone, Copy, PartialEq)]
-pub enum Icon {
-    Play,
-    Pause,
-    Close,
-    /// Fenêtre avec une petite incrustation en bas à droite et une flèche : retour à la taille et à la place d'origine.
-    Reset,
-}
-
-#[derive(Clone, Copy, PartialEq)]
-pub enum IconStyle {
-    /// Sur la vidéo : fond noir translucide.
-    Overlay,
-    /// Fond sombre opaque, icône blanche qui passe au rouge au survol (fermer).
-    AccentDanger,
-    /// Fond sombre opaque, icône blanche qui passe à la couleur d'accentuation au survol.
-    AccentLight,
-}
-
-/// Bouton carré arrondi portant une icône dessinée.
-pub fn icon_button(
-    ui: &mut egui::Ui,
-    icon: Icon,
-    size: f32,
-    style: IconStyle,
-    tip: &str,
-) -> Response {
-    let (rect, resp) = ui.allocate_exact_size(Vec2::splat(size), Sense::click());
-    let k = hover_k(ui, resp.id, resp.hovered());
-    let (fill, stroke) = match style {
-        IconStyle::Overlay => (
-            Color32::from_black_alpha(150).lerp_to_gamma(Color32::from_black_alpha(210), k),
-            Stroke::NONE,
-        ),
-        IconStyle::AccentDanger | IconStyle::AccentLight => (
-            Color32::from_black_alpha(205).lerp_to_gamma(Color32::from_black_alpha(240), k),
-            Stroke::NONE,
-        ),
-    };
-    let p = ui.painter();
-    p.rect(
-        rect,
-        CornerRadius::same(8),
-        fill,
-        stroke,
-        egui::StrokeKind::Inside,
-    );
-    paint_pressed(ui, &resp, rect, 8);
-    let c = rect.center();
-    let s = size;
-    let ink = match style {
-        IconStyle::AccentDanger => Color32::WHITE.lerp_to_gamma(NEGATIVE(), k),
-        _ => Color32::WHITE,
-    };
-    let line = Stroke::new((s * 0.07).max(1.6), ink);
-    match icon {
-        Icon::Reset => {
-            // Grand cadre, petit lecteur plein en bas à droite.
-            let frame = Rect::from_center_size(
-                Pos2::new(c.x - s * 0.02, c.y - s * 0.02),
-                Vec2::splat(s * 0.5),
-            );
-            p.rect_stroke(frame, CornerRadius::same(2), line, egui::StrokeKind::Middle);
-            let small = Rect::from_min_size(
-                Pos2::new(frame.right() - s * 0.26, frame.bottom() - s * 0.18),
-                Vec2::new(s * 0.3, s * 0.2),
-            );
-            p.rect_filled(small, CornerRadius::same(1), ink);
-        }
-        Icon::Pause => {
-            for dx in [-0.12, 0.12] {
-                let r = Rect::from_center_size(
-                    Pos2::new(c.x + s * dx, c.y),
-                    Vec2::new(s * 0.12, s * 0.38),
-                );
-                p.rect_filled(r, CornerRadius::same(1), ink);
-            }
-        }
-        Icon::Play => {
-            let pts = vec![
-                Pos2::new(c.x - s * 0.10, c.y - s * 0.20),
-                Pos2::new(c.x - s * 0.10, c.y + s * 0.20),
-                Pos2::new(c.x + s * 0.20, c.y),
-            ];
-            p.add(egui::Shape::convex_polygon(pts, ink, Stroke::NONE));
-        }
-        Icon::Close => {
-            let d = s * 0.17;
-            p.line_segment([c + Vec2::new(-d, -d), c + Vec2::new(d, d)], line);
-            p.line_segment([c + Vec2::new(-d, d), c + Vec2::new(d, -d)], line);
-        }
-    }
-    focus_ring(ui, &resp, rect, 8);
-    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), tip));
-    show_tip(resp, tip)
 }
 
 /// Barre de progression lisible : fond surface-3, remplissage d'accent, texte centré. Le texte est dessiné deux fois,

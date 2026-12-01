@@ -57,20 +57,46 @@ pub const SOMBRE_BLEU: Palette = Palette {
     live: Color32::from_rgb(0xe5, 0x48, 0x4d),
 };
 
+/// Contraste élevé : mêmes fonds, texte discret et traits bien plus marqués (texte discret à 7:1 au moins).
+pub const CLAIR_CONTRASTE: Palette = Palette {
+    discret: Color32::from_rgb(0x3a, 0x3a, 0x3a),
+    trait_: Color32::from_rgb(0x8a, 0x8a, 0x8a),
+    ..CLAIR
+};
+pub const SOMBRE_NOIR_CONTRASTE: Palette = Palette {
+    discret: Color32::from_rgb(0xd0, 0xd0, 0xd0),
+    trait_: Color32::from_rgb(0x6a, 0x6a, 0x6a),
+    ..SOMBRE_NOIR
+};
+pub const SOMBRE_BLEU_CONTRASTE: Palette = Palette {
+    discret: Color32::from_rgb(0xd4, 0xd9, 0xe2),
+    trait_: Color32::from_rgb(0x5b, 0x64, 0x75),
+    ..SOMBRE_BLEU
+};
+
 /// Palette affichée (0 = clair, 1 = noir, 2 = bleu nuit).
 static PALETTE: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
+static CONTRASTE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
-/// Choisit la palette. shortcut: seule la galerie l'appelle (maquette des thèmes sombres) ; le branchement au
-/// réglage « Thème » et au contraste élevé viendra après validation.
+/// Choisit la palette (réglage « Thème », voir `theme::apply`).
 pub fn choisir_palette(n: u8) {
     PALETTE.store(n, std::sync::atomic::Ordering::Relaxed);
 }
 
+/// Contraste élevé (réglage d'accessibilité, voir `theme::set_high_contrast`).
+pub fn choisir_contraste(on: bool) {
+    CONTRASTE.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
 /// Thème courant.
 pub fn palette() -> &'static Palette {
-    match PALETTE.load(std::sync::atomic::Ordering::Relaxed) {
-        1 => &SOMBRE_NOIR,
-        2 => &SOMBRE_BLEU,
+    let fort = CONTRASTE.load(std::sync::atomic::Ordering::Relaxed);
+    match (PALETTE.load(std::sync::atomic::Ordering::Relaxed), fort) {
+        (1, false) => &SOMBRE_NOIR,
+        (2, false) => &SOMBRE_BLEU,
+        (1, true) => &SOMBRE_NOIR_CONTRASTE,
+        (2, true) => &SOMBRE_BLEU_CONTRASTE,
+        (_, true) => &CLAIR_CONTRASTE,
         _ => &CLAIR,
     }
 }
@@ -304,6 +330,16 @@ mod tests {
     fn contrastes_du_theme_clair() {
         for p in [&CLAIR, &SOMBRE_NOIR, &SOMBRE_BLEU] {
             contrastes(p);
+        }
+        for p in [
+            &CLAIR_CONTRASTE,
+            &SOMBRE_NOIR_CONTRASTE,
+            &SOMBRE_BLEU_CONTRASTE,
+        ] {
+            contrastes(p);
+            assert!(contrast(p.discret, p.fond) >= 7.0);
+            assert!(contrast(p.discret, p.surface) >= 7.0);
+            assert!(contrast(p.trait_, p.fond) >= 3.0);
         }
     }
 

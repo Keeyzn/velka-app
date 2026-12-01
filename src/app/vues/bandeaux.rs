@@ -10,10 +10,9 @@ impl VelkaApp {
         let tr = crate::i18n::tr;
         let mut go = false;
         egui::Frame::new()
-            .fill(theme::SURFACE_2())
-            .stroke(egui::Stroke::new(1.0, theme::ACCENT_LINE()))
-            .corner_radius(egui::CornerRadius::same(theme::RADIUS_INNER))
-            .inner_margin(egui::Margin::symmetric(12, 8))
+            .fill(theme::SURFACE_1())
+            .corner_radius(egui::CornerRadius::same(crate::ui::style::R_CARTE))
+            .inner_margin(egui::Margin::symmetric(16, 12))
             .show(ui, |ui| {
                 ui.set_width(ui.available_width());
                 ui.horizontal(|ui| {
@@ -73,10 +72,9 @@ impl VelkaApp {
         let tr = crate::i18n::tr;
         let (mut support, mut later) = (false, false);
         egui::Frame::new()
-            .fill(theme::SURFACE_2())
-            .stroke(egui::Stroke::new(1.0, theme::ACCENT_LINE()))
-            .corner_radius(egui::CornerRadius::same(theme::RADIUS_INNER))
-            .inner_margin(egui::Margin::symmetric(12, 8))
+            .fill(theme::SURFACE_1())
+            .corner_radius(egui::CornerRadius::same(crate::ui::style::R_CARTE))
+            .inner_margin(egui::Margin::symmetric(16, 12))
             .show(ui, |ui| {
                 ui.set_width(ui.available_width());
                 ui.horizontal_wrapped(|ui| {

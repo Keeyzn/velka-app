@@ -1,6 +1,8 @@
 //! Mini-lecteur : quand on quitte la page lecteur (Retour, Réglages), le live continue dans
 //! une petite fenêtre flottante en bas à droite ; un clic la rouvre en grand, avec animation.
 use crate::app::{VelkaApp, View, WatchState};
+use crate::ui::composants as c;
+use crate::ui::icones::Icone;
 use crate::ui::theme as t;
 use eframe::egui::{self, Color32, CornerRadius, Pos2, Rect, RichText, Sense, Vec2};
 use std::time::{Duration, Instant};
@@ -98,7 +100,7 @@ const BTN: f32 = 36.0;
 fn button_rects(r: Rect) -> (Rect, Rect, Rect) {
     let close = Rect::from_min_size(Pos2::new(r.left() + 8.0, r.top() + 8.0), Vec2::splat(BTN));
     (
-        Rect::from_center_size(r.center(), Vec2::splat(46.0)),
+        Rect::from_center_size(r.center(), Vec2::splat(BTN)),
         close,
         close.translate(Vec2::new(BTN + 6.0, 0.0)),
     )
@@ -819,43 +821,49 @@ impl VelkaApp {
                 // Boutons au survol.
                 let held = held_now || matches!(drag, Some(Drag::Start(_)));
                 if !held && (failed || resp.hovered() || ui.rect_contains_pointer(r)) {
-                    // Pause au centre de la vidéo, arrêt (rouge) en haut à droite.
+                    // Pause au centre de la vidéo, arrêt en haut à droite : icônes blanches sur un disque sombre, lisibles
+                    // sur une image claire.
                     let (icon, tip) = if paused {
-                        (t::Icon::Play, crate::i18n::tr("Lecture"))
+                        (Icone::Lecture, crate::i18n::tr("Lecture"))
                     } else {
-                        (t::Icon::Pause, "Pause")
+                        (Icone::Pause, "Pause")
                     };
-                    let pause_rect = Rect::from_center_size(r.center(), Vec2::splat(46.0));
+                    let disque = |ui: &egui::Ui, rect: Rect| {
+                        ui.painter().circle_filled(
+                            rect.center(),
+                            rect.width() / 2.0,
+                            Color32::from_black_alpha(140),
+                        );
+                    };
+                    let pause_rect = Rect::from_center_size(r.center(), Vec2::splat(BTN));
+                    disque(ui, pause_rect);
                     let mut pause_ui = ui.new_child(egui::UiBuilder::new().max_rect(pause_rect));
                     // Les actions partent dès l'appui (jamais de début de déplacement depuis un bouton).
                     let press = ctx.input(|i| i.pointer.primary_pressed());
                     pause = {
-                        let b =
-                            t::icon_button(&mut pause_ui, icon, 46.0, t::IconStyle::Overlay, tip);
+                        let b = c::bouton_video(&mut pause_ui, icon, tip);
                         b.hovered() && press
                     };
                     let (_, close_rect, reset_rect) = button_rects(r);
+                    disque(ui, close_rect);
                     let mut close_ui = ui.new_child(egui::UiBuilder::new().max_rect(close_rect));
                     stop = {
-                        let b = t::icon_button(
+                        let b = c::bouton_video(
                             &mut close_ui,
-                            t::Icon::Close,
-                            BTN,
-                            t::IconStyle::AccentDanger,
+                            Icone::Fermer,
                             crate::i18n::tr("Arrêter"),
                         );
                         b.hovered() && press
                     };
                     // Retour en un clic à la taille et à la place d'origine (visible seulement s'il y a quelque chose à rétablir).
                     if !at_default {
+                        disque(ui, reset_rect);
                         let mut reset_ui =
                             ui.new_child(egui::UiBuilder::new().max_rect(reset_rect));
                         reset = {
-                            let b = t::icon_button(
+                            let b = c::bouton_video(
                                 &mut reset_ui,
-                                t::Icon::Reset,
-                                BTN,
-                                t::IconStyle::AccentLight,
+                                Icone::Annuler,
                                 crate::i18n::tr("Taille et place d'origine"),
                             );
                             b.hovered() && press

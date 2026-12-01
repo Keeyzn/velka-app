@@ -25,8 +25,10 @@ pub fn show(ui: &mut egui::Ui, rows: &[ToolRow], busy: bool) -> bool {
         ui.add_space(14.0);
         ui.label(
             RichText::new(crate::i18n::tr("Bienvenue dans Velka"))
-                .size(26.0)
-                .strong()
+                .font(crate::ui::style::police(
+                    crate::ui::style::T_GRAND,
+                    crate::ui::style::Graisse::Gras,
+                ))
                 .color(t::TEXT()),
         );
         ui.add_space(6.0);

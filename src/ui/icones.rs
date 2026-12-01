@@ -43,9 +43,15 @@ pub enum Icone {
     Coche,
     ChevronHaut,
     ChevronBas,
+    Corbeille,
+    Dossier,
+    Telechargement,
+    Plume,
+    Marche,
+    Annuler,
 }
 
-pub const TOUTES: [Icone; 37] = [
+pub const TOUTES: [Icone; 43] = [
     Icone::Maison,
     Icone::Grille,
     Icone::Reglages,
@@ -83,6 +89,12 @@ pub const TOUTES: [Icone; 37] = [
     Icone::Coche,
     Icone::ChevronHaut,
     Icone::ChevronBas,
+    Icone::Corbeille,
+    Icone::Dossier,
+    Icone::Telechargement,
+    Icone::Plume,
+    Icone::Marche,
+    Icone::Annuler,
 ];
 
 /// Épaisseur du trait dans le repère 24 × 24.
@@ -265,6 +277,32 @@ fn elements(i: Icone) -> &'static [Element] {
         Icone::Coche => &[Chemin("M20 6 9 17l-5-5")],
         Icone::ChevronHaut => &[Chemin("m18 15-6-6-6 6")],
         Icone::ChevronBas => &[Chemin("m6 9 6 6 6-6")],
+        // trash-2, folder, download, feather, power, undo-2.
+        Icone::Corbeille => &[
+            Chemin("M10 11v6"),
+            Chemin("M14 11v6"),
+            Chemin("M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"),
+            Chemin("M3 6h18"),
+            Chemin("M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"),
+        ],
+        Icone::Dossier => &[Chemin(
+            "M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z",
+        )],
+        Icone::Telechargement => &[
+            Chemin("M12 15V3"),
+            Chemin("M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"),
+            Chemin("m7 10 5 5 5-5"),
+        ],
+        Icone::Plume => &[
+            Chemin("M14.086 18.412A2 2 0 0 1 12.67 19H5v-7.672a2 2 0 0 1 .586-1.414L11.75 3.75a6 6 0 1 1 8.49 8.49z"),
+            Chemin("M16 8 2 22"),
+            Chemin("M17.488 15H9"),
+        ],
+        Icone::Marche => &[Chemin("M12 2v10"), Chemin("M18.4 6.6a9 9 0 1 1-12.77.04")],
+        Icone::Annuler => &[
+            Chemin("M9 14 4 9l5-5"),
+            Chemin("M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"),
+        ],
     }
 }
 
