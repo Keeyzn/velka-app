@@ -848,7 +848,7 @@ impl VelkaApp {
                                         (Icone::PleinEcran, tr("Plein écran"))
                                     };
                                     fs_toggle = c::bouton_video(ui, fi, ftip).clicked();
-                                    pip_toggle = c::bouton_video(ui, Icone::Pip, "PiP").clicked();
+                                    // Chat juste à gauche du plein écran, PiP ensuite (de droite à gauche).
                                     if mode == Mode::Normal {
                                         let tip = if self.settings.chat_visible {
                                             tr("Replier le chat")
@@ -857,6 +857,7 @@ impl VelkaApp {
                                         };
                                         open_chat = c::bouton_video(ui, Icone::Chat, tip).clicked();
                                     }
+                                    pip_toggle = c::bouton_video(ui, Icone::Pip, "PiP").clicked();
                                     // Options du lecteur (mêmes réglages que la page Réglages).
                                     let gear = c::bouton_video(
                                         ui,
