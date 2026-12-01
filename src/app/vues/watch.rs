@@ -1,16 +1,22 @@
 //! Page lecteur : vidéo dans une card, chat à côté, infos du stream dessous.
 //! Modes : normal, plein écran (F) et picture-in-picture (P).
 use crate::app::{VelkaApp, View, WatchState};
+use crate::i18n::tr;
 use crate::twitch::{format_duration, LiveStatus};
+use crate::ui::composants as c;
+use crate::ui::icones::Icone;
+use crate::ui::style::{self, Graisse};
 use crate::ui::theme as t;
 use eframe::egui::{
-    self, Color32, CornerRadius, CursorIcon, Margin, Pos2, Rect, RichText, Sense, Vec2,
+    self, pos2, vec2, Color32, CornerRadius, CursorIcon, Margin, Pos2, Rect, RichText, Sense, Vec2,
     ViewportCommand,
 };
 use std::time::{Duration, Instant};
 
-/// Les contrôles se masquent après ce délai sans mouvement de souris.
-const INFO_HEIGHT: f32 = 88.0;
+/// Hauteur des infos sous la vidéo : nom, titre, jeu et spectateurs.
+const INFO_HEIGHT: f32 = 68.0;
+/// Espace entre la vidéo et ses infos.
+const ECART_INFO: f32 = 16.0;
 /// Largeur minimale du chat (points) : en dessous, les messages ne seraient plus lisibles.
 const CHAT_MIN_W: f32 = 240.0;
 /// Distance (points) à tirer encore au-delà de la largeur minimale pour que le chat se ferme.
@@ -52,8 +58,7 @@ fn scrim(ctx: &egui::Context, id: &'static str, rect: Rect, from: u8, to: u8) {
     painter.add(egui::Shape::mesh(mesh));
 }
 
-/// Placeholder du lecteur : fond des cartes de l'accueil avec un reflet qui défile, logo qui tourne sur lui-même
-/// et libellé dessous. `animated` faux (ou animations réduites) : cadre fixe, logo immobile.
+/// Placeholder du lecteur : fond gris, logo qui tourne sur lui-même et libellé dessous. `animated` faux (ou animations réduites) : cadre fixe, logo immobile.
 pub(in crate::app) fn paint_placeholder(
     ui: &egui::Ui,
     rect: Rect,
@@ -64,7 +69,7 @@ pub(in crate::app) fn paint_placeholder(
     let ctx = ui.ctx();
     let cr = CornerRadius::same(radius);
     let p = ui.painter();
-    p.rect_filled(rect, cr, t::SURFACE_1());
+    p.rect_filled(rect, cr, style::palette().surface);
     let loading = animated;
     let animated = animated && t::moves(ctx);
     let time = ctx.input(|i| i.time);
@@ -87,23 +92,15 @@ pub(in crate::app) fn paint_placeholder(
     } else {
         (0.0, 1.0)
     };
-    if animated {
-        let phase = ((time * 0.5) % 1.0) as f32;
-        let band = rect.width() * 0.35;
-        let x = rect.left() - band + phase * (rect.width() + band);
-        let shine = Rect::from_min_max(
-            Pos2::new(x.max(rect.left()), rect.top()),
-            Pos2::new((x + band).min(rect.right()), rect.bottom()),
-        );
-        if shine.width() > 0.0 {
-            p.rect_filled(shine, cr, Color32::from_white_alpha(10));
-        }
-    }
     let size = (rect.width().min(rect.height()) * 0.22).clamp(26.0, 64.0);
     let show_text = rect.height() >= 110.0 && rect.width() >= 140.0;
     let gap = 14.0;
     let font = egui::FontId::proportional(14.0);
-    let galley = p.layout_no_wrap(text.to_string(), font, t::MUTED().gamma_multiply(shown));
+    let galley = p.layout_no_wrap(
+        text.to_string(),
+        font,
+        style::palette().discret.gamma_multiply(shown),
+    );
     let group_h = size
         + if show_text {
             gap + galley.size().y
@@ -122,16 +119,16 @@ pub(in crate::app) fn paint_placeholder(
         crate::ui::logo::paint_rotated(
             ui,
             logo,
-            t::ACCENT_GFX().gamma_multiply(shown),
+            style::palette().texte.gamma_multiply(shown),
             k * std::f32::consts::TAU,
         );
         ctx.request_repaint();
     } else {
-        crate::ui::logo::paint(ui, logo, t::MUTED().gamma_multiply(shown));
+        crate::ui::logo::paint(ui, logo, style::palette().discret.gamma_multiply(shown));
     }
     if show_text {
         let pos = Pos2::new(rect.center().x - galley.size().x / 2.0, logo.bottom() + gap);
-        ui.painter().galley(pos, galley, t::MUTED());
+        ui.painter().galley(pos, galley, style::palette().discret);
     }
 }
 
@@ -224,17 +221,20 @@ impl VelkaApp {
             }
             let pull_k = 1.0 - 0.55 * (pull / CHAT_CLOSE_PULL).clamp(0.0, 1.0);
             let was_open = chat_open;
-            // Séparateur d'origine, mais orange (accent) au survol et pendant qu'on modifie la largeur du chat. Les couleurs
+            // Séparateur d'origine, mais plus marqué au survol et pendant qu'on modifie la largeur du chat. Les couleurs
             // du contenu du chat restent celles d'avant (rétablies dans le panneau).
             let (old_hover, old_active) = (
                 ui.visuals().widgets.hovered.fg_stroke,
                 ui.visuals().widgets.active.fg_stroke,
             );
-            ui.visuals_mut().widgets.hovered.fg_stroke = egui::Stroke::new(2.0, t::ACCENT());
-            ui.visuals_mut().widgets.active.fg_stroke = egui::Stroke::new(3.0, t::ACCENT());
+            ui.visuals_mut().widgets.hovered.fg_stroke =
+                egui::Stroke::new(2.0, style::palette().discret);
+            ui.visuals_mut().widgets.active.fg_stroke =
+                egui::Stroke::new(3.0, style::palette().texte);
             let out = panel
                 .drag_to_open(false)
                 .resizable(true)
+                .show_separator_line(false)
                 .default_size(self.settings.chat_width)
                 .size_range(CHAT_MIN_W..=800.0)
                 .frame(egui::Frame::NONE.inner_margin(Margin::same(GAP as i8)))
@@ -242,74 +242,39 @@ impl VelkaApp {
                     ui.visuals_mut().widgets.hovered.fg_stroke = old_hover;
                     ui.visuals_mut().widgets.active.fg_stroke = old_active;
                     egui::Frame::new()
-                        .fill(t::SURFACE_1())
-                        .stroke(egui::Stroke::new(1.0, t::BORDER()))
-                        .corner_radius(CornerRadius::same(t::RADIUS_CARD))
-                        .inner_margin(12.0)
+                        .fill(style::palette().surface)
+                        .corner_radius(CornerRadius::same(style::R_CARTE))
+                        .inner_margin(16.0)
                         .show(ui, |ui| {
                             ui.set_min_size(ui.available_size().max(Vec2::ZERO));
                             let content_k = fade.unwrap_or(1.0) * pull_k;
                             if content_k < 1.0 {
                                 ui.set_opacity(content_k);
                             }
-                            // Bouton de repli : à gauche du titre si le chat est à droite ; chat à gauche, le titre reste à
-                            // gauche et le bouton passe tout à droite (en miroir).
-                            // Même hauteur que les boutons de la barre du haut (Retour, Réglages…) : boutons de 32 px centrés à 34 px du haut de la vidéo.
-                            ui.add_space(6.0);
-                            ui.allocate_ui_with_layout(
-                                Vec2::new(ui.available_width(), t::BTN_H),
-                                egui::Layout::left_to_right(egui::Align::Center),
-                                |ui| {
-                                    let icon = if left {
-                                        t::Icon::ChevronLeft
-                                    } else {
-                                        t::Icon::ChevronRight
-                                    };
-                                    let tip = crate::i18n::tr("Replier le chat");
-                                    if left {
-                                        ui.label(
-                                            RichText::new(crate::i18n::tr("Chat"))
-                                                .strong()
-                                                .color(t::TEXT()),
-                                        );
-                                        // Bouton collé au bord droit de la zone : même marge avec la carte que du côté gauche.
-                                        ui.with_layout(
-                                            egui::Layout::right_to_left(egui::Align::Center),
-                                            |ui| {
-                                                if t::icon_button(
-                                                    ui,
-                                                    icon,
-                                                    t::BTN_H,
-                                                    t::IconStyle::Normal,
-                                                    tip,
-                                                )
-                                                .clicked()
-                                                {
-                                                    hide_chat = true;
-                                                }
-                                            },
-                                        );
-                                    } else {
-                                        if t::icon_button(
-                                            ui,
-                                            icon,
-                                            t::BTN_H,
-                                            t::IconStyle::Normal,
-                                            tip,
-                                        )
-                                        .clicked()
+                            // « Chat » à gauche, bouton de repli à droite (flèche vers le bord où le chat se range).
+                            ui.horizontal(|ui| {
+                                ui.label(
+                                    RichText::new(tr("Chat"))
+                                        .font(style::police(style::T_TEXTE, Graisse::DemiGras))
+                                        .color(style::palette().texte),
+                                );
+                                ui.with_layout(
+                                    egui::Layout::right_to_left(egui::Align::Center),
+                                    |ui| {
+                                        let icone = if left {
+                                            Icone::ChevronGauche
+                                        } else {
+                                            Icone::ChevronDroite
+                                        };
+                                        if c::bouton_icone(ui, icone, tr("Replier le chat"), true)
+                                            .clicked()
                                         {
                                             hide_chat = true;
                                         }
-                                        ui.label(
-                                            RichText::new(crate::i18n::tr("Chat"))
-                                                .strong()
-                                                .color(t::TEXT()),
-                                        );
-                                    }
-                                },
-                            );
-                            ui.add_space(2.0);
+                                    },
+                                );
+                            });
+                            ui.add_space(style::espace(1));
                             to_send = crate::ui::chat::show(
                                 ui,
                                 &self.chat,
@@ -391,9 +356,12 @@ impl VelkaApp {
         // Option « Lecteur au format de la vidéo » : la vidéo prend le format du live, la carte d'infos se colle dessous
         // et l'ensemble est centré dans la place disponible.
         let (rect, info_rect) = match info_rect {
-            Some(_) if mode == Mode::Normal && self.settings.fit_video => {
+            // Refonte : la vidéo prend toujours le format du live, infos collées dessous, l'ensemble centré (les bandes
+            // autour de l'image ne se voient plus). L'option `fit_video` n'a donc plus d'effet visible : à revoir avec
+            // l'utilisateur à l'étape des Réglages.
+            Some(_) if mode == Mode::Normal => {
                 let v = self.fit_video_rect(ctx, rect);
-                let group_h = v.height() + GAP + INFO_HEIGHT;
+                let group_h = v.height() + ECART_INFO + INFO_HEIGHT;
                 let top = (avail.top() + (avail.height() - group_h) / 2.0).max(avail.top());
                 let v = Rect::from_min_size(Pos2::new(v.left(), top.round()), v.size());
                 let iw = v.width().max(avail.width().min(520.0));
@@ -402,7 +370,7 @@ impl VelkaApp {
                 (
                     v,
                     Some(Rect::from_min_size(
-                        Pos2::new(ix, v.bottom() + GAP),
+                        Pos2::new(ix, v.bottom() + ECART_INFO),
                         Vec2::new(iw, INFO_HEIGHT),
                     )),
                 )
@@ -418,7 +386,7 @@ impl VelkaApp {
         let ratio = self.video_ratio(ctx);
         if let Some(p) = &self.player {
             let bg_id = egui::Id::unique("video_bg");
-            let mpv_bg = t::BG();
+            let mpv_bg = style::palette().fond;
             if ctx.data(|d| d.get_temp::<Color32>(bg_id)) != Some(mpv_bg) {
                 p.set_background(mpv_bg);
                 ctx.data_mut(|d| d.insert_temp(bg_id, mpv_bg));
@@ -435,17 +403,25 @@ impl VelkaApp {
             }
             return None;
         }
-        let radius = if mode == Mode::Normal { 12 } else { 0 };
+        let radius = if mode == Mode::Normal {
+            style::R_CARTE
+        } else {
+            0
+        };
         // Bandes : couleur de fond de l'application ; noir en plein écran et en PiP.
         let bg = if mode == Mode::Normal {
-            t::BG()
+            style::palette().fond
         } else {
             Color32::BLACK
         };
         ui.painter()
             .rect_filled(rect, CornerRadius::same(radius), bg);
         if let Some(p) = &self.player {
-            p.paint(ui, crate::app::lecteur::fit_ratio(rect, ratio));
+            let image = crate::app::lecteur::fit_ratio(rect, ratio);
+            p.paint(ui, image);
+            if mode == Mode::Normal {
+                coins_arrondis(ui.painter(), image, radius as f32, bg);
+            }
         }
         let w = self.watch.as_ref()?;
         let (login, state, status, on_break) = (
@@ -479,7 +455,7 @@ impl VelkaApp {
             egui::Id::unique("video_area"),
             Sense::click_and_drag(),
         );
-        t::focus_ring(ui, &video, rect, 12);
+        t::focus_ring(ui, &video, rect, style::R_CARTE);
         let mut resizing = false;
         if mode == Mode::Pip {
             self.pip_fit_ratio(ctx);
@@ -581,7 +557,8 @@ impl VelkaApp {
             },
         );
 
-        let (mut back, mut retry, mut settings, mut restart) = (false, false, false, false);
+        let (mut back, mut retry, mut restart) = (false, false, false);
+        let live = matches!(&status, Some(LiveStatus::Live { .. }));
         let mut stop = false;
         let mut refresh = false;
         let mut open_chat = false;
@@ -595,401 +572,200 @@ impl VelkaApp {
             .sleep_deadline
             .map(|d| d.saturating_duration_since(Instant::now()));
         let mut mute_toggled = false;
-        let bar_w = (rect.width() - 36.0).max(120.0);
+        // Mode normal : les commandes sont posées sur l'image elle-même, pas sur les bandes autour.
+        let image = if mode == Mode::Normal {
+            crate::app::lecteur::fit_ratio(rect, ratio)
+        } else {
+            rect
+        };
+        let bar_w = (image.width() - 24.0).max(120.0);
 
         if alpha > 0.0 {
             // Dégradés sombres sous les barres : les contrôles restent lisibles sur une image claire.
             let fade = |a: f32| (a * alpha).round() as u8;
             let top = Rect::from_min_size(
-                rect.left_top(),
-                Vec2::new(rect.width(), 84.0_f32.min(rect.height() * 0.4)),
+                image.left_top(),
+                Vec2::new(image.width(), 84.0_f32.min(image.height() * 0.4)),
             );
             let bottom = Rect::from_min_max(
                 Pos2::new(
-                    rect.left(),
-                    rect.bottom() - 110.0_f32.min(rect.height() * 0.5),
+                    image.left(),
+                    image.bottom() - 110.0_f32.min(image.height() * 0.5),
                 ),
-                rect.right_bottom(),
+                image.right_bottom(),
             );
             scrim(ctx, "watch_scrim_top", top, fade(120.0), 0);
             scrim(ctx, "watch_scrim_bottom", bottom, 0, fade(150.0));
-            // Barre du haut.
+            // Les dégradés passent au-dessus de l'image : leurs coins sont arrondis comme elle.
+            if mode == Mode::Normal {
+                for id in ["watch_scrim_top", "watch_scrim_bottom"] {
+                    let calque = egui::LayerId::new(egui::Order::Middle, egui::Id::unique(id));
+                    coins_arrondis(&ctx.layer_painter(calque), image, radius as f32, bg);
+                }
+            }
+            // Barre du haut : retour, arrêt, actualisation (PiP : sortir du PiP, premier plan).
             egui::Area::new(egui::Id::unique("watch_top"))
-                .fixed_pos(rect.left_top() + Vec2::splat(10.0))
+                .fixed_pos(image.left_top() + Vec2::splat(12.0))
                 .order(egui::Order::Foreground)
                 .show(ctx, |ui| {
                     ui.set_opacity(alpha);
                     let _dark = t::DarkScope::enter(ui);
-                    egui::Frame::new()
-                        .corner_radius(CornerRadius::same(12))
-                        .inner_margin(8.0)
-                        .show(ui, |ui| {
-                            if mode != Mode::Pip {
-                                ui.set_width(bar_w);
-                            }
-                            // Barre trop étroite pour ses boutons (fenêtre minimale, zoom élevé) : Retour, Arrêter, Réglages et
-                            // Actualiser passent en icône seule ; le bouton du chat reste à sa place habituelle.
-                            let gap = ui.spacing().item_spacing.x;
-                            let reopen_w = if mode == Mode::Normal && !self.settings.chat_visible {
-                                t::BTN_H + gap
+                    ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = style::espace(1);
+                        if mode == Mode::Pip {
+                            pip_toggle =
+                                c::bouton_video(ui, Icone::Pip, tr("Quitter le PiP")).clicked();
+                            let icone = if self.pip_on_top {
+                                Icone::Epingle
                             } else {
-                                0.0
+                                Icone::EpingleBarree
                             };
-                            let mut labels = vec!["Retour"];
+                            pin_toggle = c::bouton_video(ui, icone, tr("Toujours au premier plan"))
+                                .clicked();
+                        } else {
+                            back = c::bouton_video(ui, Icone::Retour, tr("Retour")).clicked();
+                            // Sans mini-lecteur, « Retour » arrête déjà le live : « Arrêter » ferait double emploi.
                             if self.settings.mini_player {
-                                labels.push("Arrêter");
+                                stop = c::bouton_video(ui, Icone::Arreter, tr("Arrêter")).clicked();
                             }
                             if mode == Mode::Normal {
-                                labels.extend(["Réglages", "Actualiser"]);
+                                refresh = c::bouton_video(ui, Icone::Actualiser, tr("Actualiser"))
+                                    .clicked();
                             }
-                            let full_w: f32 = labels
-                                .iter()
-                                .map(|l| t::icon_text_button_width(ui, crate::i18n::tr(l)) + gap)
-                                .sum::<f32>()
-                                + reopen_w
-                                + if on_break { 130.0 } else { 0.0 };
-                            let icon_only = mode != Mode::Pip && full_w > bar_w;
-                            let body = |ui: &mut egui::Ui| {
-                                let top_button = |ui: &mut egui::Ui,
-                                                  kind: t::BtnKind,
-                                                  icon: t::NavIcon,
-                                                  label: &str|
-                                 -> bool {
-                                    if icon_only {
-                                        t::icon_only_button(ui, kind, icon, label).clicked()
-                                    } else {
-                                        t::icon_text_button(ui, kind, icon, label).clicked()
-                                    }
-                                };
-                                if mode == Mode::Pip {
-                                    pip_toggle = t::icon_text_button(
-                                        ui,
-                                        t::BtnKind::Secondary,
-                                        t::NavIcon::Pip,
-                                        crate::i18n::tr("Quitter le PiP"),
-                                    )
-                                    .clicked();
-                                    // Punaise : accent = gardé au premier plan (comme toujours), barrée = fenêtre ordinaire.
-                                    let (kind, icon) = if self.pip_on_top {
-                                        (t::BtnKind::Primary, t::NavIcon::Pin)
-                                    } else {
-                                        (t::BtnKind::Secondary, t::NavIcon::PinOff)
-                                    };
-                                    pin_toggle = t::icon_only_button(
-                                        ui,
-                                        kind,
-                                        icon,
-                                        crate::i18n::tr("Toujours au premier plan"),
-                                    )
-                                    .clicked();
-                                    if on_break {
-                                        t::pill(
-                                            ui,
-                                            None,
-                                            crate::i18n::tr("Reprise dans un instant…"),
-                                            t::TEXT(),
-                                            t::ACCENT_SOFT(),
-                                        );
-                                    }
-                                    return;
-                                }
-                                // Chat replié : flèche pour le rouvrir, du côté où se trouvait le chat (même masquage et mêmes
-                                // couleurs que les autres boutons). Chat à gauche : devant « Retour » ; à droite : au bout de la barre.
-                                let reopen = mode == Mode::Normal && !self.settings.chat_visible;
-                                let chat_left = self.settings.chat_left;
-                                let reopen_tip = crate::i18n::tr("Afficher le chat");
-                                if reopen && chat_left {
-                                    open_chat = t::icon_button(
-                                        ui,
-                                        t::Icon::ChevronRight,
-                                        t::BTN_H,
-                                        t::IconStyle::Normal,
-                                        reopen_tip,
-                                    )
-                                    .clicked();
-                                }
-                                // Retour, Arrêter et Réglages côte à côte à gauche ; la pastille « Reprise dans un instant… » reste à droite.
-                                back = top_button(
-                                    ui,
-                                    t::BtnKind::Secondary,
-                                    t::NavIcon::Back,
-                                    crate::i18n::tr("Retour"),
-                                );
-                                // Sans mini-lecteur, « Retour » arrête déjà le live : le bouton « Arrêter » ferait double emploi.
-                                if self.settings.mini_player {
-                                    stop = top_button(
-                                        ui,
-                                        t::BtnKind::SecondaryDanger,
-                                        t::NavIcon::Stop,
-                                        crate::i18n::tr("Arrêter"),
-                                    );
-                                }
-                                if mode == Mode::Normal {
-                                    settings = top_button(
-                                        ui,
-                                        t::BtnKind::Secondary,
-                                        t::NavIcon::Settings,
-                                        crate::i18n::tr("Réglages"),
-                                    );
-                                    refresh = top_button(
-                                        ui,
-                                        t::BtnKind::Secondary,
-                                        t::NavIcon::Refresh,
-                                        crate::i18n::tr("Actualiser"),
-                                    );
-                                }
-                                let right = |ui: &mut egui::Ui| {
-                                    if reopen && !chat_left {
-                                        open_chat = t::icon_button(
-                                            ui,
-                                            t::Icon::ChevronLeft,
-                                            t::BTN_H,
-                                            t::IconStyle::Normal,
-                                            reopen_tip,
-                                        )
-                                        .clicked();
-                                    }
-                                    if on_break {
-                                        t::pill(
-                                            ui,
-                                            None,
-                                            crate::i18n::tr("Reprise dans un instant…"),
-                                            t::TEXT(),
-                                            t::ACCENT_SOFT(),
-                                        );
-                                    }
-                                };
-                                ui.with_layout(
-                                    egui::Layout::right_to_left(egui::Align::Center),
-                                    right,
-                                );
-                            };
-                            ui.horizontal(body);
-                        });
+                        }
+                        if on_break {
+                            ui.add_space(style::espace(2));
+                            ui.label(
+                                RichText::new(tr("Reprise dans un instant…"))
+                                    .font(style::police(style::T_PETIT, Graisse::Moyen))
+                                    .color(Color32::WHITE),
+                            );
+                        }
+                    });
                 });
 
             if open_chat {
-                self.settings.chat_visible = true;
+                self.settings.chat_visible = !self.settings.chat_visible;
             }
 
-            // Barre du bas.
+            // Barre du bas : lecture, son, en direct ; à droite qualité, options, chat, PiP, plein écran.
+            let largeur = if mode == Mode::Pip {
+                (rect.width() - 24.0).max(120.0)
+            } else {
+                bar_w
+            };
             egui::Area::new(egui::Id::unique("watch_bottom"))
-                .fixed_pos(Pos2::new(rect.left() + 10.0, rect.bottom() - 58.0))
+                .fixed_pos(Pos2::new(
+                    image.left() + 12.0,
+                    image.bottom() - 12.0 - BAR_H,
+                ))
                 .order(egui::Order::Foreground)
                 .show(ctx, |ui| {
                     ui.set_opacity(alpha);
                     let _dark = t::DarkScope::enter(ui);
-                    egui::Frame::new()
-                        .corner_radius(CornerRadius::same(12))
-                        .inner_margin(8.0)
-                        .show(ui, |ui| {
-                            if mode != Mode::Pip {
-                                ui.set_width(bar_w);
+                    ui.allocate_ui_with_layout(
+                        Vec2::new(largeur, BAR_H),
+                        egui::Layout::left_to_right(egui::Align::Center),
+                        |ui| {
+                            ui.spacing_mut().item_spacing.x = style::espace(1);
+                            let (pi, ptip) = if self.paused {
+                                (Icone::Lecture, tr("Lecture"))
+                            } else {
+                                (Icone::Pause, "Pause")
+                            };
+                            pause_toggled = c::bouton_video(ui, pi, ptip).clicked();
+                            let (mi, mtip) = if self.muted {
+                                (Icone::Muet, tr("Réactiver le son"))
+                            } else {
+                                (Icone::Volume, tr("Couper le son"))
+                            };
+                            mute_toggled = c::bouton_video(ui, mi, mtip).clicked();
+                            let large = largeur >= 560.0;
+                            let curseur = if mode == Mode::Pip {
+                                72.0
+                            } else if large {
+                                104.0
+                            } else {
+                                64.0
+                            };
+                            if c::curseur_volume(
+                                ui,
+                                &mut self.settings.volume,
+                                self.settings.volume_max,
+                                curseur,
+                                Color32::WHITE,
+                            ) {
+                                volume_changed = true;
                             }
-                            // Largeur nécessaire pour : Pause, Son, curseur de volume (120) + pastille, PiP, plein écran et la
-                            // qualité repliée (~100). En dessous : volume en barre verticale ; plus étroit encore : qualité en icône.
-                            let pill_w = ui
-                                .painter()
-                                .layout_no_wrap(
-                                    format!("{} %", self.settings.volume),
-                                    egui::FontId::proportional(13.0),
-                                    Color32::WHITE,
-                                )
-                                .size()
-                                .x
-                                + 24.0;
-                            let needed_inline =
-                                5.0 * BAR_H + 120.0 + pill_w + 8.0 * 7.0 + 100.0 + 16.0;
-                            let vertical_volume = mode != Mode::Pip && bar_w < needed_inline;
-                            let quality_icon_only =
-                                vertical_volume && bar_w < 5.0 * BAR_H + 100.0 + 8.0 * 5.0 + 16.0;
-                            // Hauteur fixe + centrage vertical ; qualité, chat, PiP et plein écran collés à droite.
-                            ui.allocate_ui_with_layout(
-                                Vec2::new(if mode == Mode::Pip { 176.0 } else { bar_w }, BAR_H),
-                                egui::Layout::left_to_right(egui::Align::Center),
+                            if mode == Mode::Pip {
+                                return;
+                            }
+                            if large {
+                                ui.label(
+                                    RichText::new(format!("{} %", self.settings.volume))
+                                        .font(style::chiffres(style::T_PETIT))
+                                        .color(Color32::from_white_alpha(200)),
+                                );
+                            }
+                            // « En direct » seulement s'il reste la place des boutons de droite (environ 300 points).
+                            if live && ui.available_width() >= 400.0 {
+                                ui.add_space(style::espace(3));
+                                let (r, _) = ui.allocate_exact_size(vec2(8.0, 8.0), Sense::hover());
+                                ui.painter()
+                                    .circle_filled(r.center(), 4.0, style::palette().live);
+                                ui.label(
+                                    RichText::new(tr("En direct"))
+                                        .font(style::police(style::T_PETIT, Graisse::Moyen))
+                                        .color(Color32::WHITE),
+                                );
+                            }
+                            ui.with_layout(
+                                egui::Layout::right_to_left(egui::Align::Center),
                                 |ui| {
-                                    let (pi, ptip) = if self.paused {
-                                        (t::Icon::Play, crate::i18n::tr("Lecture"))
+                                    let (fi, ftip) = if mode == Mode::Fullscreen {
+                                        (Icone::QuitterPleinEcran, tr("Quitter le plein écran"))
                                     } else {
-                                        (t::Icon::Pause, "Pause")
+                                        (Icone::PleinEcran, tr("Plein écran"))
                                     };
-                                    pause_toggled =
-                                        t::icon_button(ui, pi, BAR_H, t::IconStyle::Normal, ptip)
-                                            .clicked();
-                                    let (mi, mtip) = if self.muted {
-                                        (t::Icon::Muted, crate::i18n::tr("Réactiver le son"))
-                                    } else {
-                                        (t::Icon::Speaker, crate::i18n::tr("Couper le son"))
-                                    };
-                                    let mute_resp =
-                                        t::icon_button(ui, mi, BAR_H, t::IconStyle::Normal, mtip);
-                                    mute_toggled = mute_resp.clicked();
-                                    if mode == Mode::Pip {
-                                        // Curseur de volume compact à côté de Pause et Muet.
-                                        if t::volume_slider_scaled(
-                                            ui,
-                                            &mut self.settings.volume,
-                                            self.settings.volume_max,
-                                            80.0,
-                                            1.4,
-                                        ) {
-                                            volume_changed = true;
-                                        }
-                                        return;
+                                    fs_toggle = c::bouton_video(ui, fi, ftip).clicked();
+                                    pip_toggle = c::bouton_video(ui, Icone::Pip, "PiP").clicked();
+                                    if mode == Mode::Normal {
+                                        let tip = if self.settings.chat_visible {
+                                            tr("Replier le chat")
+                                        } else {
+                                            tr("Afficher le chat")
+                                        };
+                                        open_chat = c::bouton_video(ui, Icone::Chat, tip).clicked();
                                     }
-                                    if vertical_volume {
-                                        // Barre étroite : le volume se règle avec une barre verticale qui s'ouvre au-dessus du bouton
-                                        // son (survol ou focus), au lieu du curseur horizontal qui déborderait sur la qualité.
-                                        let pop_id = egui::Id::unique("volume_popup_until");
-                                        let now = ctx.input(|i| i.time);
-                                        if mute_resp.hovered() || mute_resp.has_focus() {
-                                            ctx.data_mut(|d| d.insert_temp(pop_id, now + 0.35));
-                                        }
-                                        let until: f64 =
-                                            ctx.data(|d| d.get_temp(pop_id)).unwrap_or(0.0);
-                                        if until > now {
-                                            let (sh, margin) = (120.0, 6.0);
-                                            let pos = Pos2::new(
-                                                mute_resp.rect.center().x - 17.0 - margin,
-                                                (mute_resp.rect.top() - 6.0 - sh - 2.0 * margin)
-                                                    .max(rect.top() + 4.0),
-                                            );
-                                            let area =
-                                                egui::Area::new(egui::Id::unique("volume_popup"))
-                                                    .order(egui::Order::Foreground)
-                                                    .fixed_pos(pos)
-                                                    .show(ctx, |ui| {
-                                                        ui.set_opacity(alpha);
-                                                        let _dark = t::DarkScope::enter(ui);
-                                                        egui::Frame::new()
-                                                            .fill(Color32::from_black_alpha(200))
-                                                            .corner_radius(CornerRadius::same(10))
-                                                            .inner_margin(margin)
-                                                            .show(ui, |ui| {
-                                                                t::volume_slider_vertical(
-                                                                    ui,
-                                                                    &mut self.settings.volume,
-                                                                    self.settings.volume_max,
-                                                                    sh,
-                                                                )
-                                                            })
-                                                            .inner
-                                                    });
-                                            if area.inner {
-                                                volume_changed = true;
-                                            }
-                                            let over =
-                                                ctx.input(|i| i.pointer.hover_pos()).is_some_and(
-                                                    |p| area.response.rect.expand(8.0).contains(p),
-                                                );
-                                            if over {
-                                                ctx.data_mut(|d| d.insert_temp(pop_id, now + 0.35));
-                                            }
-                                            self.controls_seen = Instant::now();
-                                            ctx.request_repaint_after(Duration::from_millis(60));
-                                        }
-                                    } else {
-                                        if t::volume_slider(
-                                            ui,
-                                            &mut self.settings.volume,
-                                            self.settings.volume_max,
-                                            120.0,
-                                        ) {
-                                            volume_changed = true;
-                                        }
-                                        t::pill(
-                                            ui,
-                                            None,
-                                            &format!("{} %", self.settings.volume),
-                                            Color32::WHITE,
-                                            Color32::from_white_alpha(22),
-                                        );
-                                    }
-                                    ui.with_layout(
-                                        egui::Layout::right_to_left(egui::Align::Center),
-                                        |ui| {
-                                            let (fi, ftip) = if mode == Mode::Fullscreen {
-                                                (
-                                                    t::Icon::ExitFullscreen,
-                                                    crate::i18n::tr("Quitter le plein écran"),
-                                                )
-                                            } else {
-                                                (
-                                                    t::Icon::Fullscreen,
-                                                    crate::i18n::tr("Plein écran"),
-                                                )
-                                            };
-                                            fs_toggle = t::icon_button(
-                                                ui,
-                                                fi,
-                                                BAR_H,
-                                                t::IconStyle::Normal,
-                                                ftip,
-                                            )
-                                            .clicked();
-                                            if t::icon_button(
-                                                ui,
-                                                t::Icon::Pip,
-                                                BAR_H,
-                                                t::IconStyle::Normal,
-                                                "PiP",
-                                            )
-                                            .clicked()
-                                            {
-                                                pip_toggle = true;
-                                            }
-                                            // Engrenage : options du lecteur (mêmes réglages que la page Réglages).
-                                            let gear = t::icon_button(
-                                                ui,
-                                                t::Icon::Gear,
-                                                BAR_H,
-                                                t::IconStyle::Normal,
-                                                crate::i18n::tr("Options du lecteur"),
-                                            );
-                                            (latency_changed, sleep_changed) =
-                                                crate::app::settings::player_options_menu(
-                                                    ui,
-                                                    &gear,
-                                                    rect,
-                                                    &mut self.settings.low_latency,
-                                                    &mut self.settings.sleep_timer,
-                                                    &mut self.settings.sleep_custom_min,
-                                                    sleep_left,
-                                                );
-                                            if egui::Popup::is_any_open(ctx) {
-                                                self.controls_seen = Instant::now();
-                                            }
-                                            // Sélecteur de qualité de la même hauteur (34 px) que les boutons ronds.
-                                            // Barre trop étroite pour tout afficher : un seul bouton qui déploie la liste.
-                                            let needed = 5.0 * BAR_H
-                                                + 120.0
-                                                + pill_w
-                                                + 8.0 * 8.0
-                                                + crate::app::settings::quality_segmented_width(ui)
-                                                + 16.0;
-                                            if bar_w < needed {
-                                                restart = crate::app::settings::quality_dropdown(
-                                                    ui,
-                                                    &mut self.settings.quality,
-                                                    BAR_H,
-                                                    quality_icon_only,
-                                                );
-                                                if egui::Popup::is_any_open(ctx) {
-                                                    self.controls_seen = Instant::now();
-                                                }
-                                            } else {
-                                                ui.spacing_mut().interact_size.y = BAR_H - 8.0;
-                                                restart = crate::app::settings::quality_segmented(
-                                                    ui,
-                                                    &mut self.settings.quality,
-                                                    false,
-                                                );
-                                            }
-                                        },
+                                    // Options du lecteur (mêmes réglages que la page Réglages).
+                                    let gear = c::bouton_video(
+                                        ui,
+                                        Icone::Reglages,
+                                        tr("Options du lecteur"),
                                     );
+                                    (latency_changed, sleep_changed) =
+                                        crate::app::settings::player_options_menu(
+                                            ui,
+                                            &gear,
+                                            rect,
+                                            &mut self.settings.low_latency,
+                                            &mut self.settings.sleep_timer,
+                                            &mut self.settings.sleep_custom_min,
+                                            sleep_left,
+                                        );
+                                    restart = crate::app::settings::quality_dropdown(
+                                        ui,
+                                        &mut self.settings.quality,
+                                        BAR_H,
+                                        largeur < 420.0,
+                                    );
+                                    if egui::Popup::is_any_open(ctx) {
+                                        self.controls_seen = Instant::now();
+                                    }
                                 },
                             );
-                        });
+                        },
+                    );
                 });
         }
 
@@ -1468,211 +1244,101 @@ impl VelkaApp {
                 });
         }
 
-        // Infos du stream sous la vidéo (mode normal).
+        // Infos sous la vidéo (mode normal) : nom, titre, jeu ● spectateurs et durée ; favori à droite.
         let mut toggle_follow = false;
         if let Some(info_rect) = info_rect {
-            let photo = self.avatars.get(&login);
-            let mut info_ui = ui.new_child(egui::UiBuilder::new().max_rect(info_rect));
-            // Même carte (88 px de haut, mêmes bords) ; marges verticales de 10 px pour loger 3 lignes (68 px).
-            egui::Frame::new()
-                .fill(t::SURFACE_1())
-                .stroke(t::hairline())
-                .corner_radius(CornerRadius::same(t::RADIUS_CARD))
-                // Marge droite de 28 px = marge haut / bas du bouton (carte 88 px, bouton 32 px).
-                .inner_margin(Margin {
-                    left: 20,
-                    right: 28,
-                    top: 10,
-                    bottom: 10,
-                })
-                .show(&mut info_ui, |ui| {
-                    let content_h = (info_rect.height() - 20.0).max(0.0);
-                    ui.set_min_size(Vec2::new((info_rect.width() - 48.0).max(0.0), content_h));
-                    // Bouton court (« Favori », étoile pleine ou vide) : il reste petit même à la taille minimale ; le détail
-                    // de l'action est dans l'infobulle.
-                    let btn_w = t::icon_text_button_width(ui, crate::i18n::tr("Favori"));
-                    let (avatar_d, gap_x) = (40.0, 16.0);
-                    // Marge de 16 px : le bouton ne doit jamais déborder de la carte (fenêtre étroite, zoom élevé).
-                    let text_w =
-                        (ui.available_width() - avatar_d - gap_x * 2.0 - btn_w - 16.0).max(60.0);
-                    // Avatar, texte et bouton centrés verticalement sur toute la hauteur de la carte.
-                    ui.allocate_ui_with_layout(
-                        Vec2::new(ui.available_width(), content_h),
-                        egui::Layout::left_to_right(egui::Align::Center),
-                        |ui| {
-                            ui.spacing_mut().item_spacing.x = gap_x;
-                            let (arect, _) =
-                                ui.allocate_exact_size(Vec2::splat(avatar_d), egui::Sense::hover());
-                            t::avatar(ui, arect.center(), avatar_d / 2.0, &login, photo);
-                            ui.allocate_ui_with_layout(
-                                Vec2::new(text_w, content_h),
-                                egui::Layout::top_down(egui::Align::Min)
-                                    .with_main_align(egui::Align::Center),
-                                |ui| {
-                                    ui.set_max_width(text_w);
-                                    ui.spacing_mut().item_spacing.y = 4.0;
-                                    let live = matches!(&status, Some(LiveStatus::Live { .. }));
-                                    let offline = !live
-                                        && (offline_error
-                                            || matches!(&status, Some(LiveStatus::Offline)));
-                                    let offline_l = crate::i18n::tr("Hors ligne");
-                                    let offline_w = if offline {
-                                        ui.painter()
-                                            .layout_no_wrap(
-                                                offline_l.to_string(),
-                                                egui::FontId::proportional(13.0),
-                                                Color32::WHITE,
-                                            )
-                                            .size()
-                                            .x
-                                            + 12.0
-                                    } else {
-                                        0.0
-                                    };
-                                    // Sans live : une seule ligne, centrée sur la hauteur de la carte (alignée avec la photo).
-                                    if !live {
-                                        ui.add_space(((content_h - 24.0) / 2.0).max(0.0));
-                                    }
-                                    // Ligne 1 : nom de la chaîne (gras) puis pastille LIVE.
-                                    ui.allocate_ui_with_layout(
-                                        Vec2::new(text_w, 24.0),
-                                        egui::Layout::left_to_right(egui::Align::Center),
-                                        |ui| {
-                                            ui.spacing_mut().item_spacing.x = 12.0;
-                                            ui.scope(|ui| {
-                                                ui.set_max_width(if live {
-                                                    (text_w - 76.0).max(60.0)
-                                                } else {
-                                                    (text_w - offline_w).max(60.0)
-                                                });
-                                                ui.add(
-                                                    egui::Label::new(
-                                                        RichText::new(&login)
-                                                            .font(t::name_font(20.0))
-                                                            .color(t::TEXT()),
-                                                    )
-                                                    .truncate(),
-                                                );
-                                            });
-                                            if live {
-                                                t::live_pill(ui);
-                                            } else if offline {
-                                                ui.label(
-                                                    RichText::new(offline_l)
-                                                        .size(13.0)
-                                                        .color(t::NEGATIVE()),
-                                                );
-                                            }
-                                        },
-                                    );
-                                    if let Some(LiveStatus::Live {
-                                        title,
-                                        viewers,
-                                        game,
-                                        started_at,
-                                        ..
-                                    }) = &status
-                                    {
-                                        // Ligne 2 : titre du stream, sur une seule ligne.
-                                        if !title.is_empty() {
-                                            ui.allocate_ui_with_layout(
-                                                Vec2::new(text_w, 20.0),
-                                                egui::Layout::left_to_right(egui::Align::Center),
-                                                |ui| {
-                                                    ui.add(
-                                                        egui::Label::new(
-                                                            RichText::new(title)
-                                                                .size(15.0)
-                                                                .color(t::TEXT()),
-                                                        )
-                                                        .truncate(),
-                                                    );
-                                                },
-                                            );
-                                        }
-                                        // Ligne 3 : jeu, spectateurs (en vert), durée.
-                                        ui.allocate_ui_with_layout(
-                                            Vec2::new(text_w, 16.0),
-                                            egui::Layout::left_to_right(egui::Align::Center),
-                                            |ui| {
-                                                ui.spacing_mut().item_spacing.x = 8.0;
-                                                // Colonne étroite : la durée, puis le jeu, disparaissent au lieu de pousser le bouton Favori hors de la carte.
-                                                if !game.is_empty() && text_w >= 200.0 {
-                                                    ui.add(
-                                                        egui::Label::new(
-                                                            RichText::new(game)
-                                                                .size(13.0)
-                                                                .color(t::ACCENT_TEXT()),
-                                                        )
-                                                        .truncate(),
-                                                    );
-                                                    meta_dot(ui);
-                                                }
-                                                ui.label(
-                                                    RichText::new(format!(
-                                                        "{} {}",
-                                                        crate::login::format_viewers(*viewers),
-                                                        crate::i18n::tr("spectateurs")
-                                                    ))
-                                                    .size(13.0)
-                                                    .color(t::POSITIVE()),
-                                                );
-                                                if let Some(s) =
-                                                    started_at.as_ref().filter(|_| text_w >= 300.0)
-                                                {
-                                                    meta_dot(ui);
-                                                    let now = std::time::SystemTime::now()
-                                                        .duration_since(std::time::UNIX_EPOCH)
-                                                        .map(|d| d.as_secs())
-                                                        .unwrap_or(*s);
-                                                    ui.label(
-                                                        RichText::new(format!(
-                                                            "{} {}",
-                                                            crate::i18n::tr("depuis"),
-                                                            format_duration(now.saturating_sub(*s))
-                                                        ))
-                                                        .size(13.0)
-                                                        .color(t::MUTED()),
-                                                    );
-                                                    ctx.request_repaint_after(Duration::from_secs(
-                                                        30,
-                                                    ));
-                                                }
-                                            },
-                                        );
-                                    }
-                                },
-                            );
-                            ui.with_layout(
-                                egui::Layout::right_to_left(egui::Align::Center),
-                                |ui| {
-                                    let is_fav = self.settings.favorites.contains(&login);
-                                    let (kind, icon, tip) = if is_fav {
-                                        (
-                                            t::BtnKind::Secondary,
-                                            t::NavIcon::StarFilled,
-                                            crate::i18n::tr("Retirer des favoris"),
-                                        )
-                                    } else {
-                                        (
-                                            t::BtnKind::Primary,
-                                            t::NavIcon::StarPlus,
-                                            crate::i18n::tr("Ajouter aux favoris"),
-                                        )
-                                    };
-                                    let resp = t::icon_text_button(
-                                        ui,
-                                        kind,
-                                        icon,
-                                        crate::i18n::tr("Favori"),
-                                    );
-                                    toggle_follow = resp.clicked();
-                                    t::show_tip_centered(resp, tip);
-                                },
-                            );
-                        },
+            let p = style::palette();
+            let infos = match &status {
+                Some(LiveStatus::Live {
+                    title,
+                    viewers,
+                    game,
+                    started_at,
+                    ..
+                }) => Some((title.clone(), *viewers, game.clone(), *started_at)),
+                _ => None,
+            };
+            let offline =
+                infos.is_none() && (offline_error || matches!(&status, Some(LiveStatus::Offline)));
+            let favori = self.settings.favorites.contains(&login);
+            let cote = style::espace(8);
+            let zone_btn = Rect::from_min_size(
+                pos2(info_rect.right() - cote, info_rect.top()),
+                vec2(cote, cote),
+            );
+            let aide = if favori {
+                tr("Retirer des favoris")
+            } else {
+                tr("Ajouter aux favoris")
+            };
+            let mut b = ui.new_child(egui::UiBuilder::new().max_rect(zone_btn));
+            toggle_follow = bouton_favori(&mut b, favori, aide).clicked();
+            let x = info_rect.left();
+            let max_x = zone_btn.left() - style::espace(4);
+            let painter = ui.painter_at(info_rect);
+            let nom = c::une_ligne(
+                &painter,
+                &login,
+                style::police(style::T_TITRE, Graisse::Gras),
+                p.texte,
+                max_x - x,
+            );
+            let (h_nom, fin_nom) = (nom.size().y, x + nom.size().x);
+            painter.galley(pos2(x, info_rect.top()), nom, p.texte);
+            if offline {
+                painter.text(
+                    pos2(fin_nom + style::espace(3), info_rect.top() + h_nom / 2.0),
+                    egui::Align2::LEFT_CENTER,
+                    tr("Hors ligne"),
+                    style::police(style::T_PETIT, Graisse::Moyen),
+                    p.discret,
+                );
+            }
+            if let Some((titre, spectateurs, jeu, debut)) = infos {
+                let mut y = info_rect.top() + h_nom + style::espace(1);
+                if !titre.is_empty() {
+                    let g = c::une_ligne(
+                        &painter,
+                        &titre,
+                        style::police(style::T_TEXTE, Graisse::Normal),
+                        p.texte,
+                        max_x - x,
                     );
-                });
+                    let h = g.size().y;
+                    painter.galley(pos2(x, y), g, p.texte);
+                    y += h + style::espace(1);
+                }
+                let fin = c::ligne_jeu(
+                    &painter,
+                    pos2(x, y + 8.0),
+                    max_x,
+                    &jeu,
+                    Some(spectateurs),
+                    p.discret,
+                );
+                // Durée du live, si elle tient sur la ligne.
+                if let Some(s) = debut {
+                    let now = std::time::SystemTime::now()
+                        .duration_since(std::time::UNIX_EPOCH)
+                        .map(|d| d.as_secs())
+                        .unwrap_or(s);
+                    let duree = format!(
+                        "·  {} {}",
+                        tr("depuis"),
+                        format_duration(now.saturating_sub(s))
+                    );
+                    if fin + 140.0 < max_x {
+                        painter.text(
+                            pos2(fin + style::espace(2), y + 8.0),
+                            egui::Align2::LEFT_CENTER,
+                            duree,
+                            style::police(style::T_PETIT, Graisse::Normal),
+                            p.discret,
+                        );
+                    }
+                    ctx.request_repaint_after(Duration::from_secs(30));
+                }
+            }
         }
         if toggle_follow {
             crate::history::toggle_favorite(&mut self.settings.favorites, &login);
@@ -1713,8 +1379,6 @@ impl VelkaApp {
             self.stop_watch(ctx);
         } else if back {
             self.minimize_watch(ctx, View::Home);
-        } else if settings {
-            self.minimize_watch(ctx, View::Settings);
         } else if let Some(l) = rec_pick {
             self.start_watch(ctx, l);
         } else if retry {
@@ -1728,19 +1392,74 @@ impl VelkaApp {
     }
 }
 
-/// Point séparateur entre les éléments d'une ligne d'informations (jeu · spectateurs · durée).
-fn meta_dot(ui: &mut egui::Ui) {
-    let (r, _) = ui.allocate_exact_size(Vec2::new(4.0, 13.0), egui::Sense::hover());
-    ui.painter().circle_filled(r.center(), 1.8, t::FAINT());
+/// Bouton favori sous la vidéo : étoile ; pastille pleine (accent) quand la chaîne est en favori.
+fn bouton_favori(ui: &mut egui::Ui, favori: bool, aide: &str) -> egui::Response {
+    let p = style::palette();
+    let (rect, resp) =
+        ui.allocate_exact_size(vec2(style::espace(8), style::espace(8)), Sense::click());
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, favori, aide));
+    let (fond, encre) = if favori {
+        (Some(p.accent), p.sur_accent)
+    } else if resp.hovered() {
+        (Some(style::survol(false)), p.texte)
+    } else {
+        (None, p.texte)
+    };
+    if let Some(f) = fond {
+        ui.painter()
+            .circle_filled(rect.center(), rect.width() / 2.0, f);
+    }
+    crate::ui::icones::dessiner(
+        ui.painter(),
+        Rect::from_center_size(rect.center(), vec2(18.0, 18.0)),
+        Icone::Etoile,
+        encre,
+    );
+    t::focus_ring(ui, &resp, rect, style::R_PILULE);
+    resp.on_hover_text(aide)
+}
+
+/// Masque les coins de `rect` dans la couleur `fond` : l'image de mpv, dessinée à angles droits, paraît arrondie.
+fn coins_arrondis(painter: &egui::Painter, rect: Rect, rayon: f32, fond: Color32) {
+    let r = rayon.min(rect.width() / 2.0).min(rect.height() / 2.0);
+    if r <= 0.0 {
+        return;
+    }
+    let n: u32 = 12;
+    for (coin, sens) in [
+        (rect.left_top(), vec2(1.0, 1.0)),
+        (rect.right_top(), vec2(-1.0, 1.0)),
+        (rect.right_bottom(), vec2(-1.0, -1.0)),
+        (rect.left_bottom(), vec2(1.0, -1.0)),
+    ] {
+        let centre = coin + sens * r;
+        let mut mesh = egui::epaint::Mesh::default();
+        mesh.colored_vertex(coin, fond);
+        // Arc de (bord vertical, hauteur du centre) à (centre, bord horizontal), en éventail depuis le coin.
+        for i in 0..=n {
+            let a = std::f32::consts::FRAC_PI_2 * i as f32 / n as f32;
+            mesh.colored_vertex(
+                centre - vec2(sens.x * r * a.cos(), sens.y * r * a.sin()),
+                fond,
+            );
+        }
+        for i in 1..=n {
+            mesh.add_triangle(0, i, i + 1);
+        }
+        painter.add(egui::Shape::mesh(mesh));
+    }
 }
 
 /// Partage de la zone du lecteur (mode normal) entre la vidéo et la carte d'infos dessous. La vidéo garde au moins
 /// 120 px ; s'il ne reste pas la place de la carte (fenêtre minuscule, par exemple pendant sa restauration depuis la
 /// barre des tâches), la carte n'est pas dessinée plutôt que de recevoir une hauteur négative.
 fn split_video_info(avail: Rect) -> (Rect, Option<Rect>) {
-    let video_bottom = (avail.bottom() - INFO_HEIGHT - GAP).max(avail.top() + 120.0);
+    let video_bottom = (avail.bottom() - INFO_HEIGHT - ECART_INFO).max(avail.top() + 120.0);
     let video = Rect::from_min_max(avail.min, Pos2::new(avail.right(), video_bottom));
-    let info = Rect::from_min_max(Pos2::new(avail.left(), video_bottom + GAP), avail.max);
+    let info = Rect::from_min_max(
+        Pos2::new(avail.left(), video_bottom + ECART_INFO),
+        avail.max,
+    );
     // Hauteur minimale de la carte : ses marges verticales (20 px) ; largeur minimale : ses marges horizontales.
     let fits = info.height() >= 20.0 && info.width() >= 48.0;
     (video, fits.then_some(info))
@@ -1756,7 +1475,7 @@ mod tests_disposition {
         let (video, info) = split_video_info(grande);
         let info = info.expect("carte d'infos présente");
         assert!((info.height() - INFO_HEIGHT).abs() < 0.5, "{info:?}");
-        assert!(video.bottom() + GAP <= info.top() + 0.5);
+        assert!(video.bottom() + ECART_INFO <= info.top() + 0.5);
         // Fenêtre minuscule (restauration depuis la barre des tâches) : pas de carte, aucune taille négative.
         for h in [0.0, 24.0, 120.0, 150.0] {
             let petite = Rect::from_min_size(Pos2::ZERO, Vec2::new(160.0, h));

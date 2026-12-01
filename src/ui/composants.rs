@@ -348,7 +348,7 @@ pub fn zones_carte(largeur: f32) -> (Rect, Rect) {
 }
 
 /// Ligne « jeu ● spectateurs » (12 ; chiffres en Space Grotesk), posée à partir de `x`, en couleur `encre`
-/// (d'habitude `palette().discret`).
+/// (d'habitude `palette().discret`). Renvoie l'abscisse de la fin de la ligne.
 pub fn ligne_jeu(
     painter: &egui::Painter,
     gauche: egui::Pos2,
@@ -356,7 +356,7 @@ pub fn ligne_jeu(
     jeu: &str,
     spectateurs: Option<u64>,
     encre: Color32,
-) {
+) -> f32 {
     let p = style::palette();
     let mut x = gauche.x;
     if !jeu.is_empty() {
@@ -373,14 +373,118 @@ pub fn ligne_jeu(
     }
     if let Some(n) = spectateurs {
         painter.circle_filled(pos2(x + 3.0, gauche.y), 3.0, p.live);
-        painter.text(
+        let r = painter.text(
             pos2(x + 3.0 + style::espace(2), gauche.y),
             egui::Align2::LEFT_CENTER,
             crate::login::format_viewers(n),
             style::chiffres(style::T_PETIT),
             encre,
         );
+        x = r.right();
     }
+    x
+}
+
+/// Bouton rond posé sur la vidéo : icône blanche, voile blanc au survol. Toujours clair, quel que soit le thème.
+pub fn bouton_video(ui: &mut Ui, icone: Icone, infobulle: &str) -> Response {
+    let (rect, resp) =
+        ui.allocate_exact_size(vec2(style::espace(9), style::espace(9)), Sense::click());
+    nommer(ui, &resp, egui::Role::Button, infobulle);
+    let r = reduit(rect, echelle(ui, &resp));
+    let survol = style::anime(
+        ui.ctx(),
+        resp.id.with("survol"),
+        resp.hovered() as u8 as f32,
+        style::DUREE_COURTE,
+    );
+    if survol > 0.01 {
+        ui.painter().circle_filled(
+            r.center(),
+            r.width() / 2.0,
+            Color32::from_white_alpha((40.0 * survol) as u8),
+        );
+    }
+    icones::dessiner(
+        ui.painter(),
+        Rect::from_center_size(r.center(), vec2(20.0, 20.0)),
+        icone,
+        Color32::WHITE,
+    );
+    if resp.has_focus() && crate::ui::theme::focus_visible() {
+        ui.painter().circle_stroke(
+            r.center(),
+            r.width() / 2.0 + 2.0,
+            Stroke::new(2.0, Color32::WHITE),
+        );
+    }
+    resp.on_hover_text(infobulle)
+}
+
+/// Position (0 à 1) d'une valeur sur un curseur : `valeur / max`, bornée.
+pub fn fraction(valeur: u8, max: u8) -> f32 {
+    (valeur as f32 / max.max(1) as f32).clamp(0.0, 1.0)
+}
+
+/// Curseur de volume fin : piste, partie remplie et poignée de couleur `encre`. Clic, glisser, flèches gauche et
+/// droite (5 %) ; repère à 100 % quand `max` dépasse 100. Renvoie `true` si la valeur change.
+pub fn curseur_volume(ui: &mut Ui, valeur: &mut u8, max: u8, largeur: f32, encre: Color32) -> bool {
+    let (rect, resp) =
+        ui.allocate_exact_size(vec2(largeur, style::espace(6)), Sense::click_and_drag());
+    let (x0, x1) = (rect.left() + 6.0, rect.right() - 6.0);
+    let mut nouvelle = *valeur;
+    if let Some(pt) = resp
+        .interact_pointer_pos()
+        .filter(|_| resp.is_pointer_button_down_on())
+    {
+        let f = ((pt.x - x0) / (x1 - x0).max(1.0)).clamp(0.0, 1.0);
+        nouvelle = (f * max as f32).round() as u8;
+    }
+    if resp.has_focus() {
+        let (g, d) = ui.input(|i| {
+            (
+                i.key_pressed(egui::Key::ArrowLeft),
+                i.key_pressed(egui::Key::ArrowRight),
+            )
+        });
+        if g {
+            nouvelle = nouvelle.saturating_sub(5);
+        }
+        if d {
+            nouvelle = nouvelle.saturating_add(5).min(max);
+        }
+    }
+    let change = nouvelle != *valeur;
+    *valeur = nouvelle;
+    let v = *valeur;
+    resp.widget_info(|| egui::WidgetInfo::slider(true, v as f64, "Volume"));
+    let y = rect.center().y;
+    let x = x0 + (x1 - x0) * fraction(v, max);
+    let piste = Rect::from_min_max(pos2(x0, y - 2.0), pos2(x1, y + 2.0));
+    ui.painter()
+        .rect_filled(piste, CornerRadius::same(2), encre.gamma_multiply(0.3));
+    ui.painter().rect_filled(
+        Rect::from_min_max(piste.min, pos2(x, piste.bottom())),
+        CornerRadius::same(2),
+        encre,
+    );
+    if max > 100 {
+        let m = x0 + (x1 - x0) * fraction(100, max);
+        ui.painter().line_segment(
+            [pos2(m, y - 5.0), pos2(m, y + 5.0)],
+            Stroke::new(1.0, encre.gamma_multiply(0.6)),
+        );
+    }
+    let rayon = if resp.hovered() || resp.dragged() {
+        7.0
+    } else {
+        6.0
+    };
+    ui.painter().circle_filled(pos2(x, y), rayon, encre);
+    if resp.has_focus() && crate::ui::theme::focus_visible() {
+        ui.painter()
+            .circle_stroke(pos2(x, y), rayon + 3.0, Stroke::new(2.0, encre));
+    }
+    change
 }
 
 /// Carte de live : image 4:3 arrondie, puis nom et « jeu ● spectateurs » dessous. Anneau fin au survol.
@@ -614,6 +718,14 @@ pub fn ligne_chaine(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn fraction_du_curseur_bornee() {
+        assert_eq!(fraction(50, 100), 0.5);
+        assert_eq!(fraction(200, 100), 1.0);
+        assert_eq!(fraction(10, 0), 1.0);
+        assert_eq!(fraction(0, 150), 0.0);
+    }
 
     #[test]
     fn carte_infos_sous_l_image() {

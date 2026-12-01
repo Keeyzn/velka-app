@@ -27,22 +27,6 @@ pub const QUALITIES: [&str; 5] = ["Source", "720p", "480p", "Audio", "1080p"];
 /// Ordre d'affichage, du plus haut au plus bas (valeurs enregistrées).
 pub(in crate::app) const QUALITY_ORDER: [u8; 5] = [0, 4, 1, 2, 3];
 
-/// Largeur approximative du sélecteur de qualité complet (pour décider de le replier dans la barre du lecteur).
-pub fn quality_segmented_width(ui: &egui::Ui) -> f32 {
-    let font = egui::TextStyle::Button.resolve(ui.style());
-    let texts: f32 = QUALITIES
-        .iter()
-        .map(|l| {
-            ui.painter()
-                .layout_no_wrap((*l).to_string(), font.clone(), egui::Color32::WHITE)
-                .size()
-                .x
-                + 2.0 * ui.spacing().button_padding.x
-        })
-        .sum();
-    texts + 2.0 * (QUALITIES.len() as f32 - 1.0) + 8.0
-}
-
 /// Version repliée : un seul bouton (qualité active + flèche) qui déploie la liste au clic. Même hauteur que le
 /// sélecteur complet, survol en fondu avec remplissage d'accent. Renvoie vrai si la valeur change.
 pub fn quality_dropdown(ui: &mut egui::Ui, quality: &mut u8, height: f32, icon_only: bool) -> bool {

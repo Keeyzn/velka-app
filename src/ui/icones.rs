@@ -19,9 +19,19 @@ pub enum Icone {
     TriDecroissant,
     TriCroissant,
     Actualiser,
+    Retour,
+    Arreter,
+    Muet,
+    QuitterPleinEcran,
+    Pip,
+    Epingle,
+    EpingleBarree,
+    Etoile,
+    ChevronDroite,
+    ChevronGauche,
 }
 
-pub const TOUTES: [Icone; 13] = [
+pub const TOUTES: [Icone; 23] = [
     Icone::Maison,
     Icone::Grille,
     Icone::Reglages,
@@ -35,6 +45,16 @@ pub const TOUTES: [Icone; 13] = [
     Icone::TriDecroissant,
     Icone::TriCroissant,
     Icone::Actualiser,
+    Icone::Retour,
+    Icone::Arreter,
+    Icone::Muet,
+    Icone::QuitterPleinEcran,
+    Icone::Pip,
+    Icone::Epingle,
+    Icone::EpingleBarree,
+    Icone::Etoile,
+    Icone::ChevronDroite,
+    Icone::ChevronGauche,
 ];
 
 /// Épaisseur du trait dans le repère 24 × 24.
@@ -105,6 +125,38 @@ fn elements(i: Icone) -> &'static [Element] {
             Chemin("M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"),
             Chemin("M8 16H3v5"),
         ],
+        Icone::Retour => &[Chemin("m12 19-7-7 7-7"), Chemin("M19 12H5")],
+        Icone::Arreter => &[R(5.0, 5.0, 14.0, 14.0, 2.0)],
+        Icone::Muet => &[
+            Chemin("M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"),
+            Chemin("m22 9-6 6"),
+            Chemin("m16 9 6 6"),
+        ],
+        Icone::QuitterPleinEcran => &[
+            Chemin("M8 3v3a2 2 0 0 1-2 2H3"),
+            Chemin("M21 8h-3a2 2 0 0 1-2-2V3"),
+            Chemin("M3 16h3a2 2 0 0 1 2 2v3"),
+            Chemin("M16 21v-3a2 2 0 0 1 2-2h3"),
+        ],
+        Icone::Pip => &[
+            Chemin("M21 9V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10c0 1.1.9 2 2 2h4"),
+            R(12.0, 13.0, 10.0, 7.0, 2.0),
+        ],
+        Icone::Epingle => &[
+            Chemin("M12 17v5"),
+            Chemin("M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"),
+        ],
+        Icone::EpingleBarree => &[
+            Chemin("M12 17v5"),
+            Chemin("M15 9.34V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H7.89"),
+            Chemin("m2 2 20 20"),
+            Chemin("M9 9v1.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h11"),
+        ],
+        Icone::Etoile => &[Chemin(
+            "M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z",
+        )],
+        Icone::ChevronDroite => &[Chemin("m9 18 6-6-6-6")],
+        Icone::ChevronGauche => &[Chemin("m15 18-6-6 6-6")],
     }
 }
 

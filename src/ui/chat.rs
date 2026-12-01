@@ -3,6 +3,7 @@ use crate::chat::client::{AuthState, ConnState};
 use crate::chat::emotes::Emotes;
 use crate::chat::parse::{ChatMessage, Segment};
 use crate::chat::ChatState;
+use crate::ui::style::{self, Graisse};
 use eframe::egui::{self, Color32, RichText};
 
 const EMOTE_SIZE: f32 = 26.0;
@@ -70,7 +71,7 @@ fn message_ui(ui: &mut egui::Ui, m: &ChatMessage, emotes: &mut Emotes, opts: &Ch
                     ui.label(
                         RichText::new(&m.time)
                             .size(11.0 * opts.scale)
-                            .color(crate::ui::theme::FAINT()),
+                            .color(style::palette().discret),
                     );
                 }
                 let time = ui.input(|i| i.time);
@@ -88,7 +89,7 @@ fn message_ui(ui: &mut egui::Ui, m: &ChatMessage, emotes: &mut Emotes, opts: &Ch
                     .color
                     .map(|(r, g, b)| Color32::from_rgb(r, g, b))
                     .unwrap_or_else(|| fallback_color(&m.user));
-                let color = crate::ui::theme::readable_on(color, crate::ui::theme::SURFACE_1());
+                let color = crate::ui::theme::readable_on(color, style::palette().surface);
                 ui.label(RichText::new(&m.user).color(color).strong());
                 ui.label(":");
                 for seg in &m.segments {
@@ -141,10 +142,10 @@ pub fn show(
     };
     ui.label(
         egui::RichText::new(status)
-            .size(12.0)
-            .color(crate::ui::theme::MUTED()),
+            .font(style::police(style::T_PETIT, Graisse::Normal))
+            .color(style::palette().discret),
     );
-    ui.separator();
+    ui.add_space(style::espace(2));
 
     // Champ de saisie en bas : actif seulement avec un jeton valide.
     egui::Panel::bottom("chat_input_panel")
@@ -166,13 +167,52 @@ pub fn show(
                 AuthState::Invalid(m) => m.as_str(),
                 AuthState::Anonymous => crate::i18n::tr("Jeton requis pour écrire (Réglages)"),
             };
-            let edit = ui.add_enabled(
-                can_send,
-                egui::TextEdit::singleline(input)
-                    .hint_text(hint)
-                    .char_limit(crate::chat::client::MAX_LEN)
-                    .desired_width(f32::INFINITY),
+            // Champ en pilule (fond de la page, trait fin ; trait marqué quand il a le focus).
+            let p = style::palette();
+            let (rect, _) = ui.allocate_exact_size(
+                egui::vec2(ui.available_width(), style::espace(9)),
+                egui::Sense::hover(),
             );
+            let zone = rect.shrink2(egui::vec2(style::espace(4), 0.0));
+            let fond = ui.painter().add(egui::Shape::Noop);
+            let police = style::police(style::T_TEXTE, Graisse::Normal);
+            let edit = ui.put(zone, |ui: &mut egui::Ui| {
+                ui.add_enabled(
+                    can_send,
+                    egui::TextEdit::singleline(input)
+                        .frame(egui::Frame::NONE)
+                        .font(police.clone())
+                        .text_color(p.texte)
+                        .align(egui::Align2::LEFT_CENTER)
+                        .char_limit(crate::chat::client::MAX_LEN)
+                        .desired_width(zone.width()),
+                )
+            });
+            let bord = if edit.has_focus() {
+                egui::Stroke::new(1.5, p.texte)
+            } else {
+                egui::Stroke::new(1.0, p.trait_)
+            };
+            ui.painter().set(
+                fond,
+                egui::epaint::RectShape::new(
+                    rect,
+                    egui::CornerRadius::same(style::R_PILULE),
+                    p.fond,
+                    bord,
+                    egui::StrokeKind::Inside,
+                ),
+            );
+            // Indication dessinée ici : celle d'egui est pâlie et passerait sous 4,5:1.
+            if input.is_empty() {
+                ui.painter().with_clip_rect(zone).text(
+                    zone.left_center(),
+                    egui::Align2::LEFT_CENTER,
+                    hint,
+                    police,
+                    p.discret,
+                );
+            }
             if can_send && edit.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
                 if !input.trim().is_empty() {
                     to_send = Some(std::mem::take(input));
@@ -194,11 +234,11 @@ pub fn show(
         }
         // Connecté mais aucun message encore : on le dit, sinon la zone vide laisse croire à une panne.
         if chat.messages.is_empty() && matches!(chat.conn, ConnState::Connected) {
-            ui.add_space(crate::ui::theme::SP_M);
+            ui.add_space(style::espace(2));
             ui.label(
                 egui::RichText::new(crate::i18n::tr("En attente de messages…"))
-                    .size(12.5)
-                    .color(crate::ui::theme::FAINT()),
+                    .font(style::police(style::T_PETIT, Graisse::Normal))
+                    .color(style::palette().discret),
             );
         }
         for m in &chat.messages {
@@ -210,7 +250,7 @@ pub fn show(
     if !at_bottom {
         let rect = egui::Rect::from_center_size(
             egui::pos2(out.inner_rect.center().x, out.inner_rect.bottom() - 22.0),
-            egui::vec2(150.0, 26.0),
+            egui::vec2(150.0, style::espace(8)),
         );
         // Bouton dessiné et sensible sur toute sa surface (posé après la liste : il est prioritaire sur les messages
         // dessous, dont les textes sélectionnables donneraient le curseur « texte »).
@@ -220,29 +260,25 @@ pub fn show(
             egui::Id::unique("chat_jump_button"),
             egui::Sense::click(),
         );
+        // Pilule noire (accent), comme les boutons principaux ; un peu plus claire au survol.
+        let p = style::palette();
         let k = crate::ui::theme::hover_k(ui, resp.id, resp.hovered());
-        let fill = crate::ui::theme::SURFACE_2().lerp_to_gamma(crate::ui::theme::ACCENT(), k);
-        let stroke = egui::Stroke::new(1.0, crate::ui::theme::BORDER().gamma_multiply(1.0 - k));
-        ui.painter().rect(
+        ui.painter().rect_filled(
             rect,
-            egui::CornerRadius::same(crate::ui::theme::RADIUS_INNER),
-            fill,
-            stroke,
-            egui::StrokeKind::Inside,
+            egui::CornerRadius::same(style::R_PILULE),
+            p.accent.lerp_to_gamma(p.discret, 0.25 * k),
         );
-        crate::ui::theme::paint_pressed(ui, &resp, rect, crate::ui::theme::RADIUS_INNER);
-        let fg = crate::ui::theme::TEXT().lerp_to_gamma(Color32::WHITE, k);
         ui.painter().text(
             rect.center(),
             egui::Align2::CENTER_CENTER,
             label,
-            egui::FontId::proportional(14.0),
-            fg,
+            style::police(style::T_PETIT, Graisse::Moyen),
+            p.sur_accent,
         );
         if resp.hovered() {
             ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
         }
-        crate::ui::theme::focus_ring(ui, &resp, rect, crate::ui::theme::RADIUS_INNER);
+        crate::ui::theme::focus_ring(ui, &resp, rect, style::R_PILULE);
         resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
         if resp.clicked() {
             // Retour direct au dernier message (décalage posé d'un coup, sans refaire le défilement).

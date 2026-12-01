@@ -1364,16 +1364,6 @@ fn paint_pill_in(
     );
 }
 
-pub fn live_pill(ui: &mut egui::Ui) -> Response {
-    pill(
-        ui,
-        Some(POSITIVE()),
-        "LIVE",
-        Color32::WHITE,
-        Color32::from_black_alpha(215),
-    )
-}
-
 // ---------- Éléments de liste ----------
 
 /// Avatar rond : la photo de la chaîne si elle est chargée, sinon l'initiale du nom.
@@ -1460,8 +1450,6 @@ pub enum NavIcon {
     /// Étoile (favori) : contour, ou pleine quand la chaîne est en favori.
     Star,
     StarFilled,
-    /// Étoile avec un petit plus : ajouter aux favoris.
-    StarPlus,
     /// Bulle de discussion (chat).
     Chat,
     /// Accessibilité : personne dans un cercle.
@@ -1480,9 +1468,6 @@ pub enum NavIcon {
     /// Haut-parleur avec deux ondes (son actif) ou barré d'une croix (son coupé).
     Sound,
     SoundOff,
-    /// Punaise : fenêtre gardée au premier plan (barrée d'un trait : plus au premier plan).
-    Pin,
-    PinOff,
 }
 
 /// Icône dessinée à l'échelle `scale` autour de son centre `c` (traits compris). À 1 : `paint_nav_icon`.
@@ -1676,21 +1661,6 @@ pub fn paint_nav_icon(p: &egui::Painter, c: Pos2, icon: NavIcon, color: Color32)
             closed.push(closed[0]);
             p.add(egui::Shape::line(closed, Stroke { width: 1.4, color }));
         }
-        NavIcon::StarPlus => {
-            // Étoile un peu plus petite, décalée vers le bas à gauche, et un plus en haut à droite.
-            let pts: Vec<Pos2> = (0..10)
-                .map(|i| {
-                    let a = -std::f32::consts::FRAC_PI_2 + i as f32 * std::f32::consts::PI / 5.0;
-                    let r = if i % 2 == 0 { 6.6 } else { 2.9 };
-                    v(-1.6 + r * a.cos(), 1.4 + r * a.sin())
-                })
-                .collect();
-            let mut closed = pts;
-            closed.push(closed[0]);
-            p.add(egui::Shape::line(closed, Stroke { width: 1.4, color }));
-            line(vec![v(4.2, -6.4), v(8.2, -6.4)]);
-            line(vec![v(6.2, -8.4), v(6.2, -4.4)]);
-        }
         NavIcon::Chat => {
             p.rect_stroke(
                 Rect::from_center_size(v(0.0, -1.0), Vec2::new(15.0, 10.5)),
@@ -1816,20 +1786,6 @@ pub fn paint_nav_icon(p: &egui::Painter, c: Pos2, icon: NavIcon, color: Color32)
             } else {
                 line(vec![v(3.2, -2.6), v(8.4, 2.6)]);
                 line(vec![v(3.2, 2.6), v(8.4, -2.6)]);
-            }
-        }
-        NavIcon::Pin | NavIcon::PinOff => {
-            // Punaise vue de face : tête, collerette, pointe ; barrée d'un trait quand elle est désactivée.
-            p.rect_stroke(
-                Rect::from_center_size(v(0.0, -4.0), Vec2::new(5.0, 6.0)),
-                CornerRadius::same(1),
-                st,
-                egui::StrokeKind::Middle,
-            );
-            line(vec![v(-5.0, -0.6), v(5.0, -0.6)]);
-            line(vec![v(0.0, -0.6), v(0.0, 7.0)]);
-            if icon == NavIcon::PinOff {
-                line(vec![v(-6.5, -7.0), v(6.5, 7.0)]);
             }
         }
     }
@@ -2394,89 +2350,6 @@ pub fn volume_slider_scaled(
     }
 }
 
-/// Curseur de volume vertical (barre du lecteur trop étroite pour le curseur horizontal) : 0 en bas, `max` en haut,
-/// repère à 100 %. Mêmes couleurs que le curseur horizontal. Flèches haut/bas au clavier. `true` si la valeur change.
-pub fn volume_slider_vertical(ui: &mut egui::Ui, value: &mut u8, max: u8, height: f32) -> bool {
-    let (rect, resp) = ui.allocate_exact_size(Vec2::new(34.0, height), Sense::click_and_drag());
-    let (y_top, y_bot) = (rect.top() + 10.0, rect.bottom() - 10.0);
-    let frac = *value as f32 / max.max(1) as f32;
-    let mut new: Option<f32> = None;
-    if resp.dragged() || resp.clicked() || resp.is_pointer_button_down_on() {
-        if let Some(pos) = resp.interact_pointer_pos() {
-            new = Some(((y_bot - pos.y) / (y_bot - y_top)).clamp(0.0, 1.0));
-        }
-    }
-    if resp.has_focus() {
-        ui.memory_mut(|m| {
-            m.set_focus_lock_filter(
-                resp.id,
-                egui::EventFilter {
-                    vertical_arrows: true,
-                    ..Default::default()
-                },
-            )
-        });
-        let (up, down) = ui.input(|i| {
-            (
-                i.key_pressed(egui::Key::ArrowUp),
-                i.key_pressed(egui::Key::ArrowDown),
-            )
-        });
-        let step = 5.0 / max.max(1) as f32;
-        if up {
-            new = Some((frac + step).clamp(0.0, 1.0));
-        } else if down {
-            new = Some((frac - step).clamp(0.0, 1.0));
-        }
-    }
-    focus_ring(ui, &resp, rect.shrink2(Vec2::new(2.0, 2.0)), 8);
-    resp.widget_info(|| {
-        egui::WidgetInfo::slider(ui.is_enabled(), frac as f64, crate::i18n::tr("Volume"))
-    });
-    let shown = new.unwrap_or(frac).clamp(0.0, 1.0);
-    let active = resp.hovered() || resp.dragged();
-    let x = rect.center().x;
-    let y_of = |f: f32| y_bot - (y_bot - y_top) * f;
-    let p = ui.painter();
-    let band = |a: f32, b: f32, color: Color32| {
-        p.rect_filled(
-            Rect::from_min_max(Pos2::new(x - 2.0, a.min(b)), Pos2::new(x + 2.0, a.max(b))),
-            CornerRadius::same(2),
-            color,
-        );
-    };
-    let track = Color32::from_white_alpha(if active { 46 } else { 34 });
-    band(y_top, y_bot, track);
-    let yv = y_of(shown);
-    if max > 100 {
-        let ym = y_of(100.0 / max as f32);
-        band(y_bot, yv.max(ym), ACCENT_GFX());
-        if yv < ym {
-            band(ym, yv, Color32::WHITE);
-        }
-    } else {
-        band(y_bot, yv, ACCENT_GFX());
-    }
-    let r = if resp.dragged() {
-        7.5
-    } else if active {
-        7.0
-    } else {
-        5.5
-    };
-    p.circle_filled(Pos2::new(x, yv), r + 1.5, Color32::from_black_alpha(90));
-    p.circle_filled(Pos2::new(x, yv), r, Color32::WHITE);
-    match new {
-        Some(f) => {
-            let nv = (f * max as f32).round() as u8;
-            let changed = nv != *value;
-            *value = nv;
-            changed
-        }
-        None => false,
-    }
-}
-
 /// Valeur du curseur pour la fraction `f` : `min` + un nombre entier de pas (avant, le minimum était oublié :
 /// le curseur de taille du chat restait à 0,8 et celui de vitesse de défilement s'arrêtait à 2,6).
 fn snap(f: f32, min: f32, max: f32, step: f32) -> f32 {
@@ -2597,50 +2470,6 @@ pub fn grow_popup(
     let origin = popup.rect.clamp(anchor);
     let tr = egui::emath::TSTransform::new(origin.to_vec2() * (1.0 - s), s);
     ctx.transform_layer_shapes_after_rounding(popup.layer_id, tr);
-}
-
-/// Infobulle centrée horizontalement sur le composant (au-dessus, ou dessous s'il n'y a pas de place), au lieu de
-/// suivre le pointeur : plus propre pour un bouton isolé.
-pub fn show_tip_centered(resp: Response, text: impl AsRef<str>) -> Response {
-    let key = resp.id.with("tip_centered");
-    let focus_open = resp.has_focus() && focus_visible();
-    let mut shown: bool = resp.ctx.data(|d| d.get_temp::<bool>(key)).unwrap_or(false);
-    if resp.hovered() {
-        if !shown && egui::Tooltip::should_show_tooltip(&resp, false) {
-            shown = true;
-            resp.ctx.data_mut(|d| d.insert_temp(key, true));
-        }
-    } else if shown {
-        shown = false;
-        resp.ctx.data_mut(|d| d.remove::<bool>(key));
-    }
-    let frame = egui::Frame::new()
-        .fill(SURFACE_3())
-        .stroke(Stroke::new(1.0, BORDER_HOVER()))
-        .corner_radius(CornerRadius::same(RADIUS_INNER))
-        .inner_margin(egui::Margin::symmetric(12, 9));
-    let open = shown || focus_open;
-    let shown_popup = egui::Popup::from_response(&resp)
-        .kind(egui::PopupKind::Tooltip)
-        .align(egui::RectAlign::TOP)
-        .align_alternatives(&[egui::RectAlign::BOTTOM])
-        .gap(10.0)
-        .width(360.0)
-        .frame(frame)
-        .sense(Sense::hover())
-        .open(open)
-        .show(|ui| {
-            ui.style_mut().interaction.selectable_labels = false;
-            ui.label(RichText::new(text.as_ref()).size(14.5).color(TEXT()));
-        });
-    grow_popup(
-        &resp.ctx,
-        resp.id,
-        open,
-        shown_popup.as_ref().map(|p| &p.response),
-        resp.rect.center(),
-    );
-    resp
 }
 
 /// Infobulle au-dessus du curseur (en dessous seulement s'il n'y a pas de place), en 14,5 px, texte plein contraste
@@ -3490,21 +3319,12 @@ pub enum Icon {
     Speaker,
     Muted,
     Close,
-    Fullscreen,
-    ExitFullscreen,
-    Pip,
-    ChevronRight,
-    ChevronLeft,
-    /// Roue dentée : options du lecteur.
-    Gear,
     /// Fenêtre avec une petite incrustation en bas à droite et une flèche : retour à la taille et à la place d'origine.
     Reset,
 }
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum IconStyle {
-    /// Bouton secondaire (surface-2).
-    Normal,
     /// Sur la vidéo : fond noir translucide.
     Overlay,
     /// Fond sombre opaque, icône blanche qui passe au rouge au survol (fermer).
@@ -3524,10 +3344,6 @@ pub fn icon_button(
     let (rect, resp) = ui.allocate_exact_size(Vec2::splat(size), Sense::click());
     let k = hover_k(ui, resp.id, resp.hovered());
     let (fill, stroke) = match style {
-        IconStyle::Normal => (
-            SURFACE_2().lerp_to_gamma(ACCENT(), k),
-            Stroke::new(1.0, BORDER().gamma_multiply(1.0 - k)),
-        ),
         IconStyle::Overlay => (
             Color32::from_black_alpha(150).lerp_to_gamma(Color32::from_black_alpha(210), k),
             Stroke::NONE,
@@ -3584,51 +3400,6 @@ pub fn icon_button(
                 Pos2::new(c.x + s * 0.20, c.y),
             ];
             p.add(egui::Shape::convex_polygon(pts, ink, Stroke::NONE));
-        }
-        Icon::Pip => {
-            // Fenêtre avec une petite incrustation en bas à droite.
-            let outer = Rect::from_center_size(c, Vec2::new(s * 0.46, s * 0.34));
-            p.rect_stroke(outer, CornerRadius::same(2), line, egui::StrokeKind::Middle);
-            let inner = Rect::from_min_size(
-                Pos2::new(outer.right() - s * 0.20, outer.bottom() - s * 0.14),
-                Vec2::new(s * 0.15, s * 0.10),
-            );
-            p.rect_filled(inner, CornerRadius::same(1), ink);
-        }
-        Icon::Fullscreen | Icon::ExitFullscreen => {
-            // Quatre angles : tournés vers l'extérieur pour agrandir, vers l'intérieur pour quitter.
-            let (d, arm) = if icon == Icon::Fullscreen {
-                (s * 0.20, s * 0.12)
-            } else {
-                (s * 0.07, s * 0.13)
-            };
-            for (sx, sy) in [(-1.0, -1.0), (1.0, -1.0), (-1.0, 1.0), (1.0, 1.0)] {
-                let corner = c + Vec2::new(sx * d, sy * d);
-                let dir = if icon == Icon::Fullscreen { -1.0 } else { 1.0 };
-                p.line_segment([corner, corner + Vec2::new(sx * arm * dir, 0.0)], line);
-                p.line_segment([corner, corner + Vec2::new(0.0, sy * arm * dir)], line);
-            }
-        }
-        Icon::ChevronRight | Icon::ChevronLeft => {
-            let (d, h) = (s * 0.09, s * 0.17);
-            let dx = if matches!(icon, Icon::ChevronRight) {
-                d
-            } else {
-                -d
-            };
-            p.line_segment([c + Vec2::new(-dx, -h), c + Vec2::new(dx, 0.0)], line);
-            p.line_segment([c + Vec2::new(dx, 0.0), c + Vec2::new(-dx, h)], line);
-        }
-        Icon::Gear => {
-            // Anneau, huit dents, moyeu (même dessin que l'engrenage du bouton « Réglages »).
-            p.circle_stroke(c, s * 0.17, line);
-            p.circle_stroke(c, s * 0.06, line);
-            let teeth = Stroke::new((s * 0.09).max(2.0), ink);
-            for i in 0..8 {
-                let a = i as f32 / 8.0 * std::f32::consts::TAU;
-                let d = Vec2::new(a.cos(), a.sin());
-                p.line_segment([c + d * (s * 0.215), c + d * (s * 0.30)], teeth);
-            }
         }
         Icon::Close => {
             let d = s * 0.17;
