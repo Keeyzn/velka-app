@@ -1417,7 +1417,12 @@ fn bouton_favori(ui: &mut egui::Ui, favori: bool, aide: &str) -> egui::Response 
 }
 
 /// Masque les coins de `rect` dans la couleur `fond` : l'image de mpv, dessinée à angles droits, paraît arrondie.
-fn coins_arrondis(painter: &egui::Painter, rect: Rect, rayon: f32, fond: Color32) {
+pub(in crate::app) fn coins_arrondis(
+    painter: &egui::Painter,
+    rect: Rect,
+    rayon: f32,
+    fond: Color32,
+) {
     let r = rayon.min(rect.width() / 2.0).min(rect.height() / 2.0);
     if r <= 0.0 {
         return;

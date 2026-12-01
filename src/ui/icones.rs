@@ -40,9 +40,12 @@ pub enum Icone {
     Fermer,
     Deconnexion,
     Connexion,
+    Coche,
+    ChevronHaut,
+    ChevronBas,
 }
 
-pub const TOUTES: [Icone; 34] = [
+pub const TOUTES: [Icone; 37] = [
     Icone::Maison,
     Icone::Grille,
     Icone::Reglages,
@@ -77,6 +80,9 @@ pub const TOUTES: [Icone; 34] = [
     Icone::Fermer,
     Icone::Deconnexion,
     Icone::Connexion,
+    Icone::Coche,
+    Icone::ChevronHaut,
+    Icone::ChevronBas,
 ];
 
 /// Épaisseur du trait dans le repère 24 × 24.
@@ -255,6 +261,10 @@ fn elements(i: Icone) -> &'static [Element] {
             Chemin("M15 12H3"),
             Chemin("M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"),
         ],
+        // check, chevron-up, chevron-down.
+        Icone::Coche => &[Chemin("M20 6 9 17l-5-5")],
+        Icone::ChevronHaut => &[Chemin("m18 15-6-6-6 6")],
+        Icone::ChevronBas => &[Chemin("m6 9 6 6 6-6")],
     }
 }
 

@@ -5,22 +5,7 @@ use crate::ui::composants as c;
 use crate::ui::icones::Icone;
 use crate::ui::style::{self, Graisse};
 use crate::ui::theme as t;
-use eframe::egui::{self, pos2, vec2, Color32, CornerRadius, Pos2, Rect, RichText, Sense};
-
-/// Puce de l'historique : pastille verte si en direct, grise sinon (dessinée, sans glyphe). Sert encore au multistream.
-pub(in crate::app) fn chip(ui: &mut egui::Ui, login: &str, live: bool) -> egui::Response {
-    let b = egui::Button::new(
-        RichText::new(format!("    {login}"))
-            .font(t::name_font(14.0))
-            .color(t::TEXT()),
-    )
-    .corner_radius(egui::CornerRadius::same(t::RADIUS_PILL));
-    let r = ui.add(b);
-    let c = Pos2::new(r.rect.left() + 15.0, r.rect.center().y);
-    ui.painter()
-        .circle_filled(c, 4.0, if live { t::POSITIVE() } else { t::FAINT() });
-    r
-}
+use eframe::egui::{self, pos2, vec2, Color32, CornerRadius, Rect, RichText, Sense};
 
 /// Espace entre deux cartes de la grille.
 const ECART: f32 = 16.0;

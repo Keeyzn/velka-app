@@ -2,13 +2,16 @@
 //! Un seul live a le son à la fois (clic sur une vignette pour l'écouter) ; les autres sont muets.
 use crate::app::logique::multi::*;
 use crate::app::*;
+use crate::ui::composants as c;
+use crate::ui::icones::Icone;
+use crate::ui::style;
 use crate::ui::theme as t;
 use eframe::egui::{Color32, CornerRadius, Pos2, Rect, RichText, Sense, Vec2};
 
 /// Écart entre deux vignettes (points).
 const TILE_GAP: f32 = 12.0;
-/// Arrondi du fond des vignettes (chargement, message) ; la vidéo et son contour restent à angles droits.
-const TILE_RADIUS: u8 = 10;
+/// Arrondi des vignettes ; l'image de la vidéo, dessinée à angles droits, a ses coins masqués (`coins_arrondis`).
+const TILE_RADIUS: u8 = style::R_CARTE;
 /// Durée d'affichage d'un message sous le champ (chaîne déjà affichée, maximum atteint).
 const MSG_SHOWN: Duration = Duration::from_secs(4);
 /// Chaînes en direct proposées sous le champ, au plus.
@@ -17,7 +20,7 @@ const QUICK_MAX: usize = 10;
 const OUTLINE_SHOWN: f32 = 5.0;
 const OUTLINE_FADE: f32 = 0.4;
 /// Hauteur des boutons de la barre d'une vignette.
-const TILE_BTN: f32 = 30.0;
+const TILE_BTN: f32 = style::espace(9);
 /// Largeur du curseur de volume d'une vignette (masqué si la vignette est trop étroite).
 const TILE_SLIDER_W: f32 = 90.0;
 /// Déplacement du pointeur (points), bouton maintenu sur un live, au-delà duquel le live s'attrape (en deçà, le
@@ -165,28 +168,26 @@ impl VelkaApp {
         let mut focused = false;
         let mut enter = false;
         ui.horizontal(|ui| {
-            let (edit, frame) = ui
-                .allocate_ui(Vec2::new(280.0, t::BTN_H), |ui| {
-                    ui.add_enabled_ui(!full, |ui| {
-                        t::search_input(
-                            ui,
-                            &mut self.multi_input,
-                            tr("Ajouter une chaîne"),
-                            field_id,
-                            "",
-                        )
-                    })
-                    .inner
+            let champ = ui.allocate_ui(Vec2::new(280.0, style::espace(9)), |ui| {
+                ui.add_enabled_ui(!full, |ui| {
+                    c::champ_recherche(
+                        ui,
+                        &mut self.multi_input,
+                        tr("Ajouter une chaîne"),
+                        field_id,
+                    )
                 })
-                .inner;
-            field = frame;
+                .inner
+            });
+            let edit = champ.inner;
+            field = champ.response.rect;
             focused = edit.has_focus();
             enter = edit.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
             let typed = crate::login::normalize(&self.multi_input);
             ui.add_space(t::SP_S);
             let add_btn = ui
                 .add_enabled_ui(!full && typed.is_some(), |ui| {
-                    t::icon_text_button(ui, t::BtnKind::Primary, t::NavIcon::Plus, tr("Ajouter"))
+                    c::bouton_principal(ui, tr("Ajouter"))
                 })
                 .inner;
             if add_btn.clicked() {
@@ -197,7 +198,7 @@ impl VelkaApp {
             quality_changed = crate::app::settings::quality_dropdown_min(
                 ui,
                 &mut self.settings.multi_quality,
-                t::BTN_H,
+                style::espace(9),
                 add_btn.rect.width(),
             );
             if !self.multi.is_empty() {
@@ -270,13 +271,12 @@ impl VelkaApp {
             }
             quick.truncate(QUICK_MAX);
             if !quick.is_empty() {
-                ui.add_space(t::SP_M);
-                ui.label(RichText::new(tr("En direct")).size(13.0).color(t::MUTED()));
                 ui.add_space(t::SP_S);
+                c::titre_section(ui, tr("En direct"));
                 ui.horizontal_wrapped(|ui| {
-                    ui.spacing_mut().item_spacing = Vec2::new(8.0, 8.0);
+                    ui.spacing_mut().item_spacing = Vec2::splat(style::espace(2));
                     for l in &quick {
-                        if crate::app::home::chip(ui, l, true).clicked() {
+                        if c::pastille(ui, l, false).clicked() {
                             add = Some(l.clone());
                         }
                     }
@@ -464,7 +464,9 @@ impl VelkaApp {
                         .show(&mut pill_ui, |ui| {
                             ui.add(
                                 egui::Label::new(
-                                    RichText::new(&s.login).size(12.5).color(Color32::WHITE),
+                                    RichText::new(&s.login)
+                                        .font(style::police(style::T_PETIT, style::Graisse::Moyen))
+                                        .color(Color32::WHITE),
                                 )
                                 .truncate(),
                             );
@@ -553,7 +555,7 @@ impl VelkaApp {
                 egui::Frame::new()
                     .fill(t::SURFACE_1())
                     .stroke(egui::Stroke::new(1.0, t::BORDER_HOVER()))
-                    .corner_radius(CornerRadius::same(12))
+                    .corner_radius(CornerRadius::same(style::R_CARTE))
                     .inner_margin(6.0)
                     .show(ui, |ui| {
                         ui.set_width(width - 14.0);
@@ -567,18 +569,18 @@ impl VelkaApp {
                                     .and_then(|s| s.viewers),
                             };
                             let (rect, resp) = ui.allocate_exact_size(
-                                Vec2::new(ui.available_width(), t::BTN_H),
+                                Vec2::new(ui.available_width(), style::espace(9)),
                                 Sense::click(),
                             );
                             if sel == Some(i) || resp.hovered() {
                                 ui.painter().rect_filled(
                                     rect,
-                                    CornerRadius::same(8),
-                                    t::SURFACE_3(),
+                                    CornerRadius::same(style::R_PILULE),
+                                    style::survol(true),
                                 );
                             }
-                            t::paint_pressed(ui, &resp, rect, 8);
-                            t::focus_ring(ui, &resp, rect, 8);
+                            t::paint_pressed(ui, &resp, rect, style::R_PILULE);
+                            t::focus_ring(ui, &resp, rect, style::R_PILULE);
                             resp.widget_info(|| {
                                 egui::WidgetInfo::labeled(egui::Role::Button, true, l.as_str())
                             });
@@ -590,21 +592,32 @@ impl VelkaApp {
                                 l,
                                 photo,
                             );
-                            t::paint_name_line(
+                            let p = style::palette();
+                            let nom = c::une_ligne(
                                 ui.painter(),
-                                Pos2::new(rect.left() + 34.0, rect.top() + 8.0),
                                 l,
-                                13.0,
-                                t::TEXT(),
-                                rect.width() - 34.0 - 64.0,
+                                style::police(style::T_TEXTE, style::Graisse::Moyen),
+                                p.texte,
+                                rect.width() - 34.0 - 72.0,
                             );
+                            ui.painter().galley(
+                                Pos2::new(rect.left() + 34.0, rect.center().y - nom.size().y / 2.0),
+                                nom,
+                                p.texte,
+                            );
+                            // En direct : point rouge et spectateurs (chiffres en Space Grotesk).
                             if let Some(v) = viewers {
-                                ui.painter().text(
-                                    Pos2::new(rect.right() - 8.0, rect.center().y),
+                                let r = ui.painter().text(
+                                    Pos2::new(rect.right() - 10.0, rect.center().y),
                                     egui::Align2::RIGHT_CENTER,
                                     crate::login::format_viewers(v),
-                                    egui::FontId::proportional(12.0),
-                                    t::POSITIVE(),
+                                    style::chiffres(style::T_PETIT),
+                                    p.discret,
+                                );
+                                ui.painter().circle_filled(
+                                    Pos2::new(r.left() - 7.0, rect.center().y),
+                                    3.0,
+                                    p.live,
                                 );
                             }
                             if resp.clicked() {
@@ -665,10 +678,16 @@ impl VelkaApp {
             }
             SlotState::Playing => {
                 ui.painter()
-                    .rect_filled(rect, CornerRadius::ZERO, Color32::BLACK);
+                    .rect_filled(rect, CornerRadius::same(TILE_RADIUS), Color32::BLACK);
                 if let Some(p) = &s.player {
                     p.paint(ui, video);
                 }
+                crate::app::watch::coins_arrondis(
+                    ui.painter(),
+                    rect,
+                    f32::from(TILE_RADIUS),
+                    style::palette().fond,
+                );
             }
             SlotState::Checking | SlotState::Starting => {
                 crate::app::watch::paint_placeholder(
@@ -715,14 +734,9 @@ impl VelkaApp {
             }
         });
         if audible && self.multi.len() > 1 && outline_k > 0.0 {
-            let (outline, radius) = if s.state == SlotState::Playing && !audio_only {
-                (video, CornerRadius::ZERO)
-            } else {
-                (rect, CornerRadius::same(TILE_RADIUS))
-            };
             ui.painter().rect_stroke(
-                outline,
-                radius,
+                rect,
+                CornerRadius::same(TILE_RADIUS),
                 egui::Stroke::new(2.0, t::ACCENT().gamma_multiply(outline_k)),
                 egui::StrokeKind::Inside,
             );
@@ -762,6 +776,26 @@ impl VelkaApp {
         if k <= 0.0 {
             return Some(resp);
         }
+        // Dégradé sombre en haut de la vignette : les commandes blanches restent lisibles sur une image claire.
+        let haut = Rect::from_min_size(rect.min, Vec2::new(rect.width(), TILE_BTN + 32.0));
+        let mut mesh = egui::epaint::Mesh::default();
+        let (a, b) = (
+            Color32::from_black_alpha((140.0 * k) as u8),
+            Color32::TRANSPARENT,
+        );
+        mesh.colored_vertex(haut.left_top(), a);
+        mesh.colored_vertex(haut.right_top(), a);
+        mesh.colored_vertex(haut.right_bottom(), b);
+        mesh.colored_vertex(haut.left_bottom(), b);
+        mesh.add_triangle(0, 1, 2);
+        mesh.add_triangle(0, 2, 3);
+        ui.painter().add(egui::Shape::mesh(mesh));
+        crate::app::watch::coins_arrondis(
+            ui.painter(),
+            rect,
+            f32::from(TILE_RADIUS),
+            style::palette().fond,
+        );
         let bar = Rect::from_min_size(
             rect.min + Vec2::splat(8.0),
             Vec2::new(rect.width() - 16.0, TILE_BTN),
@@ -772,25 +806,16 @@ impl VelkaApp {
                 .layout(egui::Layout::left_to_right(egui::Align::Center)),
         );
         bar_ui.set_opacity(k);
-        let _dark = t::DarkScope::enter(&mut bar_ui);
-        bar_ui.spacing_mut().item_spacing.x = 6.0;
-        if t::icon_button(
-            &mut bar_ui,
-            t::Icon::Close,
-            TILE_BTN,
-            t::IconStyle::AccentDanger,
-            tr("Retirer ce live"),
-        )
-        .clicked()
-        {
+        bar_ui.spacing_mut().item_spacing.x = style::espace(1);
+        if c::bouton_video(&mut bar_ui, Icone::Fermer, tr("Retirer ce live")).clicked() {
             actions.push((s.id, TileAction::Remove));
         }
         let (icon, tip) = if audible {
-            (t::Icon::Speaker, tr("Couper le son"))
+            (Icone::Volume, tr("Couper le son"))
         } else {
-            (t::Icon::Muted, tr("Écouter ce live"))
+            (Icone::Muet, tr("Écouter ce live"))
         };
-        if t::icon_button(&mut bar_ui, icon, TILE_BTN, t::IconStyle::Overlay, tip).clicked() {
+        if c::bouton_video(&mut bar_ui, icon, tip).clicked() {
             actions.push((
                 s.id,
                 if audible {
@@ -802,7 +827,13 @@ impl VelkaApp {
         }
         if rect.width() >= 300.0 {
             let mut v = s.volume;
-            if t::volume_slider(&mut bar_ui, &mut v, self.settings.volume_max, TILE_SLIDER_W) {
+            if c::curseur_volume(
+                &mut bar_ui,
+                &mut v,
+                self.settings.volume_max,
+                TILE_SLIDER_W,
+                Color32::WHITE,
+            ) {
                 actions.push((s.id, TileAction::Volume(v)));
             }
         }
@@ -813,8 +844,12 @@ impl VelkaApp {
                 .inner_margin(egui::Margin::symmetric(10, 3))
                 .show(ui, |ui| {
                     ui.add(
-                        egui::Label::new(RichText::new(&s.login).size(12.5).color(t::TEXT()))
-                            .truncate(),
+                        egui::Label::new(
+                            RichText::new(&s.login)
+                                .font(style::police(style::T_PETIT, style::Graisse::Moyen))
+                                .color(Color32::WHITE),
+                        )
+                        .truncate(),
                     );
                 });
         });

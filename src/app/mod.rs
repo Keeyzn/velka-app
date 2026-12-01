@@ -5,7 +5,7 @@ mod vues;
 // Anciens chemins (`crate::app::lecteur::…`) gardés : chaque module vit dans `logique` ou `vues`.
 use logique::multi;
 use logique::{lecteur, maj, soutien};
-use vues::{home, mini, settings, watch};
+use vues::{mini, settings, watch};
 
 use crate::auth;
 use crate::chat::client::{AuthState, ChatClient, ChatEvent};

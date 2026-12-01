@@ -429,12 +429,6 @@ fn row_label() -> Option<String> {
     ROW_LABEL.with(|l| l.borrow().clone())
 }
 
-/// Donne un nom lu par le lecteur d'écran (Narrateur, NVDA) à un élément qui n'a pas de texte visible.
-pub fn a11y_label(resp: &Response, label: &str) {
-    resp.ctx
-        .accesskit_node_builder(resp.id, |n| n.set_label(label));
-}
-
 /// Vrai quand la dernière action était au clavier : l'anneau de focus ne s'affiche qu'alors (comme `:focus-visible`).
 static FOCUS_VISIBLE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
@@ -2840,55 +2834,6 @@ pub fn switch_only(ui: &mut egui::Ui, key: &str, on: &mut bool) -> Response {
     resp
 }
 
-/// Champ de recherche : fond surface-2, loupe à gauche, badge de raccourci à droite.
-/// Renvoie le champ de saisie et le cadre complet (pour aligner une liste de résultats dessous).
-pub fn search_input(
-    ui: &mut egui::Ui,
-    text: &mut String,
-    hint: &str,
-    id: egui::Id,
-    badge: &str,
-) -> (Response, Rect) {
-    let frame = egui::Frame::new()
-        .fill(SURFACE_2())
-        .stroke(hairline())
-        .corner_radius(CornerRadius::same(RADIUS_INNER))
-        .inner_margin(egui::Margin::symmetric(10, 6));
-    let full = ui.available_width();
-    let out = frame.show(ui, |ui| {
-        ui.set_min_width((full - 22.0).max(60.0));
-        ui.horizontal(|ui| {
-            // Loupe dessinée (pas d'icône emoji).
-            let (r, _) = ui.allocate_exact_size(Vec2::splat(14.0), Sense::hover());
-            let c = r.center() - Vec2::splat(1.5);
-            let st = Stroke::new(1.4, MUTED());
-            ui.painter().circle_stroke(c, 4.5, st);
-            ui.painter()
-                .line_segment([c + Vec2::splat(3.3), c + Vec2::splat(7.0)], st);
-            // Sans badge de raccourci, le texte d'aide prend toute la largeur.
-            let w = (ui.available_width() - if badge.is_empty() { 4.0 } else { 52.0 }).max(40.0);
-            // Curseur de saisie à la couleur d'accent.
-            ui.visuals_mut().text_cursor.stroke.color = ACCENT_GFX();
-            let edit = ui.add(
-                egui::TextEdit::singleline(text)
-                    .id(id)
-                    .hint_text(RichText::new(hint).color(FAINT()))
-                    .frame(egui::Frame::NONE)
-                    .align(egui::Align2::LEFT_CENTER)
-                    .min_size(Vec2::new(w, 22.0))
-                    .desired_width(w),
-            );
-            if !badge.is_empty() {
-                ui.label(RichText::new(badge).size(10.5).color(FAINT()));
-            }
-            a11y_label(&edit, hint);
-            edit
-        })
-        .inner
-    });
-    (out.inner, out.response.rect)
-}
-
 /// Texte tronqué sur une ligne (ellipse), peint à une position donnée.
 pub fn paint_one_line(
     p: &egui::Painter,
@@ -2935,8 +2880,6 @@ fn paint_one_line_font(
 pub enum Icon {
     Play,
     Pause,
-    Speaker,
-    Muted,
     Close,
     /// Fenêtre avec une petite incrustation en bas à droite et une flèche : retour à la taille et à la place d'origine.
     Reset,
@@ -3023,37 +2966,6 @@ pub fn icon_button(
             let d = s * 0.17;
             p.line_segment([c + Vec2::new(-d, -d), c + Vec2::new(d, d)], line);
             p.line_segment([c + Vec2::new(-d, d), c + Vec2::new(d, -d)], line);
-        }
-        Icon::Speaker | Icon::Muted => {
-            // Haut-parleur épuré : boîtier + cône pleins (même position dans les deux états, pas de saut au
-            // changement), puis deux ondes simples ou une croix nette, au même trait que les autres icônes.
-            let bx = c.x - s * 0.22;
-            let pts = vec![
-                Pos2::new(bx, c.y - s * 0.07),
-                Pos2::new(bx + s * 0.09, c.y - s * 0.07),
-                Pos2::new(bx + s * 0.24, c.y - s * 0.20),
-                Pos2::new(bx + s * 0.24, c.y + s * 0.20),
-                Pos2::new(bx + s * 0.09, c.y + s * 0.07),
-                Pos2::new(bx, c.y + s * 0.07),
-            ];
-            p.add(egui::Shape::convex_polygon(pts, ink, Stroke::NONE));
-            if icon == Icon::Speaker {
-                let centre = Pos2::new(bx + s * 0.26, c.y);
-                for r in [0.12, 0.22] {
-                    let arc: Vec<Pos2> = (-3..=3)
-                        .map(|i| {
-                            let a = i as f32 * 0.22;
-                            Pos2::new(centre.x + s * r * a.cos(), centre.y + s * r * a.sin())
-                        })
-                        .collect();
-                    p.add(egui::Shape::line(arc, line));
-                }
-            } else {
-                let o = Pos2::new(bx + s * 0.40, c.y);
-                let d = s * 0.08;
-                p.line_segment([o + Vec2::new(-d, -d), o + Vec2::new(d, d)], line);
-                p.line_segment([o + Vec2::new(-d, d), o + Vec2::new(d, -d)], line);
-            }
         }
     }
     focus_ring(ui, &resp, rect, 8);

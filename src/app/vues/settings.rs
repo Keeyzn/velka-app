@@ -30,15 +30,16 @@ pub const QUALITIES: [&str; 5] = ["Source", "720p", "480p", "Audio", "1080p"];
 /// Ordre d'affichage, du plus haut au plus bas (valeurs enregistrées).
 pub(in crate::app) const QUALITY_ORDER: [u8; 5] = [0, 4, 1, 2, 3];
 
-/// Version repliée : un seul bouton (qualité active + flèche) qui déploie la liste au clic. Même hauteur que le
-/// sélecteur complet, survol en fondu avec remplissage d'accent. Renvoie vrai si la valeur change.
+/// Version repliée : un seul bouton en pilule grise (qualité active + chevron) qui déploie la liste au clic ; survol
+/// un cran plus foncé, texte toujours lisible. Renvoie vrai si la valeur change.
 pub fn quality_dropdown(ui: &mut egui::Ui, quality: &mut u8, height: f32, icon_only: bool) -> bool {
-    quality_dropdown_sized(ui, quality, height, icon_only, 0.0)
+    quality_dropdown_sized(ui, quality, height, icon_only, 0.0, false)
 }
 
 /// Comme `quality_dropdown`, au moins `min_w` de large (page Multistream : même largeur que le bouton « Ajouter »).
+/// Sur une page, la liste s'ouvre dessous, alignée à gauche sur le bouton.
 pub fn quality_dropdown_min(ui: &mut egui::Ui, quality: &mut u8, height: f32, min_w: f32) -> bool {
-    quality_dropdown_sized(ui, quality, height, false, min_w)
+    quality_dropdown_sized(ui, quality, height, false, min_w, true)
 }
 
 fn quality_dropdown_sized(
@@ -47,6 +48,7 @@ fn quality_dropdown_sized(
     height: f32,
     icon_only: bool,
     min_w: f32,
+    page: bool,
 ) -> bool {
     let font = egui::FontId::proportional(14.0);
     let widest = QUALITIES
@@ -68,14 +70,12 @@ fn quality_dropdown_sized(
     let open = egui::Popup::is_id_open(ui.ctx(), popup_id);
     let k = t::hover_k(ui, resp.id, resp.hovered() || open);
     let p = ui.painter();
-    p.rect(
+    p.rect_filled(
         rect,
-        egui::CornerRadius::same(t::RADIUS_INNER),
-        t::SURFACE_2().lerp_to_gamma(t::ACCENT(), k),
-        egui::Stroke::new(1.0, t::BORDER().gamma_multiply(1.0 - k)),
-        egui::StrokeKind::Inside,
+        egui::CornerRadius::same(style::R_PILULE),
+        t::SURFACE_1().lerp_to_gamma(t::SURFACE_3(), k),
     );
-    let fg = t::TEXT().lerp_to_gamma(egui::Color32::WHITE, k);
+    let fg = t::TEXT();
     let current = QUALITIES
         .get(*quality as usize)
         .copied()
@@ -96,12 +96,22 @@ fn quality_dropdown_sized(
             font,
             fg,
         );
-        // Flèche vers le haut (la liste s'ouvre au-dessus de la barre).
-        let c = egui::pos2(rect.right() - 14.0, rect.center().y);
-        p.line_segment([c + egui::vec2(-4.0, 2.0), c + egui::vec2(0.0, -2.0)], st);
-        p.line_segment([c + egui::vec2(0.0, -2.0), c + egui::vec2(4.0, 2.0)], st);
+        // Chevron vers le haut sur la barre du lecteur (la liste s'ouvre au-dessus), vers le bas sur une page.
+        crate::ui::icones::dessiner(
+            p,
+            egui::Rect::from_center_size(
+                egui::pos2(rect.right() - 18.0, rect.center().y),
+                egui::Vec2::splat(16.0),
+            ),
+            if page {
+                Icone::ChevronBas
+            } else {
+                Icone::ChevronHaut
+            },
+            fg,
+        );
     }
-    t::focus_ring(ui, &resp, rect, t::RADIUS_INNER);
+    t::focus_ring(ui, &resp, rect, style::R_PILULE);
     let name = crate::i18n::tr("Qualité");
     resp.widget_info(|| {
         egui::WidgetInfo::labeled(
@@ -115,23 +125,25 @@ fn quality_dropdown_sized(
     }
     let mut changed = false;
     let menu = egui::Popup::from_toggle_button_response(&resp)
-        .align(egui::RectAlign::TOP_END)
-        .align_alternatives(&[egui::RectAlign::BOTTOM_END])
+        .align(if page {
+            egui::RectAlign::BOTTOM_START
+        } else {
+            egui::RectAlign::TOP_END
+        })
+        .align_alternatives(if page {
+            &[egui::RectAlign::TOP_START]
+        } else {
+            &[egui::RectAlign::BOTTOM_END]
+        })
         .gap(6.0)
         .close_behavior(egui::PopupCloseBehavior::CloseOnClick)
-        .frame(
-            egui::Frame::new()
-                .fill(t::SURFACE_2())
-                .stroke(egui::Stroke::new(1.0, t::BORDER_HOVER()))
-                .corner_radius(egui::CornerRadius::same(10))
-                .inner_margin(4.0),
-        )
+        .frame(liste_frame())
         .show(|ui| {
-            let _dark = t::DarkScope::enter(ui);
-            ui.set_width(rect.width().max(96.0));
+            ui.set_width(rect.width().max(120.0));
+            ui.spacing_mut().item_spacing.y = 2.0;
             for &q in QUALITY_ORDER.iter() {
                 let label = QUALITIES[q as usize];
-                if t::menu_item(ui, label, q == *quality).clicked() && q != *quality {
+                if choix_liste(ui, label, q == *quality).clicked() && q != *quality {
                     *quality = q;
                     changed = true;
                 }
@@ -147,6 +159,63 @@ fn quality_dropdown_sized(
     changed
 }
 
+/// Cadre des listes déroulantes : fond de la page, contour fin, rayon 16.
+fn liste_frame() -> egui::Frame {
+    egui::Frame::new()
+        .fill(t::BG())
+        .stroke(t::hairline())
+        .corner_radius(egui::CornerRadius::same(style::R_CARTE))
+        .inner_margin(6.0)
+}
+
+/// Ligne d'une liste déroulante : pilule grise au survol, coche devant le choix actuel (pas de remplissage).
+fn choix_liste(ui: &mut egui::Ui, label: &str, choisie: bool) -> egui::Response {
+    let (rect, resp) = ui.allocate_exact_size(
+        egui::vec2(ui.available_width(), style::espace(8)),
+        egui::Sense::click(),
+    );
+    let k = t::hover_k(ui, resp.id, resp.hovered());
+    let p = ui.painter();
+    p.rect_filled(
+        rect,
+        egui::CornerRadius::same(style::R_PILULE),
+        t::SURFACE_1().gamma_multiply(k),
+    );
+    if choisie {
+        crate::ui::icones::dessiner(
+            p,
+            egui::Rect::from_center_size(
+                egui::pos2(rect.left() + 16.0, rect.center().y),
+                egui::Vec2::splat(16.0),
+            ),
+            Icone::Coche,
+            t::TEXT(),
+        );
+    }
+    let graisse = if choisie {
+        style::Graisse::DemiGras
+    } else {
+        style::Graisse::Normal
+    };
+    let texte = crate::ui::composants::une_ligne(
+        p,
+        label,
+        style::police(style::T_TEXTE, graisse),
+        t::TEXT(),
+        rect.width() - 32.0 - 12.0,
+    );
+    p.galley(
+        egui::pos2(rect.left() + 32.0, rect.center().y - texte.size().y / 2.0),
+        texte,
+        t::TEXT(),
+    );
+    t::focus_ring(ui, &resp, rect, style::R_PILULE);
+    resp.widget_info(|| {
+        egui::WidgetInfo::selected(egui::Role::RadioButton, ui.is_enabled(), choisie, label)
+    });
+    resp
+}
+
 /// Réglage de la durée personnalisée du minuteur (minutes, 1 à 720) : uniquement « − » et « + », par pas de 5 minutes
 /// (calés sur les multiples de 5), avec la durée affichée au centre (non modifiable à la souris). Renvoie vrai si la
 /// valeur change. Même réglage dans les Réglages et dans le menu du lecteur.
@@ -158,14 +227,13 @@ pub fn sleep_custom_field(ui: &mut egui::Ui, minutes: &mut u32, s: f32) -> bool 
         let (rect, resp) =
             ui.allocate_exact_size(egui::vec2(46.0, t::BTN_H) * s, egui::Sense::click());
         let k = t::hover_k(ui, resp.id, resp.hovered());
-        ui.painter().rect(
+        // Pilule grise, un cran plus foncée au survol ; trait toujours de la couleur du texte.
+        ui.painter().rect_filled(
             rect,
-            egui::CornerRadius::same(t::RADIUS_INNER),
-            t::SURFACE_3().lerp_to_gamma(t::ACCENT(), k),
-            egui::Stroke::new(1.0, t::BORDER().gamma_multiply(1.0 - k)),
-            egui::StrokeKind::Inside,
+            egui::CornerRadius::same(style::R_PILULE),
+            t::SURFACE_2().lerp_to_gamma(t::SURFACE_3(), k),
         );
-        let ink = egui::Stroke::new(2.0, t::TEXT().lerp_to_gamma(egui::Color32::WHITE, k));
+        let ink = egui::Stroke::new(2.0, t::TEXT());
         let c = rect.center();
         ui.painter().line_segment(
             [c - egui::vec2(7.0 * s, 0.0), c + egui::vec2(7.0 * s, 0.0)],
@@ -177,7 +245,7 @@ pub fn sleep_custom_field(ui: &mut egui::Ui, minutes: &mut u32, s: f32) -> bool 
                 ink,
             );
         }
-        t::focus_ring(ui, &resp, rect, t::RADIUS_INNER);
+        t::focus_ring(ui, &resp, rect, style::R_PILULE);
         resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), label));
         resp.clicked()
     }
@@ -190,8 +258,8 @@ pub fn sleep_custom_field(ui: &mut egui::Ui, minutes: &mut u32, s: f32) -> bool 
             ui.allocate_exact_size(egui::vec2(112.0, t::BTN_H) * s, egui::Sense::hover());
         ui.painter().rect_filled(
             rect,
-            egui::CornerRadius::same(t::RADIUS_INNER),
-            t::SURFACE_3(),
+            egui::CornerRadius::same(style::R_PILULE),
+            t::SURFACE_2(),
         );
         ui.painter().text(
             rect.center(),
@@ -366,14 +434,12 @@ pub(in crate::app) fn output_device_dropdown(
     let open = egui::Popup::is_id_open(ui.ctx(), popup_id);
     let k = t::hover_k(ui, resp.id, resp.hovered() || open);
     let p = ui.painter();
-    p.rect(
+    p.rect_filled(
         rect,
-        egui::CornerRadius::same(t::RADIUS_INNER),
-        t::SURFACE_2().lerp_to_gamma(t::ACCENT(), k),
-        egui::Stroke::new(1.0, t::BORDER().gamma_multiply(1.0 - k)),
-        egui::StrokeKind::Inside,
+        egui::CornerRadius::same(style::R_PILULE),
+        t::SURFACE_1().lerp_to_gamma(t::SURFACE_3(), k),
     );
-    let fg = t::TEXT().lerp_to_gamma(egui::Color32::WHITE, k);
+    let fg = t::TEXT();
     t::paint_one_line(
         p,
         egui::pos2(rect.left() + 12.0, rect.center().y - 9.0),
@@ -382,12 +448,17 @@ pub(in crate::app) fn output_device_dropdown(
         fg,
         width - 12.0 - 30.0,
     );
-    // Flèche vers le bas (la liste s'ouvre sous le bouton).
-    let st = egui::Stroke::new(1.6, fg);
-    let c = egui::pos2(rect.right() - 14.0, rect.center().y);
-    p.line_segment([c + egui::vec2(-4.0, -2.0), c + egui::vec2(0.0, 2.0)], st);
-    p.line_segment([c + egui::vec2(0.0, 2.0), c + egui::vec2(4.0, -2.0)], st);
-    t::focus_ring(ui, &resp, rect, t::RADIUS_INNER);
+    // Chevron vers le bas (la liste s'ouvre sous le bouton).
+    crate::ui::icones::dessiner(
+        p,
+        egui::Rect::from_center_size(
+            egui::pos2(rect.right() - 18.0, rect.center().y),
+            egui::Vec2::splat(16.0),
+        ),
+        Icone::ChevronBas,
+        fg,
+    );
+    t::focus_ring(ui, &resp, rect, style::R_PILULE);
     let name = crate::i18n::tr("Périphérique de sortie");
     resp.widget_info(|| {
         egui::WidgetInfo::labeled(
@@ -402,23 +473,16 @@ pub(in crate::app) fn output_device_dropdown(
         .align_alternatives(&[egui::RectAlign::TOP_END])
         .gap(6.0)
         .close_behavior(egui::PopupCloseBehavior::CloseOnClick)
-        .frame(
-            egui::Frame::new()
-                .fill(t::SURFACE_2())
-                .stroke(egui::Stroke::new(1.0, t::BORDER_HOVER()))
-                .corner_radius(egui::CornerRadius::same(10))
-                .inner_margin(4.0),
-        )
+        .frame(liste_frame())
         .show(|ui| {
-            let _dark = t::DarkScope::enter(ui);
             ui.set_width(rect.width().max(260.0));
-            if t::menu_item(ui, default_label, current.is_empty()).clicked() && !current.is_empty()
-            {
+            ui.spacing_mut().item_spacing.y = 2.0;
+            if choix_liste(ui, default_label, current.is_empty()).clicked() && !current.is_empty() {
                 current.clear();
                 changed = true;
             }
             for (device, desc) in devices {
-                if t::menu_item(ui, desc, device == current).clicked() && device != current {
+                if choix_liste(ui, desc, device == current).clicked() && device != current {
                     current.clone_from(device);
                     changed = true;
                 }
