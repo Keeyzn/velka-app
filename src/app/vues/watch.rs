@@ -17,6 +17,10 @@ use std::time::{Duration, Instant};
 const MARGE_INFO: f32 = 16.0;
 /// Hauteur de la carte d'infos sous la vidéo : nom, titre, jeu et spectateurs (68), plus ses marges.
 const INFO_HEIGHT: f32 = 68.0 + 2.0 * MARGE_INFO;
+/// Marge verticale de la carte d'infos sur une ligne (chat fermé : la vidéo prend la place gagnée).
+const MARGE_INFO_COMPACTE: f32 = 8.0;
+/// Hauteur de la carte d'infos sur une ligne : le bouton Favori (36) et ses marges.
+const INFO_HEIGHT_COMPACTE: f32 = 36.0 + 2.0 * MARGE_INFO_COMPACTE;
 /// Espace entre la vidéo et ses infos.
 const ECART_INFO: f32 = 16.0;
 /// Largeur minimale du chat (points) : en dessous, les messages ne seraient plus lisibles.
@@ -459,8 +463,15 @@ impl VelkaApp {
         } else {
             avail
         };
+        // Chat fermé : infos sur une seule ligne, la vidéo s'agrandit d'autant.
+        let compacte = !self.settings.chat_visible;
+        let info_h = if compacte {
+            INFO_HEIGHT_COMPACTE
+        } else {
+            INFO_HEIGHT
+        };
         let (rect, info_rect) = if mode == Mode::Normal {
-            split_video_info(avail)
+            split_video_info(avail, info_h)
         } else {
             (avail, None)
         };
@@ -470,7 +481,7 @@ impl VelkaApp {
         let (rect, info_rect) = match info_rect {
             Some(_) if mode == Mode::Normal => {
                 let v = self.fit_video_rect(ctx, rect);
-                let group_h = v.height() + ECART_INFO + INFO_HEIGHT;
+                let group_h = v.height() + ECART_INFO + info_h;
                 let top = (avail.top() + (avail.height() - group_h) / 2.0).max(avail.top());
                 let v = Rect::from_min_size(Pos2::new(v.left(), top.round()), v.size());
                 let iw = v.width().max(avail.width().min(520.0));
@@ -480,7 +491,7 @@ impl VelkaApp {
                     v,
                     Some(Rect::from_min_size(
                         Pos2::new(ix, v.bottom() + ECART_INFO),
-                        Vec2::new(iw, INFO_HEIGHT),
+                        Vec2::new(iw, info_h),
                     )),
                 )
             }
@@ -1321,7 +1332,11 @@ impl VelkaApp {
             let p = style::palette();
             ui.painter()
                 .rect_filled(carte, CornerRadius::same(style::R_CARTE), p.surface);
-            let info_rect = carte.shrink(MARGE_INFO);
+            let info_rect = if compacte {
+                carte.shrink2(vec2(MARGE_INFO, MARGE_INFO_COMPACTE))
+            } else {
+                carte.shrink(MARGE_INFO)
+            };
             let infos = match &status {
                 Some(LiveStatus::Live {
                     title,
@@ -1352,67 +1367,101 @@ impl VelkaApp {
             let x = info_rect.left();
             let max_x = zone_btn.left() - style::espace(4);
             let painter = ui.painter_at(info_rect);
-            let nom = c::une_ligne(
-                &painter,
-                &login,
-                style::police(style::T_TITRE, Graisse::Gras),
-                p.texte,
-                max_x - x,
-            );
-            let (h_nom, fin_nom) = (nom.size().y, x + nom.size().x);
-            painter.galley(pos2(x, info_rect.top()), nom, p.texte);
-            if offline {
-                painter.text(
-                    pos2(fin_nom + style::espace(3), info_rect.top() + h_nom / 2.0),
-                    egui::Align2::LEFT_CENTER,
-                    tr("Hors ligne"),
-                    style::police(style::T_PETIT, Graisse::Moyen),
-                    p.discret,
-                );
-            }
-            if let Some((titre, spectateurs, jeu, debut)) = infos {
-                let mut y = info_rect.top() + h_nom + style::espace(1);
-                if !titre.is_empty() {
-                    let g = c::une_ligne(
-                        &painter,
-                        &titre,
-                        style::police(style::T_TEXTE, Graisse::Normal),
-                        p.texte,
-                        max_x - x,
-                    );
-                    let h = g.size().y;
-                    painter.galley(pos2(x, y), g, p.texte);
-                    y += h + style::espace(1);
-                }
-                let fin = c::ligne_jeu(
+            if compacte {
+                // Une ligne : nom, puis « jeu ● spectateurs » (ou « Hors ligne ») s'il reste la place.
+                let cy = info_rect.center().y;
+                let nom = c::une_ligne(
                     &painter,
-                    pos2(x, y + 8.0),
-                    max_x,
-                    &jeu,
-                    Some(spectateurs),
-                    p.discret,
+                    &login,
+                    style::police(style::T_TITRE, Graisse::Gras),
+                    p.texte,
+                    max_x - x,
                 );
-                // Durée du live, si elle tient sur la ligne.
-                if let Some(s) = debut {
-                    let now = std::time::SystemTime::now()
-                        .duration_since(std::time::UNIX_EPOCH)
-                        .map(|d| d.as_secs())
-                        .unwrap_or(s);
-                    let duree = format!(
-                        "·  {} {}",
-                        tr("depuis"),
-                        format_duration(now.saturating_sub(s))
+                let x2 = x + nom.size().x + style::espace(3);
+                painter.galley(pos2(x, cy - nom.size().y / 2.0), nom, p.texte);
+                if offline {
+                    painter.text(
+                        pos2(x2, cy),
+                        egui::Align2::LEFT_CENTER,
+                        tr("Hors ligne"),
+                        style::police(style::T_PETIT, Graisse::Moyen),
+                        p.discret,
                     );
-                    if fin + 140.0 < max_x {
-                        painter.text(
-                            pos2(fin + style::espace(2), y + 8.0),
-                            egui::Align2::LEFT_CENTER,
-                            duree,
-                            style::police(style::T_PETIT, Graisse::Normal),
+                } else if let Some((_, spectateurs, jeu, _)) = &infos {
+                    if x2 + 40.0 < max_x {
+                        c::ligne_jeu(
+                            &painter,
+                            pos2(x2, cy),
+                            max_x,
+                            jeu,
+                            Some(*spectateurs),
                             p.discret,
                         );
                     }
-                    ctx.request_repaint_after(Duration::from_secs(30));
+                }
+            } else {
+                let nom = c::une_ligne(
+                    &painter,
+                    &login,
+                    style::police(style::T_TITRE, Graisse::Gras),
+                    p.texte,
+                    max_x - x,
+                );
+                let (h_nom, fin_nom) = (nom.size().y, x + nom.size().x);
+                painter.galley(pos2(x, info_rect.top()), nom, p.texte);
+                if offline {
+                    painter.text(
+                        pos2(fin_nom + style::espace(3), info_rect.top() + h_nom / 2.0),
+                        egui::Align2::LEFT_CENTER,
+                        tr("Hors ligne"),
+                        style::police(style::T_PETIT, Graisse::Moyen),
+                        p.discret,
+                    );
+                }
+                if let Some((titre, spectateurs, jeu, debut)) = infos {
+                    let mut y = info_rect.top() + h_nom + style::espace(1);
+                    if !titre.is_empty() {
+                        let g = c::une_ligne(
+                            &painter,
+                            &titre,
+                            style::police(style::T_TEXTE, Graisse::Normal),
+                            p.texte,
+                            max_x - x,
+                        );
+                        let h = g.size().y;
+                        painter.galley(pos2(x, y), g, p.texte);
+                        y += h + style::espace(1);
+                    }
+                    let fin = c::ligne_jeu(
+                        &painter,
+                        pos2(x, y + 8.0),
+                        max_x,
+                        &jeu,
+                        Some(spectateurs),
+                        p.discret,
+                    );
+                    // Durée du live, si elle tient sur la ligne.
+                    if let Some(s) = debut {
+                        let now = std::time::SystemTime::now()
+                            .duration_since(std::time::UNIX_EPOCH)
+                            .map(|d| d.as_secs())
+                            .unwrap_or(s);
+                        let duree = format!(
+                            "·  {} {}",
+                            tr("depuis"),
+                            format_duration(now.saturating_sub(s))
+                        );
+                        if fin + 140.0 < max_x {
+                            painter.text(
+                                pos2(fin + style::espace(2), y + 8.0),
+                                egui::Align2::LEFT_CENTER,
+                                duree,
+                                style::police(style::T_PETIT, Graisse::Normal),
+                                p.discret,
+                            );
+                        }
+                        ctx.request_repaint_after(Duration::from_secs(30));
+                    }
                 }
             }
         }
@@ -1510,8 +1559,8 @@ pub(in crate::app) fn coins_arrondis(
 /// Partage de la zone du lecteur (mode normal) entre la vidéo et la carte d'infos dessous. La vidéo garde au moins
 /// 120 px ; s'il ne reste pas la place de la carte (fenêtre minuscule, par exemple pendant sa restauration depuis la
 /// barre des tâches), la carte n'est pas dessinée plutôt que de recevoir une hauteur négative.
-fn split_video_info(avail: Rect) -> (Rect, Option<Rect>) {
-    let video_bottom = (avail.bottom() - INFO_HEIGHT - ECART_INFO).max(avail.top() + 120.0);
+fn split_video_info(avail: Rect, info_h: f32) -> (Rect, Option<Rect>) {
+    let video_bottom = (avail.bottom() - info_h - ECART_INFO).max(avail.top() + 120.0);
     let video = Rect::from_min_max(avail.min, Pos2::new(avail.right(), video_bottom));
     let info = Rect::from_min_max(
         Pos2::new(avail.left(), video_bottom + ECART_INFO),
@@ -1529,14 +1578,14 @@ mod tests_disposition {
     #[test]
     fn carte_d_infos_jamais_de_hauteur_negative() {
         let grande = Rect::from_min_size(Pos2::ZERO, Vec2::new(1200.0, 800.0));
-        let (video, info) = split_video_info(grande);
+        let (video, info) = split_video_info(grande, INFO_HEIGHT);
         let info = info.expect("carte d'infos présente");
         assert!((info.height() - INFO_HEIGHT).abs() < 0.5, "{info:?}");
         assert!(video.bottom() + ECART_INFO <= info.top() + 0.5);
         // Fenêtre minuscule (restauration depuis la barre des tâches) : pas de carte, aucune taille négative.
         for h in [0.0, 24.0, 120.0, 150.0] {
             let petite = Rect::from_min_size(Pos2::ZERO, Vec2::new(160.0, h));
-            let (video, info) = split_video_info(petite);
+            let (video, info) = split_video_info(petite, INFO_HEIGHT);
             assert!(video.height() >= 0.0);
             assert!(
                 info.is_none_or(|r| r.height() >= 20.0 && r.width() >= 48.0),
