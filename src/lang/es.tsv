@@ -52,6 +52,7 @@ Rechercher	Buscar
 Plateforme	Plataforma
 Réglages	Ajustes
 Quitter le PiP	Salir del PiP
+Fenêtre flottante (PiP)	Ventana flotante (PiP)
 Reprise dans un instant…	Se reanuda en un momento…
 Retour	Volver
 Arrêter	Detener
@@ -64,9 +65,6 @@ Chat	Chat
 Changement de qualité…	Cambiando la calidad…
 Réessayer	Reintentar
 depuis	desde hace
-connexion…	conectando…
-changement de qualité…	cambiando la calidad…
-interrompu	interrumpido
 Lecture vidéo	Reproducción de vídeo
 Qualité par défaut	Calidad predeterminada
 Faible latence	Baja latencia

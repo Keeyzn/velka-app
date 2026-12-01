@@ -52,6 +52,7 @@ Rechercher	Keresés
 Plateforme	Platform
 Réglages	Beállítások
 Quitter le PiP	Kilépés a PiP-ből
+Fenêtre flottante (PiP)	Lebegő ablak (PiP)
 Reprise dans un instant…	Mindjárt folytatódik…
 Retour	Vissza
 Arrêter	Leállítás
@@ -64,9 +65,6 @@ Chat	Chat
 Changement de qualité…	Minőség váltása…
 Réessayer	Újra
 depuis	óta
-connexion…	csatlakozás…
-changement de qualité…	minőség váltása…
-interrompu	megszakadt
 Lecture vidéo	Videólejátszás
 Qualité par défaut	Alapértelmezett minőség
 Faible latence	Alacsony késleltetés

@@ -52,6 +52,7 @@ Rechercher	Пошук
 Plateforme	Платформа
 Réglages	Налаштування
 Quitter le PiP	Вийти з PiP
+Fenêtre flottante (PiP)	Плаваюче вікно (PiP)
 Reprise dans un instant…	Продовження за мить…
 Retour	Назад
 Arrêter	Зупинити
@@ -64,9 +65,6 @@ Chat	Чат
 Changement de qualité…	Зміна якості…
 Réessayer	Повторити
 depuis	уже
-connexion…	під'єднання…
-changement de qualité…	зміна якості…
-interrompu	перервано
 Lecture vidéo	Відтворення відео
 Qualité par défaut	Якість за замовчуванням
 Faible latence	Низька затримка

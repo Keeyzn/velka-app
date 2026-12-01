@@ -52,6 +52,7 @@ Rechercher	Søg
 Plateforme	Platform
 Réglages	Indstillinger
 Quitter le PiP	Afslut PiP
+Fenêtre flottante (PiP)	Flydende vindue (PiP)
 Reprise dans un instant…	Fortsætter om et øjeblik…
 Retour	Tilbage
 Arrêter	Stop
@@ -64,9 +65,6 @@ Chat	Chat
 Changement de qualité…	Skifter kvalitet…
 Réessayer	Prøv igen
 depuis	siden
-connexion…	forbinder…
-changement de qualité…	skifter kvalitet…
-interrompu	afbrudt
 Lecture vidéo	Videoafspilning
 Qualité par défaut	Standardkvalitet
 Faible latence	Lav forsinkelse

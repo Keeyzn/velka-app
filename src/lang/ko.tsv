@@ -52,6 +52,7 @@ Rechercher	검색
 Plateforme	플랫폼
 Réglages	설정
 Quitter le PiP	PiP 종료
+Fenêtre flottante (PiP)	플로팅 창 (PiP)
 Reprise dans un instant…	잠시 후 다시 시작됩니다…
 Retour	뒤로
 Arrêter	정지
@@ -64,9 +65,6 @@ Chat	채팅
 Changement de qualité…	화질 변경 중…
 Réessayer	다시 시도
 depuis	방송 시간
-connexion…	연결 중…
-changement de qualité…	화질 변경 중…
-interrompu	중단됨
 Lecture vidéo	동영상 재생
 Qualité par défaut	기본 화질
 Faible latence	낮은 지연 시간

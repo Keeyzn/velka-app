@@ -52,6 +52,7 @@ Rechercher	Ara
 Plateforme	Platform
 Réglages	Ayarlar
 Quitter le PiP	PiP'ten çık
+Fenêtre flottante (PiP)	Kayan pencere (PiP)
 Reprise dans un instant…	Birazdan devam ediyor…
 Retour	Geri
 Arrêter	Durdur
@@ -64,9 +65,6 @@ Chat	Sohbet
 Changement de qualité…	Kalite değiştiriliyor…
 Réessayer	Yeniden dene
 depuis	süredir
-connexion…	bağlanılıyor…
-changement de qualité…	kalite değiştiriliyor…
-interrompu	kesildi
 Lecture vidéo	Video oynatma
 Qualité par défaut	Varsayılan kalite
 Faible latence	Düşük gecikme

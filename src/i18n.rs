@@ -421,6 +421,7 @@ pub(crate) fn english(fr: &str) -> Option<&'static str> {
         "Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux favoris »." => "No favorites yet. Search for a channel, then choose Add to favorites.",
         // Lecteur
         "Quitter le PiP" => "Exit PiP",
+        "Fenêtre flottante (PiP)" => "Floating window (PiP)",
         "Reprise dans un instant…" => "Resuming in a moment…",
         "Retour" => "Back",
         "Arrêter" => "Stop",
@@ -478,9 +479,6 @@ pub(crate) fn english(fr: &str) -> Option<&'static str> {
         "Redémarrer l'application" => "Restart the app",
         "Réessayer" => "Retry",
         "depuis" => "for",
-        "connexion…" => "connecting…",
-        "changement de qualité…" => "switching quality…",
-        "interrompu" => "interrupted",
         // Réglages
         "Lecture vidéo" => "Playback",
         "Qualité par défaut" => "Default quality",

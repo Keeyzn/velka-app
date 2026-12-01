@@ -52,6 +52,7 @@ Rechercher	Hae
 Plateforme	Alusta
 Réglages	Asetukset
 Quitter le PiP	Poistu PiP-tilasta
+Fenêtre flottante (PiP)	Kelluva ikkuna (PiP)
 Reprise dans un instant…	Jatkuu hetken kuluttua…
 Retour	Takaisin
 Arrêter	Pysäytä
@@ -64,9 +65,6 @@ Chat	Chat
 Changement de qualité…	Vaihdetaan laatua…
 Réessayer	Yritä uudelleen
 depuis	alkaen
-connexion…	yhdistetään…
-changement de qualité…	vaihdetaan laatua…
-interrompu	keskeytyi
 Lecture vidéo	Videon toisto
 Qualité par défaut	Oletuslaatu
 Faible latence	Pieni viive

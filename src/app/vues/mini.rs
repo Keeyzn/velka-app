@@ -612,6 +612,20 @@ impl VelkaApp {
         self.mini_last = Some(rect);
         let Some(w) = &self.watch else { return };
         let state = w.state.clone();
+        // Même écran d'attente que le lecteur (photo de la chaîne, anneau), jusqu'à la première image.
+        let attente = match w.image_attendue.as_ref().map_or(&state, |(avant, _)| avant) {
+            WatchState::Checking | WatchState::Starting => {
+                Some(crate::i18n::tr("Connexion en cours"))
+            }
+            WatchState::Switching => Some(crate::i18n::tr("Changement de qualité…")),
+            WatchState::Refreshing => Some(crate::i18n::tr("Actualisation en cours")),
+            _ => None,
+        };
+        let login = w.login.clone();
+        let (avatar, fond) = (
+            self.avatars.get(&login),
+            self.thumbs.ambiance(&login).map(|a| a.texture),
+        );
         let (mut restore, mut stop, mut pause, mut reset) = (false, false, false, false);
         let at_default = self.settings.mini_pos == [1.0, 1.0]
             && (self.settings.mini_width - MINI_W).abs() < 0.5
@@ -627,7 +641,7 @@ impl VelkaApp {
             .show(ctx, |ui| {
                 let _dark = t::DarkScope::enter(ui);
                 let (r, resp) = ui.allocate_exact_size(rect.size(), Sense::click_and_drag());
-                t::focus_ring(ui, &resp, r, 6);
+                t::focus_ring(ui, &resp, r, 0);
                 // Ombre portée : le mini-lecteur se détache des cartes de l'accueil qu'il recouvre.
                 ui.painter().add(
                     egui::epaint::Shadow {
@@ -636,16 +650,16 @@ impl VelkaApp {
                         spread: 1,
                         color: Color32::from_black_alpha(150),
                     }
-                    .as_shape(r, CornerRadius::same(6)),
+                    .as_shape(r, CornerRadius::ZERO),
                 );
                 ui.painter()
-                    .rect_filled(r, CornerRadius::same(6), Color32::BLACK);
+                    .rect_filled(r, CornerRadius::ZERO, Color32::BLACK);
                 if let Some(p) = &self.player {
                     p.paint(ui, r);
                 }
                 ui.painter().rect_stroke(
                     r.expand(1.0),
-                    CornerRadius::same(6),
+                    CornerRadius::ZERO,
                     egui::Stroke::new(1.0, t::TEXT().gamma_multiply(0.35)),
                     egui::StrokeKind::Outside,
                 );
@@ -776,20 +790,14 @@ impl VelkaApp {
                         }
                     }
                 }
-                // État seulement : le nom de la chaîne n'est plus affiché dans le mini-lecteur.
-                let mut label = String::new();
-                match &state {
-                    WatchState::Checking | WatchState::Starting => {
-                        label.push_str(crate::i18n::tr("connexion…"))
-                    }
-                    WatchState::Switching => {
-                        label.push_str(crate::i18n::tr("changement de qualité…"))
-                    }
-                    WatchState::Refreshing => {
-                        label.push_str(crate::i18n::tr("Actualisation en cours"))
-                    }
-                    WatchState::Error(_) => label.push_str(crate::i18n::tr("interrompu")),
-                    WatchState::Playing => {}
+                if let Some(texte) = attente {
+                    let ch = crate::app::vues::watch::Chargement {
+                        login: &login,
+                        avatar,
+                        fond,
+                        attente: true,
+                    };
+                    crate::app::vues::watch::paint_chargement(ui, r, texte, &ch);
                 }
                 let failed = matches!(state, WatchState::Error(_));
                 if let WatchState::Error(msg) = &state {
@@ -806,27 +814,6 @@ impl VelkaApp {
                         )
                         .wrap(),
                     );
-                }
-                let pill = Rect::from_min_size(
-                    r.min + Vec2::new(98.0, 10.0),
-                    Vec2::new((r.width() - 98.0 - 8.0).max(10.0), 24.0),
-                );
-                let mut child = ui.new_child(egui::UiBuilder::new().max_rect(pill));
-                if !label.is_empty() {
-                    egui::Frame::new()
-                        .fill(Color32::from_black_alpha(150))
-                        .corner_radius(CornerRadius::same(t::RADIUS_PILL))
-                        .inner_margin(egui::Margin::symmetric(10, 3))
-                        .show(&mut child, |ui| {
-                            ui.add(
-                                egui::Label::new(
-                                    RichText::new(label)
-                                        .font(style::police(style::T_PETIT, style::Graisse::Moyen))
-                                        .color(t::TEXT()),
-                                )
-                                .truncate(),
-                            );
-                        });
                 }
                 // Boutons au survol.
                 let held = held_now || matches!(drag, Some(Drag::Start(_)));

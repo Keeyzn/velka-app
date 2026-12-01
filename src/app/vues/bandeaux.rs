@@ -79,7 +79,7 @@ impl VelkaApp {
             .corner_radius(egui::CornerRadius::same(crate::ui::style::R_CARTE))
             .inner_margin(egui::Margin::symmetric(16, 12))
             .show(ui, |ui| {
-                ui.set_width(ui.available_width());
+                // Largeur du contenu seulement, comme le bandeau de mise à jour (le texte revient à la ligne si besoin).
                 ui.horizontal_wrapped(|ui| {
                     ui.label(
                         egui::RichText::new(tr("Velka est gratuit et le restera. Si l'application vous plaît, un petit don aide à la faire vivre."))

@@ -71,7 +71,7 @@ fn message_ui(ui: &mut egui::Ui, m: &ChatMessage, emotes: &mut Emotes, opts: &Ch
                 if opts.timestamps && !m.time.is_empty() {
                     ui.label(
                         RichText::new(&m.time)
-                            .size(11.0 * opts.scale)
+                            .size(style::T_PETIT * opts.scale)
                             .color(style::palette().discret),
                     );
                 }

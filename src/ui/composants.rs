@@ -119,8 +119,9 @@ pub fn bouton_bascule(ui: &mut Ui, icone: Icone, texte: &str, actif: bool, aide:
         style::DUREE,
     );
     let rayon = CornerRadius::same(style::R_PILULE);
-    // Repos : survol gris + trait ; actif : accent (éclairci au survol, comme le bouton principal).
-    let repos = melange(p.surface, style::survol(true), survol);
+    // Repos : fond de la page cerclé d'un trait (comme le champ du chat : bien visible sur une carte grise), gris au
+    // survol ; actif : accent (éclairci au survol, comme le bouton principal).
+    let repos = melange(p.fond, style::survol(true), survol);
     let plein = melange(p.accent, p.discret, 0.25 * survol);
     ui.painter().rect_filled(r, rayon, melange(repos, plein, k));
     if k < 1.0 {

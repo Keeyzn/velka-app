@@ -52,6 +52,7 @@ Rechercher	検索
 Plateforme	プラットフォーム
 Réglages	設定
 Quitter le PiP	PiP を終了
+Fenêtre flottante (PiP)	フローティングウィンドウ (PiP)
 Reprise dans un instant…	まもなく再開します…
 Retour	戻る
 Arrêter	停止
@@ -64,9 +65,6 @@ Chat	チャット
 Changement de qualité…	画質を切り替え中…
 Réessayer	再試行
 depuis	配信時間
-connexion…	接続中…
-changement de qualité…	画質を切り替え中…
-interrompu	中断
 Lecture vidéo	動画の再生
 Qualité par défaut	既定の画質
 Faible latence	低遅延

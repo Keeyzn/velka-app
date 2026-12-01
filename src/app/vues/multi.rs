@@ -10,7 +10,7 @@ use eframe::egui::{Color32, CornerRadius, Pos2, Rect, RichText, Sense, Vec2};
 
 /// Écart entre deux vignettes (points).
 const TILE_GAP: f32 = 12.0;
-/// Vignettes à angles droits, comme la vidéo du lecteur (`coins_arrondis` ne masque alors rien).
+/// Vignettes à angles droits, comme la vidéo du lecteur.
 const TILE_RADIUS: u8 = 0;
 /// Durée d'affichage d'un message sous le champ (chaîne déjà affichée, maximum atteint).
 const MSG_SHOWN: Duration = Duration::from_secs(4);
@@ -712,12 +712,6 @@ impl VelkaApp {
                 if let Some(p) = &s.player {
                     p.paint(ui, video);
                 }
-                crate::app::vues::watch::coins_arrondis(
-                    ui.painter(),
-                    rect,
-                    f32::from(TILE_RADIUS),
-                    style::palette().fond,
-                );
             }
             SlotState::Checking | SlotState::Starting => {
                 let ch = crate::app::vues::watch::Chargement {
@@ -827,12 +821,6 @@ impl VelkaApp {
         mesh.add_triangle(0, 1, 2);
         mesh.add_triangle(0, 2, 3);
         ui.painter().add(egui::Shape::mesh(mesh));
-        crate::app::vues::watch::coins_arrondis(
-            ui.painter(),
-            rect,
-            f32::from(TILE_RADIUS),
-            style::palette().fond,
-        );
         let bar = Rect::from_min_size(
             rect.min + Vec2::splat(8.0),
             Vec2::new(rect.width() - 16.0, TILE_BTN),

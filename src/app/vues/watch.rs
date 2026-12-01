@@ -458,21 +458,15 @@ impl VelkaApp {
             return None;
         }
         // Vidéo à angles droits dans tous les modes (choix de l'utilisateur, 01/12/2026).
-        let radius = 0;
         // Bandes : couleur de fond de l'application ; noir en plein écran et en PiP.
         let bg = if mode == Mode::Normal {
             style::palette().fond
         } else {
             Color32::BLACK
         };
-        ui.painter()
-            .rect_filled(rect, CornerRadius::same(radius), bg);
+        ui.painter().rect_filled(rect, CornerRadius::ZERO, bg);
         if let Some(p) = &self.player {
-            let image = crate::app::logique::lecteur::fit_ratio(rect, ratio);
-            p.paint(ui, image);
-            if mode == Mode::Normal {
-                coins_arrondis(ui.painter(), image, radius as f32, bg);
-            }
+            p.paint(ui, crate::app::logique::lecteur::fit_ratio(rect, ratio));
         }
         let w = self.watch.as_ref()?;
         // Flux lancé mais première image pas encore prête : l'écran d'attente d'avant reste affiché.
@@ -653,13 +647,6 @@ impl VelkaApp {
             );
             scrim(ctx, "watch_scrim_top", top, fade(120.0), 0);
             scrim(ctx, "watch_scrim_bottom", bottom, 0, fade(150.0));
-            // Les dégradés passent au-dessus de l'image : leurs coins sont arrondis comme elle.
-            if mode == Mode::Normal {
-                for id in ["watch_scrim_top", "watch_scrim_bottom"] {
-                    let calque = egui::LayerId::new(egui::Order::Middle, egui::Id::unique(id));
-                    coins_arrondis(&ctx.layer_painter(calque), image, radius as f32, bg);
-                }
-            }
             // Barre du haut : retour, arrêt, actualisation (PiP : sortir du PiP, premier plan).
             egui::Area::new(egui::Id::unique("watch_top"))
                 .fixed_pos(image.left_top() + Vec2::splat(12.0))
@@ -790,7 +777,12 @@ impl VelkaApp {
                                         };
                                         open_chat = c::bouton_video(ui, Icone::Chat, tip).clicked();
                                     }
-                                    pip_toggle = c::bouton_video(ui, Icone::Pip, "PiP").clicked();
+                                    pip_toggle = c::bouton_video(
+                                        ui,
+                                        Icone::Pip,
+                                        tr("Fenêtre flottante (PiP)"),
+                                    )
+                                    .clicked();
                                     // Options du lecteur (mêmes réglages que la page Réglages).
                                     let gear = c::bouton_video(
                                         ui,
@@ -838,7 +830,7 @@ impl VelkaApp {
                     let _dark = t::DarkScope::enter(ui);
                     egui::Frame::new()
                         .fill(Color32::from_black_alpha(150))
-                        .corner_radius(CornerRadius::same(12))
+                        .corner_radius(CornerRadius::same(style::R_CARTE))
                         .inner_margin(10.0)
                         .show(ui, |ui| {
                             ui.set_min_size(Vec2::new((w - 20.0).max(0.0), h));
@@ -929,16 +921,15 @@ impl VelkaApp {
                     .interactable(false)
                     .show(ctx, |ui| {
                         ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Extend);
-                        // Avertissement lisible sans écraser l'image : texte de 17 px sur fond sombre.
+                        // Avertissement lisible sans écraser l'image : texte 14 demi-gras sur fond sombre.
                         egui::Frame::new()
                             .fill(Color32::from_black_alpha(205))
-                            .corner_radius(CornerRadius::same(12))
+                            .corner_radius(CornerRadius::same(style::R_CARTE))
                             .inner_margin(egui::Margin::symmetric(18, 8))
                             .show(ui, |ui| {
                                 ui.label(
                                     egui::RichText::new(&text)
-                                        .size(17.0)
-                                        .strong()
+                                        .font(style::police(style::T_TEXTE, Graisse::DemiGras))
                                         .color(Color32::WHITE),
                                 );
                             });
@@ -959,7 +950,7 @@ impl VelkaApp {
                     let _dark = t::DarkScope::enter(ui);
                     egui::Frame::new()
                         .fill(Color32::from_black_alpha(190))
-                        .corner_radius(CornerRadius::same(10))
+                        .corner_radius(CornerRadius::same(style::R_CARTE))
                         .inner_margin(10.0)
                         .show(ui, |ui| {
                             ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Extend);
@@ -1460,42 +1451,6 @@ impl VelkaApp {
             self.refresh_stream(ctx);
         }
         to_send
-    }
-}
-
-/// Masque les coins de `rect` dans la couleur `fond` : l'image de mpv, dessinée à angles droits, paraît arrondie.
-pub(in crate::app) fn coins_arrondis(
-    painter: &egui::Painter,
-    rect: Rect,
-    rayon: f32,
-    fond: Color32,
-) {
-    let r = rayon.min(rect.width() / 2.0).min(rect.height() / 2.0);
-    if r <= 0.0 {
-        return;
-    }
-    let n: u32 = 12;
-    for (coin, sens) in [
-        (rect.left_top(), vec2(1.0, 1.0)),
-        (rect.right_top(), vec2(-1.0, 1.0)),
-        (rect.right_bottom(), vec2(-1.0, -1.0)),
-        (rect.left_bottom(), vec2(1.0, -1.0)),
-    ] {
-        let centre = coin + sens * r;
-        let mut mesh = egui::epaint::Mesh::default();
-        mesh.colored_vertex(coin, fond);
-        // Arc de (bord vertical, hauteur du centre) à (centre, bord horizontal), en éventail depuis le coin.
-        for i in 0..=n {
-            let a = std::f32::consts::FRAC_PI_2 * i as f32 / n as f32;
-            mesh.colored_vertex(
-                centre - vec2(sens.x * r * a.cos(), sens.y * r * a.sin()),
-                fond,
-            );
-        }
-        for i in 1..=n {
-            mesh.add_triangle(0, i, i + 1);
-        }
-        painter.add(egui::Shape::mesh(mesh));
     }
 }
 

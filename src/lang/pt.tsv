@@ -52,6 +52,7 @@ Rechercher	Pesquisar
 Plateforme	Plataforma
 Réglages	Configurações
 Quitter le PiP	Sair do PiP
+Fenêtre flottante (PiP)	Janela flutuante (PiP)
 Reprise dans un instant…	Retomando em instantes…
 Retour	Voltar
 Arrêter	Parar
@@ -64,9 +65,6 @@ Chat	Chat
 Changement de qualité…	Mudando a qualidade…
 Réessayer	Tentar novamente
 depuis	há
-connexion…	conectando…
-changement de qualité…	mudando a qualidade…
-interrompu	interrompida
 Lecture vidéo	Reprodução de vídeo
 Qualité par défaut	Qualidade padrão
 Faible latence	Baixa latência
