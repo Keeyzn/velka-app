@@ -32,6 +32,8 @@ pub(in crate::app) struct Slot {
     /// Format de l'image (largeur / hauteur) et heure de sa dernière lecture dans mpv.
     pub(in crate::app) ratio: f32,
     pub(in crate::app) ratio_at: Option<Instant>,
+    /// Flux confié à mpv, première image pas encore prête : état d'avant (son écran d'attente reste affiché) et heure.
+    pub(in crate::app) image_attendue: Option<(SlotState, Instant)>,
 }
 
 /// Lives qui ont le son après un clic sur `id` : `id` seul, ou ajouté à ceux qui l'ont déjà (réglage « Cumuler le son
@@ -107,6 +109,7 @@ impl VelkaApp {
             volume: self.settings.volume.min(self.settings.volume_max),
             ratio: 16.0 / 9.0,
             ratio_at: None,
+            image_attendue: None,
         };
         match self.multi_player(ctx) {
             Ok(p) => {
@@ -200,6 +203,8 @@ impl VelkaApp {
             })
         })();
         if let Some(s) = self.multi.iter_mut().find(|s| s.id == id) {
+            // Relance : l'écran d'attente montré est celui de la relance, pas celui d'une attente précédente.
+            s.image_attendue = None;
             match result {
                 Ok(st) => {
                     s.stream = Some(st);
@@ -270,13 +275,17 @@ impl VelkaApp {
                     _ => {}
                 }
                 s.state = match p.load(&format!("http://127.0.0.1:{port}/")) {
-                    Ok(()) => SlotState::Playing,
+                    Ok(()) => {
+                        s.image_attendue = Some((s.state.clone(), Instant::now()));
+                        SlotState::Playing
+                    }
                     Err(e) => SlotState::Error(e),
                 };
             }
             StreamEvent::Break(_) => {}
             StreamEvent::Failed(e) => {
                 s.stream = None;
+                s.image_attendue = None;
                 if let Some(p) = &s.player {
                     p.stop();
                 }
@@ -449,6 +458,28 @@ impl VelkaApp {
     }
 
     /// En fin d'image : les lecteurs non dessinés (autre page affichée) continuent d'avancer, pour rester au direct.
+    /// Première image de chaque vignette (comme `attendre_image` pour le lecteur) : sortie vidéo de mpv prête, audio
+    /// seul, ou 10 s écoulées. Jusque-là, la vignette garde son écran d'attente.
+    pub(in crate::app) fn multi_attendre_images(&mut self, ctx: &egui::Context) {
+        let audio_seul = self.settings.multi_quality == 3;
+        for s in &mut self.multi {
+            let Some((_, depuis)) = &s.image_attendue else {
+                continue;
+            };
+            let prete = s
+                .player
+                .as_ref()
+                .and_then(|p| p.get_property("vo-configured"))
+                .as_deref()
+                == Some("yes");
+            if audio_seul || prete || depuis.elapsed() > Duration::from_secs(10) {
+                s.image_attendue = None;
+            } else {
+                ctx.request_repaint_after(Duration::from_millis(30));
+            }
+        }
+    }
+
     pub(in crate::app) fn multi_keep_live(&self, ctx: &egui::Context) {
         for s in &self.multi {
             if let Some(p) = &s.player {

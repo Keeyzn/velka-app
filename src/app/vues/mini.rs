@@ -3,9 +3,8 @@
 use crate::app::{VelkaApp, View, WatchState};
 use crate::ui::composants as c;
 use crate::ui::icones::Icone;
-use crate::ui::style;
 use crate::ui::theme as t;
-use eframe::egui::{self, Color32, CornerRadius, Pos2, Rect, RichText, Sense, Vec2};
+use eframe::egui::{self, Color32, CornerRadius, Pos2, Rect, Sense, Vec2};
 use std::time::{Duration, Instant};
 
 /// Largeur d'origine (et minimale) du mini-lecteur ; il garde le format 16:9.
@@ -800,20 +799,15 @@ impl VelkaApp {
                     crate::app::vues::watch::paint_chargement(ui, r, texte, &ch);
                 }
                 let failed = matches!(state, WatchState::Error(_));
+                // Erreur : même écran que l'attente (photo, nom), le message dessous, sans anneau.
                 if let WatchState::Error(msg) = &state {
-                    let text_rect = Rect::from_min_size(
-                        r.min + Vec2::new(12.0, 44.0),
-                        Vec2::new(r.width() - 24.0, r.height() - 56.0),
-                    );
-                    let mut text_ui = ui.new_child(egui::UiBuilder::new().max_rect(text_rect));
-                    text_ui.add(
-                        egui::Label::new(
-                            RichText::new(msg)
-                                .font(style::police(style::T_PETIT, style::Graisse::Normal))
-                                .color(t::NEGATIVE()),
-                        )
-                        .wrap(),
-                    );
+                    let ch = crate::app::vues::watch::Chargement {
+                        login: &login,
+                        avatar,
+                        fond,
+                        attente: false,
+                    };
+                    crate::app::vues::watch::paint_chargement(ui, r, msg, &ch);
                 }
                 // Boutons au survol.
                 let held = held_now || matches!(drag, Some(Drag::Start(_)));
@@ -823,7 +817,7 @@ impl VelkaApp {
                     let (icon, tip) = if paused {
                         (Icone::Lecture, crate::i18n::tr("Lecture"))
                     } else {
-                        (Icone::Pause, "Pause")
+                        (Icone::Pause, crate::i18n::tr("Pause"))
                     };
                     let disque = |ui: &egui::Ui, rect: Rect| {
                         ui.painter().circle_filled(
@@ -832,15 +826,19 @@ impl VelkaApp {
                             Color32::from_black_alpha(140),
                         );
                     };
-                    let pause_rect = Rect::from_center_size(r.center(), Vec2::splat(BTN));
-                    disque(ui, pause_rect);
-                    let mut pause_ui = ui.new_child(egui::UiBuilder::new().max_rect(pause_rect));
                     // Les actions partent dès l'appui (jamais de début de déplacement depuis un bouton).
                     let press = ctx.input(|i| i.pointer.primary_pressed());
-                    pause = {
-                        let b = c::bouton_video(&mut pause_ui, icon, tip);
-                        b.hovered() && press
-                    };
+                    // Pas de pause sur une erreur : la photo de la chaîne et le message restent dégagés.
+                    if !failed {
+                        let pause_rect = Rect::from_center_size(r.center(), Vec2::splat(BTN));
+                        disque(ui, pause_rect);
+                        let mut pause_ui =
+                            ui.new_child(egui::UiBuilder::new().max_rect(pause_rect));
+                        pause = {
+                            let b = c::bouton_video(&mut pause_ui, icon, tip);
+                            b.hovered() && press
+                        };
+                    }
                     let (_, close_rect, reset_rect) = button_rects(r);
                     disque(ui, close_rect);
                     let mut close_ui = ui.new_child(egui::UiBuilder::new().max_rect(close_rect));

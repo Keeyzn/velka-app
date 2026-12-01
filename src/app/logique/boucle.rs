@@ -7,6 +7,7 @@ impl VelkaApp {
         crate::smoke::tick(ctx, self.get_proc.as_ref());
         self.poll(ctx);
         self.attendre_image(ctx);
+        self.multi_attendre_images(ctx);
         self.tick_tray(ctx);
         if self.view != View::Settings {
             self.advanced_visible_prev = false;

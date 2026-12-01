@@ -421,6 +421,7 @@ pub(crate) fn english(fr: &str) -> Option<&'static str> {
         "Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux favoris »." => "No favorites yet. Search for a channel, then choose Add to favorites.",
         // Lecteur
         "Quitter le PiP" => "Exit PiP",
+        "Pause" => "Pause",
         "Fenêtre flottante (PiP)" => "Floating window (PiP)",
         "Reprise dans un instant…" => "Resuming in a moment…",
         "Retour" => "Back",

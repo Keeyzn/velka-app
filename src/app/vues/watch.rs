@@ -157,11 +157,17 @@ pub(in crate::app) fn paint_chargement(ui: &egui::Ui, rect: Rect, text: &str, ch
         let w = nom.size().x;
         let h = nom.size().y;
         p.galley(pos2(rect.center().x - w / 2.0, y), nom, blanc);
-        p.text(
-            pos2(rect.center().x, y + h + 4.0),
-            egui::Align2::CENTER_TOP,
-            text,
+        // État (ou message d'erreur) centré, sur plusieurs lignes si besoin.
+        let mut job = egui::text::LayoutJob::simple(
+            text.to_owned(),
             style::police(style::T_PETIT, Graisse::Moyen),
+            discret,
+            rect.width() - 32.0,
+        );
+        job.halign = egui::Align::Center;
+        p.galley(
+            pos2(rect.center().x, y + h + 4.0),
+            p.layout_job(job),
             discret,
         );
     }
@@ -711,7 +717,7 @@ impl VelkaApp {
                             let (pi, ptip) = if self.paused {
                                 (Icone::Lecture, tr("Lecture"))
                             } else {
-                                (Icone::Pause, "Pause")
+                                (Icone::Pause, crate::i18n::tr("Pause"))
                             };
                             pause_toggled = c::bouton_video(ui, pi, ptip).clicked();
                             let (mi, mtip) = if self.muted {

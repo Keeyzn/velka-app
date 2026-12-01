@@ -691,7 +691,12 @@ impl VelkaApp {
             ctx.pixels_per_point(),
         );
         let audio_only = self.settings.multi_quality == 3;
-        match &s.state {
+        // Première image pas encore prête : l'écran d'attente d'avant reste affiché.
+        match s
+            .image_attendue
+            .as_ref()
+            .map_or(&s.state, |(avant, _)| avant)
+        {
             SlotState::Playing if audio_only => {
                 let ch = crate::app::vues::watch::Chargement {
                     login: &s.login,
@@ -736,13 +741,15 @@ impl VelkaApp {
                     &ch,
                 );
             }
+            // Erreur : même écran que l'attente (photo, nom), le message dessous, sans anneau.
             SlotState::Error(msg) => {
-                ui.painter()
-                    .rect_filled(rect, CornerRadius::same(TILE_RADIUS), t::SURFACE_1());
-                ui.put(
-                    rect.shrink(24.0),
-                    egui::Label::new(RichText::new(msg).color(t::MUTED())).wrap(),
-                );
+                let ch = crate::app::vues::watch::Chargement {
+                    login: &s.login,
+                    avatar,
+                    fond: self.thumbs.ambiance(&s.login).map(|a| a.texture),
+                    attente: false,
+                };
+                crate::app::vues::watch::paint_chargement(ui, rect, msg, &ch);
             }
         }
         // Contour d'accent : quelques secondes après un changement de son, puis il s'efface en fondu.

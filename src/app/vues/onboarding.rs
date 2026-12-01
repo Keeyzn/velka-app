@@ -373,7 +373,7 @@ impl VelkaApp {
                 .font(style::police(style::T_TEXTE, Graisse::Normal))
                 .color(theme::MUTED()),
         );
-        ui.add_space(18.0);
+        ui.add_space(16.0);
     }
 
     /// Une ligne qui apparaît en décalé : `e` est la progression de la page (0 à 1), `k` le rang de la ligne.
@@ -398,7 +398,7 @@ impl VelkaApp {
                     egui::Vec2::splat(60.0 * s.max(0.01)),
                 );
                 crate::ui::logo::paint(ui, logo, style::marque());
-                ui.add_space(14.0);
+                ui.add_space(12.0);
                 Self::onb_title(
                     ui,
                     tr("Bienvenue dans Velka"),
@@ -426,7 +426,7 @@ impl VelkaApp {
                                 icon,
                                 theme::ACCENT_TEXT(),
                             );
-                            ui.add_space(6.0);
+                            ui.add_space(8.0);
                             ui.label(
                                 egui::RichText::new(text)
                                     .font(style::police(style::T_TEXTE, Graisse::Moyen))
@@ -549,7 +549,7 @@ impl VelkaApp {
                 );
                 let (mut login, mut cancel) = (false, false);
                 Self::onb_row(ui, e, 0, |ui| self.onb_twitch(ui, &mut login, &mut cancel));
-                ui.add_space(6.0);
+                ui.add_space(8.0);
                 Self::onb_row(ui, e, 1, |ui| {
                     theme::switch_row(
                         ui,

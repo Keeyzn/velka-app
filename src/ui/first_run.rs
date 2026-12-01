@@ -22,7 +22,7 @@ pub fn show(ui: &mut egui::Ui, rows: &[ToolRow], busy: bool) -> bool {
     ui.vertical_centered(|ui| {
         ui.add_space(40.0);
         crate::ui::logo::show(ui, 56.0, crate::ui::style::marque(), egui::Sense::hover());
-        ui.add_space(14.0);
+        ui.add_space(12.0);
         ui.label(
             RichText::new(crate::i18n::tr("Bienvenue dans Velka"))
                 .font(crate::ui::style::police(
@@ -31,7 +31,7 @@ pub fn show(ui: &mut egui::Ui, rows: &[ToolRow], busy: bool) -> bool {
                 ))
                 .color(t::TEXT()),
         );
-        ui.add_space(6.0);
+        ui.add_space(8.0);
         ui.label(
             RichText::new(crate::i18n::tr(
                 "Quelques composants sont nécessaires pour lire les lives Twitch.",
@@ -76,7 +76,7 @@ pub fn show(ui: &mut egui::Ui, rows: &[ToolRow], busy: bool) -> bool {
                         }
                     }
                 });
-                ui.add_space(10.0);
+                ui.add_space(12.0);
             }
         });
         ui.add_space(12.0);
