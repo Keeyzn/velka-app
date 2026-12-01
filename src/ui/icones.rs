@@ -29,9 +29,20 @@ pub enum Icone {
     Etoile,
     ChevronDroite,
     ChevronGauche,
+    Compte,
+    Curseurs,
+    Palette,
+    Cloche,
+    Clavier,
+    Accessibilite,
+    Processeur,
+    Info,
+    Fermer,
+    Deconnexion,
+    Connexion,
 }
 
-pub const TOUTES: [Icone; 23] = [
+pub const TOUTES: [Icone; 34] = [
     Icone::Maison,
     Icone::Grille,
     Icone::Reglages,
@@ -55,6 +66,17 @@ pub const TOUTES: [Icone; 23] = [
     Icone::Etoile,
     Icone::ChevronDroite,
     Icone::ChevronGauche,
+    Icone::Compte,
+    Icone::Curseurs,
+    Icone::Palette,
+    Icone::Cloche,
+    Icone::Clavier,
+    Icone::Accessibilite,
+    Icone::Processeur,
+    Icone::Info,
+    Icone::Fermer,
+    Icone::Deconnexion,
+    Icone::Connexion,
 ];
 
 /// Épaisseur du trait dans le repère 24 × 24.
@@ -157,6 +179,82 @@ fn elements(i: Icone) -> &'static [Element] {
         )],
         Icone::ChevronDroite => &[Chemin("m9 18 6-6-6-6")],
         Icone::ChevronGauche => &[Chemin("m15 18-6-6 6-6")],
+        // user, sliders-horizontal, palette, bell, keyboard, person-standing, cpu, info, x, log-out, log-in.
+        Icone::Compte => &[
+            Chemin("M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"),
+            Cercle(12.0, 7.0, 4.0),
+        ],
+        Icone::Curseurs => &[
+            Chemin("M10 5H3"),
+            Chemin("M12 19H3"),
+            Chemin("M14 3v4"),
+            Chemin("M16 17v4"),
+            Chemin("M21 12h-9"),
+            Chemin("M21 19h-5"),
+            Chemin("M21 5h-7"),
+            Chemin("M8 10v4"),
+            Chemin("M8 12H3"),
+        ],
+        Icone::Palette => &[
+            Chemin("M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"),
+            Cercle(13.5, 6.5, 0.5),
+            Cercle(17.5, 10.5, 0.5),
+            Cercle(6.5, 12.5, 0.5),
+            Cercle(8.5, 7.5, 0.5),
+        ],
+        Icone::Cloche => &[
+            Chemin("M10.268 21a2 2 0 0 0 3.464 0"),
+            Chemin("M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"),
+        ],
+        Icone::Clavier => &[
+            Chemin("M10 8h.01"),
+            Chemin("M12 12h.01"),
+            Chemin("M14 8h.01"),
+            Chemin("M16 12h.01"),
+            Chemin("M18 8h.01"),
+            Chemin("M6 8h.01"),
+            Chemin("M7 16h10"),
+            Chemin("M8 12h.01"),
+            R(2.0, 4.0, 20.0, 16.0, 2.0),
+        ],
+        Icone::Accessibilite => &[
+            Cercle(12.0, 5.0, 1.0),
+            Chemin("m9 20 3-6 3 6"),
+            Chemin("m6 8 6 2 6-2"),
+            Chemin("M12 10v4"),
+        ],
+        Icone::Processeur => &[
+            Chemin("M12 20v2"),
+            Chemin("M12 2v2"),
+            Chemin("M17 20v2"),
+            Chemin("M17 2v2"),
+            Chemin("M2 12h2"),
+            Chemin("M2 17h2"),
+            Chemin("M2 7h2"),
+            Chemin("M20 12h2"),
+            Chemin("M20 17h2"),
+            Chemin("M20 7h2"),
+            Chemin("M7 20v2"),
+            Chemin("M7 2v2"),
+            R(4.0, 4.0, 16.0, 16.0, 2.0),
+            R(8.0, 8.0, 8.0, 8.0, 1.0),
+        ],
+        Icone::Info => &[
+            Cercle(12.0, 12.0, 10.0),
+            Chemin("M12 16v-4"),
+            Chemin("M12 8h.01"),
+        ],
+        Icone::Fermer => &[Chemin("M18 6 6 18"), Chemin("m6 6 12 12")],
+        Icone::Deconnexion => &[
+            Chemin("m16 17 5-5-5-5"),
+            Chemin("M21 12H9"),
+            Chemin("M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"),
+        ],
+        Icone::Connexion => &[
+            Chemin("m10 17 5-5-5-5"),
+            Chemin("M15 12H3"),
+            Chemin("M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"),
+        ],
     }
 }
 

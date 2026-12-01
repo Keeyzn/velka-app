@@ -3,7 +3,10 @@ use crate::app::logique::boucle::overlay_open_id;
 use crate::app::logique::recherche::*;
 use crate::app::{Confirm, VelkaApp, View};
 use crate::tools::Tool;
+use crate::ui::composants as c;
 use crate::ui::first_run::ToolStatus;
+use crate::ui::icones::Icone;
+use crate::ui::style;
 use crate::ui::theme as t;
 use eframe::egui::{self, RichText};
 use std::sync::{Arc, Mutex};
@@ -456,17 +459,17 @@ pub fn quality_segmented(ui: &mut egui::Ui, quality: &mut u8, with_tips: bool) -
 }
 
 /// Icône de chaque section (même ordre que `SETTINGS_TABS`).
-const TAB_ICONS: [t::NavIcon; 10] = [
-    t::NavIcon::Login,
-    t::NavIcon::General,
-    t::NavIcon::Appearance,
-    t::NavIcon::Play,
-    t::NavIcon::Chat,
-    t::NavIcon::Bell,
-    t::NavIcon::Keyboard,
-    t::NavIcon::Access,
-    t::NavIcon::Settings,
-    t::NavIcon::Info,
+const TAB_ICONS: [Icone; 10] = [
+    Icone::Compte,
+    Icone::Curseurs,
+    Icone::Palette,
+    Icone::Lecture,
+    Icone::Chat,
+    Icone::Cloche,
+    Icone::Clavier,
+    Icone::Accessibilite,
+    Icone::Processeur,
+    Icone::Info,
 ];
 
 /// Largeur de la fenêtre des Réglages (points) en dessous de laquelle le menu des sections devient une barre d'icônes.
@@ -640,7 +643,6 @@ impl VelkaApp {
                 ui.set_opacity(fade);
                 egui::Frame::new()
                     .fill(t::BG())
-                    .stroke(egui::Stroke::new(1.0, t::BORDER_HOVER()))
                     .corner_radius(egui::CornerRadius::same(t::RADIUS_CARD))
                     .show(ui, |ui| {
                         ui.set_min_size(size);
@@ -684,11 +686,6 @@ impl VelkaApp {
                                     se: 0,
                                 },
                                 t::SURFACE_1(),
-                            );
-                            ui.painter().vline(
-                                nav.right(),
-                                nav.y_range(),
-                                egui::Stroke::new(1.0, t::BORDER()),
                             );
                             let pad = if nav_w < 150.0 {
                                 egui::vec2(8.0, 18.0)
@@ -742,68 +739,75 @@ impl VelkaApp {
     /// (ou la recherche, ou l'icône du compte) déplie le menu complet.
     fn settings_rail(&mut self, ui: &mut egui::Ui) {
         let tr = crate::i18n::tr;
-        let btn = egui::vec2(ui.available_width(), t::ROW_H);
-        let mut open =
-            t::nav_icon_button(ui, t::NavIcon::Panel, btn, false, tr("Afficher le menu")).clicked();
-        if t::nav_icon_button(
-            ui,
-            t::NavIcon::Search,
-            btn,
-            false,
-            tr("Rechercher un réglage"),
-        )
-        .clicked()
-        {
-            open = true;
-            self.settings_focus_frames = 2; // le champ de recherche prend le focus dès qu'il apparaît
-        }
-        ui.add_space(t::SP_S);
-        let searching = !self.settings_query.trim().is_empty();
-        let room = (ui.max_rect().bottom() - ui.cursor().top() - 46.0).max(80.0);
-        t::auto_hide_scroll(
-            ui,
-            "settings_rail_scroll",
-            false,
-            egui::ScrollArea::vertical()
-                .max_height(room)
-                .auto_shrink([false, true]),
-            |ui| {
-                t::follow_keyboard_focus(ui);
-                for i in 0..SETTINGS_TABS.len() as u8 {
-                    let active = !searching && self.settings_tab == i;
-                    let icon = TAB_ICONS
-                        .get(usize::from(i))
-                        .copied()
-                        .unwrap_or(t::NavIcon::Settings);
-                    if t::nav_icon_button(ui, icon, btn, active, tr(SETTINGS_TABS[usize::from(i)]))
+        // Icônes centrées dans la barre.
+        ui.with_layout(egui::Layout::top_down(egui::Align::Center), |ui| {
+            let mut open =
+                c::bouton_icone_actif(ui, Icone::BarreLaterale, tr("Afficher le menu"), false)
+                    .clicked();
+            if c::bouton_icone_actif(ui, Icone::Recherche, tr("Rechercher un réglage"), false)
+                .clicked()
+            {
+                open = true;
+                self.settings_focus_frames = 2; // le champ de recherche prend le focus dès qu'il apparaît
+            }
+            ui.add_space(t::SP_S);
+            let searching = !self.settings_query.trim().is_empty();
+            let room = (ui.max_rect().bottom() - ui.cursor().top() - 46.0).max(80.0);
+            t::auto_hide_scroll(
+                ui,
+                "settings_rail_scroll",
+                false,
+                egui::ScrollArea::vertical()
+                    .max_height(room)
+                    .auto_shrink([false, true]),
+                |ui| {
+                    t::follow_keyboard_focus(ui);
+                    for i in 0..SETTINGS_TABS.len() as u8 {
+                        let active = !searching && self.settings_tab == i;
+                        let icon = TAB_ICONS
+                            .get(usize::from(i))
+                            .copied()
+                            .unwrap_or(Icone::Reglages);
+                        if c::bouton_icone_actif(
+                            ui,
+                            icon,
+                            tr(SETTINGS_TABS[usize::from(i)]),
+                            active,
+                        )
                         .clicked()
-                    {
-                        self.settings_tab = i;
-                        self.settings_query.clear();
-                        self.capture_shortcut = None;
+                        {
+                            self.settings_tab = i;
+                            self.settings_query.clear();
+                            self.capture_shortcut = None;
+                        }
                     }
-                }
-            },
-        );
-        // Compte en bas : l'icône déplie le menu, où se trouve le bouton (avec sa confirmation en deux temps).
-        let r = ui.max_rect();
-        let bottom = egui::Rect::from_min_max(
-            egui::pos2(r.left(), r.bottom() - t::ROW_H),
-            egui::pos2(r.right(), r.bottom()),
-        );
-        let logged =
-            !self.settings.oauth_token.is_empty() && !self.settings.account_login.is_empty();
-        let (icon, tip) = if logged {
-            (t::NavIcon::Logout, tr("Se déconnecter"))
-        } else {
-            (t::NavIcon::Login, tr("Se connecter"))
-        };
-        ui.scope_builder(egui::UiBuilder::new().max_rect(bottom), |ui| {
-            open |= t::nav_icon_button(ui, icon, btn, false, tip).clicked();
+                },
+            );
+            // Compte en bas : l'icône déplie le menu, où se trouve le bouton (avec sa confirmation en deux temps).
+            let r = ui.max_rect();
+            let bottom = egui::Rect::from_min_max(
+                egui::pos2(r.left(), r.bottom() - style::espace(9)),
+                egui::pos2(r.right(), r.bottom()),
+            );
+            let logged =
+                !self.settings.oauth_token.is_empty() && !self.settings.account_login.is_empty();
+            let (icon, tip) = if logged {
+                (Icone::Deconnexion, tr("Se déconnecter"))
+            } else {
+                (Icone::Connexion, tr("Se connecter"))
+            };
+            ui.scope_builder(
+                egui::UiBuilder::new()
+                    .max_rect(bottom)
+                    .layout(egui::Layout::top_down(egui::Align::Center)),
+                |ui| {
+                    open |= c::bouton_icone_actif(ui, icon, tip, false).clicked();
+                },
+            );
+            if open {
+                self.settings_nav_open = true;
+            }
         });
-        if open {
-            self.settings_nav_open = true;
-        }
     }
 
     /// Message sur la connexion Twitch, sous le menu des Réglages : `(texte, est une erreur)`. Un échec reste affiché
@@ -878,14 +882,8 @@ impl VelkaApp {
         let notice = self.login_notice(ctx);
         let notice_h = if notice.is_some() { 40.0 } else { 0.0 };
         if narrow {
-            if t::nav_icon_button(
-                ui,
-                t::NavIcon::Panel,
-                egui::vec2(30.0, 30.0),
-                false,
-                tr("Masquer le menu"),
-            )
-            .clicked()
+            if c::bouton_icone_actif(ui, Icone::BarreLaterale, tr("Masquer le menu"), false)
+                .clicked()
             {
                 self.settings_nav_open = false;
             }
@@ -893,12 +891,17 @@ impl VelkaApp {
         }
         // Toute la surface du menu (marges comprises) reçoit la molette : voir `nav_scroll`.
         let nav_rect = ui.max_rect().expand2(egui::vec2(14.0, 18.0));
-        let (edit, _) = t::search_input(
+        ui.label(
+            RichText::new(tr("Réglages"))
+                .font(style::police(style::T_TITRE, style::Graisse::Gras))
+                .color(style::palette().texte),
+        );
+        ui.add_space(style::espace(3));
+        let edit = c::champ_recherche(
             ui,
             &mut self.settings_query,
             tr("Rechercher un réglage"),
             egui::Id::unique("settings_search"),
-            "",
         );
         let searching = !self.settings_query.trim().is_empty();
         // Fenêtre étroite : les résultats s'affichent juste sous la barre de recherche (le libellé de chaque réglage
@@ -929,13 +932,7 @@ impl VelkaApp {
                 self.pick_setting(ctx, label, tab);
             }
         } else {
-            ui.add_space(t::SP_L);
-            ui.label(
-                RichText::new(tr("Réglages").to_uppercase())
-                    .size(11.5)
-                    .color(t::MUTED()),
-            );
-            ui.add_space(t::SP_XS);
+            ui.add_space(style::espace(3));
             // Fenêtre basse (zoom élevé) : la liste des sections défile au-dessus du bouton « Se déconnecter » (épinglé en
             // bas) au lieu de cacher les dernières sections.
             let room = (ui.max_rect().bottom() - ui.cursor().top() - 44.0 - notice_h).max(80.0);
@@ -946,13 +943,12 @@ impl VelkaApp {
                 });
                 for i in 0..SETTINGS_TABS.len() as u8 {
                     let active = !searching && self.settings_tab == i;
-                    if t::menu_item_icon(
-                        ui,
-                        TAB_ICONS.get(usize::from(i)).copied(),
-                        tr(SETTINGS_TABS[usize::from(i)]),
-                        active,
-                    )
-                    .clicked()
+                    let icone = TAB_ICONS
+                        .get(usize::from(i))
+                        .copied()
+                        .unwrap_or(Icone::Reglages);
+                    if c::ligne_nav(ui, icone, tr(SETTINGS_TABS[usize::from(i)]), active, None)
+                        .clicked()
                     {
                         self.settings_tab = i;
                         self.settings_query.clear();
@@ -1183,9 +1179,13 @@ impl VelkaApp {
                 }
             },
         );
+        let croix = egui::Rect::from_center_size(
+            egui::pos2(btn.center().x, hdr.top() + if low { 20.0 } else { 22.0 }),
+            egui::Vec2::splat(style::espace(8)),
+        );
         if ui
-            .scope_builder(egui::UiBuilder::new().max_rect(btn), |ui| {
-                t::close_button(ui, tr("Fermer"), if low { "" } else { tr("Échap") })
+            .scope_builder(egui::UiBuilder::new().max_rect(croix), |ui| {
+                c::bouton_icone(ui, Icone::Fermer, tr("Fermer"), false)
             })
             .inner
             .clicked()
@@ -1212,12 +1212,6 @@ impl VelkaApp {
             egui::Rect::from_min_max(area.min, egui::pos2(area.right() + GUTTER, area.bottom()));
         ui.scope_builder(egui::UiBuilder::new().max_rect(wide), |ui| {
         ui.spacing_mut().scroll.floating_allocated_width = 0.0;
-        // Descente douce jusqu'en bas, redemandée quelques images : la zone de couleur personnalisée est mesurée à l'image suivante.
-        let scroll_bottom = self.advanced_scroll > 0;
-        if scroll_bottom {
-            self.advanced_scroll -= 1;
-            ui.ctx().request_repaint();
-        }
         // Menu déplié par-dessus le contenu (fenêtre étroite) : la molette ne fait défiler que le menu, pas ce qu'il recouvre.
         let mut scroll_area = egui::ScrollArea::vertical()
             .auto_shrink([false, false])
@@ -1313,7 +1307,7 @@ impl VelkaApp {
                         self.card_home_sidebar(cols, &mut pick, ctx);
                         self.card_reco(cols, &mut pick, ctx);
                     }
-                    // Apparence : thème, couleur d'accent, puis mise à l'échelle.
+                    // Apparence : thème, puis mise à l'échelle.
                     TAB_APPEARANCE => {
                         let c = pick(110.0);
                         t::card(&mut cols[c], |ui| {
@@ -1329,7 +1323,6 @@ impl VelkaApp {
                             });
                         });
                         cols[c].add_space(t::SP_M);
-                        self.card_colors(cols, &mut pick, ctx);
                         self.card_scale(cols, &mut pick, ctx);
                     }
                     // Accessibilité : mouvement et lisibilité (animations, contraste), puis navigation et souris.
@@ -1714,9 +1707,6 @@ impl VelkaApp {
                     _ => {}
                 }
             });
-            if scroll_bottom {
-                ui.scroll_to_cursor(Some(egui::Align::BOTTOM));
-            }
         });
         if !restoring {
             self.settings_scroll_mem = scroll_out.state.clamped_offset().y;
@@ -1929,9 +1919,6 @@ mod tests {
             ("Taille de l'interface", "Apparence"),
             ("Contraste élevé", "Accessibilité"),
             ("Focus clavier renforcé", "Accessibilité"),
-            ("Palette de couleurs", "Apparence"),
-            ("Couleur d'accent personnalisée", "Apparence"),
-            ("Rétablir les couleurs par défaut", "Apparence"),
             ("Compte Twitch", "Compte"),
             (crate::i18n::os::STARTUP, "Général"),
             ("Chaîne ouverte au démarrage", "Général"),
@@ -2029,10 +2016,6 @@ mod tests {
                 "{nom} : navigation et souris"
             );
             assert!(
-                nom == "Apparence" || !code.contains("card_colors"),
-                "{nom} : couleur d'accent"
-            );
-            assert!(
                 nom == "Apparence" || !code.contains("card_scale"),
                 "{nom} : mise à l'échelle"
             );
@@ -2040,18 +2023,13 @@ mod tests {
         assert!(
             access.contains("card_motion")
                 && access.contains("card_navigation")
-                && !access.contains("card_colors")
                 && !access.contains("card_scale")
         );
-        // Apparence : « Thème », puis « Couleur d'accent », puis « Mise à l'échelle ».
-        let (p_theme, p_accent, p_scale) = (
-            apparence.find("card_title(ui, tr(\"Thème\"))").unwrap(),
-            apparence.find("card_colors").unwrap(),
-            apparence.find("card_scale").unwrap(),
-        );
+        // Apparence : « Thème », puis « Mise à l'échelle ».
         assert!(
-            p_theme < p_accent && p_accent < p_scale,
-            "ordre Thème, Couleur d'accent, Mise à l'échelle"
+            apparence.find("card_title(ui, tr(\"Thème\"))").unwrap()
+                < apparence.find("card_scale").unwrap(),
+            "ordre Thème, Mise à l'échelle"
         );
         assert!(
             notifs.contains("card_notifications") && !systeme.contains("notify_live"),

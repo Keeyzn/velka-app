@@ -210,8 +210,6 @@ pub struct VelkaApp {
     tool_errors: Vec<(Tool, String)>,
     /// La section « Avancé et Système » était affichée à l'image précédente (pour contrôler les composants à chaque ouverture).
     advanced_visible_prev: bool,
-    /// Images restantes pendant lesquelles les Réglages restent collés en bas (zone de couleur personnalisée qui s'ouvre).
-    advanced_scroll: u8,
     /// Dernière position de défilement des Réglages (en mémoire seulement : repartie de zéro à chaque lancement).
     settings_scroll_mem: f32,
     /// Images restantes pendant lesquelles on remet cette position à la réouverture des Réglages.
@@ -287,14 +285,9 @@ pub struct VelkaApp {
     cache_size: Option<u64>,
     /// Dernier zoom appliqué à la fenêtre (pour détecter Ctrl + / Ctrl − et appliquer le curseur au relâchement).
     zoom_applied: f32,
-    /// Couleur d'accent en cours d'édition dans Réglages > Apparence (pas encore appliquée si trop peu contrastée),
-    /// et son code `#RRGGBB` affiché.
-    accent_draft: Option<[u8; 3]>,
-    accent_hsv: Option<egui::ecolor::Hsva>,
     /// Blocs repliés des Réglages : « Chemins personnalisés (facultatif) » (section Avancé et Système) et liste des langues.
     paths_open: bool,
     lang_open: bool,
-    colors_open: bool,
     /// Changement de thème en cours (fondu par capture de l'ancien affichage, voir `theme_fade_ui`).
     theme_fade: Option<settings::ThemeShot>,
     /// Étape courante du didacticiel de bienvenue.
@@ -598,7 +591,6 @@ impl VelkaApp {
             tools_latest_at: None,
             tool_errors: Vec::new(),
             advanced_visible_prev: false,
-            advanced_scroll: 0,
             settings_scroll_mem: 0.0,
             settings_restore_scroll: 0,
             tools_boot_checked: false,
@@ -639,11 +631,8 @@ impl VelkaApp {
             settings_query: String::new(),
             cache_size: None,
             zoom_applied: zoom0,
-            accent_draft: None,
-            accent_hsv: None,
             paths_open: false,
             lang_open: false,
-            colors_open: false,
             theme_fade: None,
             onb_step: 0,
             onb_closing: false,
@@ -1042,10 +1031,6 @@ pub(crate) fn apply_access(ctx: &egui::Context, s: &Settings) {
     use crate::ui::theme;
     theme::set_high_contrast(s.high_contrast_on(crate::procs::system_high_contrast()));
     theme::set_focus_strong(s.focus_strong);
-    // Couleur libre : corrigée seulement si l'utilisateur l'a demandé, ou en contraste élevé. Les palettes de base le
-    // sont toujours (déjà conformes).
-    let hc = s.high_contrast_on(crate::procs::system_high_contrast());
-    theme::set_accent(s.accent_choice(), s.palette < 5 || s.accent_boost || hc);
     theme::apply(ctx, s.theme);
     ctx.set_zoom_factor(s.ui_zoom);
 }

@@ -465,6 +465,7 @@ pub(crate) fn english(fr: &str) -> Option<&'static str> {
         "Restez informé" => "Stay informed",
         "Tout se règle aussi plus tard dans les Réglages." => "You can change everything later in Settings.",
         "Thème et couleur de l'application." => "Theme and color of the app.",
+        "Thème de l'application." => "App theme.",
         "Les réglages les plus utiles, en un coup d'œil." => "The most useful settings at a glance.",
         "Ne ratez plus vos streamers préférés." => "Never miss your favorite streamers again.",
         "Redémarrer l'application" => "Restart the app",

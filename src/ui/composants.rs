@@ -246,6 +246,34 @@ pub fn bouton_icone(ui: &mut Ui, icone: Icone, infobulle: &str, sur_surface: boo
     resp.on_hover_text(infobulle)
 }
 
+/// Comme `bouton_icone`, posé sur une surface grise, avec un état actif (pilule d'accent) : barre d'icônes étroite.
+pub fn bouton_icone_actif(ui: &mut Ui, icone: Icone, infobulle: &str, active: bool) -> Response {
+    let p = style::palette();
+    let (rect, resp) =
+        ui.allocate_exact_size(vec2(style::espace(9), style::espace(9)), Sense::click());
+    let actif = active;
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, actif, infobulle));
+    let r = reduit(rect, echelle(ui, &resp));
+    let (fond, encre) = if active {
+        (Some(p.accent), p.sur_accent)
+    } else if resp.hovered() {
+        (Some(style::survol(true)), p.texte)
+    } else {
+        (None, p.texte)
+    };
+    if let Some(f) = fond {
+        ui.painter().circle_filled(r.center(), r.width() / 2.0, f);
+    }
+    icones::dessiner(
+        ui.painter(),
+        Rect::from_center_size(r.center(), vec2(20.0, 20.0)),
+        icone,
+        encre,
+    );
+    anneau_focus(ui, &resp, rect, style::R_PILULE);
+    resp.on_hover_text(infobulle)
+}
+
 /// Vignettes Twitch : 16:9.
 pub const RATIO_VIGNETTE: f32 = 16.0 / 9.0;
 

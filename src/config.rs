@@ -123,13 +123,6 @@ pub struct Settings {
     /// Version de l'application au dernier contrôle des composants (Streamlink, libmpv) : vide tant qu'aucun contrôle
     /// n'a eu lieu. Un lancement avec une autre version déclenche un contrôle.
     pub tools_checked_version: String,
-    /// Palette de couleurs : 0 à 4 = palettes prédéfinies (`theme::PALETTES`), 5 = couleur d'accent personnalisée
-    /// (`accent_custom`, orange par défaut).
-    pub palette: u8,
-    /// Couleur d'accent personnalisée (RVB) ; n'est appliquée que si `palette` vaut 5 et seulement si elle est lisible.
-    pub accent_custom: [u8; 3],
-    /// Corrige la couleur personnalisée pour que le texte blanc des boutons y soit lisible (facultatif).
-    pub accent_boost: bool,
     /// Notification Windows quand un favori passe en direct (désactivée par défaut).
     pub notify_live: bool,
     /// La croix de fermeture cache la fenêtre dans la zone de notification au lieu de quitter (désactivé par défaut).
@@ -304,10 +297,6 @@ impl Default for Settings {
             high_contrast: 0,
             focus_strong: false,
             tools_checked_version: String::new(),
-            // Nouvelle installation : couleur d'accent orange (#CA4F24).
-            palette: 5,
-            accent_custom: crate::ui::theme::ACCENT_NEW,
-            accent_boost: false,
             notify_live: false,
             close_to_tray: false,
             tray_hint_shown: false,
@@ -382,14 +371,6 @@ impl Settings {
             .map(std::time::Duration::from_secs)
     }
 
-    /// Couleur d'accent à appliquer.
-    pub fn accent_choice(&self) -> Option<[u8; 3]> {
-        match self.palette {
-            i @ 0..=4 => Some(crate::ui::theme::PALETTES[usize::from(i)].1),
-            _ => Some(self.accent_custom),
-        }
-    }
-
     /// Contraste élevé réellement appliqué : le réglage, ou (en automatique) le thème de contraste de Windows.
     /// Niveau des animations : 0 = complètes (défaut), 1 = réduites, 2 = désactivées.
     pub fn motion_level(&self) -> u8 {
@@ -432,7 +413,6 @@ impl Settings {
             DEFAULT_UI_ZOOM
         };
         self.high_contrast = self.high_contrast.min(2);
-        self.palette = self.palette.min(5);
         self.sidebar_follow_limit = self.sidebar_follow_limit.min(2);
         self.home_follow_limit = self.home_follow_limit.min(2);
         self.recs_count = self.recs_count.min(2);
@@ -909,61 +889,15 @@ mod tests {
         assert_eq!(back, Settings::default());
     }
 
-    /// Couleurs : défaut (palette d'origine), changement, persistance, retour aux valeurs par défaut, bornes.
+    /// Couleur d'accent personnalisable supprimée : un ancien `settings.json` qui la contient se lit toujours, sans
+    /// perdre les autres réglages.
     #[test]
-    fn couleurs_defaut_changement_persistance_reinitialisation() {
-        let d = Settings::default();
-        assert_eq!(
-            (d.palette, d.accent_custom),
-            (5, crate::ui::theme::ACCENT_NEW)
-        );
-        assert_eq!(
-            d.accent_choice(),
-            Some([202, 79, 36]),
-            "par défaut : orange #CA4F24"
-        );
-        assert_eq!(
-            Settings {
-                palette: 0,
-                ..Settings::default()
-            }
-            .accent_choice(),
-            Some(crate::ui::theme::PALETTES[0].1)
-        );
-        // Changement : palette prédéfinie, puis couleur personnalisée.
-        let bleu = Settings {
-            palette: 1,
-            ..Settings::default()
-        };
-        assert_eq!(bleu.accent_choice(), Some(crate::ui::theme::PALETTES[1].1));
-        let perso = Settings {
-            palette: 5,
-            accent_custom: [10, 120, 200],
-            ..Settings::default()
-        };
-        assert_eq!(perso.accent_choice(), Some([10, 120, 200]));
-        // Persistance.
-        let p = tmp("couleurs");
-        perso.save_to(&p).unwrap();
-        let l = Settings::load_from(&p);
-        assert_eq!(l, perso);
-        assert_eq!(l.accent_choice(), Some([10, 120, 200]));
-        // Réinitialisation : les deux champs reviennent aux valeurs par défaut, le reste est conservé.
-        let reset = Settings {
-            palette: 5,
-            accent_custom: crate::ui::theme::ACCENT_NEW,
-            ..l.clone()
-        };
-        assert_eq!(reset.accent_choice(), Some([202, 79, 36]));
-        assert_eq!(reset, Settings::default());
-        // Bornes et anciens fichiers.
-        let s: Settings = serde_json::from_str(r#"{"palette": 9}"#).unwrap();
-        assert_eq!(s.sanitize().palette, 5);
-        let s: Settings = serde_json::from_str(r#"{"volume": 80}"#).unwrap();
-        assert_eq!(
-            (s.palette, s.accent_custom),
-            (5, crate::ui::theme::ACCENT_NEW)
-        );
+    fn ancienne_couleur_d_accent_ignoree() {
+        let ancien = r#"{"palette": 1, "accent_custom": [10, 120, 200], "accent_boost": true, "volume": 80, "theme": 2}"#;
+        let p = tmp("ancien_accent");
+        std::fs::write(&p, ancien).unwrap();
+        let s = Settings::load_from(&p);
+        assert_eq!((s.volume, s.theme), (80, 2));
     }
 
     /// Réorganisation des Réglages : tous les réglages déplacés (langue, mises à jour, notifications, démarrage, outils,

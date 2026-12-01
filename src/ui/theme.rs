@@ -148,189 +148,43 @@ pub fn focus_width() -> f32 {
     }
 }
 
-use std::sync::atomic::{AtomicBool, AtomicU32};
-
-/// Couleur d'accent par défaut (#CA4F24, orange).
-pub const ACCENT_NEW: [u8; 3] = [202, 79, 36];
-
-/// Palettes prédéfinies : (nom français, couleur d'accent). Chaque couleur donne au moins 4,5:1 avec le texte blanc
-/// des boutons (test `palettes_conformes`) ; le choix « Personnalisée » vient après ces cinq-là (voir
-/// `Settings::palette`). L'indice est enregistré dans `settings.json` : ne pas réordonner.
-pub const PALETTES: [(&str, [u8; 3]); 5] = [
-    ("Turquoise", [15, 118, 110]),
-    ("Bleu", [37, 99, 235]),
-    ("Vert", [21, 128, 61]),
-    ("Orange foncé", [194, 65, 12]),
-    ("Rose", [200, 40, 120]),
-];
-
-fn pack(c: Color32) -> u32 {
-    (u32::from(c.r()) << 16) | (u32::from(c.g()) << 8) | u32::from(c.b())
-}
-
-fn unpack(v: u32) -> Color32 {
-    Color32::from_rgb((v >> 16) as u8, (v >> 8) as u8, v as u8)
-}
-
-/// Couleur d'accent choisie : 0 = aucune (orange par défaut), sinon `1 << 24 | rgb`.
-static ACC_CUSTOM: AtomicU32 = AtomicU32::new(0);
-/// Couleurs dérivées de l'accent (voir `compute_accent`) : orange par défaut, recalculées par `set_accent`.
-static ACC_FILL: AtomicU32 = AtomicU32::new(0xCA4F24);
-static ACC_HOVER: AtomicU32 = AtomicU32::new(0xCA4F24);
-static ACC_TEXT_DARK: AtomicU32 = AtomicU32::new(0xCA4F24);
-static ACC_TEXT_LIGHT: AtomicU32 = AtomicU32::new(0xCA4F24);
-/// La couleur choisie est-elle corrigée pour que le texte blanc y soit lisible ? (faux = couleur appliquée telle quelle)
-static ACC_BOOST: AtomicBool = AtomicBool::new(true);
-
-/// Couleurs dérivées d'un accent : fond des boutons (texte blanc dessus), survol, et variantes pour les traits, anneaux
-/// et textes sur fond sombre / clair.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct AccentSet {
-    pub fill: Color32,
-    pub hover: Color32,
-    pub text_dark: Color32,
-    pub text_light: Color32,
-}
-
-/// Contraste minimal imposé : 4,5:1 (AA), 7:1 en contraste élevé (AAA).
-pub fn required_ratio(high_contrast: bool) -> f32 {
-    if high_contrast {
-        7.0
-    } else {
-        4.5
-    }
-}
-
-/// Le texte blanc d'un bouton est-il assez lisible sur ce fond d'accent ?
-pub fn fill_ok(c: Color32, ratio: f32) -> bool {
-    contrast(Color32::WHITE, c) >= ratio
-}
-
 fn mix(a: Color32, b: Color32, k: f32) -> Color32 {
     let m = |x: u8, y: u8| (f32::from(x) + (f32::from(y) - f32::from(x)) * k).round() as u8;
     Color32::from_rgb(m(a.r(), b.r()), m(a.g(), b.g()), m(a.b(), b.b()))
 }
 
-/// Couleur conforme la plus proche : `c` si elle l'est déjà, sinon `c` assombrie par pas de 1 % (même teinte) jusqu'à
-/// ce que le texte blanc y soit lisible.
-pub fn nearest_compliant_fill(c: Color32, ratio: f32) -> Color32 {
-    if fill_ok(c, ratio) {
-        return c;
-    }
-    (1..=100)
-        .map(|i| mix(c, Color32::BLACK, i as f32 / 100.0))
-        .find(|m| fill_ok(*m, ratio))
-        .unwrap_or(Color32::BLACK)
+/// Accent du nouveau style (noir en Clair, blanc ou presque en sombre) : la couleur d'accent n'est plus réglable.
+fn accent_courant() -> &'static crate::ui::style::Palette {
+    nouvelle(CURRENT.load(Ordering::Relaxed))
 }
 
-/// Variante de l'accent lisible comme texte, trait ou anneau sur les fonds du thème sombre (`dark`) ou clair :
-/// éclaircie (ou assombrie) jusqu'à `ratio` sur bg, surface-1 et surface-2.
-fn accent_text_on(fill: Color32, dark: bool, high_contrast: bool, ratio: f32) -> Color32 {
-    let p = palette_for(if dark { 0 } else { 2 }, high_contrast);
-    let target = if dark { Color32::WHITE } else { Color32::BLACK };
-    (0..=50)
-        .map(|i| mix(fill, target, i as f32 / 50.0))
-        .find(|m| [p.bg, p.s1, p.s2].iter().all(|b| contrast(*m, *b) >= ratio))
-        .unwrap_or(target)
-}
-
-/// Couleurs dérivées pour un accent choisi (`None` = orange par défaut, `ACCENT_NEW`).
-#[cfg(test)]
-pub fn compute_accent(custom: Option<[u8; 3]>, high_contrast: bool) -> AccentSet {
-    compute_accent_with(custom, high_contrast, true)
-}
-
-/// Comme `compute_accent` ; `boost` faux : la couleur choisie est gardée telle quelle, même peu contrastée.
-pub fn compute_accent_with(custom: Option<[u8; 3]>, high_contrast: bool, boost: bool) -> AccentSet {
-    let [r, g, b] = custom.unwrap_or(ACCENT_NEW);
-    let ratio = required_ratio(high_contrast);
-    let chosen = Color32::from_rgb(r, g, b);
-    let fill = if boost {
-        nearest_compliant_fill(chosen, ratio)
-    } else {
-        chosen
-    };
-    // Survol : un peu plus clair tant que le texte blanc reste lisible, sinon la même couleur.
-    let hover = [0.20_f32, 0.16, 0.12, 0.08, 0.04]
-        .iter()
-        .map(|k| mix(fill, Color32::WHITE, *k))
-        .find(|m| fill_ok(*m, ratio))
-        .unwrap_or(fill);
-    AccentSet {
-        fill,
-        hover,
-        text_dark: accent_text_on(fill, true, high_contrast, ratio),
-        text_light: accent_text_on(fill, false, high_contrast, ratio),
-    }
-}
-
-fn recompute_accent() {
-    let c = ACC_CUSTOM.load(Ordering::Relaxed);
-    let custom = (c != 0).then_some([(c >> 16) as u8, (c >> 8) as u8, c as u8]);
-    let set = compute_accent_with(
-        custom,
-        HIGH_CONTRAST.load(Ordering::Relaxed),
-        ACC_BOOST.load(Ordering::Relaxed),
-    );
-    ACC_FILL.store(pack(set.fill), Ordering::Relaxed);
-    ACC_HOVER.store(pack(set.hover), Ordering::Relaxed);
-    ACC_TEXT_DARK.store(pack(set.text_dark), Ordering::Relaxed);
-    ACC_TEXT_LIGHT.store(pack(set.text_light), Ordering::Relaxed);
-}
-
-/// Choisit la couleur d'accent (`None` = orange par défaut). À appeler après `set_high_contrast` et avant `apply`.
-pub fn set_accent(custom: Option<[u8; 3]>, boost: bool) {
-    ACC_BOOST.store(boost, Ordering::Relaxed);
-    let v = custom.map_or(0, |[r, g, b]| (1 << 24) | pack(Color32::from_rgb(r, g, b)));
-    ACC_CUSTOM.store(v, Ordering::Relaxed);
-    recompute_accent();
-}
-
-/// Contraste élevé actif ? (pour afficher le bon minimum dans les Réglages)
-pub fn high_contrast_active() -> bool {
-    HIGH_CONTRAST.load(Ordering::Relaxed)
-}
-
-/// `#RRGGBB`.
-pub fn hex_of(c: [u8; 3]) -> String {
-    format!("#{:02X}{:02X}{:02X}", c[0], c[1], c[2])
-}
-
-/// Lit `#RRGGBB` ou `RRGGBB`.
-#[cfg(test)]
-pub fn parse_hex(s: &str) -> Option<[u8; 3]> {
-    let s = s.trim().trim_start_matches('#');
-    if s.len() != 6 || !s.chars().all(|c| c.is_ascii_hexdigit()) {
-        return None;
-    }
-    let v = u32::from_str_radix(s, 16).ok()?;
-    Some([(v >> 16) as u8, (v >> 8) as u8, v as u8])
-}
-
-/// Fond des boutons principaux et des pastilles « sélectionnées » (le texte posé dessus est blanc).
+/// Fond des boutons principaux et des éléments choisis (texte `ON_ACCENT` dessus).
 #[allow(non_snake_case)]
 pub fn ACCENT() -> Color32 {
-    unpack(ACC_FILL.load(Ordering::Relaxed))
+    accent_courant().accent
 }
 
-/// Fond d'un bouton principal survolé.
+/// Texte et icônes posés sur `ACCENT`.
+#[allow(non_snake_case)]
+pub fn ON_ACCENT() -> Color32 {
+    accent_courant().sur_accent
+}
+
+/// Fond d'un bouton principal survolé (comme `composants::bouton_principal`).
 #[allow(non_snake_case)]
 pub fn ACCENT_HOVER() -> Color32 {
-    unpack(ACC_HOVER.load(Ordering::Relaxed))
+    let p = accent_courant();
+    mix(p.accent, p.discret, 0.25)
 }
 
-/// Accent lisible comme texte, anneau ou lien sur les fonds du thème courant.
+/// Accent lisible comme texte, anneau ou lien sur les fonds du thème courant : la couleur du texte.
 #[allow(non_snake_case)]
 pub fn ACCENT_TEXT() -> Color32 {
-    accent_text_for(CURRENT.load(Ordering::Relaxed) == 2)
+    TEXT()
 }
 
 pub fn accent_text_for(light: bool) -> Color32 {
-    unpack(if light {
-        ACC_TEXT_LIGHT.load(Ordering::Relaxed)
-    } else {
-        ACC_TEXT_DARK.load(Ordering::Relaxed)
-    })
+    nouvelle(if light { 2 } else { 0 }).texte
 }
 
 /// Traits (contours, sélection) : variante lisible de l'accent.
@@ -345,12 +199,10 @@ pub fn ACCENT_GFX() -> Color32 {
     ACCENT_TEXT()
 }
 
-/// Teinte légère de l'accent (14 %), pour les pastilles discrètes.
+/// Teinte légère, pour les pastilles discrètes.
 #[allow(non_snake_case)]
 pub fn ACCENT_SOFT() -> Color32 {
-    let f = ACCENT();
-    let k = |v: u8| (f32::from(v) * 0.14).round() as u8;
-    Color32::from_rgba_premultiplied(k(f.r()), k(f.g()), k(f.b()), 36)
+    SURFACE_3()
 }
 
 /// Thème courant : 0 = noir (affiché « Dark »), 1 = bleu nuit (affiché « Sombre »), 2 = Clair.
@@ -401,8 +253,38 @@ fn palette_for(theme: u8, high_contrast: bool) -> &'static Palette {
     }
 }
 
+/// Palette du nouveau style pour un thème (0 = noir, 1 = bleu nuit, 2 = Clair).
+fn nouvelle(theme: u8) -> &'static crate::ui::style::Palette {
+    use crate::ui::style::{CLAIR, SOMBRE_BLEU, SOMBRE_NOIR};
+    match theme {
+        0 => &SOMBRE_NOIR,
+        1 => &SOMBRE_BLEU,
+        _ => &CLAIR,
+    }
+}
+
+/// Couleurs de l'ancien code prises dans le nouveau style (le contraste élevé garde ses palettes) : les écrans pas
+/// encore refaits suivent ainsi le nouveau style. Rouge et vert des messages : ceux de l'ancienne palette, lisibles
+/// comme texte (le rouge « en direct » ne l'est pas).
 fn palette_of(theme: u8) -> Palette {
-    *palette_for(theme, HIGH_CONTRAST.load(Ordering::Relaxed))
+    let hc = HIGH_CONTRAST.load(Ordering::Relaxed);
+    let old = *palette_for(theme, hc);
+    if hc {
+        return old;
+    }
+    let n = nouvelle(theme);
+    Palette {
+        bg: n.fond,
+        s1: n.surface,
+        s2: n.fond,
+        s3: n.trait_,
+        border: n.trait_,
+        border_hover: mix(n.trait_, n.discret, 0.5),
+        text: n.texte,
+        muted: n.discret,
+        faint: n.discret,
+        ..old
+    }
 }
 
 fn pal() -> Palette {
@@ -960,23 +842,38 @@ fn visuals_of(p: &Palette, light: bool) -> egui::Visuals {
 
 // ---------- Conteneurs ----------
 
-/// Card : surface-1, bordure hairline, rayon 16, marge 20.
+/// Card : surface grise sans bordure, rayon 16, marge 20 (style « Pilule »).
 pub fn card<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -> R) -> egui::InnerResponse<R> {
+    let contour = if HIGH_CONTRAST.load(Ordering::Relaxed) {
+        hairline()
+    } else {
+        Stroke::NONE
+    };
     egui::Frame::new()
         .fill(SURFACE_1())
-        .stroke(hairline())
+        .stroke(contour)
         .corner_radius(CornerRadius::same(RADIUS_CARD))
         .inner_margin(20.0)
         .show(ui, add)
 }
 
-/// Titre de card : 13 px, grisé.
+/// Titre de card : 14, demi-gras.
 pub fn card_title(ui: &mut egui::Ui, text: &str) -> Response {
-    ui.label(RichText::new(text).size(13.0).color(MUTED()))
+    use crate::ui::style;
+    ui.label(
+        RichText::new(text)
+            .font(style::police(style::T_TEXTE, style::Graisse::DemiGras))
+            .color(TEXT()),
+    )
 }
 
 pub fn heading(ui: &mut egui::Ui, text: &str) {
-    ui.label(RichText::new(text).size(22.0).strong().color(TEXT()));
+    use crate::ui::style;
+    ui.label(
+        RichText::new(text)
+            .font(style::police(style::T_GRAND, style::Graisse::Gras))
+            .color(TEXT()),
+    );
 }
 
 // ---------- Boutons ----------
@@ -985,7 +882,7 @@ pub fn heading(ui: &mut egui::Ui, text: &str) {
 /// surface-3 et liseré d'accent, inactif = surface-2 ; le texte reste toujours bien lisible.
 pub fn toggle_button(ui: &mut egui::Ui, label: &str, on: bool) -> Response {
     let b = egui::Button::new(RichText::new(label).size(14.5).color(if on {
-        Color32::WHITE
+        ON_ACCENT()
     } else {
         TEXT()
     }))
@@ -996,9 +893,9 @@ pub fn toggle_button(ui: &mut egui::Ui, label: &str, on: bool) -> Response {
     } else {
         Stroke::new(1.0, BORDER_HOVER())
     })
-    .corner_radius(CornerRadius::same(RADIUS_INNER));
+    .corner_radius(CornerRadius::same(RADIUS_PILL));
     let resp = ui.add(b);
-    focus_ring(ui, &resp, resp.rect, RADIUS_INNER);
+    focus_ring(ui, &resp, resp.rect, RADIUS_PILL);
     resp
 }
 
@@ -1032,45 +929,36 @@ pub fn segmented_tips(ui: &mut egui::Ui, current: &mut u8, labels: &[&str], tips
 
 fn segmented_ltr(ui: &mut egui::Ui, current: &mut u8, labels: &[&str], tips: &[&str]) -> bool {
     let mut changed = false;
+    // Style « Pilule » : piste sur le fond, choix actif en pilule d'accent, survol gris léger.
     egui::Frame::new()
         .fill(SURFACE_2())
         .stroke(hairline())
-        .corner_radius(CornerRadius::same(RADIUS_INNER))
+        .corner_radius(CornerRadius::same(RADIUS_PILL))
         .inner_margin(3.0)
         .show(ui, |ui| {
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 2.0;
                 for (i, l) in labels.iter().enumerate() {
                     let active = *current as usize == i;
-                    let filled = active;
-                    let b = egui::Button::new(RichText::new(*l).color(if filled {
-                        Color32::WHITE
-                    } else if active {
-                        TEXT()
+                    let b = egui::Button::new(RichText::new(*l).color(if active {
+                        ON_ACCENT()
                     } else {
-                        MUTED()
+                        TEXT()
                     }))
-                    .fill(if filled {
+                    .fill(if active {
                         ACCENT()
-                    } else if active {
-                        SURFACE_3()
                     } else {
                         Color32::TRANSPARENT
                     })
-                    .stroke(if active && !filled {
-                        Stroke::new(1.2, ACCENT_LINE())
-                    } else {
-                        Stroke::NONE
-                    })
-                    .corner_radius(CornerRadius::same(8));
+                    .stroke(Stroke::NONE)
+                    .corner_radius(CornerRadius::same(RADIUS_PILL));
                     let mut resp = ui.add(b);
                     let k = hover_k(ui, resp.id, resp.hovered() && !active);
                     if k > 0.0 {
-                        // Survol : intérieur rempli (en fondu) de la couleur d'accent, libellé vers le blanc.
                         ui.painter().rect_filled(
                             resp.rect,
-                            CornerRadius::same(8),
-                            ACCENT().gamma_multiply(k),
+                            CornerRadius::same(RADIUS_PILL),
+                            SURFACE_1().gamma_multiply(k),
                         );
                         let font = egui::TextStyle::Button.resolve(ui.style());
                         ui.painter().text(
@@ -1078,13 +966,13 @@ fn segmented_ltr(ui: &mut egui::Ui, current: &mut u8, labels: &[&str], tips: &[&
                             egui::Align2::CENTER_CENTER,
                             *l,
                             font,
-                            MUTED().lerp_to_gamma(Color32::WHITE, k),
+                            TEXT(),
                         );
                     }
                     if let Some(tip) = tips.get(i).filter(|t| !t.is_empty()) {
                         resp = show_tip(resp, tip);
                     }
-                    focus_ring(ui, &resp, resp.rect, 8);
+                    focus_ring(ui, &resp, resp.rect, RADIUS_PILL);
                     let name = match row_label() {
                         Some(row) => format!("{row} : {l}"),
                         None => l.to_string(),
@@ -1222,7 +1110,7 @@ pub fn theme_segmented(ui: &mut egui::Ui, current: &mut u8, labels: &[&str]) -> 
     egui::Frame::new()
         .fill(SURFACE_2())
         .stroke(hairline())
-        .corner_radius(CornerRadius::same(RADIUS_INNER))
+        .corner_radius(CornerRadius::same(RADIUS_PILL))
         .inner_margin(3.0)
         .show(ui, |ui| {
             ui.horizontal(|ui| {
@@ -1233,25 +1121,25 @@ pub fn theme_segmented(ui: &mut egui::Ui, current: &mut u8, labels: &[&str]) -> 
                     let galley = ui.painter().layout_no_wrap(l.to_string(), font, MUTED());
                     let size = Vec2::new(12.0 + 16.0 + 8.0 + galley.size().x + 12.0, 30.0);
                     let (rect, resp) = ui.allocate_exact_size(size, Sense::click());
-                    let k = if active {
-                        1.0
+                    // Choisi : pilule d'accent ; survol : gris léger.
+                    let k = hover_k(ui, resp.id, resp.hovered() && !active);
+                    let (bg, fg) = if active {
+                        (ACCENT(), ON_ACCENT())
                     } else {
-                        hover_k(ui, resp.id, resp.hovered())
+                        (SURFACE_2().lerp_to_gamma(SURFACE_1(), k), TEXT())
                     };
-                    let fg = MUTED().lerp_to_gamma(Color32::WHITE, k);
                     let galley =
                         ui.painter()
                             .layout_no_wrap(l.to_string(), FontId::proportional(14.0), fg);
                     let p = ui.painter();
-                    p.rect_filled(rect, CornerRadius::same(8), ACCENT().gamma_multiply(k));
-                    let bg = SURFACE_2().lerp_to_gamma(ACCENT(), k);
+                    p.rect_filled(rect, CornerRadius::same(RADIUS_PILL), bg);
                     paint_theme_icon(p, Pos2::new(rect.left() + 20.0, rect.center().y), i, fg, bg);
                     p.galley(
                         Pos2::new(rect.left() + 36.0, rect.center().y - galley.size().y / 2.0),
                         galley,
                         fg,
                     );
-                    focus_ring(ui, &resp, rect, 8);
+                    focus_ring(ui, &resp, rect, RADIUS_PILL);
                     let name = match row_label() {
                         Some(row) => format!("{row} : {l}"),
                         None => l.to_string(),
@@ -1291,39 +1179,6 @@ pub fn pill(
     let size = Vec2::new(galley.size().x + 16.0 + dot_w, galley.size().y + 6.0);
     let (rect, resp) = ui.allocate_exact_size(size, Sense::hover());
     paint_pill_in(ui, rect, resp.id, dot, galley, bg);
-    resp
-}
-
-/// Pastille de valeur numérique d'une largeur fixe (celle de `widest`, ex. « 255 »), texte centré : les curseurs qui
-/// la suivent restent alignés d'une ligne à l'autre, quel que soit le nombre de chiffres.
-pub fn value_pill(
-    ui: &mut egui::Ui,
-    text: &str,
-    widest: &str,
-    fg: Color32,
-    bg: Color32,
-) -> Response {
-    let galley = ui
-        .painter()
-        .layout_no_wrap(text.to_string(), FontId::proportional(11.5), fg);
-    let max_w = ui
-        .painter()
-        .layout_no_wrap(widest.to_string(), FontId::proportional(11.5), fg)
-        .size()
-        .x
-        .max(galley.size().x);
-    let size = Vec2::new(max_w + 16.0, galley.size().y + 6.0);
-    let (rect, resp) = ui.allocate_exact_size(size, Sense::hover());
-    ui.painter()
-        .rect_filled(rect, CornerRadius::same(RADIUS_PILL), bg);
-    ui.painter().galley(
-        Pos2::new(
-            rect.center().x - galley.size().x / 2.0,
-            rect.center().y - galley.size().y / 2.0,
-        ),
-        galley,
-        Color32::WHITE,
-    );
     resp
 }
 
@@ -1424,7 +1279,6 @@ pub fn avatar(
 /// Icônes dessinées (traits fins, 16 px) des entrées de navigation et des boutons.
 #[derive(Clone, Copy, PartialEq)]
 pub enum NavIcon {
-    Settings,
     Back,
     Stop,
     Play,
@@ -1442,7 +1296,6 @@ pub enum NavIcon {
     Pip,
     /// Panneau latéral (bouton réduire / agrandir la barre).
     Panel,
-    Search,
     /// Plume (légèreté).
     Feather,
     /// Bouton marche / arrêt (redémarrer).
@@ -1450,20 +1303,6 @@ pub enum NavIcon {
     /// Étoile (favori) : contour, ou pleine quand la chaîne est en favori.
     Star,
     StarFilled,
-    /// Bulle de discussion (chat).
-    Chat,
-    /// Accessibilité : personne dans un cercle.
-    Access,
-    /// Apparence : disque dont la moitié droite est pleine (thème).
-    Appearance,
-    /// Général : globe (méridien et équateur).
-    General,
-    /// Notifications : cloche.
-    Bell,
-    /// Raccourcis clavier : clavier.
-    Keyboard,
-    /// À propos : « i » dans un cercle.
-    Info,
     /// Multistream : quatre carrés arrondis (grille 2 x 2).
     /// Haut-parleur avec deux ondes (son actif) ou barré d'une croix (son coupé).
     Sound,
@@ -1498,17 +1337,6 @@ pub fn paint_nav_icon(p: &egui::Painter, c: Pos2, icon: NavIcon, color: Color32)
         p.add(egui::Shape::line(pts, st));
     };
     match icon {
-        NavIcon::Settings => {
-            // Roue dentée : anneau, huit dents, moyeu.
-            p.circle_stroke(c, 4.6, st);
-            p.circle_stroke(c, 1.7, st);
-            let teeth = Stroke::new(2.6, color);
-            for i in 0..8 {
-                let a = i as f32 / 8.0 * std::f32::consts::TAU;
-                let d = Vec2::new(a.cos(), a.sin());
-                p.line_segment([c + d * 5.6, c + d * 7.6], teeth);
-            }
-        }
         NavIcon::Back => {
             line(vec![v(7.0, 0.0), v(-7.0, 0.0)]);
             line(vec![v(-2.0, -5.0), v(-7.0, 0.0), v(-2.0, 5.0)]);
@@ -1616,10 +1444,6 @@ pub fn paint_nav_icon(p: &egui::Painter, c: Pos2, icon: NavIcon, color: Color32)
             );
             line(vec![v(-2.5, -6.0), v(-2.5, 6.0)]);
         }
-        NavIcon::Search => {
-            p.circle_stroke(v(-1.5, -1.5), 5.0, st);
-            line(vec![v(2.2, 2.2), v(7.0, 7.0)]);
-        }
         NavIcon::Feather => {
             // Plume : contour en fuseau le long de la diagonale, tige qui dépasse en bas à gauche, nervure centrale.
             let (base, tip) = (Vec2::new(-4.0, 4.0), Vec2::new(6.5, -6.5));
@@ -1660,81 +1484,6 @@ pub fn paint_nav_icon(p: &egui::Painter, c: Pos2, icon: NavIcon, color: Color32)
             let mut closed = pts;
             closed.push(closed[0]);
             p.add(egui::Shape::line(closed, Stroke { width: 1.4, color }));
-        }
-        NavIcon::Chat => {
-            p.rect_stroke(
-                Rect::from_center_size(v(0.0, -1.0), Vec2::new(15.0, 10.5)),
-                CornerRadius::same(3),
-                st,
-                egui::StrokeKind::Middle,
-            );
-            line(vec![v(-3.5, 4.2), v(-5.0, 7.5), v(0.0, 4.2)]);
-        }
-        NavIcon::Access => {
-            p.circle_stroke(c, 7.5, st);
-            p.circle_filled(v(0.0, -3.2), 1.4, color);
-            line(vec![v(-4.0, -1.0), v(4.0, -1.0)]);
-            line(vec![v(0.0, -1.0), v(0.0, 2.0)]);
-            line(vec![v(0.0, 2.0), v(-2.2, 5.2)]);
-            line(vec![v(0.0, 2.0), v(2.2, 5.2)]);
-        }
-        NavIcon::Appearance => {
-            p.circle_stroke(c, 7.5, st);
-            let half: Vec<Pos2> = (0..=16)
-                .map(|i| {
-                    let a = -std::f32::consts::FRAC_PI_2 + std::f32::consts::PI * i as f32 / 16.0;
-                    v(7.5 * a.cos(), 7.5 * a.sin())
-                })
-                .collect();
-            p.add(egui::Shape::convex_polygon(half, color, Stroke::NONE));
-        }
-        NavIcon::General => {
-            // Globe : cercle, équateur et méridien (ellipse étroite).
-            p.circle_stroke(c, 7.5, st);
-            line(vec![v(-7.5, 0.0), v(7.5, 0.0)]);
-            let meridian: Vec<Pos2> = (0..=24)
-                .map(|i| {
-                    let a = std::f32::consts::TAU * i as f32 / 24.0;
-                    v(3.4 * a.cos(), 7.5 * a.sin())
-                })
-                .collect();
-            line(meridian);
-        }
-        NavIcon::Bell => {
-            // Cloche : dôme, flancs, rebord et battant.
-            let dome: Vec<Pos2> = (0..=16)
-                .map(|i| {
-                    let a = std::f32::consts::PI * i as f32 / 16.0;
-                    v(5.2 * a.cos(), -1.5 - 5.2 * a.sin())
-                })
-                .collect();
-            line(dome);
-            line(vec![v(-5.2, -1.5), v(-5.2, 3.0), v(-7.2, 5.0)]);
-            line(vec![v(5.2, -1.5), v(5.2, 3.0), v(7.2, 5.0)]);
-            line(vec![v(-7.2, 5.0), v(7.2, 5.0)]);
-            p.circle_filled(v(0.0, 7.4), 1.5, color);
-        }
-        NavIcon::Keyboard => {
-            // Clavier : boîtier, deux rangées de touches et barre d'espace.
-            p.rect_stroke(
-                Rect::from_center_size(c, Vec2::new(16.0, 10.0)),
-                CornerRadius::same(2),
-                st,
-                egui::StrokeKind::Middle,
-            );
-            for x in [-4.5_f32, -1.5, 1.5, 4.5] {
-                p.circle_filled(v(x, -2.0), 0.9, color);
-            }
-            for x in [-3.0_f32, 0.0, 3.0] {
-                p.circle_filled(v(x, 0.7), 0.9, color);
-            }
-            line(vec![v(-3.5, 3.2), v(3.5, 3.2)]);
-        }
-        NavIcon::Info => {
-            // Cercle, point et trait du « i ».
-            p.circle_stroke(c, 7.5, st);
-            p.circle_filled(v(0.0, -3.4), 1.0, color);
-            line(vec![v(0.0, -0.6), v(0.0, 4.2)]);
         }
         NavIcon::Power => {
             // Arc ouvert en haut, avec le trait vertical du symbole « marche / arrêt ».
@@ -1897,8 +1646,8 @@ fn icon_text_button_core(
     let (rect, resp) = ui.allocate_exact_size(size, sense);
     let hov = resp.hovered() && kind != BtnKind::Status;
     // Fondu doux du survol (remplissage d'accent ou rouge, texte et icône vers le blanc).
+    // Secondaire : survol gris léger (style « Pilule ») ; boutons rouges : remplissage rouge.
     let fade_to = match kind {
-        BtnKind::Secondary if icon != BtnIcon::Nav(NavIcon::Check) => Some(ACCENT()),
         BtnKind::SecondaryDanger | BtnKind::SecondaryRedText => Some(NEGATIVE_FILL()),
         _ => None,
     };
@@ -1934,7 +1683,7 @@ fn icon_text_button_core(
         BtnKind::Primary => (
             ACCENT().lerp_to_gamma(ACCENT_HOVER(), k),
             Stroke::NONE,
-            Color32::WHITE,
+            ON_ACCENT(),
         ),
         BtnKind::Danger => (
             NEGATIVE_FILL().lerp_to_gamma(NEGATIVE_HOVER(), k),
@@ -1950,12 +1699,12 @@ fn icon_text_button_core(
     let p = ui.painter();
     p.rect(
         rect,
-        CornerRadius::same(RADIUS_INNER),
+        CornerRadius::same(RADIUS_PILL),
         fill,
         stroke,
         egui::StrokeKind::Inside,
     );
-    paint_pressed(ui, &resp, rect, RADIUS_INNER);
+    paint_pressed(ui, &resp, rect, RADIUS_PILL);
     // Contenu centré : deux boutons de même largeur ont les mêmes marges internes.
     let natural = icon_text_button_width_of(p, text) * scale;
     if icon_only {
@@ -1996,7 +1745,7 @@ fn icon_text_button_core(
             fg,
         );
     }
-    focus_ring(ui, &resp, rect, RADIUS_INNER);
+    focus_ring(ui, &resp, rect, RADIUS_PILL);
     resp.widget_info(|| {
         egui::WidgetInfo::labeled(
             egui::Role::Button,
@@ -2020,61 +1769,6 @@ fn paint_btn_icon(p: &egui::Painter, c: Pos2, icon: BtnIcon, color: Color32, sca
 fn icon_text_button_width_of(p: &egui::Painter, text: &str) -> f32 {
     let g = p.layout_no_wrap(text.to_string(), FontId::proportional(14.0), Color32::WHITE);
     12.0 + 16.0 + 8.0 + g.size().x + 14.0
-}
-
-/// Roue chromatique : la teinte suit l'angle, la saturation le rayon (centre = blanc). Renvoie `true` si la
-/// couleur a changé. La luminosité (`hsv.v`) n'est pas modifiée ici.
-pub fn color_wheel(ui: &mut egui::Ui, hsv: &mut egui::ecolor::Hsva, label: &str) -> bool {
-    use egui::ecolor::Hsva;
-    let (rect, resp) = ui.allocate_exact_size(Vec2::splat(168.0), Sense::click_and_drag());
-    let c = rect.center();
-    let radius = rect.width() / 2.0 - 3.0;
-    let n = 120usize;
-    let mut mesh = egui::epaint::Mesh::default();
-    mesh.colored_vertex(c, Color32::from(Hsva::new(0.0, 0.0, 1.0, 1.0)));
-    for i in 0..=n {
-        let h = i as f32 / n as f32;
-        let a = h * std::f32::consts::TAU;
-        mesh.colored_vertex(
-            c + Vec2::new(a.cos(), a.sin()) * radius,
-            Color32::from(Hsva::new(h, 1.0, 1.0, 1.0)),
-        );
-    }
-    for i in 0..n as u32 {
-        mesh.add_triangle(0, i + 1, i + 2);
-    }
-    let p = ui.painter();
-    p.add(egui::Shape::mesh(mesh));
-    p.circle_stroke(c, radius, Stroke::new(1.0, BORDER_HOVER()));
-    let mut changed = false;
-    if resp.clicked() || resp.dragged() {
-        if let Some(pos) = resp.interact_pointer_pos() {
-            let d = pos - c;
-            let h = (d.y.atan2(d.x) / std::f32::consts::TAU).rem_euclid(1.0);
-            let s = (d.length() / radius).min(1.0);
-            if (h - hsv.h).abs() > f32::EPSILON || (s - hsv.s).abs() > f32::EPSILON {
-                hsv.h = h;
-                hsv.s = s;
-                changed = true;
-            }
-        }
-    }
-    // Repère : rond blanc cerclé de noir à la position de la couleur choisie.
-    let a = hsv.h * std::f32::consts::TAU;
-    let hp = c + Vec2::new(a.cos(), a.sin()) * (hsv.s * radius);
-    let p = ui.painter();
-    p.circle_stroke(hp, 7.0, Stroke::new(3.0, Color32::BLACK));
-    p.circle_stroke(hp, 7.0, Stroke::new(1.6, Color32::WHITE));
-    focus_ring_circle(ui, &resp, c, radius);
-    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
-    changed
-}
-
-fn focus_ring_circle(ui: &egui::Ui, resp: &Response, c: Pos2, r: f32) {
-    if resp.has_focus() && focus_visible() {
-        ui.painter()
-            .circle_stroke(c, r + 3.0, Stroke::new(focus_width(), FOCUS()));
-    }
 }
 
 /// Logo Twitch (bulle et deux barres), dessiné dans un carré de côté `size` centré sur `c`.
@@ -2146,12 +1840,13 @@ pub fn twitch_login_button(
     } else {
         ACCENT()
     };
-    let mut fg = Color32::WHITE;
+    // Texte de l'accent, qui passe au blanc quand le bouton vire au rouge (« Annuler »).
+    let mut fg = ON_ACCENT().lerp_to_gamma(Color32::WHITE, k);
     if !enabled && !loading {
         fill = fill.gamma_multiply(0.6);
         fg = fg.gamma_multiply(0.5);
     }
-    let r = CornerRadius::same(RADIUS_INNER);
+    let r = CornerRadius::same(RADIUS_PILL);
     let p = ui.painter();
     p.rect_filled(rect, r, fill);
     if !loading {
@@ -2188,11 +1883,7 @@ pub fn twitch_login_button(
             Pos2::new((x0 + seg).min(track.right()), track.bottom()),
         );
         if part.width() > 0.0 {
-            p.rect_filled(
-                part,
-                CornerRadius::same(2),
-                Color32::WHITE.gamma_multiply(a),
-            );
+            p.rect_filled(part, CornerRadius::same(2), ON_ACCENT().gamma_multiply(a));
         }
         if k > 0.0 {
             p.text(
@@ -2205,7 +1896,7 @@ pub fn twitch_login_button(
         }
         ui.ctx().request_repaint();
     }
-    focus_ring(ui, &resp, rect, RADIUS_INNER);
+    focus_ring(ui, &resp, rect, RADIUS_PILL);
     let name = if loading { cancel_text } else { text };
     resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled || loading, name));
     resp
@@ -2292,7 +1983,7 @@ fn slider_core(
     // Couleurs du thème : blanc sur fond sombre (inchangé, lecteur compris), encre sombre en thème Clair
     // (avant, tout était blanc et le curseur disparaissait sur les cartes blanches du thème Clair).
     let light = CURRENT.load(Ordering::Relaxed) == 2;
-    let ink = if light { TEXT() } else { Color32::WHITE };
+    let ink = TEXT();
     let track = if light {
         Color32::from_black_alpha((44.0 + 16.0 * hot).round() as u8)
     } else {
@@ -2382,34 +2073,6 @@ pub fn value_slider(
         }
         None => false,
     }
-}
-
-/// Bouton carré qui ne porte qu'une icône (barre latérale réduite).
-pub fn nav_icon_button(
-    ui: &mut egui::Ui,
-    icon: NavIcon,
-    size: Vec2,
-    active: bool,
-    tip: &str,
-) -> Response {
-    let (rect, resp) = ui.allocate_exact_size(size, Sense::click());
-    let k = hover_k(ui, resp.id, resp.hovered());
-    let base = if active {
-        SURFACE_3()
-    } else {
-        Color32::TRANSPARENT
-    };
-    let fill = base.lerp_to_gamma(ACCENT(), k);
-    let color = TEXT().lerp_to_gamma(Color32::WHITE, k);
-    ui.painter()
-        .rect_filled(rect, CornerRadius::same(RADIUS_INNER), fill);
-    paint_pressed(ui, &resp, rect, RADIUS_INNER);
-    paint_nav_icon(ui.painter(), rect.center(), icon, color);
-    focus_ring(ui, &resp, rect, RADIUS_INNER);
-    resp.widget_info(|| {
-        egui::WidgetInfo::selected(egui::Role::Button, ui.is_enabled(), active, tip)
-    });
-    show_tip(resp, tip)
 }
 
 /// Pastille « ? » : l'explication du réglage s'affiche au survol.
@@ -2663,12 +2326,6 @@ pub fn control_row(ui: &mut egui::Ui, label: &str, add: impl FnOnce(&mut egui::U
     control_row_impl(ui, label, true, add);
 }
 
-/// Comme `control_row`, mais le contrôle reste toujours à droite du libellé (jamais dessous) : pour des lignes qui
-/// doivent rester alignées entre elles (Rouge / Vert / Bleu).
-pub fn control_row_inline(ui: &mut egui::Ui, label: &str, add: impl FnOnce(&mut egui::Ui)) {
-    control_row_impl(ui, label, false, add);
-}
-
 fn control_row_impl(
     ui: &mut egui::Ui,
     label: &str,
@@ -2854,15 +2511,15 @@ pub fn menu_item_icon(
 ) -> Response {
     let (rect, resp) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), 34.0), Sense::click());
-    // Choisie ou survolée : intérieur rempli de la couleur d'accent, texte blanc (contraste garanti sur l'accent).
-    let k = if active {
-        1.0
+    // Choisie : pilule d'accent ; survolée : gris léger.
+    let k = hover_k(ui, resp.id, resp.hovered() && !active);
+    let (fill, color) = if active {
+        (ACCENT(), ON_ACCENT())
     } else {
-        hover_k(ui, resp.id, resp.hovered())
+        (SURFACE_3().gamma_multiply(k), TEXT())
     };
     ui.painter()
-        .rect_filled(rect, CornerRadius::same(8), ACCENT().gamma_multiply(k));
-    let color = MUTED().lerp_to_gamma(Color32::WHITE, k);
+        .rect_filled(rect, CornerRadius::same(RADIUS_PILL), fill);
     let text_x = if let Some(icon) = icon {
         paint_nav_icon(
             ui.painter(),
@@ -2882,7 +2539,7 @@ pub fn menu_item_icon(
         color,
         rect.right() - text_x - 12.0,
     );
-    focus_ring(ui, &resp, rect, 8);
+    focus_ring(ui, &resp, rect, RADIUS_PILL);
     resp.widget_info(|| {
         egui::WidgetInfo::selected(egui::Role::Tab, ui.is_enabled(), active, label)
     });
@@ -2907,7 +2564,7 @@ pub fn choice_row(ui: &mut egui::Ui, title: &str, sub: &str, selected: bool) -> 
     let p = ui.painter();
     p.rect(
         rect,
-        CornerRadius::same(RADIUS_INNER),
+        CornerRadius::same(RADIUS_PILL),
         fill,
         stroke,
         egui::StrokeKind::Inside,
@@ -2939,49 +2596,12 @@ pub fn choice_row(ui: &mut egui::Ui, title: &str, sub: &str, selected: bool) -> 
         FontId::proportional(13.0),
         MUTED(),
     );
-    focus_ring(ui, &resp, rect, RADIUS_INNER);
+    focus_ring(ui, &resp, rect, RADIUS_PILL);
     let name = format!("{title} ({sub})");
     resp.widget_info(|| {
         egui::WidgetInfo::selected(egui::Role::RadioButton, ui.is_enabled(), selected, &name)
     });
     resp
-}
-
-/// Bouton rond de fermeture d'un overlay, avec la touche (« Échap ») écrite dessous, comme dans les applications
-/// de bureau courantes.
-pub fn close_button(ui: &mut egui::Ui, tip: &str, key: &str) -> Response {
-    // Sans indication de touche (`key` vide : fenêtre basse), le bouton est plus court et la croix centrée.
-    let compact = key.is_empty();
-    let (rect, resp) = ui.allocate_exact_size(
-        Vec2::new(44.0, if compact { 40.0 } else { 58.0 }),
-        Sense::click(),
-    );
-    let c = Pos2::new(
-        rect.center().x,
-        rect.top() + if compact { 20.0 } else { 18.0 },
-    );
-    // Survol (en fondu) : plus de contour, fond doux et croix remplie de la couleur d'accent.
-    let k = hover_k(ui, resp.id, resp.hovered());
-    let p = ui.painter();
-    p.circle_filled(c, 17.0, SURFACE_3().gamma_multiply(k));
-    let st = Stroke::new(1.6 + 0.4 * k, TEXT().lerp_to_gamma(ACCENT_TEXT(), k));
-    let d = 5.0;
-    p.line_segment([c + Vec2::new(-d, -d), c + Vec2::new(d, d)], st);
-    p.line_segment([c + Vec2::new(-d, d), c + Vec2::new(d, -d)], st);
-    if !compact {
-        p.text(
-            Pos2::new(c.x, rect.bottom() - 7.0),
-            Align2::CENTER_CENTER,
-            key,
-            FontId::proportional(11.5),
-            MUTED(),
-        );
-    }
-    if resp.has_focus() && focus_visible() {
-        p.circle_stroke(c, 20.0, Stroke::new(focus_width(), FOCUS()));
-    }
-    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tip));
-    show_tip(resp, tip)
 }
 
 /// Contenu libre d'une carte de réglages (textes, boutons), aligné sur les lignes de réglage (retrait de 12 px).
@@ -3048,12 +2668,6 @@ pub fn setting_link(ui: &mut egui::Ui, text: &str) -> Response {
     resp.on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 
-/// Libellé suivi, juste à côté, de son interrupteur (piste d'accent quand activé, poignée blanche qui glisse).
-/// Le libellé et l'interrupteur sont cliquables ensemble ; tient dans une rangée de boutons.
-pub fn inline_switch(ui: &mut egui::Ui, label: &str, on: &mut bool) -> Response {
-    inline_switch_scaled(ui, label, on, 1.0)
-}
-
 /// `inline_switch` dont toutes les dimensions (texte, piste, poignée, hauteur) sont multipliées par `s` (1 = taille
 /// normale) : mêmes proportions, utilisé par le menu du lecteur.
 pub fn inline_switch_scaled(ui: &mut egui::Ui, label: &str, on: &mut bool, s: f32) -> Response {
@@ -3093,7 +2707,7 @@ pub fn inline_switch_scaled(ui: &mut egui::Ui, label: &str, on: &mut bool, s: f3
         egui::StrokeKind::Inside,
     );
     let x = track.left() + 11.0 * s + (track.width() - 22.0 * s) * k;
-    p.circle_filled(Pos2::new(x, track.center().y), 8.0 * s, Color32::WHITE);
+    p.circle_filled(Pos2::new(x, track.center().y), 8.0 * s, switch_knob(k));
     focus_ring(ui, &resp, rect.expand2(Vec2::new(4.0, -2.0)), RADIUS_INNER);
     let on_now = *on;
     resp.widget_info(|| {
@@ -3102,7 +2716,12 @@ pub fn inline_switch_scaled(ui: &mut egui::Ui, label: &str, on: &mut bool, s: f3
     resp
 }
 
-/// Dessin d'un interrupteur de 44 × 24 : piste qui passe à la couleur d'accent, poignée blanche ; `k` = avancement (0 à 1) de l'animation.
+/// Poignée d'un interrupteur : grise au repos, couleur du texte sur l'accent une fois activé (`k` de 0 à 1).
+fn switch_knob(k: f32) -> Color32 {
+    MUTED().lerp_to_gamma(ON_ACCENT(), k)
+}
+
+/// Dessin d'un interrupteur de 44 × 24 : piste qui passe à la couleur d'accent ; `k` = avancement (0 à 1) de l'animation.
 fn paint_switch(ui: &egui::Ui, track: Rect, on: bool, k: f32) {
     let off_fill = SURFACE_3();
     let fill = Color32::from_rgb(
@@ -3120,7 +2739,7 @@ fn paint_switch(ui: &egui::Ui, track: Rect, on: bool, k: f32) {
     );
     let knob_x = track.left() + 12.0 + (track.width() - 24.0) * k;
     ui.painter()
-        .circle_filled(Pos2::new(knob_x, track.center().y), 9.0, Color32::WHITE);
+        .circle_filled(Pos2::new(knob_x, track.center().y), 9.0, switch_knob(k));
 }
 
 /// Ligne de réglage avec interrupteur à droite : le libellé (et sa précision) est cliquable.
@@ -3366,7 +2985,6 @@ pub fn icon_button(
     let s = size;
     let ink = match style {
         IconStyle::AccentDanger => Color32::WHITE.lerp_to_gamma(NEGATIVE(), k),
-        IconStyle::AccentLight => Color32::WHITE.lerp_to_gamma(ACCENT(), k),
         _ => Color32::WHITE,
     };
     let line = Stroke::new((s * 0.07).max(1.6), ink);
@@ -3666,112 +3284,6 @@ mod tests {
         }
     }
 
-    /// Palettes prédéfinies : le texte blanc des boutons y est lisible (4,5:1) ; en contraste élevé la couleur est
-    /// assombrie jusqu'à 7:1 ; les variantes pour texte, traits et anneaux tiennent le minimum sur tous les fonds, dans
-    /// les trois thèmes.
-    #[test]
-    fn palettes_conformes() {
-        for (name, rgb) in PALETTES {
-            let c = Color32::from_rgb(rgb[0], rgb[1], rgb[2]);
-            assert!(
-                fill_ok(c, 4.5),
-                "{name} : texte blanc sur l'accent = {:.2}:1",
-                contrast(Color32::WHITE, c)
-            );
-            for hc in [false, true] {
-                let ratio = required_ratio(hc);
-                let set = compute_accent(Some(rgb), hc);
-                assert!(
-                    fill_ok(set.fill, ratio),
-                    "{name} (contraste élevé : {hc}) : fond de bouton"
-                );
-                assert!(
-                    fill_ok(set.hover, ratio),
-                    "{name} (contraste élevé : {hc}) : survol"
-                );
-                for (light, text) in [(false, set.text_dark), (true, set.text_light)] {
-                    let p = palette_for(if light { 2 } else { 0 }, hc);
-                    for (surf, bg) in [("bg", p.bg), ("s1", p.s1), ("s2", p.s2)] {
-                        let r = contrast(text, bg);
-                        assert!(
-                            r >= ratio,
-                            "{name} : texte d'accent sur {surf} (clair : {light}) = {r:.2}:1"
-                        );
-                    }
-                }
-            }
-        }
-    }
-
-    /// Toute couleur proposée par l'utilisateur ressort conforme, la couleur déjà conforme est gardée telle quelle,
-    /// et l'alternative garde la teinte (jamais plus sombre que nécessaire).
-    #[test]
-    fn alternative_conforme_la_plus_proche() {
-        let essais = [
-            [255, 255, 0],
-            [255, 255, 255],
-            [0, 255, 255],
-            [60, 110, 255],
-            [200, 200, 200],
-            [0, 0, 0],
-            [128, 128, 128],
-            [255, 0, 0],
-        ];
-        for rgb in essais {
-            let c = Color32::from_rgb(rgb[0], rgb[1], rgb[2]);
-            for ratio in [4.5, 7.0] {
-                let alt = nearest_compliant_fill(c, ratio);
-                assert!(
-                    fill_ok(alt, ratio),
-                    "{rgb:?} -> {alt:?} reste insuffisant ({:.2}:1)",
-                    contrast(Color32::WHITE, alt)
-                );
-                if fill_ok(c, ratio) {
-                    assert_eq!(alt, c, "une couleur conforme n'est pas modifiée");
-                } else {
-                    // Un pas de moins serait encore insuffisant : c'est bien la plus proche.
-                    let pas = (1..=100)
-                        .find(|i| fill_ok(mix(c, Color32::BLACK, *i as f32 / 100.0), ratio))
-                        .unwrap_or(100);
-                    assert!(!fill_ok(
-                        mix(c, Color32::BLACK, (pas - 1) as f32 / 100.0),
-                        ratio
-                    ));
-                    assert!(
-                        alt.r() <= c.r() && alt.g() <= c.g() && alt.b() <= c.b(),
-                        "assombrie, jamais éclaircie"
-                    );
-                }
-            }
-        }
-    }
-
-    /// Sans couleur choisie, l'accent est l'orange par défaut.
-    #[test]
-    fn accent_par_defaut_orange() {
-        assert_eq!(
-            compute_accent(None, false),
-            compute_accent(Some(ACCENT_NEW), false)
-        );
-        assert_eq!(
-            compute_accent(None, true),
-            compute_accent(Some(ACCENT_NEW), true)
-        );
-        assert_eq!(unpack(ACC_FILL.load(Ordering::Relaxed)).r(), ACCENT_NEW[0]);
-    }
-
-    #[test]
-    fn codes_couleur() {
-        assert_eq!(parse_hex("#CA4F24"), Some([202, 79, 36]));
-        assert_eq!(parse_hex("ca4f24"), Some([202, 79, 36]));
-        assert_eq!(parse_hex("#91"), None);
-        assert_eq!(parse_hex("#GGGGGG"), None);
-        assert_eq!(hex_of([202, 79, 36]), "#CA4F24");
-        for (_, rgb) in PALETTES {
-            assert_eq!(parse_hex(&hex_of(rgb)), Some(rgb));
-        }
-    }
-
     /// Interrupteurs d'accessibilité : défaut, activation, retour à l'état initial.
     #[test]
     fn interrupteurs_d_accessibilite() {
@@ -3784,7 +3296,7 @@ mod tests {
         assert!(focus_width() > 3.0);
         set_high_contrast(false);
         set_focus_strong(false);
-        assert_eq!(palette_of(0).muted, SOMBRE.muted);
+        assert_eq!(palette_of(0).muted, nouvelle(0).discret);
         assert!((focus_width() - 2.0).abs() < f32::EPSILON);
     }
 
@@ -3795,11 +3307,6 @@ mod tests {
         for (name, p) in [("Sombre", &SOMBRE), ("Dark", &DARK), ("Clair", &CLAIR)] {
             let r = contrast(readable_on(p.text, p.s3), p.s3);
             assert!(r >= 4.5, "{name} : texte sur surface-3 = {r:.2}:1");
-        }
-        for (name, rgb) in PALETTES {
-            let accent = Color32::from_rgb(rgb[0], rgb[1], rgb[2]);
-            let best = contrast(Color32::WHITE, accent).max(contrast(Color32::BLACK, accent));
-            assert!(best >= 4.5, "accent {name} : meilleur texte = {best:.2}:1");
         }
     }
 

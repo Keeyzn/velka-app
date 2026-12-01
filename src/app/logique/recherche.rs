@@ -123,9 +123,6 @@ pub(in crate::app) const SEARCH_INDEX: &[(&str, u8)] = &[
     ("Taille de l'interface", TAB_APPEARANCE),
     ("Contraste élevé", TAB_ACCESSIBILITY),
     ("Focus clavier renforcé", TAB_ACCESSIBILITY),
-    ("Palette de couleurs", TAB_APPEARANCE),
-    ("Couleur d'accent personnalisée", TAB_APPEARANCE),
-    ("Rétablir les couleurs par défaut", TAB_APPEARANCE),
     ("Langue", TAB_GENERAL),
     (
         "Boutons Précédent / Suivant de la souris",
@@ -417,28 +414,21 @@ mod tests {
         }
     }
 
-    /// Les réglages de couleur (groupe « Couleur d'accent ») et la taille (groupe « Mise à l'échelle ») se trouvent dans
-    /// « Apparence », plus dans « Accessibilité ».
+    /// La taille (groupe « Mise à l'échelle ») se trouve dans « Apparence », plus dans « Accessibilité ».
     #[test]
-    fn recherche_couleur_d_accent() {
-        for (requete, libelle) in [
-            ("palette", "Palette de couleurs"),
-            ("accent", "Couleur d'accent personnalisée"),
-            ("retablir couleurs", "Rétablir les couleurs par défaut"),
-            ("taille interface", "Taille de l'interface"),
-        ] {
-            let r = super::search(requete);
-            assert!(
-                r.iter()
-                    .any(|(l, t)| *l == libelle && *t == super::TAB_APPEARANCE),
-                "« {requete} » devrait mener à {libelle} dans Apparence : {r:?}"
-            );
-            assert!(
-                !r.iter()
-                    .any(|(l, t)| *l == libelle && *t == super::TAB_ACCESSIBILITY),
-                "{libelle} encore dans Accessibilité"
-            );
-        }
+    fn recherche_taille_dans_apparence() {
+        let libelle = "Taille de l'interface";
+        let r = super::search("taille interface");
+        assert!(
+            r.iter()
+                .any(|(l, t)| *l == libelle && *t == super::TAB_APPEARANCE),
+            "devrait mener à {libelle} dans Apparence : {r:?}"
+        );
+        assert!(
+            !r.iter()
+                .any(|(l, t)| *l == libelle && *t == super::TAB_ACCESSIBILITY),
+            "{libelle} encore dans Accessibilité"
+        );
     }
 
     /// La recherche trouve chaque réglage déplacé et mène à sa nouvelle section.

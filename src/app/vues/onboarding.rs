@@ -433,7 +433,7 @@ impl VelkaApp {
                 Self::onb_title(
                     ui,
                     tr("Choisissez votre style"),
-                    tr("Thème et couleur de l'application."),
+                    tr("Thème de l'application."),
                 );
                 Self::onb_row(ui, e, 0, |ui| {
                     theme::control_row(ui, tr("Thème"), |ui| {
@@ -445,16 +445,6 @@ impl VelkaApp {
                             self.begin_theme_change(ctx);
                         }
                     });
-                });
-                ui.add_space(14.0);
-                Self::onb_row(ui, e, 1, |ui| {
-                    ui.label(
-                        egui::RichText::new(tr("Couleur d'accent"))
-                            .size(14.5)
-                            .color(theme::TEXT()),
-                    );
-                    ui.add_space(10.0);
-                    self.onb_swatches(ui, ctx);
                 });
             }
             2 => {
@@ -646,70 +636,5 @@ impl VelkaApp {
                 }
             }
         });
-    }
-
-    /// Pastilles de couleur d'accent : la couleur d'origine, puis quatre palettes. Le survol les grossit, la
-    /// sélection est cerclée.
-    fn onb_swatches(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
-        // (palette, couleur) : l'orange des nouvelles installations est la palette « personnalisée » (5).
-        let choices: [(u8, [u8; 3]); 5] = [
-            (5, theme::ACCENT_NEW),
-            (0, theme::PALETTES[0].1),
-            (1, theme::PALETTES[1].1),
-            (2, theme::PALETTES[2].1),
-            (4, theme::PALETTES[4].1),
-        ];
-        let mut changed = false;
-        ui.horizontal(|ui| {
-            ui.spacing_mut().item_spacing.x = 14.0;
-            for (palette, rgb) in choices {
-                let (rect, resp) =
-                    ui.allocate_exact_size(egui::vec2(40.0, 40.0), egui::Sense::click());
-                let selected = self.settings.palette == palette
-                    && (palette != 5 || self.settings.accent_custom == theme::ACCENT_NEW);
-                let k = theme::hover_k(ui, resp.id, resp.hovered());
-                let sel = ctx.animate_bool_with_time(
-                    resp.id.with("sel"),
-                    selected,
-                    theme::anim_secs(ctx, 0.18),
-                );
-                let col = egui::Color32::from_rgb(rgb[0], rgb[1], rgb[2]);
-                let r = 14.0 + 2.0 * k + 1.5 * sel;
-                let p = ui.painter();
-                p.circle_filled(rect.center(), r, col);
-                if sel > 0.0 {
-                    p.circle_stroke(
-                        rect.center(),
-                        18.5,
-                        egui::Stroke::new(2.0 * sel, theme::TEXT().gamma_multiply(sel)),
-                    );
-                    theme::paint_nav_icon(
-                        p,
-                        rect.center(),
-                        theme::NavIcon::Check,
-                        egui::Color32::WHITE.gamma_multiply(sel),
-                    );
-                }
-                theme::focus_ring(ui, &resp, rect, 20);
-                let name = if palette == 5 {
-                    crate::i18n::tr("Orange (par défaut)")
-                } else {
-                    crate::i18n::tr(theme::PALETTES[usize::from(palette)].0)
-                };
-                resp.widget_info(|| {
-                    egui::WidgetInfo::selected(egui::Role::RadioButton, true, selected, name)
-                });
-                if resp.clicked() && !selected {
-                    self.settings.palette = palette;
-                    if palette == 5 {
-                        self.settings.accent_custom = theme::ACCENT_NEW;
-                    }
-                    changed = true;
-                }
-            }
-        });
-        if changed {
-            apply_access(ctx, &self.settings);
-        }
     }
 }
