@@ -818,7 +818,6 @@ pub(crate) fn english(fr: &str) -> Option<&'static str> {
         "La carte graphique n'annonce pas OpenGL 3.0 : la vidéo peut rester noire. Mettez à jour le pilote de la carte graphique. Sur un bureau à distance ou une machine virtuelle, l'affichage peut ne pas être pris en charge." => "The graphics card does not report OpenGL 3.0: video may stay black. Update the graphics card driver. On a remote desktop or a virtual machine, display may not be supported.",
         // Chat
         "Connexion au chat…" => "Connecting to chat…",
-        "Chat connecté" => "Chat connected",
         "Reconnexion du chat" => "Reconnecting chat",
         "Envoyer un message" => "Send a message",
         "Chat réservé aux followers" => "Followers-only chat",

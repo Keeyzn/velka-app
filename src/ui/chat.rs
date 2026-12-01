@@ -61,12 +61,13 @@ fn message_ui(ui: &mut egui::Ui, m: &ChatMessage, emotes: &mut Emotes, opts: &Ch
     };
     egui::Frame::new()
         .fill(fill)
-        .inner_margin(2.0)
+        .inner_margin(egui::Margin::symmetric(2, 1))
         .show(ui, |ui| {
             // Seuls textes de l'application à rester sélectionnables (copie d'un message ou d'un lien).
             ui.style_mut().interaction.selectable_labels = true;
             ui.horizontal_wrapped(|ui| {
-                ui.spacing_mut().item_spacing.x = 3.0;
+                // Lignes d'un même message serrées (l'écart vertical sert aussi entre les lignes repliées).
+                ui.spacing_mut().item_spacing = egui::vec2(3.0, 0.0);
                 if opts.timestamps && !m.time.is_empty() {
                     ui.label(
                         RichText::new(&m.time)
@@ -130,22 +131,23 @@ pub fn show(
     opts: &ChatOpts,
 ) -> Option<String> {
     let mut to_send = None;
+    // État affiché seulement tant que le chat n'est pas connecté.
     let status = match &chat.conn {
-        ConnState::Connecting => crate::i18n::tr("Connexion au chat…").to_string(),
-        ConnState::Connected => match &chat.auth {
-            AuthState::Authenticated(n) => format!("{} · {n}", crate::i18n::tr("Chat connecté")),
-            _ => crate::i18n::tr("Chat connecté").to_string(),
-        },
-        ConnState::Reconnecting(s) => {
-            format!("{} ({s} s)…", crate::i18n::tr("Reconnexion du chat"))
-        }
+        ConnState::Connecting => Some(crate::i18n::tr("Connexion au chat…").to_string()),
+        ConnState::Connected => None,
+        ConnState::Reconnecting(s) => Some(format!(
+            "{} ({s} s)…",
+            crate::i18n::tr("Reconnexion du chat")
+        )),
     };
-    ui.label(
-        egui::RichText::new(status)
-            .font(style::police(style::T_PETIT, Graisse::Normal))
-            .color(style::palette().discret),
-    );
-    ui.add_space(style::espace(2));
+    if let Some(status) = status {
+        ui.label(
+            egui::RichText::new(status)
+                .font(style::police(style::T_PETIT, Graisse::Normal))
+                .color(style::palette().discret),
+        );
+        ui.add_space(style::espace(2));
+    }
 
     // Champ de saisie en bas : actif seulement avec un jeton valide.
     egui::Panel::bottom("chat_input_panel")
@@ -232,6 +234,7 @@ pub fn show(
         if (opts.scale - 1.0).abs() > f32::EPSILON {
             ui.style_mut().override_font_id = Some(egui::FontId::proportional(14.0 * opts.scale));
         }
+        ui.spacing_mut().item_spacing.y = 2.0;
         // Connecté mais aucun message encore : on le dit, sinon la zone vide laisse croire à une panne.
         if chat.messages.is_empty() && matches!(chat.conn, ConnState::Connected) {
             ui.add_space(style::espace(2));
