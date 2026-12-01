@@ -697,48 +697,6 @@ pub fn auto_hide_scroll<R>(
     out
 }
 
-/// Indicateur « il y a de la suite en bas » d'une zone défilante verticale : fondu du fond sur le bord bas et petit bouton
-/// rond avec une flèche vers le bas, affichés seulement quand du contenu est caché sous le bord. À appeler juste après
-/// `auto_hide_scroll`. Renvoie `true` au clic : l'appelant fait alors défiler sa zone (`scroll_with_delta` dans son contenu).
-pub fn scroll_down_hint<R>(
-    ui: &mut egui::Ui,
-    out: &egui::containers::scroll_area::ScrollAreaOutput<R>,
-) -> bool {
-    let hidden = out.content_size.y - out.inner_rect.height() - out.state.clamped_offset().y;
-    if hidden <= 2.0 {
-        return false;
-    }
-    // Fondu du fond sous le bouton : la ligne coupée s'efface proprement au lieu de passer derrière lui.
-    let inner = out.inner_rect;
-    for i in 0..9 {
-        let k = (i as f32 + 1.0) / 9.0;
-        let y = inner.bottom() - 36.0 + i as f32 * 4.0;
-        ui.painter().rect_filled(
-            Rect::from_min_size(Pos2::new(inner.left(), y), Vec2::new(inner.width(), 4.0)),
-            CornerRadius::ZERO,
-            BG().gamma_multiply(k * k),
-        );
-    }
-    let c = Pos2::new(inner.center().x, inner.bottom() - 16.0);
-    let r = Rect::from_center_size(c, Vec2::splat(26.0));
-    let resp = ui.interact(r, out.id.with("scroll_down_hint"), Sense::click());
-    let fill = if resp.hovered() {
-        SURFACE_3()
-    } else {
-        SURFACE_2()
-    };
-    let p = ui.painter();
-    p.circle_filled(c, 13.0, fill);
-    p.circle_stroke(c, 13.0, Stroke::new(1.0, BORDER_HOVER()));
-    let st = Stroke::new(1.8, ACCENT_GFX());
-    p.line_segment([c + Vec2::new(-4.5, -2.0), c + Vec2::new(0.0, 2.5)], st);
-    p.line_segment([c + Vec2::new(0.0, 2.5), c + Vec2::new(4.5, -2.0)], st);
-    if resp.has_focus() && focus_visible() {
-        p.circle_stroke(c, 16.0, Stroke::new(focus_width(), FOCUS()));
-    }
-    resp.clicked()
-}
-
 /// Navigation au clavier : à appeler au début du contenu d'une zone défilante. Quand le focus vient de changer après
 /// une touche de navigation (Tab, flèches…) et que l'élément focalisé est dans cette zone mais hors de la vue, la zone
 /// défile pour le montrer (egui ne le fait pas seul). Sans effet après un clic : la souris défile comme elle veut.
@@ -1939,44 +1897,6 @@ pub fn icon_text_button_sized(
     )
 }
 
-/// Bouton `icon_text_button` réduit homothétiquement : hauteur, largeur, texte, icône et marges sont multipliés par
-/// `scale` (< 1), donc le rapport largeur / hauteur ne change pas.
-pub fn icon_text_button_scaled(
-    ui: &mut egui::Ui,
-    kind: BtnKind,
-    icon: NavIcon,
-    text: &str,
-    scale: f32,
-) -> Response {
-    icon_text_button_core(
-        ui,
-        kind,
-        BtnIcon::Nav(icon),
-        text,
-        0.0,
-        BTN_H * scale,
-        false,
-        false,
-        scale,
-    )
-}
-
-/// Bouton de tri par spectateurs (réduit comme `icon_text_button_scaled`). `angle` va de 0 (décroissant) à `PI`
-/// (croissant), animé par l'appelant : l'icône se retourne verticalement et le bouton passe en douceur de neutre
-/// (décroissant, par défaut) à la couleur d'accent (croissant).
-pub fn icon_text_button_sort(ui: &mut egui::Ui, text: &str, scale: f32, angle: f32) -> Response {
-    icon_text_button_core(
-        ui,
-        BtnKind::Secondary,
-        BtnIcon::Sort(angle),
-        text,
-        0.0,
-        BTN_H * scale,
-        false,
-        false,
-        scale,
-    )
-}
 /// Bouton de la même hauteur et du même style que `icon_text_button`, réduit à son icône (barre étroite). `tip` : nom
 /// du bouton, en infobulle et pour les lecteurs d'écran.
 pub fn icon_only_button(ui: &mut egui::Ui, kind: BtnKind, icon: NavIcon, tip: &str) -> Response {
@@ -2031,11 +1951,6 @@ fn icon_text_button_core(
         hover_k(ui, resp.id, hov)
     } else {
         0.0
-    };
-    // Bouton de tri : la couleur d'accent monte avec le retournement de l'icône (croissant = accent).
-    let k = match icon {
-        BtnIcon::Sort(angle) => k.max((angle / std::f32::consts::PI).clamp(0.0, 1.0)),
-        BtnIcon::Nav(_) => k,
     };
     let (mut fill, stroke, mut fg) = match kind {
         BtnKind::Secondary | BtnKind::SecondaryDanger | BtnKind::SecondaryRedText
@@ -2136,39 +2051,14 @@ fn icon_text_button_core(
     resp
 }
 
-/// Icône d'un bouton : une icône de la barre, ou l'icône de tri par spectateurs retournée de `angle` radians
-/// (0 = décroissant, `PI` = croissant).
+/// Icône d'un bouton : une icône de la barre.
 #[derive(Clone, Copy, PartialEq)]
 enum BtnIcon {
     Nav(NavIcon),
-    Sort(f32),
 }
 fn paint_btn_icon(p: &egui::Painter, c: Pos2, icon: BtnIcon, color: Color32, scale: f32) {
     match icon {
         BtnIcon::Nav(i) => paint_nav_icon_scaled(p, c, i, color, scale),
-        BtnIcon::Sort(angle) => {
-            // Trois traits à gauche de longueurs décroissantes (le plus long en haut) et une flèche verticale vers le bas
-            // à droite, dont la tige part de la hauteur du trait du milieu. Un retournement vertical (`flip` de 1 à -1,
-            // 0 à mi-course) donne l'icône croissante : traits croissants, flèche vers le haut. Mêmes traits (1,5 px) que
-            // les autres icônes ; bouts arrondis par un petit disque à chaque extrémité.
-            let flip = angle.cos();
-            let pt = |x: f32, y: f32| Pos2::new(c.x + x * scale, c.y + y * flip * scale);
-            let st = Stroke::new(1.5 * scale, color);
-            let cap = 0.75 * scale;
-            let stroke = |pts: &[Pos2]| {
-                p.add(egui::Shape::line(pts.to_vec(), st));
-                for (i, q) in pts.iter().enumerate() {
-                    if i == 0 || i + 1 == pts.len() {
-                        p.circle_filled(*q, cap, color);
-                    }
-                }
-            };
-            stroke(&[pt(-8.0, -5.0), pt(0.0, -5.0)]);
-            stroke(&[pt(-8.0, 0.0), pt(-2.5, 0.0)]);
-            stroke(&[pt(-8.0, 5.0), pt(-5.0, 5.0)]);
-            stroke(&[pt(5.5, 0.0), pt(5.5, 6.5)]);
-            stroke(&[pt(2.5, 3.5), pt(5.5, 6.5), pt(8.5, 3.5)]);
-        }
     }
 }
 fn icon_text_button_width_of(p: &egui::Painter, text: &str) -> f32 {
@@ -2753,27 +2643,6 @@ pub fn show_tip_centered(resp: Response, text: impl AsRef<str>) -> Response {
     resp
 }
 
-/// Comme `show_tip`, mais le survol à la souris doit durer `secs` secondes avant que l'infobulle ne s'ouvre (le délai
-/// repart de zéro quand le pointeur quitte le composant). Au clavier (focus visible), elle s'ouvre tout de suite.
-pub fn show_tip_after(resp: Response, text: impl AsRef<str>, secs: f32) -> Response {
-    let key = resp.id.with("tip_since");
-    if resp.hovered() {
-        let now = resp.ctx.input(|i| i.time);
-        let since = resp
-            .ctx
-            .data_mut(|d| *d.get_temp_mut_or_insert_with::<f64>(key, || now));
-        let remaining = secs - (now - since) as f32;
-        if remaining > 0.0 && !(resp.has_focus() && focus_visible()) {
-            resp.ctx
-                .request_repaint_after(std::time::Duration::from_secs_f32(remaining));
-            return resp;
-        }
-    } else {
-        resp.ctx.data_mut(|d| d.remove::<f64>(key));
-    }
-    show_tip(resp, text)
-}
-
 /// Infobulle au-dessus du curseur (en dessous seulement s'il n'y a pas de place), en 14,5 px, texte plein contraste
 /// sur fond surface-3 avec bordure marquée. Remplace `on_hover_text` partout.
 /// L'infobulle s'ouvre aussi quand le composant a le focus clavier (Tab), sinon elle reste inaccessible sans souris.
@@ -2899,16 +2768,8 @@ pub mod motion {
     pub const ENTER: f32 = 0.15;
     pub const STAGGER_STEP: f64 = 0.025;
     pub const STAGGER_ITEMS: usize = 6;
-    /// Glissement d'un élément vers sa nouvelle place : part de la distance parcourue après `dt` secondes d'une image
-    /// (départ vif, arrivée douce ; indépendant de la fréquence d'images et repris en route si la cible change).
-    pub fn glide_factor(dt: f32) -> f32 {
-        egui::emath::exponential_smooth_factor(0.99, 0.25, dt)
-    }
-
     /// Infobulle ou menu qui s'ouvre : il grandit depuis son point d'ancrage, de `POPUP_FROM` à sa taille réelle.
     pub const POPUP: f32 = 0.15;
-    /// Demi-tour de la flèche du bouton de tri de l'accueil (décroissant / croissant).
-    pub const SORT_TURN: f32 = 0.25;
     pub const POPUP_FROM: f32 = 0.92;
 
     /// Message bref : apparition et disparition en fondu.

@@ -252,6 +252,7 @@ impl VelkaApp {
                     img.left(),
                     lives.first().map_or("Valorant", |l| l.game.as_str()),
                     Some(lives.first().map_or(3400, |l| l.viewers)),
+                    p.discret,
                 );
 
                 titre(ui, "Cartes");

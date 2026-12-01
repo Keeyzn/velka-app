@@ -16,9 +16,12 @@ pub enum Icone {
     Chat,
     PleinEcran,
     BarreLaterale,
+    TriDecroissant,
+    TriCroissant,
+    Actualiser,
 }
 
-pub const TOUTES: [Icone; 10] = [
+pub const TOUTES: [Icone; 13] = [
     Icone::Maison,
     Icone::Grille,
     Icone::Reglages,
@@ -29,6 +32,9 @@ pub const TOUTES: [Icone; 10] = [
     Icone::Chat,
     Icone::PleinEcran,
     Icone::BarreLaterale,
+    Icone::TriDecroissant,
+    Icone::TriCroissant,
+    Icone::Actualiser,
 ];
 
 /// Épaisseur du trait dans le repère 24 × 24.
@@ -79,6 +85,26 @@ fn elements(i: Icone) -> &'static [Element] {
             Chemin("M16 21h3a2 2 0 0 0 2-2v-3"),
         ],
         Icone::BarreLaterale => &[R(3.0, 3.0, 18.0, 18.0, 2.0), Chemin("M9 3v18")],
+        Icone::TriDecroissant => &[
+            Chemin("m3 16 4 4 4-4"),
+            Chemin("M7 20V4"),
+            Chemin("M11 4h10"),
+            Chemin("M11 8h7"),
+            Chemin("M11 12h4"),
+        ],
+        Icone::TriCroissant => &[
+            Chemin("m3 8 4-4 4 4"),
+            Chemin("M7 4v16"),
+            Chemin("M11 12h4"),
+            Chemin("M11 16h7"),
+            Chemin("M11 20h10"),
+        ],
+        Icone::Actualiser => &[
+            Chemin("M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"),
+            Chemin("M21 3v5h-5"),
+            Chemin("M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"),
+            Chemin("M8 16H3v5"),
+        ],
     }
 }
 

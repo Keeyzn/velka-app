@@ -9,11 +9,25 @@ const MAX_BYTES: u64 = 2 * 1024 * 1024;
 const TIMEOUT: Duration = Duration::from_secs(8);
 const REFRESH: Duration = Duration::from_secs(300);
 
+/// Aperçu réduit à quelques pixels : étiré, il donne un fond flou aux couleurs du live.
+const AMBIANCE: [u32; 2] = [8, 4];
+
+/// Fond aux couleurs d'un live : texture minuscule (étirée en dégradé doux) et sa couleur moyenne.
+#[derive(Clone, Copy)]
+pub struct Ambiance {
+    pub texture: egui::TextureId,
+    pub moyenne: egui::Color32,
+}
+
+/// Aperçu prêt : image, puis sa version réduite pour le fond.
+type Recu = (String, egui::ColorImage, egui::ColorImage);
+
 pub struct Thumbs {
     textures: HashMap<String, egui::TextureHandle>,
+    ambiances: HashMap<String, (egui::TextureHandle, egui::Color32)>,
     requested: HashMap<String, Instant>,
     request: Sender<String>,
-    done: Receiver<(String, egui::ColorImage)>,
+    done: Receiver<Recu>,
     ctx: egui::Context,
 }
 
@@ -23,7 +37,7 @@ pub fn preview_url(login: &str) -> Option<String> {
         .then(|| format!("https://static-cdn.jtvnw.net/previews-ttv/live_user_{login}-440x248.jpg"))
 }
 
-fn download(agent: &ureq::Agent, login: &str) -> Option<egui::ColorImage> {
+fn download(agent: &ureq::Agent, login: &str) -> Option<(egui::ColorImage, egui::ColorImage)> {
     let url = preview_url(login)?;
     let mut resp = agent.get(&url).call().ok()?;
     let bytes = resp
@@ -33,7 +47,41 @@ fn download(agent: &ureq::Agent, login: &str) -> Option<egui::ColorImage> {
         .read_to_vec()
         .ok()?;
     let img = image::load_from_memory(&bytes).ok()?.to_rgba8();
-    Some(recadrer(&img))
+    let apercu = recadrer(&img);
+    Some((ambiance(&apercu), apercu))
+}
+
+/// Aperçu réduit à `AMBIANCE` pixels (moyenne de chaque zone).
+fn ambiance(apercu: &egui::ColorImage) -> egui::ColorImage {
+    let [w, h] = apercu.size;
+    let brut: Vec<u8> = apercu.pixels.iter().flat_map(|c| c.to_array()).collect();
+    match image::RgbaImage::from_raw(w as u32, h as u32, brut) {
+        Some(img) => {
+            let petit = image::imageops::resize(
+                &img,
+                AMBIANCE[0],
+                AMBIANCE[1],
+                image::imageops::FilterType::Triangle,
+            );
+            egui::ColorImage::from_rgba_unmultiplied(
+                [AMBIANCE[0] as usize, AMBIANCE[1] as usize],
+                petit.as_raw(),
+            )
+        }
+        None => egui::ColorImage::filled([1, 1], egui::Color32::BLACK),
+    }
+}
+
+/// Couleur moyenne d'une image.
+fn moyenne(img: &egui::ColorImage) -> egui::Color32 {
+    let n = img.pixels.len().max(1) as u32;
+    let mut s = [0u32; 3];
+    for p in &img.pixels {
+        s[0] += p.r() as u32;
+        s[1] += p.g() as u32;
+        s[2] += p.b() as u32;
+    }
+    egui::Color32::from_rgb((s[0] / n) as u8, (s[1] / n) as u8, (s[2] / n) as u8)
 }
 
 /// Écart maximal (par canal) pour qu'une colonne compte comme une bande unie.
@@ -84,8 +132,8 @@ impl Thumbs {
         std::thread::spawn(move || {
             let agent = crate::net::agent_https(TIMEOUT);
             while let Ok(login) = req_rx.recv() {
-                if let Some(img) = download(&agent, &login) {
-                    if done_tx.send((login, img)).is_err() {
+                if let Some((petit, img)) = download(&agent, &login) {
+                    if done_tx.send((login, img, petit)).is_err() {
                         break;
                     }
                     thread_ctx.request_repaint();
@@ -94,6 +142,7 @@ impl Thumbs {
         });
         Self {
             textures: HashMap::new(),
+            ambiances: HashMap::new(),
             requested: HashMap::new(),
             request,
             done,
@@ -103,14 +152,30 @@ impl Thumbs {
 
     /// À appeler à chaque image : charge les aperçus arrivés.
     pub fn poll(&mut self, ctx: &egui::Context) {
-        while let Ok((login, img)) = self.done.try_recv() {
+        while let Ok((login, img, petit)) = self.done.try_recv() {
             let tex = ctx.load_texture(format!("thumb-{login}"), img, egui::TextureOptions::LINEAR);
+            let m = moyenne(&petit);
+            let fond = ctx.load_texture(
+                format!("ambiance-{login}"),
+                petit,
+                egui::TextureOptions::LINEAR,
+            );
+            self.ambiances.insert(login.clone(), (fond, m));
             self.textures.insert(login, tex);
         }
         // Aperçu plus demandé depuis deux renouvellements (chaîne hors ligne ou plus affichée) : texture libérée.
         self.requested.retain(|_, t| t.elapsed() < 2 * REFRESH);
         let requested = &self.requested;
         self.textures.retain(|l, _| requested.contains_key(l));
+        self.ambiances.retain(|l, _| requested.contains_key(l));
+    }
+
+    /// Fond aux couleurs du live, s'il est prêt (même cycle de vie que l'aperçu).
+    pub fn ambiance(&self, login: &str) -> Option<Ambiance> {
+        self.ambiances.get(login).map(|(t, m)| Ambiance {
+            texture: t.id(),
+            moyenne: *m,
+        })
     }
 
     /// Texture de l'aperçu s'il est prêt (l'ancien reste affiché pendant le renouvellement).
@@ -183,5 +248,23 @@ mod tests {
         t.poll(&ctx);
         assert!(!t.textures.contains_key("ancien") && !t.requested.contains_key("ancien"));
         assert!(t.textures.contains_key("recent"));
+    }
+
+    /// Le fond d'ambiance garde les couleurs de l'aperçu : une image rouge à gauche et bleue à droite donne un fond
+    /// rouge à gauche, bleu à droite, et une moyenne violette.
+    #[test]
+    fn ambiance_aux_couleurs_du_live() {
+        let mut img = egui::ColorImage::filled([160, 90], egui::Color32::from_rgb(200, 0, 0));
+        for y in 0..90 {
+            for x in 80..160 {
+                img.pixels[y * 160 + x] = egui::Color32::from_rgb(0, 0, 200);
+            }
+        }
+        let a = ambiance(&img);
+        assert_eq!(a.size, [8, 4]);
+        assert!(a.pixels[0].r() > 150 && a.pixels[0].b() < 50);
+        assert!(a.pixels[7].b() > 150 && a.pixels[7].r() < 50);
+        let m = moyenne(&a);
+        assert!((90..=110).contains(&m.r()) && (90..=110).contains(&m.b()) && m.g() == 0);
     }
 }

@@ -384,6 +384,8 @@ pub(crate) fn english(fr: &str) -> Option<&'static str> {
         "Statut indisponible, vous pouvez quand même essayer." => "Status unavailable, you can still try.",
         "Accueil" => "Home",
         "En direct" => "Live",
+        "En direct maintenant" => "Live now",
+        "Tous" => "All",
         // Multistream
         "Multistream" => "Multistream",
         "Regardez jusqu'à 4 lives en même temps." => "Watch up to 4 streams at once.",

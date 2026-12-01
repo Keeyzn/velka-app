@@ -1,45 +1,13 @@
-//! Accueil : statistiques, résultat de recherche, chaînes suivies en direct, récents.
-use crate::app::logique::accueil::{games_of, LiveInfo};
+//! Accueil : titre, jeux en direct, live en vedette, puis les autres lives en grille.
+use crate::app::logique::accueil::{games_of, sort_infos, LiveInfo};
 use crate::app::VelkaApp;
-use crate::history::toggle_favorite;
-use crate::twitch::LiveStatus;
+use crate::ui::composants as c;
+use crate::ui::icones::Icone;
+use crate::ui::style::{self, Graisse};
 use crate::ui::theme as t;
-use eframe::egui::{self, Color32, Pos2, Rect, RichText, Sense, Vec2};
+use eframe::egui::{self, pos2, vec2, Color32, CornerRadius, Pos2, Rect, RichText, Sense};
 
-fn status_text(st: &LiveStatus) -> (String, Color32) {
-    match st {
-        LiveStatus::Live {
-            viewers,
-            game,
-            title,
-            ..
-        } => {
-            let mut s = format!(
-                "{} {}",
-                crate::login::format_viewers(*viewers),
-                crate::i18n::tr("spectateurs")
-            );
-            if !game.is_empty() {
-                s.push_str(&format!(" · {game}"));
-            }
-            if !title.is_empty() {
-                s.push_str(&format!(" — {title}"));
-            }
-            (s, t::MUTED())
-        }
-        LiveStatus::Offline => (crate::i18n::tr("Hors ligne").into(), t::MUTED()),
-        LiveStatus::Missing => (
-            crate::i18n::tr("Cette chaîne n'existe pas.").into(),
-            t::NEGATIVE(),
-        ),
-        LiveStatus::Unknown => (
-            crate::i18n::tr("Statut indisponible, vous pouvez quand même essayer.").into(),
-            t::MUTED(),
-        ),
-    }
-}
-
-/// Puce de l'historique : pastille verte si en direct, grise sinon (dessinée, sans glyphe).
+/// Puce de l'historique : pastille verte si en direct, grise sinon (dessinée, sans glyphe). Sert encore au multistream.
 pub(in crate::app) fn chip(ui: &mut egui::Ui, login: &str, live: bool) -> egui::Response {
     let b = egui::Button::new(
         RichText::new(format!("    {login}"))
@@ -54,919 +22,438 @@ pub(in crate::app) fn chip(ui: &mut egui::Ui, login: &str, live: bool) -> egui::
     r
 }
 
-/// Hauteur disponible (sous le titre) à partir de laquelle les jeux et les récents restent fixes.
-const STICKY_MIN_H: f32 = 650.0;
-/// Largeur à partir de laquelle « Accueil » et les compteurs tiennent sur une seule ligne (points). Le tri, lui, est
-/// toujours sur la ligne d'« Accueil ».
-const HOME_WIDE_MIN_W: f32 = 1060.0;
-/// Échelle du bouton de tri (et de « Actualiser ») : tout est réduit dans la même proportion, rapport largeur / hauteur
-/// inchangé.
-const SORT_BTN_SCALE: f32 = 0.85;
-/// Le bouton de tri n'affiche son infobulle qu'après ce délai de survol (secondes) : elle ne gêne pas l'usage courant.
-const SORT_TIP_DELAY: f32 = 5.0;
-/// Distance de défilement (points) au clic sur la flèche vers le bas de la page (une rangée de cartes environ).
-const HOME_SCROLL_STEP: f32 = 300.0;
+/// Espace entre deux cartes de la grille.
+const ECART: f32 = 16.0;
 
-/// Pastilles de l'historique : clic = ouvrir, clic droit = retirer de l'historique.
-/// Rangée à défilement horizontal (jeux en direct, récents). Quand elle déborde, la molette de la souris la fait défiler
-/// de côté au survol ; si tout tient, la molette continue de faire défiler la page. Le débordement est mesuré à l'image
-/// précédente (mémorisé par rangée).
-fn wheel_row(
-    ui: &mut egui::Ui,
-    ctx: &egui::Context,
-    salt: &'static str,
-    content: impl FnOnce(&mut egui::Ui),
-) {
-    let overflow_id = egui::Id::unique(format!("{salt}_overflow"));
-    let area = Rect::from_min_size(ui.cursor().min, Vec2::new(ui.available_width(), 38.0));
-    let overflowed = ctx
-        .data(|d| d.get_temp::<bool>(overflow_id))
-        .unwrap_or(false);
-    if overflowed && ctx.pointer_hover_pos().is_some_and(|p| area.contains(p)) {
-        ctx.input_mut(|i| {
-            i.smooth_scroll_delta.x += i.smooth_scroll_delta.y;
-            i.smooth_scroll_delta.y = 0.0;
-        });
-    }
-    let out = t::auto_hide_scroll(
-        ui,
-        salt,
-        true,
-        egui::ScrollArea::horizontal().auto_shrink([false, true]),
-        content,
-    );
-    let now = out.content_size.x > out.inner_rect.width() + 1.0;
-    if now != overflowed {
-        ctx.data_mut(|d| d.insert_temp(overflow_id, now));
-    }
+/// Grille des cartes : autant de colonnes d'au moins 200 points que la largeur `dispo` en permet, cartes élargies pour
+/// remplir la ligne. Renvoie la largeur d'une carte (arrondie vers le bas pour que la ligne ne passe jamais à la suivante).
+fn largeur_carte(dispo: f32) -> f32 {
+    let colonnes = ((dispo + ECART) / (200.0 + ECART)).floor().max(1.0);
+    ((dispo - ECART * (colonnes - 1.0)) / colonnes).floor()
 }
 
-fn recent_chips(
-    ui: &mut egui::Ui,
-    items: &[String],
-    is_live: &dyn Fn(&str) -> bool,
-    to_watch: &mut Option<String>,
-    remove_hist: &mut Option<String>,
-) {
-    for l in items {
-        let r = chip(ui, l, is_live(l));
-        if r.clicked() {
-            *to_watch = Some(l.clone());
-        }
-        r.context_menu(|ui| {
-            if ui
-                .button(crate::i18n::tr("Retirer de l'historique"))
-                .clicked()
-            {
-                *remove_hist = Some(l.clone());
-                ui.close();
-            }
-        });
-    }
+/// Hauteur du bandeau vedette : l'aperçu 16:9 occupe la moitié droite, marge de 8 autour ; au plus un tiers de la
+/// hauteur visible `vue`, pour que les cartes tiennent aussi sur le premier écran.
+fn hauteur_vedette(largeur: f32, vue: f32) -> f32 {
+    let ideale = (largeur / 2.0 - style::espace(4)) * 9.0 / 16.0 + style::espace(4);
+    ideale.min(vue * 0.34).clamp(180.0, 360.0)
 }
 
-/// Compteurs sur une ligne : valeur en couleur d'accentuation, puis libellé.
-fn stats_inline(ui: &mut egui::Ui, stats: &[(&'static str, String); 3]) {
-    ui.spacing_mut().item_spacing.x = 5.0;
-    for (i, (label, value)) in stats.iter().enumerate() {
-        if i > 0 {
-            ui.add_space(t::SP_M);
-        }
-        // Un seul bloc de texte par stat : chiffre et libellé partagent la même ligne de base malgré leurs tailles.
-        let base = egui::TextStyle::Body.resolve(ui.style());
-        let mut job = egui::text::LayoutJob::default();
-        let big = egui::text::TextFormat {
-            font_id: egui::FontId::new(22.0, base.family.clone()),
-            color: t::ACCENT_GFX(),
-            ..Default::default()
+/// Menu du clic droit d'un live : ajouter ou retirer des favoris.
+fn menu_favori(resp: &egui::Response, login: &str, favori: bool, fav: &mut Option<(String, bool)>) {
+    resp.context_menu(|ui| {
+        let texte = if favori {
+            crate::i18n::tr("Retirer des favoris")
+        } else {
+            crate::i18n::tr("Ajouter aux favoris")
         };
-        let small = egui::text::TextFormat {
-            font_id: egui::FontId::new(17.0, base.family),
-            color: t::MUTED(),
-            ..Default::default()
-        };
-        job.append(value, 0.0, big);
-        job.append(label, 5.0, small);
-        ui.label(job);
-    }
+        if ui.button(texte).clicked() {
+            *fav = Some((login.to_string(), !favori));
+            ui.close();
+        }
+    });
 }
 
-/// Hauteur sous la miniature : nom, titre sur deux lignes au plus, jeu.
-const CARD_INFO_H: f32 = 80.0;
-
-/// Card de stream : miniature 16:9, pills LIVE + spectateurs, avatar, titre, chaîne, jeu.
-fn stream_card(ui: &mut egui::Ui, width: f32, info: &LiveInfo, index: usize) -> egui::Response {
-    // Apparition en fondu, en cascade de haut en bas (chaque carte attend un peu plus que la précédente).
-    let ctx = ui.ctx().clone();
-    let now = ctx.input(|i| i.time);
-    let key = egui::Id::unique(("card_first_seen", &info.login));
-    let first = ctx.data_mut(|d| *d.get_temp_mut_or_insert_with::<f64>(key, || now));
-    ui.set_opacity(t::motion::stagger_in(&ctx, first, index));
-    let viewers = ui
-        .ctx()
-        .animate_value_with_time(
-            egui::Id::unique(("card_viewers", &info.login)),
-            info.viewers as f32,
-            t::anim_secs(ui.ctx(), 0.7),
-        )
-        .round() as u64;
-    let pad = 8.0;
-    let thumb_h = (width - 2.0 * pad) * 9.0 / 16.0;
-    let (rect, resp) = ui.allocate_exact_size(
-        Vec2::new(width, thumb_h + 2.0 * pad + CARD_INFO_H),
-        Sense::click(),
-    );
-    let radius = egui::CornerRadius::same(t::RADIUS_CARD);
-    let border = if resp.hovered() {
-        t::BORDER_HOVER()
+/// Titre du live au survol (il n'a pas sa place sur la carte).
+fn titre_en_infobulle(resp: egui::Response, info: &LiveInfo) -> egui::Response {
+    if info.title.is_empty() {
+        resp
     } else {
-        t::BORDER()
+        resp.on_hover_text(&info.title)
+    }
+}
+
+/// Avatar au centre d'une image absente (aperçus désactivés ou pas encore chargés).
+fn avatar_au_centre(painter: &egui::Painter, zone: Rect, info: &LiveInfo) {
+    let cote = (zone.height() * 0.35).clamp(32.0, 72.0);
+    c::avatar(
+        painter,
+        Rect::from_center_size(zone.center(), vec2(cote, cote)),
+        info.avatar,
+        info.login.chars().next().unwrap_or('?'),
+        false,
+        false,
+    );
+}
+
+/// Ce que l'utilisateur a demandé sur l'accueil, appliqué après le dessin.
+#[derive(Default)]
+struct Choix {
+    jeu: Option<Option<String>>,
+    carte: Option<String>,
+    regarder: Option<String>,
+    favori: Option<(String, bool)>,
+    trier: bool,
+    actualiser: bool,
+}
+
+/// Part du fond du thème posée sur les couleurs du live : le bandeau reste dans la palette.
+const VOILE: f32 = 0.3;
+
+/// `a` rapprochée de `b` de `t` (0 à 1).
+fn melange(a: Color32, b: Color32, t: f32) -> Color32 {
+    let m = |x: u8, y: u8| (x as f32 + (y as f32 - x as f32) * t).round() as u8;
+    Color32::from_rgb(m(a.r(), b.r()), m(a.g(), b.g()), m(a.b(), b.b()))
+}
+
+/// Texte lisible sur `fond` : blanc sur un fond sombre, noir sur un fond clair (luminance relative, seuil où les deux
+/// contrastes sont égaux).
+fn encre_sur(fond: Color32) -> Color32 {
+    let lin = |c: u8| {
+        let c = c as f32 / 255.0;
+        if c <= 0.04045 {
+            c / 12.92
+        } else {
+            ((c + 0.055) / 1.055).powf(2.4)
+        }
     };
-    let p = ui.painter();
-    p.rect_filled(rect, radius, t::SURFACE_1());
-    p.rect_stroke(
-        rect,
-        radius,
-        egui::Stroke::new(1.0, border),
-        egui::StrokeKind::Inside,
-    );
-    t::focus_ring(ui, &resp, rect, t::RADIUS_CARD);
-    let thumb = Rect::from_min_size(
-        rect.min + Vec2::splat(pad),
-        Vec2::new(width - 2.0 * pad, thumb_h),
-    );
-    p.rect_filled(thumb, egui::CornerRadius::same(12), t::SURFACE_2());
-    match info.thumb {
-        Some(id) => {
-            let uv = Rect::from_min_max(Pos2::ZERO, Pos2::new(1.0, 1.0));
-            p.add(
-                egui::epaint::RectShape::filled(
-                    thumb,
-                    egui::CornerRadius::same(12),
-                    Color32::WHITE,
-                )
-                .with_texture(id, uv),
+    let l = 0.2126 * lin(fond.r()) + 0.7152 * lin(fond.g()) + 0.0722 * lin(fond.b());
+    if l < 0.179 {
+        Color32::WHITE
+    } else {
+        Color32::BLACK
+    }
+}
+
+/// Bandeau vedette : fond aux couleurs du live (gris sans aperçu), nom, « jeu ● spectateurs », bouton « Regarder »,
+/// aperçu à droite.
+fn vedette(
+    ui: &mut egui::Ui,
+    vue: f32,
+    info: &LiveInfo,
+    ambiance: Option<crate::thumbs::Ambiance>,
+    favori: bool,
+    choix: &mut Choix,
+) {
+    let p = style::palette();
+    let largeur = ui.available_width();
+    let (bande, _) =
+        ui.allocate_exact_size(vec2(largeur, hauteur_vedette(largeur, vue)), Sense::hover());
+    let rayon = CornerRadius::same(style::R_CARTE);
+    let (texte, discret) = match ambiance {
+        Some(a) => {
+            // Aperçu réduit à quelques pixels, étiré : un dégradé doux des couleurs du live, puis un voile du thème.
+            ui.painter().add(
+                egui::epaint::RectShape::filled(bande, rayon, Color32::WHITE).with_texture(
+                    a.texture,
+                    Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)),
+                ),
             );
+            ui.painter()
+                .rect_filled(bande, rayon, p.surface.gamma_multiply(VOILE));
+            let encre = encre_sur(melange(a.moyenne, p.surface, VOILE));
+            (encre, encre.gamma_multiply(0.75))
         }
         None => {
-            let initial = info
-                .login
-                .chars()
-                .next()
-                .map(|c| c.to_uppercase().to_string())
-                .unwrap_or_default();
-            p.text(
-                thumb.center(),
-                egui::Align2::CENTER_CENTER,
-                initial,
-                egui::FontId::proportional(40.0),
-                t::FAINT(),
-            );
+            ui.painter().rect_filled(bande, rayon, p.surface);
+            (p.texte, p.discret)
+        }
+    };
+    let m = style::espace(2);
+    let img = Rect::from_min_max(
+        pos2(bande.center().x, bande.top() + m),
+        bande.right_bottom() - vec2(m, m),
+    );
+    let resp = ui.interact(
+        img,
+        egui::Id::unique(("vedette", &info.login)),
+        Sense::click(),
+    );
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, &info.login));
+    match info.thumb {
+        Some(tex) => c::apercu(ui.painter(), img, tex, style::R_IMAGE_VEDETTE),
+        None => {
+            ui.painter()
+                .rect_filled(img, CornerRadius::same(style::R_IMAGE_VEDETTE), p.trait_);
+            avatar_au_centre(ui.painter(), img, info);
         }
     }
+    let survol = style::anime(
+        ui.ctx(),
+        resp.id.with("survol"),
+        resp.hovered() as u8 as f32,
+        style::DUREE,
+    );
+    if survol > 0.01 {
+        ui.painter().rect_stroke(
+            img,
+            CornerRadius::same(style::R_IMAGE_VEDETTE),
+            egui::Stroke::new(1.5, p.discret.gamma_multiply(survol)),
+            egui::StrokeKind::Inside,
+        );
+    }
+    let resp = titre_en_infobulle(resp, info);
+    if resp.clicked() {
+        choix.carte = Some(info.login.clone());
+    }
+    menu_favori(&resp, &info.login, favori, &mut choix.favori);
 
-    let below = thumb.bottom() + 10.0;
-    // Avatar cerclé de vert (chaîne en direct), puis le nom de la chaîne en premier et bien lisible.
-    let avatar_c = Pos2::new(rect.left() + pad + 15.0, below + 18.0);
-    t::avatar(ui, avatar_c, 14.0, &info.login, info.avatar);
-    ui.painter()
-        .circle_stroke(avatar_c, 16.5, egui::Stroke::new(1.8, t::POSITIVE()));
-    let tx = rect.left() + pad + 40.0;
-    let tw = width - pad - 40.0 - pad;
-    t::paint_name_line(
+    // Nom, ligne du jeu, bouton : un bloc centré verticalement dans la moitié gauche.
+    let x = bande.left() + style::espace(6);
+    let max_x = img.left() - style::espace(6);
+    let nom = c::une_ligne(
         ui.painter(),
-        Pos2::new(tx, below),
         &info.login,
-        15.0,
-        t::TEXT(),
-        tw,
+        style::police(style::T_GRAND, Graisse::Gras),
+        texte,
+        max_x - x,
     );
-    // Titre sur deux lignes au plus (coupé par « … »), puis le jeu en gris discret juste dessous.
-    let mut game_y = below + 20.0;
-    if !info.title.is_empty() {
-        let mut job = egui::text::LayoutJob::simple(
-            info.title.clone(),
-            egui::FontId::proportional(12.5),
-            t::MUTED(),
-            tw,
-        );
-        job.wrap.max_rows = 2;
-        job.wrap.overflow_character = Some('…');
-        let galley = ui.painter().layout_job(job);
-        game_y += galley.size().y + 3.0;
-        ui.painter()
-            .galley(Pos2::new(tx, below + 20.0), galley, t::MUTED());
-    }
-    if !info.game.is_empty() {
-        t::paint_one_line(
-            ui.painter(),
-            Pos2::new(tx, game_y),
-            &info.game,
-            12.0,
-            t::FAINT(),
-            tw,
-        );
-    }
-
-    t::paint_pressed(ui, &resp, rect, t::RADIUS_CARD);
-    let mut child = ui.new_child(egui::UiBuilder::new().max_rect(Rect::from_min_size(
-        thumb.min + Vec2::splat(8.0),
-        Vec2::new(thumb.width() - 16.0, 24.0),
-    )));
-    child.horizontal(|ui| {
-        ui.spacing_mut().item_spacing.x = 6.0;
-        t::live_pill(ui);
-        let word = if viewers == 1 {
-            crate::i18n::tr("spectateur")
-        } else {
-            crate::i18n::tr("spectateurs")
-        };
-        t::pill(
-            ui,
-            None,
-            &format!("{} {word}", crate::login::format_viewers(viewers)),
-            Color32::WHITE,
-            t::ACCENT(),
-        );
-    });
-    ui.set_opacity(1.0);
-    resp
-}
-
-/// Carte « squelette » : mêmes dimensions qu'une vraie carte, avec un reflet qui défile pendant le chargement.
-fn skeleton_card(ui: &mut egui::Ui, width: f32) {
-    let pad = 8.0;
-    let thumb_h = (width - 2.0 * pad) * 9.0 / 16.0;
-    let (rect, _) = ui.allocate_exact_size(
-        Vec2::new(width, thumb_h + 2.0 * pad + CARD_INFO_H),
-        Sense::hover(),
+    let h_nom = nom.size().y;
+    let bloc = h_nom + style::espace(1) + 16.0 + style::espace(5) + style::espace(9);
+    let haut = bande.center().y - bloc / 2.0;
+    ui.painter().galley(pos2(x, haut), nom, texte);
+    let y_jeu = haut + h_nom + style::espace(1) + 8.0;
+    c::ligne_jeu(
+        ui.painter(),
+        pos2(x, y_jeu),
+        max_x,
+        &info.game,
+        Some(info.viewers),
+        discret,
     );
-    let radius = egui::CornerRadius::same(t::RADIUS_CARD);
-    let p = ui.painter();
-    p.rect_filled(rect, radius, t::SURFACE_1());
-    p.rect_stroke(
-        rect,
-        radius,
-        egui::Stroke::new(1.0, t::BORDER()),
-        egui::StrokeKind::Inside,
+    let y_bouton = y_jeu + 8.0 + style::espace(5);
+    let mut b = ui.new_child(
+        egui::UiBuilder::new()
+            .max_rect(Rect::from_min_max(
+                pos2(x, y_bouton),
+                pos2(max_x, bande.bottom()),
+            ))
+            .layout(egui::Layout::left_to_right(egui::Align::TOP)),
     );
-    let thumb = Rect::from_min_size(
-        rect.min + Vec2::splat(pad),
-        Vec2::new(width - 2.0 * pad, thumb_h),
-    );
-    let below = thumb.bottom() + 10.0;
-    let tx = rect.left() + pad + 40.0;
-    let tw = width - pad - 40.0 - pad;
-    let bars = [
-        (thumb, 12u8),
-        (
-            Rect::from_min_size(Pos2::new(tx, below + 2.0), Vec2::new(tw * 0.55, 13.0)),
-            6,
-        ),
-        (
-            Rect::from_min_size(Pos2::new(tx, below + 23.0), Vec2::new(tw * 0.9, 10.0)),
-            5,
-        ),
-        (
-            Rect::from_min_size(Pos2::new(tx, below + 38.0), Vec2::new(tw * 0.7, 10.0)),
-            5,
-        ),
-        (
-            Rect::from_min_size(Pos2::new(tx, below + 58.0), Vec2::new(tw * 0.4, 10.0)),
-            5,
-        ),
-    ];
-    for (r, cr) in bars {
-        p.rect_filled(r, egui::CornerRadius::same(cr), t::SURFACE_2());
-    }
-    p.circle_filled(
-        Pos2::new(rect.left() + pad + 15.0, below + 18.0),
-        14.0,
-        t::SURFACE_2(),
-    );
-    // Reflet qui traverse la miniature de gauche à droite.
-    let time = ui.ctx().input(|i| i.time);
-    if t::moves(ui.ctx()) {
-        let phase = ((time * 0.8) % 1.0) as f32;
-        let band = thumb.width() * 0.35;
-        let x = thumb.left() - band + phase * (thumb.width() + band);
-        let shine = Rect::from_min_max(
-            Pos2::new(x.max(thumb.left()), thumb.top()),
-            Pos2::new((x + band).min(thumb.right()), thumb.bottom()),
-        );
-        if shine.width() > 0.0 {
-            p.rect_filled(
-                shine,
-                egui::CornerRadius::same(12),
-                Color32::from_white_alpha(10),
-            );
-        }
-        ui.ctx().request_repaint();
+    if c::bouton_principal(&mut b, crate::i18n::tr("Regarder")).clicked() {
+        choix.regarder = Some(info.login.clone());
     }
 }
 
-/// Grille de squelettes affichée tant que les lives ne sont pas arrivés.
-/// Elle remplit tout l'espace visible sous le curseur (au moins une rangée).
-fn skeleton_grid(ui: &mut egui::Ui) {
-    let gap = 16.0;
-    let avail = ui.available_width();
-    let cols = (((avail + gap) / (260.0 + gap)).floor() as usize).max(1);
-    let w = ((avail - gap * (cols as f32 - 1.0)) / cols as f32).floor() - 1.0;
-    let card_h = (w - 16.0) * 9.0 / 16.0 + 16.0 + CARD_INFO_H;
-    let visible = (ui.clip_rect().bottom() - ui.cursor().top()).max(0.0);
-    let rows = ((visible / (card_h + gap)).ceil() as usize).clamp(1, 8);
-    ui.spacing_mut().item_spacing = Vec2::splat(gap);
-    ui.horizontal_wrapped(|ui| {
-        for _ in 0..rows * cols {
-            skeleton_card(ui, w);
+/// Bandeau et cartes grises de même taille, le temps que les lives arrivent.
+fn attente(ui: &mut egui::Ui, vue: f32) {
+    let p = style::palette();
+    let largeur = ui.available_width();
+    let (bande, _) =
+        ui.allocate_exact_size(vec2(largeur, hauteur_vedette(largeur, vue)), Sense::hover());
+    ui.painter()
+        .rect_filled(bande, CornerRadius::same(style::R_CARTE), p.surface);
+    ui.add_space(style::espace(8));
+    let w = largeur_carte(largeur);
+    let (zi, _) = c::zones_carte(w);
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = ECART;
+        let colonnes = ((largeur + ECART) / (w + ECART)).floor().max(1.0) as usize;
+        for _ in 0..colonnes {
+            let (r, _) = ui.allocate_exact_size(zi.size(), Sense::hover());
+            ui.painter()
+                .rect_filled(r, CornerRadius::same(style::R_CARTE), p.surface);
         }
     });
-    ui.spacing_mut().item_spacing = Vec2::new(10.0, 8.0);
 }
 
-/// Espace entre deux cartes de la grille (points).
-const CARD_GAP: f32 = 16.0;
-
-/// Nombre de colonnes et largeur d'une carte pour la largeur disponible `avail`.
-fn grid_layout(avail: f32) -> (usize, f32) {
-    let cols = (((avail + CARD_GAP) / (260.0 + CARD_GAP)).floor() as usize).max(1);
-    let w = ((avail - CARD_GAP * (cols as f32 - 1.0)) / cols as f32).floor() - 1.0;
-    (cols, w)
-}
-
-/// Largeur réellement occupée par la grille de cartes (un peu moins que la largeur disponible : arrondis des cartes).
-/// Sert à aligner le bord droit du bouton de tri sur celui des cartes.
-fn grid_width(avail: f32) -> f32 {
-    let (cols, w) = grid_layout(avail);
-    cols as f32 * w + (cols as f32 - 1.0) * CARD_GAP
-}
-
-/// Grille de cards ; renvoie la chaîne cliquée.
-fn card_grid(ui: &mut egui::Ui, infos: &[LiveInfo], slot: u8) -> Option<String> {
-    let mut clicked = None;
-    let gap = CARD_GAP;
-    let avail = ui.available_width();
-    let (cols, w) = grid_layout(avail);
-    // Placement à la main : chaque carte glisse vers sa place quand la liste change (un live qui s'arrête
-    // fait remonter les suivantes au lieu de les faire sauter).
-    let card_h = (w - 16.0) * 9.0 / 16.0 + 16.0 + CARD_INFO_H;
-    let rows = infos.len().div_ceil(cols);
-    let total_h = if rows == 0 {
-        0.0
-    } else {
-        rows as f32 * card_h + (rows as f32 - 1.0) * gap
-    };
-    let (outer, _) = ui.allocate_exact_size(Vec2::new(avail, total_h), Sense::hover());
-    let ctx = ui.ctx().clone();
-    // Largeur de la grille changée (barre latérale qui se déplie, fenêtre redimensionnée) : les cartes suivent la mise en
-    // page sans glisser, sinon elles traînent derrière. Le glissement ne sert que quand la liste elle-même change.
-    let avail_id = egui::Id::unique("card_grid_avail");
-    let last_avail = ctx.data(|d| d.get_temp::<f32>(avail_id));
-    ctx.data_mut(|d| d.insert_temp(avail_id, avail));
-    let snap = !t::moves(&ctx) || last_avail.is_none_or(|l| (l - avail).abs() > 0.5);
-    let step = t::motion::glide_factor(ctx.input(|i| i.stable_dt).clamp(0.001, 0.05));
-    let mut moving = false;
-    for (i, info) in infos.iter().enumerate() {
-        let (col, row) = (i % cols, i / cols);
-        let target = Vec2::new(col as f32 * (w + gap), row as f32 * (card_h + gap));
-        // Le défilement de la page déplace `outer` : on garde la position relative à la grille, pas l'absolue.
-        let key = egui::Id::unique(("card_pos", &info.login));
-        let rel = match ctx.data(|d| d.get_temp::<Vec2>(key)) {
-            Some(cur) if !snap => {
-                let next = cur + (target - cur) * step;
-                if (target - next).length() < 0.5 {
-                    target
-                } else {
-                    next
-                }
-            }
-            _ => target,
-        };
-        moving |= rel != target;
-        ctx.data_mut(|d| d.insert_temp(key, rel));
-        let pos = outer.min + rel;
-        let mut child = ui.new_child(
-            egui::UiBuilder::new()
-                .id_salt(("card_slot", &info.login))
-                .max_rect(Rect::from_min_size(pos, Vec2::new(w, card_h))),
-        );
-        if stream_card(&mut child, w, info, i).clicked() {
-            clicked = Some(info.login.clone());
-        }
-    }
-    if moving {
-        ctx.request_repaint();
-    }
-    forget_gone_cards(&ctx, infos, slot);
-    clicked
-}
-
-/// Oublie la place et l'instant d'apparition des chaînes qui ne sont plus dans la grille `slot` (et dans aucune autre) :
-/// la mémoire ne grossit pas au fil des jours, et une chaîne qui revient réapparaît en fondu comme une nouvelle.
-fn forget_gone_cards(ctx: &egui::Context, infos: &[LiveInfo], slot: u8) {
-    use std::collections::HashMap;
-    let id = egui::Id::unique("card_grid_logins");
-    let now: Vec<String> = infos.iter().map(|i| i.login.clone()).collect();
-    let mut all: HashMap<u8, Vec<String>> = ctx.data(|d| d.get_temp(id)).unwrap_or_default();
-    if all.get(&slot) == Some(&now) {
-        return;
-    }
-    let before = all.insert(slot, now.clone()).unwrap_or_default();
-    for login in before
-        .iter()
-        .filter(|l| !now.contains(l) && !all.values().any(|v| v.contains(l)))
-    {
-        ctx.data_mut(|d| {
-            d.remove_temp::<f64>(egui::Id::unique(("card_first_seen", login)));
-            d.remove_temp::<Vec2>(egui::Id::unique(("card_pos", login)));
-        });
-    }
-    ctx.data_mut(|d| d.insert_temp(id, all));
-}
-
-/// Pastille de choix d'un jeu (couleur d'accent quand elle est sélectionnée).
-fn game_chip(ui: &mut egui::Ui, name: &str, count: usize, selected: bool) -> egui::Response {
-    // Nom en texte normal, nombre de chaînes à la couleur d'accent (blanc sur la pastille choisie).
-    let mut text = egui::text::LayoutJob::default();
-    let font = egui::FontId::proportional(13.0);
-    let (name_col, count_col) = if selected {
-        (Color32::WHITE, Color32::WHITE)
-    } else {
-        (t::TEXT(), t::ACCENT_GFX())
-    };
-    text.append(
-        &format!("{name}  "),
-        0.0,
-        egui::TextFormat::simple(font.clone(), name_col),
+/// Ligne discrète quand rien n'est en direct.
+fn vide(ui: &mut egui::Ui, texte: &str) {
+    ui.label(
+        RichText::new(texte)
+            .font(style::police(style::T_TEXTE, Graisse::Normal))
+            .color(style::palette().discret),
     );
-    text.append(
-        &count.to_string(),
-        0.0,
-        egui::TextFormat::simple(font, count_col),
-    );
-    let b = egui::Button::new(text)
-        .fill(if selected {
-            t::ACCENT()
-        } else {
-            t::SURFACE_2()
-        })
-        .stroke(if selected {
-            egui::Stroke::NONE
-        } else {
-            egui::Stroke::new(1.0, t::BORDER_HOVER())
-        })
-        .corner_radius(egui::CornerRadius::same(t::RADIUS_PILL))
-        .min_size(Vec2::new(0.0, 30.0));
-    ui.add(b)
 }
 
 impl VelkaApp {
-    /// Bouton de tri par spectateurs (et « Actualiser » en mode manuel), à poser dans une disposition de droite à
-    /// gauche : le tri est tout à droite, « Actualiser » à sa gauche. Un seul bouton de tri : chaque clic alterne entre
-    /// décroissant (flèche vers le bas) et croissant (flèche vers le haut) ; l'infobulle décrit l'ordre actuel.
-    fn home_sort_buttons(&mut self, ui: &mut egui::Ui, refresh_now: &mut bool) {
-        let descending = self.settings.home_sort == 0;
-        let tip = if descending {
-            crate::i18n::tr("Affiche d'abord les lives qui ont le plus de spectateurs.")
-        } else {
-            crate::i18n::tr("Affiche d'abord les lives qui ont le moins de spectateurs.")
-        };
-        // L'icône se retourne en douceur (flèche vers le bas = décroissant, vers le haut = croissant) et le bouton passe
-        // du neutre (décroissant, par défaut) à l'accent (croissant) ; sans animation (niveau « Réduit » ou
-        // « Désactivé », voir `move_secs`), tout bascule d'un coup.
-        let ctx = ui.ctx().clone();
-        let turn = ctx.animate_bool_with_time_and_easing(
-            egui::Id::unique("home_sort_arrow"),
-            !descending,
-            t::move_secs(&ctx, t::motion::SORT_TURN),
-            egui::emath::easing::cubic_out,
-        );
-        let angle = turn * std::f32::consts::PI;
-        let sort =
-            t::icon_text_button_sort(ui, crate::i18n::tr("Spectateurs"), SORT_BTN_SCALE, angle);
-        if t::show_tip_after(sort, tip, SORT_TIP_DELAY).clicked() {
-            self.settings.home_sort = if descending { 1 } else { 0 };
-        }
-        if self.settings.refresh_mode == 2
-            && t::icon_text_button_scaled(
-                ui,
-                t::BtnKind::Secondary,
-                t::NavIcon::Refresh,
-                crate::i18n::tr("Actualiser"),
-                SORT_BTN_SCALE,
-            )
-            .clicked()
-        {
-            *refresh_now = true;
-        }
-    }
-
-    /// Ligne du titre : « Accueil » et compteurs. Deux largeurs pour les compteurs : assez large, ils tiennent sur la
-    /// même ligne ; sinon ils passent sur une seconde ligne. Le tri par spectateurs est sur le titre de la première
-    /// section de cartes (`section_heading`).
-    fn home_title_row(&mut self, ui: &mut egui::Ui, stats: &[(&'static str, String); 3]) {
-        let wide = ui.available_width() >= HOME_WIDE_MIN_W;
+    /// Titre de la section des cartes, avec le tri (et « Actualiser » en mode manuel) à droite.
+    fn titre_cartes(&self, ui: &mut egui::Ui, choix: &mut Choix) {
+        let tr = crate::i18n::tr;
         ui.horizontal(|ui| {
-            t::heading(ui, crate::i18n::tr("Accueil"));
-            if wide {
-                ui.add_space(t::SP_L);
-                stats_inline(ui, stats);
-            }
-        });
-        if !wide {
-            ui.add_space(t::SP_S);
-            ui.horizontal_wrapped(|ui| stats_inline(ui, stats));
-        }
-        ui.add_space(t::SP_M);
-    }
-
-    /// Titre d'une section de cartes. `with_sort` : le bouton de tri (et « Actualiser ») est sur la même ligne, à droite,
-    /// avec le même bord droit que les cartes du dessous.
-    fn section_heading(
-        &mut self,
-        ui: &mut egui::Ui,
-        title: &str,
-        with_sort: bool,
-        refresh_now: &mut bool,
-    ) {
-        let label = RichText::new(title).size(15.0).strong().color(t::TEXT());
-        if !with_sort {
-            ui.label(label);
-            return;
-        }
-        let grid_w = grid_width(ui.available_width());
-        ui.horizontal(|ui| {
-            ui.set_max_width(grid_w);
-            ui.label(label);
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                self.home_sort_buttons(ui, refresh_now)
-            });
-        });
-    }
-
-    /// Barre des jeux en direct (on choisit un jeu, ses lives passent en tête) puis ligne « Récents » (reprendre une chaîne).
-    fn home_chip_rows(
-        &mut self,
-        ui: &mut egui::Ui,
-        ctx: &egui::Context,
-        games: &[(String, usize)],
-        pick_game: &mut Option<Option<String>>,
-        to_watch: &mut Option<String>,
-        remove_hist: &mut Option<String>,
-    ) {
-        if !games.is_empty() || self.home_game.is_some() {
             ui.label(
-                RichText::new(crate::i18n::tr("Jeux en direct"))
-                    .size(13.0)
-                    .color(t::MUTED()),
+                RichText::new(tr("En direct maintenant"))
+                    .font(style::police(style::T_TITRE, Graisse::Gras))
+                    .color(style::palette().texte),
             );
-            ui.add_space(t::SP_S);
-            wheel_row(ui, ctx, "games_bar", |ui| {
-                ui.horizontal(|ui| {
-                    ui.spacing_mut().item_spacing.x = 8.0;
-                    let chosen = self.home_game.clone();
-                    let absent = chosen
-                        .as_ref()
-                        .filter(|c| !games.iter().any(|(g, _)| g.eq_ignore_ascii_case(c)));
-                    if let Some(c) = absent {
-                        if game_chip(ui, c, 0, true).clicked() {
-                            *pick_game = Some(None);
-                        }
-                    }
-                    for (g, n) in games {
-                        let selected = chosen.as_deref().is_some_and(|c| c.eq_ignore_ascii_case(g));
-                        if game_chip(ui, g, *n, selected).clicked() {
-                            *pick_game = Some(if selected { None } else { Some(g.clone()) });
-                        }
-                    }
-                });
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                let (icone, aide) = if self.settings.home_sort == 0 {
+                    (
+                        Icone::TriDecroissant,
+                        tr("Affiche d'abord les lives qui ont le plus de spectateurs."),
+                    )
+                } else {
+                    (
+                        Icone::TriCroissant,
+                        tr("Affiche d'abord les lives qui ont le moins de spectateurs."),
+                    )
+                };
+                if c::bouton_icone(ui, icone, aide, false).clicked() {
+                    choix.trier = true;
+                }
+                if self.settings.refresh_mode == 2
+                    && c::bouton_icone(ui, Icone::Actualiser, tr("Actualiser"), false).clicked()
+                {
+                    choix.actualiser = true;
+                }
             });
-            let none_for_game = self
-                .home_game
-                .as_ref()
-                .is_some_and(|c| !games.iter().any(|(g, _)| g.eq_ignore_ascii_case(c)));
-            if none_for_game {
-                ui.label(
-                    RichText::new(crate::i18n::tr("Aucun live pour ce jeu en ce moment."))
-                        .size(12.0)
-                        .color(t::FAINT()),
-                );
-            }
-            ui.add_space(t::SP_M);
-        }
-        // Reprendre : toutes les chaînes de l'historique (15 au plus), sur une ligne à défilement horizontal. C'est
-        // le seul endroit de l'accueil qui les liste (la carte « Récents » du bas a été supprimée).
-        if !self.history.items.is_empty() {
-            let recent = &self.history.items[..];
-            let cache = &self.status_cache;
-            let is_live =
-                |l: &str| matches!(cache.get(l).map(|(_, s)| s), Some(LiveStatus::Live { .. }));
-            let label = RichText::new(crate::i18n::tr("Récents"))
-                .size(13.0)
-                .color(t::MUTED());
-            // Le libellé est toujours au-dessus de la rangée, quelle que soit la taille de la fenêtre (comme « Jeux en direct »).
-            ui.label(label);
-            ui.add_space(t::SP_S);
-            wheel_row(ui, ctx, "recent_bar", |ui| {
-                ui.horizontal(|ui| {
-                    ui.spacing_mut().item_spacing.x = 8.0;
-                    recent_chips(ui, recent, &is_live, to_watch, remove_hist);
-                });
-            });
-            ui.add_space(t::SP_M);
-        }
+        });
+        ui.add_space(style::espace(3));
     }
 
     pub(in crate::app) fn home_main(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
-        let mut to_watch: Option<String> = None;
-        let mut toggle_fav: Option<String> = None;
-        let mut remove_hist: Option<String> = None;
-        let live = self.live_favorites();
-        let live_follow = self.live_followed_infos();
-        let games = games_of(&[&live, &live_follow]);
-        let mut pick_game: Option<Option<String>> = None;
-        let mut refresh_now = false;
-        let mut card_pick: Option<String> = None;
-        // Compteurs (favoris + chaînes suivies sur Twitch) qui défilent doucement vers leur nouvelle valeur.
-        let all_follow = self.live_followed_with(usize::MAX, true);
-        let follow_viewers: u64 = all_follow
-            .iter()
-            .filter_map(|l| match self.status_cache.get(l).map(|(_, s)| s) {
-                Some(LiveStatus::Live { viewers, .. }) => Some(*viewers),
-                _ => None,
-            })
-            .sum();
-        let total_target: u64 = live.iter().map(|l| l.viewers).sum::<u64>() + follow_viewers;
-        let total_viewers = ctx
-            .animate_value_with_time(
-                egui::Id::unique("stat_viewers"),
-                total_target as f32,
-                t::anim_secs(ctx, 1.6),
-            )
-            .round() as u64;
-        let live_count = ctx
-            .animate_value_with_time(
-                egui::Id::unique("stat_live"),
-                (live.len() + all_follow.len()) as f32,
-                t::anim_secs(ctx, 1.2),
-            )
-            .round() as usize;
-        let typed = crate::login::normalize(&self.input);
-        // Chargement en cours : on montre des squelettes au lieu d'une page vide.
-        let follows_loading = self.settings.show_follows
-            && matches!(self.follows_state, crate::app::FollowsState::Loading);
-        let favs_loading = !self.settings.favorites.is_empty()
-            && self
-                .settings
-                .favorites
-                .iter()
-                .all(|l| !self.status_cache.contains_key(l));
-
-        let stats = [
-            (crate::i18n::tr("En direct"), live_count.to_string()),
-            (
-                crate::i18n::tr("Favoris"),
-                self.settings.favorites.len().to_string(),
-            ),
-            (
-                crate::i18n::tr("Spectateurs"),
-                crate::login::format_viewers(total_viewers),
-            ),
-        ];
-        self.home_title_row(ui, &stats);
-        // Assez de hauteur : jeux et récents restent fixes sous le titre. Sinon ils défilent avec les listes, pour ne pas
-        // réduire la zone des cartes à une ou deux lignes.
-        let sticky = ui.available_height() >= STICKY_MIN_H;
-        if sticky {
-            self.home_chip_rows(
-                ui,
-                ctx,
-                &games,
-                &mut pick_game,
-                &mut to_watch,
-                &mut remove_hist,
-            );
+        let tr = crate::i18n::tr;
+        let mut choix = Choix::default();
+        // Chaînes suivies sur Twitch en direct, puis favoris en direct (sans doublon).
+        let mut lives = self.live_followed_infos();
+        lives.extend(self.live_favorites());
+        let jeux = games_of(&[&lives]);
+        // Pastilles seulement à partir de deux jeux ; un jeu retenu qui n'est plus en direct revient à « Tous ».
+        let jeu = self
+            .home_game
+            .clone()
+            .filter(|g| jeux.len() >= 2 && jeux.iter().any(|(j, _)| j.eq_ignore_ascii_case(g)));
+        if let Some(g) = &jeu {
+            lives.retain(|l| l.game.eq_ignore_ascii_case(g));
         }
+        let vedette_i = lives
+            .iter()
+            .enumerate()
+            .max_by_key(|(_, l)| l.viewers)
+            .map(|(i, _)| i);
+        let en_vedette = vedette_i.map(|i| lives.remove(i));
+        sort_infos(&mut lives, self.settings.home_sort, None);
+        let attend = (self.settings.show_follows
+            && matches!(self.follows_state, crate::app::FollowsState::Loading))
+            || (!self.settings.favorites.is_empty()
+                && self
+                    .settings
+                    .favorites
+                    .iter()
+                    .all(|l| !self.status_cache.contains_key(l)));
 
-        // Les listes défilent ; le titre reste fixe, et les jeux et récents aussi quand la fenêtre est assez haute.
-        let scroll_down = std::mem::take(&mut self.home_scroll_down);
-        let scroll_out = t::auto_hide_scroll(
-            ui,
-            "home_scroll",
-            false,
-            egui::ScrollArea::vertical().auto_shrink([false, false]),
-            |ui| {
+        let vue = ui.available_height();
+        egui::ScrollArea::vertical()
+            .id_salt("accueil")
+            .auto_shrink([false, false])
+            .show(ui, |ui| {
                 t::follow_keyboard_focus(ui);
-                if scroll_down {
-                    ui.scroll_with_delta(Vec2::new(0.0, -HOME_SCROLL_STEP));
-                }
-                if !sticky {
-                    self.home_chip_rows(
-                        ui,
-                        ctx,
-                        &games,
-                        &mut pick_game,
-                        &mut to_watch,
-                        &mut remove_hist,
-                    );
-                }
-                // Résultat de la recherche.
-                if !self.input.trim().is_empty() {
-                    t::card(ui, |ui| {
-                        ui.set_width(ui.available_width());
-                        t::card_title(ui, crate::i18n::tr("Résultat"));
-                        ui.add_space(t::SP_S);
-                        match &typed {
-                            Some(l) => {
-                                ui.horizontal(|ui| {
-                                    ui.label(
-                                        RichText::new(l).font(t::name_font(18.0)).color(t::TEXT()),
-                                    );
-                                    if matches!(
-                                        self.status_cache.get(l).map(|(_, s)| s),
-                                        Some(LiveStatus::Live { .. })
-                                    ) {
-                                        t::live_pill(ui);
-                                    }
-                                });
-                                match self.status_cache.get(l).map(|(_, s)| s) {
-                                    Some(st) => {
-                                        let (text, color) = status_text(st);
-                                        ui.label(RichText::new(text).color(color));
-                                    }
-                                    None => {
-                                        ui.label(
-                                            RichText::new(crate::i18n::tr("Vérification…"))
-                                                .color(t::MUTED()),
-                                        );
-                                    }
-                                }
-                                ui.add_space(t::SP_M);
-                                ui.horizontal(|ui| {
-                                    if t::icon_text_button(
-                                        ui,
-                                        t::BtnKind::Primary,
-                                        t::NavIcon::Play,
-                                        crate::i18n::tr("Regarder"),
-                                    )
-                                    .clicked()
-                                    {
-                                        to_watch = Some(l.clone());
-                                    }
-                                    let fav = self.settings.favorites.contains(l);
-                                    if t::icon_text_button(
-                                        ui,
-                                        t::BtnKind::Secondary,
-                                        if fav {
-                                            t::NavIcon::StarFilled
-                                        } else {
-                                            t::NavIcon::StarPlus
-                                        },
-                                        if fav {
-                                            crate::i18n::tr("Favori")
-                                        } else {
-                                            crate::i18n::tr("Ajouter aux favoris")
-                                        },
-                                    )
-                                    .clicked()
-                                    {
-                                        toggle_fav = Some(l.clone());
-                                    }
-                                });
-                            }
-                            None => {
-                                ui.label(
-                                    RichText::new(crate::i18n::tr("Nom de chaîne invalide."))
-                                        .color(t::NEGATIVE()),
-                                );
+                ui.label(
+                    RichText::new(tr("Accueil"))
+                        .font(style::police(style::T_GRAND, Graisse::Gras))
+                        .color(style::palette().texte),
+                );
+                ui.add_space(style::espace(4));
+
+                if jeux.len() >= 2 {
+                    ui.horizontal_wrapped(|ui| {
+                        ui.spacing_mut().item_spacing = vec2(style::espace(2), style::espace(2));
+                        if c::pastille(ui, tr("Tous"), jeu.is_none()).clicked() {
+                            choix.jeu = Some(None);
+                        }
+                        for (g, _) in &jeux {
+                            let actif = jeu.as_deref().is_some_and(|j| j.eq_ignore_ascii_case(g));
+                            if c::pastille(ui, g, actif).clicked() {
+                                choix.jeu = Some(Some(g.clone()));
                             }
                         }
                     });
-                    ui.add_space(t::SP_L);
+                    ui.add_space(style::espace(4));
                 }
 
-                // Chaînes suivies sur le compte Twitch connecté (hors favoris) : en premier.
-                if !live_follow.is_empty() || follows_loading {
-                    self.section_heading(
-                        ui,
-                        crate::i18n::tr("En direct parmi vos chaînes suivies sur Twitch"),
-                        true,
-                        &mut refresh_now,
-                    );
-                    ui.add_space(t::SP_S);
-                    if live_follow.is_empty() {
-                        skeleton_grid(ui);
-                    } else if let Some(l) = card_grid(ui, &live_follow, 0) {
-                        card_pick = Some(l);
+                match &en_vedette {
+                    Some(v) => {
+                        let favori = self.settings.favorites.contains(&v.login);
+                        // Pas de fond coloré quand les aperçus sont désactivés.
+                        let ambiance = v.thumb.and_then(|_| self.thumbs.ambiance(&v.login));
+                        vedette(ui, vue, v, ambiance, favori, &mut choix);
                     }
-                    ui.add_space(t::SP_L);
+                    None if attend => attente(ui, vue),
+                    None if self.settings.favorites.is_empty() => vide(
+                        ui,
+                        tr("Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux favoris »."),
+                    ),
+                    None => vide(ui, tr("Aucun favori en direct pour le moment.")),
                 }
 
-                // Favoris en direct.
-                // Le tri est sur le titre de la première section visible : celui-ci s'il n'y a pas de chaînes suivies.
-                let sort_here = live_follow.is_empty() && !follows_loading;
-                self.section_heading(
-                    ui,
-                    crate::i18n::tr("En direct parmi vos favoris"),
-                    sort_here,
-                    &mut refresh_now,
-                );
-                ui.add_space(t::SP_S);
-                if live.is_empty() && favs_loading {
-                    skeleton_grid(ui);
-                } else if live.is_empty() {
-                    // État vide : une ligne discrète avec une étoile, plutôt qu'une grande carte vide.
-                    egui::Frame::new()
-                        .fill(t::SURFACE_1())
-                        .stroke(t::hairline())
-                        .corner_radius(egui::CornerRadius::same(t::RADIUS_INNER))
-                        .inner_margin(egui::Margin::symmetric(14, 10))
-                        .show(ui, |ui| {
-                            ui.set_width(ui.available_width());
-                            ui.horizontal(|ui| {
-                                let (r, _) =
-                                    ui.allocate_exact_size(Vec2::splat(18.0), Sense::hover());
-                                t::paint_nav_icon(
+                if !lives.is_empty() {
+                    ui.add_space(style::espace(6));
+                    self.titre_cartes(ui, &mut choix);
+                    let w = largeur_carte(ui.available_width());
+                    let (zi, _) = c::zones_carte(w);
+                    ui.horizontal_wrapped(|ui| {
+                        ui.spacing_mut().item_spacing = vec2(ECART, style::espace(6));
+                        for l in &lives {
+                            let resp = c::carte(ui, w, l.thumb, &l.login, &l.game, Some(l.viewers));
+                            let resp = titre_en_infobulle(resp, l);
+                            if l.thumb.is_none() {
+                                avatar_au_centre(
                                     ui.painter(),
-                                    r.center(),
-                                    t::NavIcon::Star,
-                                    t::FAINT(),
+                                    zi.translate(resp.rect.min.to_vec2()),
+                                    l,
                                 );
-                                ui.label(
-                                    RichText::new(crate::i18n::tr(
-                                        "Aucun favori en direct pour le moment.",
-                                    ))
-                                    .color(t::MUTED()),
-                                );
-                            });
-                        });
-                } else if let Some(l) = card_grid(ui, &live, 1) {
-                    card_pick = Some(l);
+                            }
+                            if resp.clicked() {
+                                choix.carte = Some(l.login.clone());
+                            }
+                            let favori = self.settings.favorites.contains(&l.login);
+                            menu_favori(&resp, &l.login, favori, &mut choix.favori);
+                        }
+                    });
                 }
-                ui.add_space(t::SP_L);
 
-                // Le mini-lecteur flotte au-dessus du contenu : une marge en bas permet de faire défiler les dernières
-                // cartes et pastilles au-dessus de lui au lieu de les laisser cachées.
+                // Le mini-lecteur flotte au-dessus du contenu : une marge en bas laisse tout voir au-dessus de lui.
                 if self.mini_visible() {
                     if let Some(r) = self.mini_last {
                         ui.add_space(r.height() + 20.0);
                     }
                 }
-            },
-        );
-        // Cartes cachées sous le bord bas : même indicateur que la liste de la barre latérale (`theme::scroll_down_hint`).
-        if t::scroll_down_hint(ui, &scroll_out) {
-            self.home_scroll_down = true;
-        }
-        // Liste défilée : un fondu sous la barre des jeux évite que les cartes y soient coupées net.
-        if scroll_out.state.clamped_offset().y > 1.0 {
-            let r = scroll_out.inner_rect;
-            let strips = 8;
-            for i in 0..strips {
-                let k = 1.0 - i as f32 / strips as f32;
-                let top = r.top() + i as f32 * 2.0;
-                ui.painter().rect_filled(
-                    egui::Rect::from_min_size(
-                        egui::pos2(r.left(), top),
-                        egui::vec2(r.width(), 2.0),
-                    ),
-                    egui::CornerRadius::ZERO,
-                    t::BG().gamma_multiply(k * k),
-                );
-            }
-        }
+            });
 
-        if let Some(g) = pick_game {
+        if let Some(g) = choix.jeu {
             if self.settings.remember_game {
                 self.settings.home_game = g.clone().unwrap_or_default();
             }
             self.home_game = g;
         }
-        if refresh_now {
+        if choix.trier {
+            self.settings.home_sort = 1 - self.settings.home_sort.min(1);
+        }
+        if choix.actualiser {
             // Actualisation manuelle : le prochain passage redemande les statuts et les chaînes suivies.
             self.last_status_req = None;
             self.follows_at = None;
         }
-        if let Some(l) = card_pick {
+        if let Some((l, ajouter)) = choix.favori {
+            if ajouter {
+                self.ajouter_favori(ctx, &l);
+            } else {
+                self.retirer_favori(&l);
+            }
+        }
+        if let Some(l) = choix.carte {
             self.start_watch(ctx, l);
             if self.settings.card_click == 1 {
                 self.pending_pip = true;
             }
         }
-        if let Some(l) = toggle_fav {
-            toggle_favorite(&mut self.settings.favorites, &l);
-            if self.settings.favorites.contains(&l) {
-                self.refresh_after_follow(ctx, &l);
-            }
-        }
-        if let Some(l) = remove_hist {
-            self.history.remove(&l);
-            if let Err(e) = self.history.save() {
-                crate::logging::log(&format!("Historique non enregistré : {e}"));
-            }
-        }
-        if let Some(l) = to_watch {
+        if let Some(l) = choix.regarder {
             self.start_watch(ctx, l);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn encre_lisible_sur_le_fond() {
+        assert_eq!(encre_sur(Color32::from_rgb(20, 30, 60)), Color32::WHITE);
+        assert_eq!(encre_sur(Color32::from_rgb(240, 220, 180)), Color32::BLACK);
+        assert_eq!(
+            melange(Color32::BLACK, Color32::WHITE, 0.5),
+            Color32::from_gray(128)
+        );
+    }
+
+    #[test]
+    fn grille_et_vedette_bornes() {
+        assert_eq!(largeur_carte(100.0), 100.0);
+        assert_eq!(largeur_carte(880.0), 208.0);
+        assert_eq!(largeur_carte(1000.0), 238.0);
+        assert_eq!(hauteur_vedette(200.0, 1000.0), 180.0);
+        assert_eq!(hauteur_vedette(4000.0, 2000.0), 360.0);
+        assert!((hauteur_vedette(1400.0, 700.0) - 238.0).abs() < 0.01);
     }
 }

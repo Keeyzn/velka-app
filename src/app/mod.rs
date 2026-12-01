@@ -249,7 +249,6 @@ pub struct VelkaApp {
     recs: Option<RecsData>,
     recs_inflight: bool,
     /// Demande de défilement vers le bas dans la page d'accueil (flèche en bas des cartes).
-    home_scroll_down: bool,
     /// Liste des chaînes de la barre latérale : une seule ligne est un arrêt de Tab (la dernière utilisée), les flèches
     /// haut et bas passent d'une ligne à l'autre. `side_focus_to` : ligne à mettre au premier plan à l'image suivante.
     side_rove: usize,
@@ -621,7 +620,6 @@ impl VelkaApp {
             home_game: home_game0,
             recs: None,
             recs_inflight: false,
-            home_scroll_down: false,
             side_rove: 0,
             barre_lecteur: false,
             side_auto: false,
@@ -1239,7 +1237,8 @@ impl eframe::App for VelkaApp {
                     }
                     let side_w = self.sidebar_w;
                     // La colonne et la barre se relaient à mi-chemin ; le contenu s'efface autour de ce point.
-                    let bascule = (vues::barre::LARGEUR_COLONNE + 220.0) / 2.0;
+                    let bascule =
+                        (vues::barre::LARGEUR_COLONNE + vues::barre::LARGEUR_MIN_BARRE) / 2.0;
                     let fade = ((side_w - bascule).abs() / 36.0).clamp(0.0, 1.0);
                     // macOS : les boutons ronds du système sont en haut à gauche, sur la barre latérale ; elle
                     // commence donc sous une bande de la hauteur de la barre de titre, qui sert à déplacer la fenêtre.

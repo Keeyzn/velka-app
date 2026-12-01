@@ -347,13 +347,15 @@ pub fn zones_carte(largeur: f32) -> (Rect, Rect) {
     (image, texte)
 }
 
-/// Ligne « jeu ● spectateurs » (12, discret ; chiffres en Space Grotesk), posée à partir de `x`.
+/// Ligne « jeu ● spectateurs » (12 ; chiffres en Space Grotesk), posée à partir de `x`, en couleur `encre`
+/// (d'habitude `palette().discret`).
 pub fn ligne_jeu(
     painter: &egui::Painter,
     gauche: egui::Pos2,
     max_x: f32,
     jeu: &str,
     spectateurs: Option<u64>,
+    encre: Color32,
 ) {
     let p = style::palette();
     let mut x = gauche.x;
@@ -362,11 +364,11 @@ pub fn ligne_jeu(
             painter,
             jeu,
             style::police(style::T_PETIT, Graisse::Normal),
-            p.discret,
+            encre,
             (max_x - x - 60.0).max(20.0),
         );
         let largeur = g.size().x;
-        painter.galley(pos2(x, gauche.y - g.size().y / 2.0), g, p.discret);
+        painter.galley(pos2(x, gauche.y - g.size().y / 2.0), g, encre);
         x += largeur + style::espace(2);
     }
     if let Some(n) = spectateurs {
@@ -376,7 +378,7 @@ pub fn ligne_jeu(
             egui::Align2::LEFT_CENTER,
             crate::login::format_viewers(n),
             style::chiffres(style::T_PETIT),
-            p.discret,
+            encre,
         );
     }
 }
@@ -433,6 +435,7 @@ pub fn carte(
         t.right(),
         jeu,
         spectateurs,
+        p.discret,
     );
     anneau_focus(ui, &resp, img, style::R_CARTE);
     resp

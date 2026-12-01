@@ -8,9 +8,12 @@ use eframe::egui::{self, pos2, vec2, CornerRadius, Rect, Sense, Stroke};
 /// Largeur de la colonne fine.
 pub(in crate::app) const LARGEUR_COLONNE: f32 = 64.0;
 
-/// Largeur de la barre : 23 % de la fenêtre, entre 220 et 320 points.
+/// Largeur minimale de la barre.
+pub(in crate::app) const LARGEUR_MIN_BARRE: f32 = 165.0;
+
+/// Largeur de la barre : 17,25 % de la fenêtre, entre 165 et 240 points.
 pub(in crate::app) fn largeur_barre(fenetre: f32) -> f32 {
-    (fenetre * 0.23).clamp(220.0, 320.0)
+    (fenetre * 0.1725).clamp(LARGEUR_MIN_BARRE, 240.0)
 }
 
 /// Action demandée depuis la barre ou la colonne, appliquée après le dessin.
@@ -558,8 +561,8 @@ impl VelkaApp {
 mod tests {
     #[test]
     fn largeur_de_la_barre() {
-        assert_eq!(super::largeur_barre(1200.0), 276.0);
-        assert_eq!(super::largeur_barre(700.0), 220.0);
-        assert_eq!(super::largeur_barre(2560.0), 320.0);
+        assert!((super::largeur_barre(1200.0) - 207.0).abs() < 0.01);
+        assert_eq!(super::largeur_barre(700.0), 165.0);
+        assert_eq!(super::largeur_barre(2560.0), 240.0);
     }
 }
