@@ -95,7 +95,7 @@ pub(in crate::app) fn paint_placeholder(
     let size = (rect.width().min(rect.height()) * 0.22).clamp(26.0, 64.0);
     let show_text = rect.height() >= 110.0 && rect.width() >= 140.0;
     let gap = 14.0;
-    let font = egui::FontId::proportional(14.0);
+    let font = style::police(style::T_TEXTE, Graisse::Normal);
     let galley = p.layout_no_wrap(
         text.to_string(),
         font,
@@ -394,7 +394,7 @@ impl VelkaApp {
             let r = Rect::from_min_max(from.min.lerp(rect.min, k), from.max.lerp(rect.max, k));
             self.shown_video_rect = r;
             ui.painter()
-                .rect_filled(r, CornerRadius::same(6), Color32::BLACK);
+                .rect_filled(r, CornerRadius::same(style::R_CARTE), Color32::BLACK);
             if let Some(p) = &self.player {
                 p.paint(ui, crate::app::logique::lecteur::fit_ratio(r, ratio));
             }
@@ -1021,8 +1021,8 @@ impl VelkaApp {
                                 ui.add_space(t::SP_L);
                                 ui.label(
                                     RichText::new(crate::i18n::tr("Chaînes recommandées"))
-                                        .size(13.0)
-                                        .color(t::MUTED()),
+                                        .font(style::police(style::T_PETIT, Graisse::Moyen))
+                                        .color(style::palette().discret),
                                 );
                                 ui.add_space(4.0);
                                 let list_w = (rect.width() - 80.0).clamp(160.0, 440.0);
@@ -1094,38 +1094,14 @@ impl VelkaApp {
                                                             * 14.0;
                                                         p.rect_filled(
                                                             rrect,
-                                                            CornerRadius::same(8),
+                                                            CornerRadius::same(style::R_PILULE),
                                                             Color32::from_white_alpha(a as u8),
                                                         );
                                                     }
                                                 }
                                                 ctx.request_repaint();
                                             }
-                                            // Colonne fixe : le point vert est au même endroit pour toutes les lignes (largeur de la plus large).
-                                            let units = (
-                                                crate::i18n::tr("spectateur"),
-                                                crate::i18n::tr("spectateurs"),
-                                            );
-                                            let viewers_text = |r: &crate::twitch::StreamRec| {
-                                                format!(
-                                                    "{} {}",
-                                                    crate::login::format_viewers(r.viewers),
-                                                    if r.viewers == 1 { units.0 } else { units.1 }
-                                                )
-                                            };
-                                            let viewers_w = rec_rows
-                                                .iter()
-                                                .map(|(r, _)| {
-                                                    ui.painter()
-                                                        .layout_no_wrap(
-                                                            viewers_text(r),
-                                                            egui::FontId::proportional(12.5),
-                                                            Color32::WHITE,
-                                                        )
-                                                        .size()
-                                                        .x
-                                                })
-                                                .fold(0.0_f32, f32::max);
+                                            let pal = style::palette();
                                             for (i, (r, photo)) in rec_rows.iter().enumerate() {
                                                 // Apparition en fondu, ligne après ligne (aucune animation si elles sont réduites).
                                                 let k = t::motion::stagger_in(
@@ -1142,11 +1118,16 @@ impl VelkaApp {
                                                     if resp.hovered() {
                                                         ui.painter().rect_filled(
                                                             rrect,
-                                                            CornerRadius::same(8),
-                                                            t::SURFACE_3(),
+                                                            CornerRadius::same(style::R_PILULE),
+                                                            style::survol(true),
                                                         );
                                                     }
-                                                    t::focus_ring(ui, &resp, rrect, 8);
+                                                    t::focus_ring(
+                                                        ui,
+                                                        &resp,
+                                                        rrect,
+                                                        style::R_PILULE,
+                                                    );
                                                     resp.widget_info(|| {
                                                         egui::WidgetInfo::labeled(
                                                             egui::Role::Button,
@@ -1154,61 +1135,42 @@ impl VelkaApp {
                                                             r.login.as_str(),
                                                         )
                                                     });
-                                                    t::avatar(
-                                                        ui,
-                                                        Pos2::new(
-                                                            rrect.left() + 20.0,
-                                                            rrect.center().y,
-                                                        ),
-                                                        14.0,
-                                                        &r.login,
+                                                    let a = Rect::from_center_size(
+                                                        pos2(rrect.left() + 20.0, rrect.center().y),
+                                                        vec2(28.0, 28.0),
+                                                    );
+                                                    c::avatar(
+                                                        ui.painter(),
+                                                        a,
                                                         *photo,
+                                                        r.login.chars().next().unwrap_or('?'),
+                                                        false,
+                                                        false,
                                                     );
-                                                    let text_w =
-                                                        (rrect.width() - 44.0 - viewers_w - 30.0)
-                                                            .max(40.0);
-                                                    t::paint_name_line(
+                                                    let x = a.right() + style::espace(3);
+                                                    let max_x = rrect.right() - style::espace(3);
+                                                    let nom = c::une_ligne(
                                                         ui.painter(),
-                                                        Pos2::new(
-                                                            rrect.left() + 42.0,
-                                                            rrect.top() + 5.0,
-                                                        ),
                                                         &r.login,
-                                                        13.5,
-                                                        t::TEXT(),
-                                                        text_w,
-                                                    );
-                                                    t::paint_one_line(
-                                                        ui.painter(),
-                                                        Pos2::new(
-                                                            rrect.left() + 42.0,
-                                                            rrect.top() + 22.0,
+                                                        style::police(
+                                                            style::T_TEXTE,
+                                                            Graisse::Moyen,
                                                         ),
-                                                        &r.game,
-                                                        11.5,
-                                                        t::ACCENT_TEXT(),
-                                                        text_w,
-                                                    );
-                                                    // Point vert, nombre de spectateurs (blanc) puis libellé, alignés à droite.
-                                                    let galley = ui.painter().layout_no_wrap(
-                                                        viewers_text(r),
-                                                        egui::FontId::proportional(12.5),
-                                                        Color32::WHITE,
-                                                    );
-                                                    let gx = rrect.right() - 10.0 - viewers_w;
-                                                    ui.painter().circle_filled(
-                                                        Pos2::new(gx - 8.0, rrect.center().y),
-                                                        3.5,
-                                                        t::POSITIVE(),
+                                                        pal.texte,
+                                                        max_x - x,
                                                     );
                                                     ui.painter().galley(
-                                                        Pos2::new(
-                                                            gx,
-                                                            rrect.center().y
-                                                                - galley.size().y / 2.0,
-                                                        ),
-                                                        galley,
-                                                        Color32::WHITE,
+                                                        pos2(x, rrect.top() + 3.0),
+                                                        nom,
+                                                        pal.texte,
+                                                    );
+                                                    c::ligne_jeu(
+                                                        ui.painter(),
+                                                        pos2(x, rrect.bottom() - 10.0),
+                                                        max_x,
+                                                        &r.game,
+                                                        Some(r.viewers),
+                                                        pal.discret,
                                                     );
                                                     if resp.clicked() {
                                                         rec_pick = Some(r.login.clone());

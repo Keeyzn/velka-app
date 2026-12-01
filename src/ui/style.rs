@@ -83,6 +83,11 @@ pub fn choisir_palette(n: u8) {
     PALETTE.store(n, std::sync::atomic::Ordering::Relaxed);
 }
 
+/// Change la palette et renvoie l'ancienne (surcouches sur la vidéo : `theme::DarkScope`).
+pub fn echanger_palette(n: u8) -> u8 {
+    PALETTE.swap(n, std::sync::atomic::Ordering::Relaxed)
+}
+
 /// Contraste élevé (réglage d'accessibilité, voir `theme::set_high_contrast`).
 pub fn choisir_contraste(on: bool) {
     CONTRASTE.store(on, std::sync::atomic::Ordering::Relaxed);
@@ -243,11 +248,9 @@ fn definitions(inter_d_abord: bool, extra: Vec<(String, egui::FontData)>) -> egu
     for (nom, v) in [
         ("geist-400", normal),
         ("geist-500", moyen),
-        ("geist-600", demi.clone()),
+        ("geist-600", demi),
         ("geist-700", gras),
         ("chiffres", chiffres),
-        // Famille des noms de chaîne de l'ancien thème (`theme::name_font`), en attendant les nouveaux écrans.
-        ("semibold", demi),
     ] {
         f.families.insert(FontFamily::Name(nom.into()), v);
     }
@@ -445,7 +448,6 @@ mod tests {
             "geist-600",
             "geist-700",
             "chiffres",
-            "semibold",
         ] {
             let v = &f.families[&FontFamily::Name(nom.into())];
             assert!(

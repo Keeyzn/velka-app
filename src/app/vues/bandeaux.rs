@@ -51,7 +51,10 @@ impl VelkaApp {
                 if let Some(e) = &self.update_error {
                     ui.label(
                         egui::RichText::new(format!("{} {e}", tr("Mise à jour impossible :")))
-                            .size(12.0)
+                            .font(crate::ui::style::police(
+                                crate::ui::style::T_PETIT,
+                                crate::ui::style::Graisse::Normal,
+                            ))
                             .color(theme::NEGATIVE()),
                     );
                 }
@@ -122,7 +125,7 @@ impl VelkaApp {
 }
 
 impl VelkaApp {
-    /// Redémarrage en cours : voile noir sur toute la fenêtre (clics et clavier bloqués) et barre de chargement orange
+    /// Redémarrage en cours : voile noir sur toute la fenêtre (clics et clavier bloqués) et barre de chargement blanche
     /// qui tourne en boucle ; la fenêtre se ferme quand `RESTART_SHOW` est écoulé et le processus caché relance l'appli.
     pub(in crate::app) fn restart_overlay(&mut self, ctx: &egui::Context) {
         const RESTART_SHOW: Duration = Duration::from_millis(1400);
@@ -144,7 +147,8 @@ impl VelkaApp {
                     egui::CornerRadius::ZERO,
                     egui::Color32::from_black_alpha((225.0 * k) as u8),
                 );
-                // Barre indéterminée : un segment orange (couleur d'accent) traverse la piste en boucle, sans fin.
+                // Barre indéterminée : un segment blanc traverse la piste en boucle (blanc et non l'accent, noir en Clair
+                // et invisible sur le voile).
                 let track = egui::Rect::from_center_size(r.center(), egui::vec2(240.0, 6.0));
                 p.rect_filled(
                     track,
@@ -162,7 +166,7 @@ impl VelkaApp {
                     p.rect_filled(
                         part,
                         egui::CornerRadius::same(3),
-                        theme::ACCENT().gamma_multiply(k),
+                        egui::Color32::WHITE.gamma_multiply(k),
                     );
                 }
             });

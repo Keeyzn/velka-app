@@ -49,7 +49,7 @@ pub fn show(ui: &mut egui::Ui, rows: &[ToolRow], busy: bool) -> bool {
             for row in rows {
                 t::card(ui, |ui| {
                     ui.set_width(ui.available_width());
-                    ui.label(RichText::new(row.tool.label()).strong().color(t::TEXT()));
+                    t::card_title(ui, row.tool.label());
                     ui.add_space(4.0);
                     match &row.status {
                         ToolStatus::Missing => {
@@ -62,7 +62,14 @@ pub fn show(ui: &mut egui::Ui, rows: &[ToolRow], busy: bool) -> bool {
                         }
                         ToolStatus::Ready(path) => {
                             ui.label(RichText::new(crate::i18n::tr("Prêt")).color(t::POSITIVE()));
-                            ui.label(RichText::new(path.as_str()).size(11.5).color(t::FAINT()));
+                            ui.label(
+                                RichText::new(path.as_str())
+                                    .font(crate::ui::style::police(
+                                        crate::ui::style::T_PETIT,
+                                        crate::ui::style::Graisse::Normal,
+                                    ))
+                                    .color(t::FAINT()),
+                            );
                         }
                         ToolStatus::Failed(err) => {
                             ui.label(RichText::new(err.as_str()).color(t::NEGATIVE()));

@@ -68,7 +68,7 @@ impl VelkaApp {
                 ui.label(
                     egui::RichText::new(tr(crate::app::logique::lecteur::AUDIO_DEVICE_LOST))
                         .color(t::MUTED())
-                        .size(12.5),
+                        .size(12.0),
                 );
             }
             t::switch_row(
@@ -232,7 +232,7 @@ impl VelkaApp {
                 egui::Label::new(
                     egui::RichText::new(dir.display().to_string())
                         .color(t::MUTED())
-                        .size(13.0),
+                        .size(12.0),
                 )
                 .truncate(),
             );
@@ -241,14 +241,14 @@ impl VelkaApp {
                 ui.label(
                     egui::RichText::new(tr(crate::app::logique::lecteur::SHOT_DIR_REFUSED))
                         .color(t::NEGATIVE())
-                        .size(12.5),
+                        .size(12.0),
                 );
             } else if self.shot_dir_lost {
                 ui.add_space(t::SP_S);
                 ui.label(
                     egui::RichText::new(tr(crate::app::logique::lecteur::SHOT_DIR_LOST))
                         .color(t::MUTED())
-                        .size(12.5),
+                        .size(12.0),
                 );
             }
             if browse {
@@ -376,7 +376,7 @@ impl VelkaApp {
                         ui.add_space(t::SP_M);
                         ui.label(
                             RichText::new(tr("Historique effacé."))
-                                .size(13.0)
+                                .size(12.0)
                                 .color(t::POSITIVE().gamma_multiply(fade)),
                         );
                     });
@@ -850,12 +850,12 @@ impl VelkaApp {
             t::card_body(ui, |ui| {
                 ui.label(
                     RichText::new(tr("Logiciel libre sous licence GPL-3.0 ou ultérieure."))
-                        .size(13.0)
+                        .size(12.0)
                         .color(t::MUTED()),
                 );
                 ui.label(
                     RichText::new(tr("Application non affiliée à Twitch."))
-                        .size(13.0)
+                        .size(12.0)
                         .color(t::MUTED()),
                 );
             });
@@ -916,7 +916,7 @@ impl VelkaApp {
             ui.add_space(t::SP_XS);
             t::card_body(ui, |ui| {
                 let small = |text: String, color: egui::Color32| {
-                    RichText::new(text).size(13.0).color(color)
+                    RichText::new(text).size(12.0).color(color)
                 };
                 if let Some(f) = self.update_progress {
                     ui.label(small(
@@ -1021,7 +1021,7 @@ impl VelkaApp {
             t::card_body(ui, |ui| {
                 let text = tr("Le lecteur vidéo utilise libmpv (mpv) et FFmpeg, sous licence LGPL version 2.1 ou ultérieure. Vous pouvez remplacer libmpv par votre propre version dans {section}.")
                     .replace("{section}", tr("Avancé et Système"));
-                ui.label(RichText::new(text).size(13.0).color(t::MUTED()));
+                ui.label(RichText::new(text).size(12.0).color(t::MUTED()));
             });
             ui.add_space(t::SP_XS);
             if t::setting_link(ui, tr("Code source et compilation")).clicked() {
@@ -1094,7 +1094,7 @@ impl VelkaApp {
                 .painter()
                 .layout_no_wrap(
                     label.to_string(),
-                    egui::FontId::proportional(14.5),
+                    egui::FontId::proportional(14.0),
                     t::TEXT(),
                 )
                 .size()
@@ -1375,7 +1375,7 @@ impl VelkaApp {
                 egui::Frame::new()
                     .fill(t::SURFACE_1())
                     .stroke(egui::Stroke::new(1.0, t::BORDER_HOVER()))
-                    .corner_radius(egui::CornerRadius::same(12))
+                    .corner_radius(egui::CornerRadius::same(crate::ui::style::R_CARTE))
                     .inner_margin(6.0)
                     .show(ui, |ui| {
                         ui.set_width(width - 14.0);
@@ -1397,37 +1397,58 @@ impl VelkaApp {
                             if resp.hovered() {
                                 ui.painter().rect_filled(
                                     rect,
-                                    egui::CornerRadius::same(8),
-                                    t::SURFACE_3(),
+                                    egui::CornerRadius::same(crate::ui::style::R_PILULE),
+                                    crate::ui::style::survol(true),
                                 );
                             }
-                            t::focus_ring(ui, &resp, rect, 8);
+                            t::focus_ring(ui, &resp, rect, crate::ui::style::R_PILULE);
                             resp.widget_info(|| {
                                 egui::WidgetInfo::labeled(egui::Role::Button, true, l.as_str())
                             });
                             let photo = self.avatars.get(l);
-                            t::avatar(
-                                ui,
-                                egui::Pos2::new(rect.left() + 16.0, rect.center().y),
-                                11.0,
-                                l,
-                                photo,
-                            );
-                            t::paint_name_line(
+                            crate::ui::composants::avatar(
                                 ui.painter(),
-                                egui::Pos2::new(rect.left() + 34.0, rect.top() + 8.0),
+                                egui::Rect::from_center_size(
+                                    egui::Pos2::new(rect.left() + 16.0, rect.center().y),
+                                    egui::Vec2::splat(22.0),
+                                ),
+                                photo,
+                                l.chars().next().unwrap_or('?'),
+                                false,
+                                false,
+                            );
+                            // Même ligne que la liste du multistream : nom, puis point rouge et spectateurs.
+                            let p = crate::ui::style::palette();
+                            let nom = crate::ui::composants::une_ligne(
+                                ui.painter(),
                                 l,
-                                13.0,
-                                t::TEXT(),
-                                rect.width() - 34.0 - 64.0,
+                                crate::ui::style::police(
+                                    crate::ui::style::T_TEXTE,
+                                    crate::ui::style::Graisse::Moyen,
+                                ),
+                                p.texte,
+                                rect.width() - 34.0 - 72.0,
+                            );
+                            ui.painter().galley(
+                                egui::Pos2::new(
+                                    rect.left() + 34.0,
+                                    rect.center().y - nom.size().y / 2.0,
+                                ),
+                                nom,
+                                p.texte,
                             );
                             if let Some(v) = viewers {
-                                ui.painter().text(
-                                    egui::Pos2::new(rect.right() - 8.0, rect.center().y),
+                                let r = ui.painter().text(
+                                    egui::Pos2::new(rect.right() - 10.0, rect.center().y),
                                     egui::Align2::RIGHT_CENTER,
                                     crate::login::format_viewers(v),
-                                    egui::FontId::proportional(12.0),
-                                    t::POSITIVE(),
+                                    crate::ui::style::chiffres(crate::ui::style::T_PETIT),
+                                    p.discret,
+                                );
+                                ui.painter().circle_filled(
+                                    egui::Pos2::new(r.left() - 7.0, rect.center().y),
+                                    3.0,
+                                    p.live,
                                 );
                             }
                             if resp.clicked() {

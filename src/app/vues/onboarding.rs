@@ -2,6 +2,7 @@
 //! seule fois sur l'accueil d'une nouvelle installation. « Passer » (ou Échap) le ferme à tout moment ; chaque
 //! réglage proposé s'applique tout de suite et reste modifiable dans les Réglages.
 use crate::app::*;
+use crate::ui::style::{self, Graisse};
 
 /// Nombre d'étapes.
 const STEPS: usize = 4;
@@ -147,7 +148,7 @@ impl VelkaApp {
                     inner,
                     egui::CornerRadius::same(theme::RADIUS_CARD),
                     theme::BG(),
-                    egui::Stroke::new(1.0, theme::BORDER_HOVER()),
+                    egui::Stroke::new(1.0, theme::BORDER()),
                     egui::StrokeKind::Inside,
                 );
                 {
@@ -164,7 +165,7 @@ impl VelkaApp {
                             .painter()
                             .layout_no_wrap(
                                 skip_label.to_string(),
-                                egui::FontId::proportional(14.0),
+                                style::police(style::T_TEXTE, Graisse::Moyen),
                                 theme::MUTED(),
                             )
                             .size()
@@ -276,7 +277,7 @@ impl VelkaApp {
                             egui::pos2(inner.center().x, inner.bottom() - 16.0),
                             egui::Align2::CENTER_CENTER,
                             note,
-                            egui::FontId::proportional(12.0),
+                            style::police(style::T_PETIT, Graisse::Normal),
                             theme::FAINT(),
                         );
                     }
@@ -322,7 +323,7 @@ impl VelkaApp {
             };
             p.rect_filled(
                 r,
-                egui::CornerRadius::same(4),
+                egui::CornerRadius::same(style::R_PILULE),
                 base.lerp_to_gamma(theme::ACCENT_GFX(), k),
             );
             x += w + 6.0;
@@ -351,7 +352,7 @@ impl VelkaApp {
             rect.center(),
             egui::Align2::CENTER_CENTER,
             label,
-            egui::FontId::proportional(14.0),
+            style::police(style::T_TEXTE, Graisse::Moyen),
             col,
         );
         theme::focus_ring(ui, &resp, rect, theme::RADIUS_PILL);
@@ -363,14 +364,15 @@ impl VelkaApp {
     fn onb_title(ui: &mut egui::Ui, title: &str, sub: &str) {
         ui.label(
             egui::RichText::new(title)
-                .font(crate::ui::style::police(
-                    crate::ui::style::T_GRAND,
-                    crate::ui::style::Graisse::Gras,
-                ))
+                .font(style::police(style::T_GRAND, Graisse::Gras))
                 .color(theme::TEXT()),
         );
         ui.add_space(4.0);
-        ui.label(egui::RichText::new(sub).size(14.0).color(theme::MUTED()));
+        ui.label(
+            egui::RichText::new(sub)
+                .font(style::police(style::T_TEXTE, Graisse::Normal))
+                .color(theme::MUTED()),
+        );
         ui.add_space(18.0);
     }
 
@@ -425,7 +427,11 @@ impl VelkaApp {
                                 theme::ACCENT_TEXT(),
                             );
                             ui.add_space(6.0);
-                            ui.label(egui::RichText::new(text).size(15.5).color(theme::TEXT()));
+                            ui.label(
+                                egui::RichText::new(text)
+                                    .font(style::police(style::T_TEXTE, Graisse::Moyen))
+                                    .color(theme::TEXT()),
+                            );
                         });
                         ui.add_space(8.0);
                     });
@@ -580,14 +586,13 @@ impl VelkaApp {
             } else if let Some(code) = &self.auth_code {
                 ui.label(
                     egui::RichText::new(tr("Une page Twitch s'est ouverte. Vérifiez ce code, puis cliquez sur « Autoriser » :"))
-                        .size(13.0)
+                        .font(style::police(style::T_PETIT, Graisse::Normal))
                         .color(theme::MUTED()),
                 );
                 ui.horizontal(|ui| {
                     ui.label(
                         egui::RichText::new(&code.user_code)
-                            .size(22.0)
-                            .strong()
+                            .font(style::police(style::T_TITRE, Graisse::Gras))
                             .color(theme::TEXT()),
                     );
                     ui.add_space(8.0);
@@ -622,7 +627,7 @@ impl VelkaApp {
                 if let Some(e) = &self.auth_error {
                     ui.label(
                         egui::RichText::new(e.as_str())
-                            .size(12.0)
+                            .font(style::police(style::T_PETIT, Graisse::Normal))
                             .color(theme::NEGATIVE()),
                     );
                 } else if self
@@ -631,7 +636,7 @@ impl VelkaApp {
                 {
                     ui.label(
                         egui::RichText::new(tr("Connexion annulée"))
-                            .size(12.0)
+                            .font(style::police(style::T_PETIT, Graisse::Normal))
                             .color(theme::MUTED()),
                     );
                     ui.ctx().request_repaint_after(Duration::from_secs(1));

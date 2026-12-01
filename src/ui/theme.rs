@@ -1,5 +1,5 @@
 //! Identité visuelle (DESIGN.md) : tokens, thème egui et petits composants.
-//! Dark premium : niveaux de gris très proches, bordures hairline, une seule couleur d'accent (orange par défaut).
+//! Couleurs prises dans le style « Pilule » (`style.rs`) : accent noir en Clair, blanc en sombre, non réglable.
 use eframe::egui::{
     self, Align2, Color32, CornerRadius, FontId, Pos2, Rect, Response, RichText, Sense, Stroke,
     Vec2,
@@ -646,13 +646,16 @@ pub fn focus_ring(ui: &egui::Ui, resp: &Response, rect: Rect, radius: u8) {
     }
 }
 
-/// Pendant sa vie, les couleurs sont celles du thème Sombre : pour les surcouches posées sur la
-/// vidéo (toujours noire), qui doivent rester lisibles quel que soit le thème.
-pub struct DarkScope(u8);
+/// Pendant sa vie, les couleurs sont celles du thème noir (ancienne palette et nouveau style) : pour les surcouches
+/// posées sur la vidéo (toujours noire), qui doivent rester lisibles quel que soit le thème.
+pub struct DarkScope(u8, u8);
 
 impl DarkScope {
     pub fn enter(ui: &mut egui::Ui) -> Self {
-        let g = Self(CURRENT.swap(0, Ordering::Relaxed));
+        let g = Self(
+            CURRENT.swap(0, Ordering::Relaxed),
+            crate::ui::style::echanger_palette(1),
+        );
         *ui.visuals_mut() = visuals_of(&palette_of(0), false);
         g
     }
@@ -661,6 +664,7 @@ impl DarkScope {
 impl Drop for DarkScope {
     fn drop(&mut self) {
         CURRENT.store(self.0, Ordering::Relaxed);
+        crate::ui::style::echanger_palette(self.1);
     }
 }
 
@@ -697,21 +701,11 @@ pub const SP_M: f32 = 12.0;
 pub const SP_L: f32 = 16.0;
 
 pub const RADIUS_CARD: u8 = 16;
-pub const RADIUS_INNER: u8 = 10;
+pub const RADIUS_INNER: u8 = 12;
 pub const RADIUS_PILL: u8 = 255;
 
 pub fn hairline() -> Stroke {
     Stroke::new(1.0, BORDER())
-}
-
-/// Famille de police semi-grasse (noms de chaîne).
-fn name_family() -> egui::FontFamily {
-    egui::FontFamily::Name("semibold".into())
-}
-
-/// Police d'un nom de chaîne : un cran plus gras que le texte courant.
-pub fn name_font(size: f32) -> FontId {
-    FontId::new(size, name_family())
 }
 
 /// Applique un thème (0 = noir « Dark », 1 = bleu nuit « Sombre », 2 = Clair) à toute l'application.
@@ -886,7 +880,7 @@ pub fn heading(ui: &mut egui::Ui, text: &str) {
 /// Bouton à bascule (par exemple « Chat ») : plus grand que les boutons ordinaires ; actif = fond
 /// surface-3 et liseré d'accent, inactif = surface-2 ; le texte reste toujours bien lisible.
 pub fn toggle_button(ui: &mut egui::Ui, label: &str, on: bool) -> Response {
-    let b = egui::Button::new(RichText::new(label).size(14.5).color(if on {
+    let b = egui::Button::new(RichText::new(label).size(14.0).color(if on {
         ON_ACCENT()
     } else {
         TEXT()
@@ -1072,7 +1066,7 @@ pub fn disclosure_header(ui: &mut egui::Ui, id: &str, label: &str, open: bool) -
         Pos2::new(rect.left() + 28.0, rect.center().y),
         Align2::LEFT_CENTER,
         label,
-        FontId::proportional(14.5),
+        FontId::proportional(14.0),
         color,
     );
     paint_pressed(ui, &resp, rect, RADIUS_INNER);
@@ -1179,7 +1173,7 @@ pub fn pill(
 ) -> Response {
     let galley = ui
         .painter()
-        .layout_no_wrap(text.to_string(), FontId::proportional(11.5), fg);
+        .layout_no_wrap(text.to_string(), FontId::proportional(12.0), fg);
     let dot_w = if dot.is_some() { 12.0 } else { 0.0 };
     let size = Vec2::new(galley.size().x + 16.0 + dot_w, galley.size().y + 6.0);
     let (rect, resp) = ui.allocate_exact_size(size, Sense::hover());
@@ -1226,62 +1220,7 @@ fn paint_pill_in(
 
 // ---------- Éléments de liste ----------
 
-/// Avatar rond : la photo de la chaîne si elle est chargée, sinon l'initiale du nom.
-pub fn avatar(
-    ui: &egui::Ui,
-    center: Pos2,
-    radius: f32,
-    name: &str,
-    photo: Option<egui::TextureId>,
-) {
-    if let Some(id) = photo {
-        const SEGMENTS: u32 = 48;
-        let mut mesh = egui::Mesh::with_texture(id);
-        let uv_at = |p: Pos2| {
-            Pos2::new(
-                0.5 + (p.x - center.x) / (2.0 * radius),
-                0.5 + (p.y - center.y) / (2.0 * radius),
-            )
-        };
-        mesh.vertices.push(egui::epaint::Vertex {
-            pos: center,
-            uv: uv_at(center),
-            color: Color32::WHITE,
-        });
-        for i in 0..SEGMENTS {
-            let a = i as f32 / SEGMENTS as f32 * std::f32::consts::TAU;
-            let p = center + Vec2::new(a.cos(), a.sin()) * radius;
-            mesh.vertices.push(egui::epaint::Vertex {
-                pos: p,
-                uv: uv_at(p),
-                color: Color32::WHITE,
-            });
-        }
-        for i in 0..SEGMENTS {
-            mesh.indices
-                .extend_from_slice(&[0, 1 + i, 1 + (i + 1) % SEGMENTS]);
-        }
-        ui.painter().add(egui::Shape::mesh(mesh));
-        ui.painter().circle_stroke(center, radius, hairline());
-        return;
-    }
-    ui.painter().circle_filled(center, radius, SURFACE_3());
-    ui.painter().circle_stroke(center, radius, hairline());
-    let initial = name
-        .chars()
-        .next()
-        .map(|c| c.to_uppercase().to_string())
-        .unwrap_or_default();
-    ui.painter().text(
-        center,
-        Align2::CENTER_CENTER,
-        initial,
-        FontId::proportional(radius * 0.95),
-        MUTED(),
-    );
-}
-
-/// Icônes dessinées (traits fins, 16 px) des entrées de navigation et des boutons.
+// Icônes dessinées (traits fins, 16 px) des entrées de navigation et des boutons.
 #[derive(Clone, Copy, PartialEq)]
 pub enum NavIcon {
     Back,
@@ -1901,7 +1840,7 @@ fn paint_help(ui: &egui::Ui, c: Pos2, resp: &Response, label: &str) {
         c,
         Align2::CENTER_CENTER,
         "?",
-        FontId::proportional(11.5),
+        FontId::proportional(12.0),
         col,
     );
     if resp.has_focus() && focus_visible() {
@@ -2004,7 +1943,7 @@ pub fn show_tip(resp: Response, text: impl AsRef<str>) -> Response {
         .open(open)
         .show(|ui| {
             ui.style_mut().interaction.selectable_labels = false;
-            ui.label(RichText::new(text.as_ref()).size(14.5).color(TEXT()));
+            ui.label(RichText::new(text.as_ref()).size(14.0).color(TEXT()));
         });
     let anchor = fixed.unwrap_or_else(|| resp.rect.center());
     grow_popup(
@@ -2020,7 +1959,7 @@ pub fn show_tip(resp: Response, text: impl AsRef<str>) -> Response {
 /// Libellé suivi de sa pastille d'aide, s'il en a une (voir `help.rs`).
 pub fn help_label(ui: &mut egui::Ui, label: &str) {
     ui.horizontal(|ui| {
-        ui.label(RichText::new(label).size(14.5).color(TEXT()));
+        ui.label(RichText::new(label).size(14.0).color(TEXT()));
         if let Some(help) = crate::help::lookup(label) {
             let (r, resp) = ui.allocate_exact_size(Vec2::splat(20.0), Sense::click());
             paint_help(ui, r.center(), &resp, label);
@@ -2158,7 +2097,7 @@ fn control_row_impl(
     let pad = if help.is_some() { 36.0 } else { 12.0 };
     let label_w = ui
         .painter()
-        .layout_no_wrap(label.to_string(), FontId::proportional(14.5), TEXT())
+        .layout_no_wrap(label.to_string(), FontId::proportional(14.0), TEXT())
         .size()
         .x;
     let stacked = stackable
@@ -2220,7 +2159,7 @@ fn control_row_impl(
     if let Some(help) = help {
         let w = ui
             .painter()
-            .layout_no_wrap(label.to_string(), FontId::proportional(14.5), TEXT())
+            .layout_no_wrap(label.to_string(), FontId::proportional(14.0), TEXT())
             .size()
             .x
             .min(text_w);
@@ -2270,7 +2209,7 @@ pub fn paint_highlight(ui: &egui::Ui, rect: Rect, label: &str) {
     let a = (1.0 - age / HIGHLIGHT_SECS).clamp(0.0, 1.0) as f32;
     ui.painter().rect_filled(
         rect,
-        CornerRadius::same(RADIUS_INNER),
+        CornerRadius::same(RADIUS_PILL),
         ACCENT().gamma_multiply(0.28 * a),
     );
     ui.ctx().request_repaint();
@@ -2282,7 +2221,7 @@ pub fn search_result_row(ui: &mut egui::Ui, label: &str, tab: &str) -> Response 
         ui.allocate_exact_size(Vec2::new(ui.available_width(), ROW_H), Sense::click());
     if resp.hovered() {
         ui.painter()
-            .rect_filled(rect, CornerRadius::same(RADIUS_INNER), SURFACE_2());
+            .rect_filled(rect, CornerRadius::same(RADIUS_PILL), SURFACE_3());
     }
     let ty = rect.center().y - 9.0;
     paint_one_line(
@@ -2297,7 +2236,7 @@ pub fn search_result_row(ui: &mut egui::Ui, label: &str, tab: &str) -> Response 
         Pos2::new(rect.right() - 14.0, rect.center().y),
         Align2::RIGHT_CENTER,
         tab,
-        FontId::proportional(12.5),
+        FontId::proportional(12.0),
         MUTED(),
     );
     focus_ring(ui, &resp, rect, RADIUS_INNER);
@@ -2391,7 +2330,7 @@ pub fn choice_row(ui: &mut egui::Ui, title: &str, sub: &str, selected: bool) -> 
         p.circle_stroke(c, 8.0, Stroke::new(1.5, MUTED()));
     }
     let sub_w = p
-        .layout_no_wrap(sub.to_string(), FontId::proportional(13.0), MUTED())
+        .layout_no_wrap(sub.to_string(), FontId::proportional(12.0), MUTED())
         .size()
         .x
         .min(rect.width() * 0.4);
@@ -2407,7 +2346,7 @@ pub fn choice_row(ui: &mut egui::Ui, title: &str, sub: &str, selected: bool) -> 
         Pos2::new(rect.right() - 16.0, rect.center().y),
         Align2::RIGHT_CENTER,
         sub,
-        FontId::proportional(13.0),
+        FontId::proportional(12.0),
         MUTED(),
     );
     focus_ring(ui, &resp, rect, RADIUS_PILL);
@@ -2440,7 +2379,7 @@ pub fn card_body<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -> R) -> 
 pub fn setting_link(ui: &mut egui::Ui, text: &str) -> Response {
     let galley =
         ui.painter()
-            .layout_no_wrap(text.to_string(), FontId::proportional(13.5), ACCENT_TEXT());
+            .layout_no_wrap(text.to_string(), FontId::proportional(14.0), ACCENT_TEXT());
     let (tw, th) = (galley.size().x, galley.size().y);
     let arrow_w = 12.0;
     let size = Vec2::new(12.0 + tw + 6.0 + arrow_w, 24.0);
@@ -2567,7 +2506,7 @@ pub fn switch_row(ui: &mut egui::Ui, label: &str, hint: Option<&str>, on: &mut b
     }
     if resp.hovered() {
         ui.painter()
-            .rect_filled(rect, CornerRadius::same(RADIUS_INNER), SURFACE_2());
+            .rect_filled(rect, CornerRadius::same(RADIUS_PILL), SURFACE_3());
     }
     paint_highlight(ui, rect, label);
     let text_w = (rect.width() - 80.0).max(60.0);
@@ -2597,7 +2536,7 @@ pub fn switch_row(ui: &mut egui::Ui, label: &str, hint: Option<&str>, on: &mut b
     if let Some(help) = crate::help::lookup(label) {
         let w = ui
             .painter()
-            .layout_no_wrap(label.to_string(), FontId::proportional(14.5), TEXT())
+            .layout_no_wrap(label.to_string(), FontId::proportional(14.0), TEXT())
             .size()
             .x
             .min(text_w);
@@ -2666,18 +2605,6 @@ pub fn paint_one_line(
     paint_one_line_font(p, pos, text, FontId::proportional(size), color, width);
 }
 
-/// Comme `paint_one_line` pour un nom de chaîne (police semi-grasse).
-pub fn paint_name_line(
-    p: &egui::Painter,
-    pos: Pos2,
-    text: &str,
-    size: f32,
-    color: Color32,
-    width: f32,
-) {
-    paint_one_line_font(p, pos, text, name_font(size), color, width);
-}
-
 fn paint_one_line_font(
     p: &egui::Painter,
     pos: Pos2,
@@ -2701,7 +2628,7 @@ fn paint_one_line_font(
 pub fn progress_bar(ui: &mut egui::Ui, fraction: f32, text: &str) -> Response {
     let (rect, resp) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), 26.0), Sense::hover());
-    let r = CornerRadius::same(8);
+    let r = CornerRadius::same(RADIUS_PILL);
     let p = ui.painter();
     p.rect_filled(rect, r, SURFACE_3());
     let f = fraction.clamp(0.0, 1.0);
@@ -2715,12 +2642,7 @@ pub fn progress_bar(ui: &mut egui::Ui, fraction: f32, text: &str) -> Response {
         p.rect_filled(fill, r, ACCENT());
     }
     let label = format!("{text}  {} %", (f * 100.0).round() as u32);
-    // Blanc tant qu'il atteint 4,5:1 sur l'accent ; noir seulement pour un accent trop clair.
-    let on_fill = if contrast(Color32::WHITE, ACCENT()) >= 4.5 {
-        Color32::WHITE
-    } else {
-        Color32::BLACK
-    };
+    let on_fill = ON_ACCENT();
     let on_empty = readable_on(TEXT(), SURFACE_3());
     let rest = Rect::from_min_max(Pos2::new(rect.left() + split, rect.top()), rect.max);
     for (zone, color) in [(fill, on_fill), (rest, on_empty)] {
@@ -2729,7 +2651,10 @@ pub fn progress_bar(ui: &mut egui::Ui, fraction: f32, text: &str) -> Response {
                 rect.center(),
                 Align2::CENTER_CENTER,
                 &label,
-                FontId::proportional(12.5),
+                crate::ui::style::police(
+                    crate::ui::style::T_PETIT,
+                    crate::ui::style::Graisse::Moyen,
+                ),
                 color,
             );
         }

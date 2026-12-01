@@ -3,6 +3,7 @@
 use crate::app::{VelkaApp, View, WatchState};
 use crate::ui::composants as c;
 use crate::ui::icones::Icone;
+use crate::ui::style;
 use crate::ui::theme as t;
 use eframe::egui::{self, Color32, CornerRadius, Pos2, Rect, RichText, Sense, Vec2};
 use std::time::{Duration, Instant};
@@ -798,7 +799,12 @@ impl VelkaApp {
                     );
                     let mut text_ui = ui.new_child(egui::UiBuilder::new().max_rect(text_rect));
                     text_ui.add(
-                        egui::Label::new(RichText::new(msg).size(12.5).color(t::NEGATIVE())).wrap(),
+                        egui::Label::new(
+                            RichText::new(msg)
+                                .font(style::police(style::T_PETIT, style::Graisse::Normal))
+                                .color(t::NEGATIVE()),
+                        )
+                        .wrap(),
                     );
                 }
                 let pill = Rect::from_min_size(
@@ -813,8 +819,12 @@ impl VelkaApp {
                         .inner_margin(egui::Margin::symmetric(10, 3))
                         .show(&mut child, |ui| {
                             ui.add(
-                                egui::Label::new(RichText::new(label).size(12.0).color(t::TEXT()))
-                                    .truncate(),
+                                egui::Label::new(
+                                    RichText::new(label)
+                                        .font(style::police(style::T_PETIT, style::Graisse::Moyen))
+                                        .color(t::TEXT()),
+                                )
+                                .truncate(),
                             );
                         });
                 }

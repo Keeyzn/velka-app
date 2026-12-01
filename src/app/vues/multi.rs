@@ -241,7 +241,11 @@ impl VelkaApp {
         if let Some((at, msg)) = self.multi_msg {
             if at.elapsed() < MSG_SHOWN {
                 ui.add_space(t::SP_XS);
-                ui.label(RichText::new(tr(msg)).size(12.5).color(t::MUTED()));
+                ui.label(
+                    RichText::new(tr(msg))
+                        .font(style::police(style::T_PETIT, style::Graisse::Normal))
+                        .color(t::MUTED()),
+                );
                 ctx.request_repaint_after(MSG_SHOWN.saturating_sub(at.elapsed()));
             } else {
                 self.multi_msg = None;
@@ -412,18 +416,19 @@ impl VelkaApp {
             ctx.request_repaint();
             return;
         }
-        // Vignette visée : voile et contour d'accent.
+        // Vignette visée : voile clair sur l'image et contour d'accent autour (posé sur le fond de la page : visible
+        // dans tous les thèmes, même sur une vidéo sombre).
         if let Some((_, r)) = target {
             ui.painter().rect_filled(
                 r,
                 CornerRadius::same(TILE_RADIUS),
-                t::ACCENT().gamma_multiply(0.18),
+                Color32::from_white_alpha(40),
             );
             ui.painter().rect_stroke(
                 r,
                 CornerRadius::same(TILE_RADIUS),
                 egui::Stroke::new(2.0, t::ACCENT()),
-                egui::StrokeKind::Inside,
+                egui::StrokeKind::Outside,
             );
         }
         // Live tenu : au premier plan, sous le pointeur.
@@ -588,12 +593,16 @@ impl VelkaApp {
                                 egui::WidgetInfo::labeled(egui::Role::Button, true, l.as_str())
                             });
                             let photo = self.avatars.get(l);
-                            t::avatar(
-                                ui,
-                                Pos2::new(rect.left() + 16.0, rect.center().y),
-                                11.0,
-                                l,
+                            c::avatar(
+                                ui.painter(),
+                                Rect::from_center_size(
+                                    Pos2::new(rect.left() + 16.0, rect.center().y),
+                                    Vec2::splat(22.0),
+                                ),
                                 photo,
+                                l.chars().next().unwrap_or('?'),
+                                false,
+                                false,
                             );
                             let p = style::palette();
                             let nom = c::une_ligne(
@@ -741,7 +750,9 @@ impl VelkaApp {
                 rect,
                 CornerRadius::same(TILE_RADIUS),
                 egui::Stroke::new(2.0, t::ACCENT().gamma_multiply(outline_k)),
-                egui::StrokeKind::Inside,
+                // Autour de la vignette, sur le fond de la page : l'accent noir du thème Clair resterait invisible sur la
+                // vidéo.
+                egui::StrokeKind::Outside,
             );
         }
         if resp.clicked() && !audible {

@@ -265,7 +265,7 @@ pub fn sleep_custom_field(ui: &mut egui::Ui, minutes: &mut u32, s: f32) -> bool 
             rect.center(),
             egui::Align2::CENTER_CENTER,
             format_minutes(*minutes),
-            egui::FontId::proportional(14.5 * s),
+            egui::FontId::proportional(14.0 * s),
             t::TEXT(),
         );
     };
@@ -332,7 +332,7 @@ pub fn player_options_menu(
             egui::Frame::new()
                 .fill(t::SURFACE_2())
                 .stroke(egui::Stroke::new(1.0, t::BORDER_HOVER()))
-                .corner_radius(egui::CornerRadius::same(10))
+                .corner_radius(egui::CornerRadius::same(style::R_CARTE))
                 .inner_margin(egui::Margin::symmetric(
                     (22.0 * s).round() as i8,
                     (18.0 * s).round() as i8,
@@ -345,16 +345,15 @@ pub fn player_options_menu(
             ui.set_width(680.0 * s);
             ui.spacing_mut().item_spacing = egui::vec2(14.0, 12.0) * s;
             // Le sélecteur du minuteur (boutons egui) suit la même échelle : texte, marges et hauteur.
-            let style = ui.style_mut();
-            for font in style.text_styles.values_mut() {
+            let st = ui.style_mut();
+            for font in st.text_styles.values_mut() {
                 font.size *= s;
             }
-            style.spacing.button_padding *= s;
-            style.spacing.interact_size *= s;
+            st.spacing.button_padding *= s;
+            st.spacing.interact_size *= s;
             ui.label(
                 egui::RichText::new(tr("Options du lecteur"))
-                    .strong()
-                    .size(15.0 * s)
+                    .font(style::police(style::T_TEXTE * s, style::Graisse::DemiGras))
                     .color(t::TEXT()),
             );
             // Faible latence et minuteur sur la même ligne.
@@ -982,7 +981,7 @@ impl VelkaApp {
                 if results.is_empty() {
                     ui.label(
                         RichText::new(tr("Aucun réglage trouvé."))
-                            .size(13.0)
+                            .size(12.0)
                             .color(t::MUTED()),
                     );
                 }
@@ -1082,7 +1081,12 @@ impl VelkaApp {
                     |ui| {
                         let color = if error { t::NEGATIVE() } else { t::MUTED() };
                         ui.add(
-                            egui::Label::new(RichText::new(text).size(12.0).color(color)).wrap(),
+                            egui::Label::new(
+                                RichText::new(text)
+                                    .font(style::police(style::T_PETIT, style::Graisse::Normal))
+                                    .color(color),
+                            )
+                            .wrap(),
                         );
                     },
                 );
@@ -1216,8 +1220,9 @@ impl VelkaApp {
         };
         // Fenêtre basse : la phrase « Les changements s'appliquent tout de suite. » est retirée, les cartes gagnent de la place.
         let low = ui.available_height() < 600.0;
-        // Fenêtre basse : en-tête plus court (40 px au lieu de 58), sans le mot « Échap » sous la croix.
-        let hdr_h = if low { 40.0 } else { 58.0 };
+        // Fenêtre basse : en-tête plus court (44 px au lieu de 62), sans la phrase sous le titre. Hauteurs prévues pour
+        // le titre en 28 (environ 34 px de ligne) et la phrase en 12.
+        let hdr_h = if low { 44.0 } else { 62.0 };
         let (hdr, _) = ui.allocate_exact_size(
             egui::vec2(ui.available_width(), hdr_h),
             egui::Sense::hover(),
@@ -1450,7 +1455,7 @@ impl VelkaApp {
                                     }
                                 } else if let Some(code) = &self.auth_code {
                                     ui.label(RichText::new(crate::i18n::tr("Une page Twitch s'est ouverte. Vérifiez ce code, puis cliquez sur « Autoriser » :")).color(t::MUTED()));
-                                    ui.label(RichText::new(&code.user_code).size(26.0).strong().color(t::TEXT()));
+                                    ui.label(RichText::new(&code.user_code).font(style::police(style::T_GRAND, style::Graisse::Gras)).color(t::TEXT()));
                                     ui.label(RichText::new(crate::i18n::tr("En attente de votre accord sur Twitch…")).size(12.0).color(t::FAINT()));
                                     ui.horizontal(|ui| {
                                         if t::icon_text_button(ui, t::BtnKind::Secondary, t::NavIcon::Refresh, crate::i18n::tr("Rouvrir la page Twitch")).clicked() {
@@ -1570,7 +1575,7 @@ impl VelkaApp {
                                                         .color(t::MUTED()),
                                                     );
                                                 }
-                                                ui.label(RichText::new(p.as_str()).size(11.5).color(t::FAINT()));
+                                                ui.label(RichText::new(p.as_str()).size(12.0).color(t::FAINT()));
                                             }
                                             ToolStatus::Failed(e) => {
                                                 ui.label(RichText::new(e.as_str()).color(t::NEGATIVE()));
@@ -1590,7 +1595,7 @@ impl VelkaApp {
                                         if row.tool == Tool::Libmpv && self.player.is_some() && rep.is_some_and(|r| r.state.needs_update()) {
                                             ui.label(
                                                 RichText::new(tr("Utilisée en ce moment : redémarrez l'application pour la mettre à jour."))
-                                                    .size(11.5)
+                                                    .size(12.0)
                                                     .color(t::FAINT()),
                                             );
                                         }
@@ -1605,7 +1610,7 @@ impl VelkaApp {
                                     let tr = crate::i18n::tr;
                                     let state = crate::tools::button_state(&self.tools_check, self.busy, self.player.is_some());
                                     if let ToolsCheck::Failed(e) = &self.tools_check {
-                                        ui.add(egui::Label::new(RichText::new(e.as_str()).size(12.5).color(t::NEGATIVE())).wrap());
+                                        ui.add(egui::Label::new(RichText::new(e.as_str()).size(12.0).color(t::NEGATIVE())).wrap());
                                         ui.add_space(t::SP_XS);
                                     }
                                     let only_missing = matches!(&self.tools_check, ToolsCheck::Done(v)
