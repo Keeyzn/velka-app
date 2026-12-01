@@ -356,6 +356,7 @@ impl VelkaApp {
                 }
             });
         });
+        // Même écart sous le titre qu'au-dessus (vedette : `espace(3)` + écart entre éléments).
         ui.add_space(style::espace(3));
     }
 
@@ -435,7 +436,7 @@ impl VelkaApp {
                     }
                     None if attend => {
                         attente_vedette(ui, vue);
-                        ui.add_space(style::espace(6));
+                        ui.add_space(style::espace(3));
                         self.titre_cartes(ui, &mut choix);
                         attente_cartes(ui);
                     }
@@ -447,7 +448,7 @@ impl VelkaApp {
                 }
 
                 if !lives.is_empty() {
-                    ui.add_space(style::espace(6));
+                    ui.add_space(style::espace(3));
                     self.titre_cartes(ui, &mut choix);
                     let w = largeur_carte(ui.available_width());
                     let (zi, _) = c::zones_carte(w);

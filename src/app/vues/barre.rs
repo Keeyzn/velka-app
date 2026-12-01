@@ -141,7 +141,7 @@ impl VelkaApp {
                 }
             });
 
-        ui.add_space(style::espace(4));
+        ui.add_space(style::espace(1));
         c::titre_section(ui, tr("En direct"));
         if self.settings.show_follows
             && self.connected()

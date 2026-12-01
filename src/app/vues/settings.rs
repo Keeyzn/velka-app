@@ -1385,14 +1385,14 @@ impl VelkaApp {
                         t::card(&mut cols[c], |ui| {
                             ui.set_width(ui.available_width());
                             let tr = crate::i18n::tr;
-                            t::card_title(ui, tr("Thème"));
+                            // Un seul titre, les choix dessous et à gauche, comme la carte « Couleur ».
+                            let titre = t::card_title(ui, tr("Thème"));
+                            t::paint_highlight(ui, titre.rect, tr("Thème"));
                             ui.add_space(t::SP_S);
-                            t::control_row(ui, tr("Thème"), |ui| {
-                                if t::theme_segmented(ui, &mut self.settings.theme, &t::theme_names()) {
-                                    // L'ancien thème s'estompe doucement sur le nouveau (voir `begin_theme_change`).
-                                    self.begin_theme_change(ctx);
-                                }
-                            });
+                            if t::theme_segmented(ui, &mut self.settings.theme, &t::theme_names()) {
+                                // L'ancien thème s'estompe doucement sur le nouveau (voir `begin_theme_change`).
+                                self.begin_theme_change(ctx);
+                            }
                         });
                         cols[c].add_space(t::SP_M);
                         let c = pick(130.0);
