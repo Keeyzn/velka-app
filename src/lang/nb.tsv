@@ -327,24 +327,10 @@ Automatique	Automatisk
 Activé	På
 Focus clavier renforcé	Forsterket tastaturfokus
 Couleurs	Farger
-Palette de couleurs	Fargepalett
-Turquoise	Turkis
-Bleu	Blå
-Vert	Grønn
-Orange foncé	Mørk oransje
-Rose	Rosa
-Personnalisée	Egendefinert
-Couleur d'accent personnalisée	Egendefinert aksentfarge
 Code couleur	Fargekode
-Rouge	Rød
-Exemple	Eksempel
-Contraste du texte sur l'accent	Tekstkontrast på aksentfargen
-Conforme	Oppfyller kravet
-Insuffisant, minimum	Utilstrekkelig, minimum
 Couleur non appliquée : le contraste est trop faible.	Fargen er ikke brukt: kontrasten er for lav.
 Couleur conforme la plus proche :	Nærmeste farge som oppfyller kravet:
 Utiliser cette couleur	Bruk denne fargen
-Rétablir les couleurs par défaut	Tilbakestill standardfarger
 Mises à jour	Oppdateringer
 À jour	Oppdatert
 Mise à jour disponible	Oppdatering tilgjengelig
@@ -375,8 +361,6 @@ Propriété du lecteur refusée :	Spilleren avviste egenskapen:
 Commande du lecteur refusée :	Spilleren avviste kommandoen:
 Se connecter	Logg inn
 Autres langues	Andre språk
-Personnaliser	Tilpass
-Améliorer le contraste	Forbedre kontrasten
 Replier le chat	Skjul chat
 Afficher le chat	Vis chat
 Qualité maximale proposée par la chaîne, sans réduction.	Høyeste kvalitet kanalen tilbyr, uten nedskalering.
@@ -392,11 +376,9 @@ C'est parti	La oss starte
 Chat avec émotes	Chat med emotes
 Mini-lecteur et PiP	Miniavspiller og PiP
 Choisissez votre style	Velg din stil
-Couleur d'accent	Aksentfarge
 Réglez la lecture	Sett opp avspilling
 Restez informé	Hold deg oppdatert
 Tout se règle aussi plus tard dans les Réglages.	Alt kan endres senere i Innstillinger.
-Thème et couleur de l'application.	Tema og farge for appen.
 Les réglages les plus utiles, en un coup d'œil.	De mest nyttige innstillingene på et blikk.
 Ne ratez plus vos streamers préférés.	Gå aldri glipp av favorittstreamerne dine.
 Ultra légère et optimisée, parfaite pour jouer en même temps.	Ekstra lett og optimalisert, perfekt å bruke mens du spiller.
@@ -407,11 +389,9 @@ Affiche l'heure devant chaque message du chat.	Viser klokkeslettet foran hver ch
 Place le chat à gauche de la vidéo au lieu de la droite.	Plasserer chatten til venstre for videoen i stedet for til høyre.
 Favori	Favoritt
 Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux favoris ».	Ingen favoritter ennå. Søk etter en kanal og velg «Legg til i favoritter».
-Orange (par défaut)	Oransje (standard)
 Retirer des favoris	Fjern fra favoritter
 Connexion en cours	Kobler til
 Audio du live uniquement	Bare lyd fra direktesendingen
-Lecteur au format de la vidéo	Spiller i videoens format
 Dans la fenêtre principale, l'image prend exactement le format du live (coins arrondis, sans bandes autour) et reste centrée.	I hovedvinduet får bildet nøyaktig formatet til direktesendingen (avrundede hjørner, ingen felt) og er sentrert.
 Taille et place d'origine	Opprinnelig størrelse og plassering
 Chaîne ouverte au démarrage	Kanal som åpnes ved oppstart
@@ -424,7 +404,6 @@ En attente de messages…	Venter på meldinger…
 Confirmer la déconnexion	Bekreft utlogging
 Affiche d'abord les lives qui ont le plus de spectateurs.	Viser først sendingene med flest seere.
 Affiche d'abord les lives qui ont le moins de spectateurs.	Viser først sendingene med færrest seere.
-Éclaircit ou assombrit la couleur choisie pour que le texte reste lisible.	Gjør den valgte fargen lysere eller mørkere slik at teksten forblir lesbar.
 Spectateurs : décroissant	Seere: synkende
 Spectateurs : croissant	Seere: stigende
 5 s	5 s
@@ -531,3 +510,6 @@ Soutenir le projet	Støtt prosjektet
 La connexion Twitch n'a pas pu être enregistrée de façon sécurisée (trousseau du système indisponible) : elle sera perdue à la fermeture de Velka.	Twitch-påloggingen kunne ikke lagres sikkert (systemets nøkkelring er utilgjengelig): den går tapt når Velka lukkes.
 Velka est gratuit et le restera. Si l'application vous plaît, un petit don aide à la faire vivre.	Velka er gratis og forblir gratis. Liker du appen, hjelper en liten donasjon med å holde den i live.
 Plus tard	Senere
+En direct maintenant	Direkte nå
+Tous	Alle
+Thème de l'application.	Appens tema.

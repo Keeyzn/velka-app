@@ -327,24 +327,10 @@ Automatique	Automatisch
 Activé	Aan
 Focus clavier renforcé	Versterkte toetsenbordfocus
 Couleurs	Kleuren
-Palette de couleurs	Kleurenpalet
-Turquoise	Turquoise
-Bleu	Blauw
-Vert	Groen
-Orange foncé	Donkeroranje
-Rose	Roze
-Personnalisée	Aangepast
-Couleur d'accent personnalisée	Aangepaste accentkleur
 Code couleur	Kleurcode
-Rouge	Rood
-Exemple	Voorbeeld
-Contraste du texte sur l'accent	Tekstcontrast op de accentkleur
-Conforme	Voldoet
-Insuffisant, minimum	Onvoldoende, minimum
 Couleur non appliquée : le contraste est trop faible.	Kleur niet toegepast: het contrast is te laag.
 Couleur conforme la plus proche :	Dichtstbijzijnde conforme kleur:
 Utiliser cette couleur	Deze kleur gebruiken
-Rétablir les couleurs par défaut	Standaardkleuren herstellen
 Mises à jour	Updates
 À jour	Up-to-date
 Mise à jour disponible	Update beschikbaar
@@ -375,8 +361,6 @@ Propriété du lecteur refusée :	Eigenschap van de speler geweigerd:
 Commande du lecteur refusée :	Opdracht van de speler geweigerd:
 Se connecter	Aanmelden
 Autres langues	Andere talen
-Personnaliser	Aanpassen
-Améliorer le contraste	Contrast verbeteren
 Replier le chat	Chat inklappen
 Afficher le chat	Chat tonen
 Qualité maximale proposée par la chaîne, sans réduction.	Hoogste kwaliteit die het kanaal biedt, zonder verkleining.
@@ -392,11 +376,9 @@ C'est parti	Aan de slag
 Chat avec émotes	Chat met emotes
 Mini-lecteur et PiP	Miniplayer en PiP
 Choisissez votre style	Kies je stijl
-Couleur d'accent	Accentkleur
 Réglez la lecture	Afspelen instellen
 Restez informé	Blijf op de hoogte
 Tout se règle aussi plus tard dans les Réglages.	Alles kun je later wijzigen in Instellingen.
-Thème et couleur de l'application.	Thema en kleur van de app.
 Les réglages les plus utiles, en un coup d'œil.	De handigste instellingen in één oogopslag.
 Ne ratez plus vos streamers préférés.	Mis nooit meer je favoriete streamers.
 Ultra légère et optimisée, parfaite pour jouer en même temps.	Superlicht en geoptimaliseerd, ideaal om tegelijk te gamen.
@@ -407,11 +389,9 @@ Affiche l'heure devant chaque message du chat.	Toont de tijd voor elk chatberich
 Place le chat à gauche de la vidéo au lieu de la droite.	Zet de chat links van de video in plaats van rechts.
 Favori	Favoriet
 Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux favoris ».	Nog geen favorieten. Zoek een kanaal en kies ‘Toevoegen aan favorieten’.
-Orange (par défaut)	Oranje (standaard)
 Retirer des favoris	Verwijderen uit favorieten
 Connexion en cours	Verbinding maken
 Audio du live uniquement	Alleen audio van de livestream
-Lecteur au format de la vidéo	Speler in het formaat van de video
 Dans la fenêtre principale, l'image prend exactement le format du live (coins arrondis, sans bandes autour) et reste centrée.	In het hoofdvenster krijgt het beeld precies het formaat van de livestream (afgeronde hoeken, geen balken) en blijft gecentreerd.
 Taille et place d'origine	Oorspronkelijke grootte en plek
 Chaîne ouverte au démarrage	Kanaal dat bij het starten opent
@@ -424,7 +404,6 @@ En attente de messages…	Wachten op berichten…
 Confirmer la déconnexion	Afmelden bevestigen
 Affiche d'abord les lives qui ont le plus de spectateurs.	Toont eerst de streams met de meeste kijkers.
 Affiche d'abord les lives qui ont le moins de spectateurs.	Toont eerst de streams met de minste kijkers.
-Éclaircit ou assombrit la couleur choisie pour que le texte reste lisible.	Maakt de gekozen kleur lichter of donkerder zodat de tekst leesbaar blijft.
 Spectateurs : décroissant	Kijkers: aflopend
 Spectateurs : croissant	Kijkers: oplopend
 5 s	5 s
@@ -531,3 +510,6 @@ Soutenir le projet	Het project steunen
 La connexion Twitch n'a pas pu être enregistrée de façon sécurisée (trousseau du système indisponible) : elle sera perdue à la fermeture de Velka.	De Twitch-aanmelding kon niet veilig worden opgeslagen (sleutelhanger van het systeem niet beschikbaar): deze gaat verloren wanneer Velka sluit.
 Velka est gratuit et le restera. Si l'application vous plaît, un petit don aide à la faire vivre.	Velka is gratis en blijft dat. Vind je de app goed, dan helpt een kleine donatie om hem in leven te houden.
 Plus tard	Later
+En direct maintenant	Nu live
+Tous	Alle
+Thème de l'application.	Thema van de app.

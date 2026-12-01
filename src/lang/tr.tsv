@@ -327,24 +327,10 @@ Automatique	Otomatik
 Activé	Açık
 Focus clavier renforcé	Güçlendirilmiş klavye odağı
 Couleurs	Renkler
-Palette de couleurs	Renk paleti
-Turquoise	Turkuaz
-Bleu	Mavi
-Vert	Yeşil
-Orange foncé	Koyu turuncu
-Rose	Pembe
-Personnalisée	Özel
-Couleur d'accent personnalisée	Özel vurgu rengi
 Code couleur	Renk kodu
-Rouge	Kırmızı
-Exemple	Örnek
-Contraste du texte sur l'accent	Vurgu üzerindeki metin karşıtlığı
-Conforme	Uygun
-Insuffisant, minimum	Yetersiz, en az
 Couleur non appliquée : le contraste est trop faible.	Renk uygulanmadı: karşıtlık çok düşük.
 Couleur conforme la plus proche :	En yakın uygun renk:
 Utiliser cette couleur	Bu rengi kullan
-Rétablir les couleurs par défaut	Varsayılan renkleri geri yükle
 Mises à jour	Güncellemeler
 À jour	Güncel
 Mise à jour disponible	Güncelleme var
@@ -375,8 +361,6 @@ Propriété du lecteur refusée :	Oynatıcı özelliği reddedildi:
 Commande du lecteur refusée :	Oynatıcı komutu reddedildi:
 Se connecter	Oturum aç
 Autres langues	Diğer diller
-Personnaliser	Özelleştir
-Améliorer le contraste	Karşıtlığı iyileştir
 Replier le chat	Sohbeti daralt
 Afficher le chat	Sohbeti göster
 Qualité maximale proposée par la chaîne, sans réduction.	Kanalın sunduğu en yüksek kalite, küçültme olmadan.
@@ -392,11 +376,9 @@ C'est parti	Başlayalım
 Chat avec émotes	Emote'lu sohbet
 Mini-lecteur et PiP	Mini oynatıcı ve PiP
 Choisissez votre style	Tarzınızı seçin
-Couleur d'accent	Vurgu rengi
 Réglez la lecture	Oynatmayı ayarlayın
 Restez informé	Haberdar olun
 Tout se règle aussi plus tard dans les Réglages.	Her şeyi daha sonra Ayarlar'dan değiştirebilirsiniz.
-Thème et couleur de l'application.	Uygulamanın teması ve rengi.
 Les réglages les plus utiles, en un coup d'œil.	En kullanışlı ayarlar tek bakışta.
 Ne ratez plus vos streamers préférés.	Favori yayıncılarınızı bir daha kaçırmayın.
 Ultra légère et optimisée, parfaite pour jouer en même temps.	Ultra hafif ve optimize, aynı anda oyun oynamak için ideal.
@@ -407,11 +389,9 @@ Affiche l'heure devant chaque message du chat.	Her sohbet mesajının önünde s
 Place le chat à gauche de la vidéo au lieu de la droite.	Sohbeti videonun sağı yerine soluna yerleştirir.
 Favori	Favori
 Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux favoris ».	Henüz favori yok. Bir kanal arayın ve “Favorilere ekle” seçeneğini seçin.
-Orange (par défaut)	Turuncu (varsayılan)
 Retirer des favoris	Favorilerden kaldır
 Connexion en cours	Bağlanılıyor
 Audio du live uniquement	Yalnızca canlı yayının sesi
-Lecteur au format de la vidéo	Oynatıcı video biçiminde
 Dans la fenêtre principale, l'image prend exactement le format du live (coins arrondis, sans bandes autour) et reste centrée.	Ana pencerede görüntü, yayının biçimini tam olarak alır (yuvarlak köşeler, şeritsiz) ve ortalanmış kalır.
 Taille et place d'origine	Özgün boyut ve konum
 Chaîne ouverte au démarrage	Açılışta açılan kanal
@@ -424,7 +404,6 @@ En attente de messages…	Mesajlar bekleniyor…
 Confirmer la déconnexion	Oturumu kapatmayı onayla
 Affiche d'abord les lives qui ont le plus de spectateurs.	Önce en çok izleyicisi olan yayınları gösterir.
 Affiche d'abord les lives qui ont le moins de spectateurs.	Önce en az izleyicisi olan yayınları gösterir.
-Éclaircit ou assombrit la couleur choisie pour que le texte reste lisible.	Metnin okunaklı kalması için seçilen rengi açar veya koyulaştırır.
 Spectateurs : décroissant	İzleyiciler: azalan
 Spectateurs : croissant	İzleyiciler: artan
 5 s	5 sn
@@ -531,3 +510,6 @@ Soutenir le projet	Projeyi destekle
 La connexion Twitch n'a pas pu être enregistrée de façon sécurisée (trousseau du système indisponible) : elle sera perdue à la fermeture de Velka.	Twitch oturumu güvenli şekilde kaydedilemedi (sistem anahtar zinciri kullanılamıyor): Velka kapandığında kaybolacak.
 Velka est gratuit et le restera. Si l'application vous plaît, un petit don aide à la faire vivre.	Velka ücretsizdir ve öyle kalacak. Uygulamayı beğendiyseniz küçük bir bağış onu yaşatmaya yardımcı olur.
 Plus tard	Daha sonra
+En direct maintenant	Şimdi canlı
+Tous	Tümü
+Thème de l'application.	Uygulama teması.

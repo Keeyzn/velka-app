@@ -327,24 +327,10 @@ Automatique	Automatisch
 Activé	Ein
 Focus clavier renforcé	Verstärkter Tastaturfokus
 Couleurs	Farben
-Palette de couleurs	Farbpalette
-Turquoise	Türkis
-Bleu	Blau
-Vert	Grün
-Orange foncé	Dunkelorange
-Rose	Rosa
-Personnalisée	Benutzerdefiniert
-Couleur d'accent personnalisée	Eigene Akzentfarbe
 Code couleur	Farbcode
-Rouge	Rot
-Exemple	Beispiel
-Contraste du texte sur l'accent	Textkontrast auf der Akzentfarbe
-Conforme	Erfüllt
-Insuffisant, minimum	Unzureichend, Minimum
 Couleur non appliquée : le contraste est trop faible.	Farbe nicht angewendet: Der Kontrast ist zu gering.
 Couleur conforme la plus proche :	Nächstliegende konforme Farbe:
 Utiliser cette couleur	Diese Farbe verwenden
-Rétablir les couleurs par défaut	Standardfarben wiederherstellen
 Mises à jour	Updates
 À jour	Aktuell
 Mise à jour disponible	Update verfügbar
@@ -375,8 +361,6 @@ Propriété du lecteur refusée :	Player-Eigenschaft abgelehnt:
 Commande du lecteur refusée :	Player-Befehl abgelehnt:
 Se connecter	Anmelden
 Autres langues	Weitere Sprachen
-Personnaliser	Anpassen
-Améliorer le contraste	Kontrast verbessern
 Replier le chat	Chat einklappen
 Afficher le chat	Chat anzeigen
 Qualité maximale proposée par la chaîne, sans réduction.	Höchste vom Kanal angebotene Qualität, ohne Verkleinerung.
@@ -392,11 +376,9 @@ C'est parti	Los geht's
 Chat avec émotes	Chat mit Emotes
 Mini-lecteur et PiP	Mini-Player und PiP
 Choisissez votre style	Wähle deinen Stil
-Couleur d'accent	Akzentfarbe
 Réglez la lecture	Wiedergabe einrichten
 Restez informé	Bleib informiert
 Tout se règle aussi plus tard dans les Réglages.	Alles lässt sich später in den Einstellungen ändern.
-Thème et couleur de l'application.	Design und Farbe der App.
 Les réglages les plus utiles, en un coup d'œil.	Die nützlichsten Einstellungen auf einen Blick.
 Ne ratez plus vos streamers préférés.	Verpasse nie wieder deine Lieblings-Streamer.
 Ultra légère et optimisée, parfaite pour jouer en même temps.	Ultraleicht und optimiert, perfekt zum gleichzeitigen Spielen.
@@ -407,11 +389,9 @@ Affiche l'heure devant chaque message du chat.	Zeigt die Uhrzeit vor jeder Chatn
 Place le chat à gauche de la vidéo au lieu de la droite.	Platziert den Chat links statt rechts vom Video.
 Favori	Favorit
 Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux favoris ».	Noch keine Favoriten. Suche einen Kanal und wähle „Zu Favoriten hinzufügen“.
-Orange (par défaut)	Orange (Standard)
 Retirer des favoris	Aus Favoriten entfernen
 Connexion en cours	Verbindung wird hergestellt
 Audio du live uniquement	Nur Audio des Livestreams
-Lecteur au format de la vidéo	Player im Videoformat
 Dans la fenêtre principale, l'image prend exactement le format du live (coins arrondis, sans bandes autour) et reste centrée.	Im Hauptfenster hat das Bild genau das Format des Livestreams (runde Ecken, keine Balken) und bleibt zentriert.
 Taille et place d'origine	Ursprüngliche Größe und Position
 Chaîne ouverte au démarrage	Beim Start geöffneter Kanal
@@ -424,7 +404,6 @@ En attente de messages…	Warte auf Nachrichten…
 Confirmer la déconnexion	Abmeldung bestätigen
 Affiche d'abord les lives qui ont le plus de spectateurs.	Zeigt zuerst die Lives mit den meisten Zuschauern.
 Affiche d'abord les lives qui ont le moins de spectateurs.	Zeigt zuerst die Lives mit den wenigsten Zuschauern.
-Éclaircit ou assombrit la couleur choisie pour que le texte reste lisible.	Hellt die gewählte Farbe auf oder dunkelt sie ab, damit der Text lesbar bleibt.
 Spectateurs : décroissant	Zuschauer: absteigend
 Spectateurs : croissant	Zuschauer: aufsteigend
 5 s	5 s
@@ -531,3 +510,6 @@ Soutenir le projet	Projekt unterstützen
 La connexion Twitch n'a pas pu être enregistrée de façon sécurisée (trousseau du système indisponible) : elle sera perdue à la fermeture de Velka.	Die Twitch-Anmeldung konnte nicht sicher gespeichert werden (Schlüsselbund des Systems nicht verfügbar): Sie geht beim Schließen von Velka verloren.
 Velka est gratuit et le restera. Si l'application vous plaît, un petit don aide à la faire vivre.	Velka ist kostenlos und bleibt es. Wenn dir die App gefällt, hilft eine kleine Spende, sie am Leben zu halten.
 Plus tard	Später
+En direct maintenant	Jetzt live
+Tous	Alle
+Thème de l'application.	Design der App.

@@ -327,24 +327,10 @@ Automatique	Automaattinen
 Activé	Päällä
 Focus clavier renforcé	Tehostettu näppäimistökohdistus
 Couleurs	Värit
-Palette de couleurs	Värivalikoima
-Turquoise	Turkoosi
-Bleu	Sininen
-Vert	Vihreä
-Orange foncé	Tumma oranssi
-Rose	Pinkki
-Personnalisée	Mukautettu
-Couleur d'accent personnalisée	Mukautettu korostusväri
 Code couleur	Värikoodi
-Rouge	Punainen
-Exemple	Esimerkki
-Contraste du texte sur l'accent	Tekstin kontrasti korostusvärillä
-Conforme	Täyttää vaatimuksen
-Insuffisant, minimum	Riittämätön, vähintään
 Couleur non appliquée : le contraste est trop faible.	Väriä ei otettu käyttöön: kontrasti on liian pieni.
 Couleur conforme la plus proche :	Lähin vaatimukset täyttävä väri:
 Utiliser cette couleur	Käytä tätä väriä
-Rétablir les couleurs par défaut	Palauta oletusvärit
 Mises à jour	Päivitykset
 À jour	Ajan tasalla
 Mise à jour disponible	Päivitys saatavilla
@@ -375,8 +361,6 @@ Propriété du lecteur refusée :	Soitin hylkäsi ominaisuuden:
 Commande du lecteur refusée :	Soitin hylkäsi komennon:
 Se connecter	Kirjaudu sisään
 Autres langues	Muut kielet
-Personnaliser	Mukauta
-Améliorer le contraste	Paranna kontrastia
 Replier le chat	Piilota chat
 Afficher le chat	Näytä chat
 Qualité maximale proposée par la chaîne, sans réduction.	Kanavan tarjoama paras laatu ilman pienennystä.
@@ -392,11 +376,9 @@ C'est parti	Aloitetaan
 Chat avec émotes	Chat emotein
 Mini-lecteur et PiP	Minisoitin ja PiP
 Choisissez votre style	Valitse tyylisi
-Couleur d'accent	Korostusväri
 Réglez la lecture	Määritä toisto
 Restez informé	Pysy ajan tasalla
 Tout se règle aussi plus tard dans les Réglages.	Kaiken voi muuttaa myöhemmin Asetuksissa.
-Thème et couleur de l'application.	Sovelluksen teema ja väri.
 Les réglages les plus utiles, en un coup d'œil.	Hyödyllisimmät asetukset yhdellä silmäyksellä.
 Ne ratez plus vos streamers préférés.	Älä enää missaa suosikkistreamejasi.
 Ultra légère et optimisée, parfaite pour jouer en même temps.	Erittäin kevyt ja optimoitu, sopii täydellisesti pelaamisen rinnalle.
@@ -407,11 +389,9 @@ Affiche l'heure devant chaque message du chat.	Näyttää kellonajan jokaisen ch
 Place le chat à gauche de la vidéo au lieu de la droite.	Sijoittaa chatin videon vasemmalle puolelle oikean sijaan.
 Favori	Suosikki
 Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux favoris ».	Ei vielä suosikkeja. Hae kanava ja valitse ”Lisää suosikkeihin”.
-Orange (par défaut)	Oranssi (oletus)
 Retirer des favoris	Poista suosikeista
 Connexion en cours	Yhdistetään
 Audio du live uniquement	Vain lähetyksen ääni
-Lecteur au format de la vidéo	Soitin videon kuvasuhteessa
 Dans la fenêtre principale, l'image prend exactement le format du live (coins arrondis, sans bandes autour) et reste centrée.	Pääikkunassa kuva saa lähetyksen tarkan kuvasuhteen (pyöristetyt kulmat, ei palkkeja) ja pysyy keskitettynä.
 Taille et place d'origine	Alkuperäinen koko ja paikka
 Chaîne ouverte au démarrage	Käynnistyksessä avattava kanava
@@ -424,7 +404,6 @@ En attente de messages…	Odotetaan viestejä…
 Confirmer la déconnexion	Vahvista uloskirjautuminen
 Affiche d'abord les lives qui ont le plus de spectateurs.	Näyttää ensin lähetykset, joilla on eniten katsojia.
 Affiche d'abord les lives qui ont le moins de spectateurs.	Näyttää ensin lähetykset, joilla on vähiten katsojia.
-Éclaircit ou assombrit la couleur choisie pour que le texte reste lisible.	Vaalentaa tai tummentaa valitun värin, jotta teksti pysyy luettavana.
 Spectateurs : décroissant	Katsojat: laskeva
 Spectateurs : croissant	Katsojat: nouseva
 5 s	5 s
@@ -531,3 +510,6 @@ Soutenir le projet	Tue projektia
 La connexion Twitch n'a pas pu être enregistrée de façon sécurisée (trousseau du système indisponible) : elle sera perdue à la fermeture de Velka.	Twitch-kirjautumista ei voitu tallentaa turvallisesti (järjestelmän avainnippu ei ole käytettävissä): se katoaa, kun Velka suljetaan.
 Velka est gratuit et le restera. Si l'application vous plaît, un petit don aide à la faire vivre.	Velka on ilmainen ja pysyy ilmaisena. Jos pidät sovelluksesta, pieni lahjoitus auttaa pitämään sen hengissä.
 Plus tard	Myöhemmin
+En direct maintenant	Livenä nyt
+Tous	Kaikki
+Thème de l'application.	Sovelluksen teema.

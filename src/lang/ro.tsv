@@ -327,24 +327,10 @@ Automatique	Automat
 Activé	Activat
 Focus clavier renforcé	Focalizare tastatură întărită
 Couleurs	Culori
-Palette de couleurs	Paletă de culori
-Turquoise	Turcoaz
-Bleu	Albastru
-Vert	Verde
-Orange foncé	Portocaliu închis
-Rose	Roz
-Personnalisée	Personalizat
-Couleur d'accent personnalisée	Culoare de accent personalizată
 Code couleur	Cod culoare
-Rouge	Roșu
-Exemple	Exemplu
-Contraste du texte sur l'accent	Contrastul textului pe accent
-Conforme	Conform
-Insuffisant, minimum	Insuficient, minim
 Couleur non appliquée : le contraste est trop faible.	Culoarea nu a fost aplicată: contrastul este prea mic.
 Couleur conforme la plus proche :	Cea mai apropiată culoare conformă:
 Utiliser cette couleur	Folosește această culoare
-Rétablir les couleurs par défaut	Restabilește culorile implicite
 Mises à jour	Actualizări
 À jour	La zi
 Mise à jour disponible	Actualizare disponibilă
@@ -375,8 +361,6 @@ Propriété du lecteur refusée :	Playerul a refuzat proprietatea:
 Commande du lecteur refusée :	Playerul a refuzat comanda:
 Se connecter	Conectează-te
 Autres langues	Alte limbi
-Personnaliser	Personalizează
-Améliorer le contraste	Îmbunătățește contrastul
 Replier le chat	Restrânge chatul
 Afficher le chat	Afișează chatul
 Qualité maximale proposée par la chaîne, sans réduction.	Cea mai înaltă calitate oferită de canal, fără reducere.
@@ -392,11 +376,9 @@ C'est parti	Să începem
 Chat avec émotes	Chat cu emote-uri
 Mini-lecteur et PiP	Mini-player și PiP
 Choisissez votre style	Alege-ți stilul
-Couleur d'accent	Culoare de accent
 Réglez la lecture	Configurează redarea
 Restez informé	Rămâi la curent
 Tout se règle aussi plus tard dans les Réglages.	Poți schimba totul mai târziu în Setări.
-Thème et couleur de l'application.	Tema și culoarea aplicației.
 Les réglages les plus utiles, en un coup d'œil.	Cele mai utile setări dintr-o privire.
 Ne ratez plus vos streamers préférés.	Nu mai pierde niciodată streamerii preferați.
 Ultra légère et optimisée, parfaite pour jouer en même temps.	Ultrausoară și optimizată, perfectă pentru a juca în același timp.
@@ -407,11 +389,9 @@ Affiche l'heure devant chaque message du chat.	Afișează ora înaintea fiecăru
 Place le chat à gauche de la vidéo au lieu de la droite.	Plasează chatul în stânga videoclipului în loc de dreapta.
 Favori	Favorit
 Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux favoris ».	Niciun favorit încă. Caută un canal și alege „Adaugă la favorite”.
-Orange (par défaut)	Portocaliu (implicit)
 Retirer des favoris	Elimină din favorite
 Connexion en cours	Se conectează
 Audio du live uniquement	Doar sunetul transmisiunii live
-Lecteur au format de la vidéo	Player în formatul videoclipului
 Dans la fenêtre principale, l'image prend exactement le format du live (coins arrondis, sans bandes autour) et reste centrée.	În fereastra principală, imaginea ia exact formatul transmisiunii (colțuri rotunjite, fără benzi) și rămâne centrată.
 Taille et place d'origine	Dimensiunea și poziția inițiale
 Chaîne ouverte au démarrage	Canal deschis la pornire
@@ -424,7 +404,6 @@ En attente de messages…	Se așteaptă mesaje…
 Confirmer la déconnexion	Confirmă deconectarea
 Affiche d'abord les lives qui ont le plus de spectateurs.	Afișează mai întâi live-urile cu cei mai mulți spectatori.
 Affiche d'abord les lives qui ont le moins de spectateurs.	Afișează mai întâi live-urile cu cei mai puțini spectatori.
-Éclaircit ou assombrit la couleur choisie pour que le texte reste lisible.	Luminează sau întunecă culoarea aleasă pentru ca textul să rămână lizibil.
 Spectateurs : décroissant	Spectatori: descrescător
 Spectateurs : croissant	Spectatori: crescător
 5 s	5 s
@@ -531,3 +510,6 @@ Soutenir le projet	Susține proiectul
 La connexion Twitch n'a pas pu être enregistrée de façon sécurisée (trousseau du système indisponible) : elle sera perdue à la fermeture de Velka.	Conectarea la Twitch nu a putut fi salvată în siguranță (portcheiul sistemului nu este disponibil): se va pierde la închiderea Velka.
 Velka est gratuit et le restera. Si l'application vous plaît, un petit don aide à la faire vivre.	Velka este gratuit și va rămâne așa. Dacă îți place aplicația, o mică donație ajută la menținerea ei.
 Plus tard	Mai târziu
+En direct maintenant	Live acum
+Tous	Toate
+Thème de l'application.	Tema aplicației.

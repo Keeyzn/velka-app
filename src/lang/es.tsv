@@ -327,24 +327,10 @@ Automatique	Automático
 Activé	Activado
 Focus clavier renforcé	Foco de teclado reforzado
 Couleurs	Colores
-Palette de couleurs	Paleta de colores
-Turquoise	Turquesa
-Bleu	Azul
-Vert	Verde
-Orange foncé	Naranja oscuro
-Rose	Rosa
-Personnalisée	Personalizado
-Couleur d'accent personnalisée	Color de énfasis personalizado
 Code couleur	Código de color
-Rouge	Rojo
-Exemple	Ejemplo
-Contraste du texte sur l'accent	Contraste del texto sobre el acento
-Conforme	Conforme
-Insuffisant, minimum	Insuficiente, mínimo
 Couleur non appliquée : le contraste est trop faible.	Color no aplicado: el contraste es demasiado bajo.
 Couleur conforme la plus proche :	Color conforme más cercano:
 Utiliser cette couleur	Usar este color
-Rétablir les couleurs par défaut	Restablecer los colores predeterminados
 Mises à jour	Actualizaciones
 À jour	Actualizado
 Mise à jour disponible	Actualización disponible
@@ -375,8 +361,6 @@ Propriété du lecteur refusée :	Propiedad del reproductor rechazada:
 Commande du lecteur refusée :	Comando del reproductor rechazado:
 Se connecter	Iniciar sesión
 Autres langues	Otros idiomas
-Personnaliser	Personalizar
-Améliorer le contraste	Mejorar el contraste
 Replier le chat	Contraer el chat
 Afficher le chat	Mostrar el chat
 Qualité maximale proposée par la chaîne, sans réduction.	La calidad más alta que ofrece el canal, sin reducción.
@@ -392,11 +376,9 @@ C'est parti	Vamos
 Chat avec émotes	Chat con emotes
 Mini-lecteur et PiP	Minirreproductor y PiP
 Choisissez votre style	Elige tu estilo
-Couleur d'accent	Color de acento
 Réglez la lecture	Configura la reproducción
 Restez informé	Mantente al día
 Tout se règle aussi plus tard dans les Réglages.	Todo se puede cambiar después en Ajustes.
-Thème et couleur de l'application.	Tema y color de la aplicación.
 Les réglages les plus utiles, en un coup d'œil.	Los ajustes más útiles de un vistazo.
 Ne ratez plus vos streamers préférés.	No te pierdas a tus streamers favoritos.
 Ultra légère et optimisée, parfaite pour jouer en même temps.	Ultraligera y optimizada, perfecta para jugar al mismo tiempo.
@@ -407,11 +389,9 @@ Affiche l'heure devant chaque message du chat.	Muestra la hora antes de cada men
 Place le chat à gauche de la vidéo au lieu de la droite.	Coloca el chat a la izquierda del vídeo en lugar de a la derecha.
 Favori	Favorito
 Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux favoris ».	Aún no hay favoritos. Busca un canal y elige «Añadir a favoritos».
-Orange (par défaut)	Naranja (predeterminado)
 Retirer des favoris	Quitar de favoritos
 Connexion en cours	Conectando
 Audio du live uniquement	Solo el audio del directo
-Lecteur au format de la vidéo	Reproductor con el formato del vídeo
 Dans la fenêtre principale, l'image prend exactement le format du live (coins arrondis, sans bandes autour) et reste centrée.	En la ventana principal, la imagen toma exactamente el formato del directo (esquinas redondeadas, sin barras) y queda centrada.
 Taille et place d'origine	Tamaño y posición originales
 Chaîne ouverte au démarrage	Canal abierto al iniciar
@@ -424,7 +404,6 @@ En attente de messages…	Esperando mensajes…
 Confirmer la déconnexion	Confirmar cierre de sesión
 Affiche d'abord les lives qui ont le plus de spectateurs.	Muestra primero los directos con más espectadores.
 Affiche d'abord les lives qui ont le moins de spectateurs.	Muestra primero los directos con menos espectadores.
-Éclaircit ou assombrit la couleur choisie pour que le texte reste lisible.	Aclara u oscurece el color elegido para que el texto siga siendo legible.
 Spectateurs : décroissant	Espectadores: descendente
 Spectateurs : croissant	Espectadores: ascendente
 5 s	5 s
@@ -531,3 +510,6 @@ Soutenir le projet	Apoyar el proyecto
 La connexion Twitch n'a pas pu être enregistrée de façon sécurisée (trousseau du système indisponible) : elle sera perdue à la fermeture de Velka.	No se pudo guardar de forma segura la conexión con Twitch (llavero del sistema no disponible): se perderá al cerrar Velka.
 Velka est gratuit et le restera. Si l'application vous plaît, un petit don aide à la faire vivre.	Velka es gratis y lo seguirá siendo. Si te gusta la aplicación, una pequeña donación ayuda a mantenerla.
 Plus tard	Más tarde
+En direct maintenant	En directo ahora
+Tous	Todos
+Thème de l'application.	Tema de la aplicación.

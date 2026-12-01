@@ -327,24 +327,10 @@ Automatique	Автоматически
 Activé	Включено
 Focus clavier renforcé	Усиленный фокус клавиатуры
 Couleurs	Цвета
-Palette de couleurs	Цветовая палитра
-Turquoise	Бирюзовый
-Bleu	Синий
-Vert	Зелёный
-Orange foncé	Тёмно-оранжевый
-Rose	Розовый
-Personnalisée	Своя
-Couleur d'accent personnalisée	Свой акцентный цвет
 Code couleur	Код цвета
-Rouge	Красный
-Exemple	Пример
-Contraste du texte sur l'accent	Контраст текста на акценте
-Conforme	Соответствует
-Insuffisant, minimum	Недостаточно, минимум
 Couleur non appliquée : le contraste est trop faible.	Цвет не применён: контраст слишком низкий.
 Couleur conforme la plus proche :	Ближайший подходящий цвет:
 Utiliser cette couleur	Использовать этот цвет
-Rétablir les couleurs par défaut	Восстановить цвета по умолчанию
 Mises à jour	Обновления
 À jour	Актуально
 Mise à jour disponible	Доступно обновление
@@ -375,8 +361,6 @@ Propriété du lecteur refusée :	Проигрыватель отклонил с
 Commande du lecteur refusée :	Проигрыватель отклонил команду:
 Se connecter	Войти
 Autres langues	Другие языки
-Personnaliser	Настроить
-Améliorer le contraste	Улучшить контраст
 Replier le chat	Свернуть чат
 Afficher le chat	Показать чат
 Qualité maximale proposée par la chaîne, sans réduction.	Максимальное качество, которое предлагает канал, без уменьшения.
@@ -392,11 +376,9 @@ C'est parti	Поехали
 Chat avec émotes	Чат со смайлами
 Mini-lecteur et PiP	Мини-плеер и PiP
 Choisissez votre style	Выберите стиль
-Couleur d'accent	Цвет акцента
 Réglez la lecture	Настройте воспроизведение
 Restez informé	Будьте в курсе
 Tout se règle aussi plus tard dans les Réglages.	Всё можно изменить позже в настройках.
-Thème et couleur de l'application.	Тема и цвет приложения.
 Les réglages les plus utiles, en un coup d'œil.	Самые полезные настройки с первого взгляда.
 Ne ratez plus vos streamers préférés.	Не пропускайте любимых стримеров.
 Ultra légère et optimisée, parfaite pour jouer en même temps.	Сверхлёгкое и оптимизированное, идеально для игры одновременно.
@@ -407,11 +389,9 @@ Affiche l'heure devant chaque message du chat.	Показывает время �
 Place le chat à gauche de la vidéo au lieu de la droite.	Помещает чат слева от видео вместо правой стороны.
 Favori	Избранное
 Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux favoris ».	Пока нет избранного. Найдите канал и выберите «Добавить в избранное».
-Orange (par défaut)	Оранжевый (по умолчанию)
 Retirer des favoris	Удалить из избранного
 Connexion en cours	Подключение
 Audio du live uniquement	Только звук трансляции
-Lecteur au format de la vidéo	Плеер в формате видео
 Dans la fenêtre principale, l'image prend exactement le format du live (coins arrondis, sans bandes autour) et reste centrée.	В главном окне изображение точно повторяет формат трансляции (скруглённые углы, без полос) и остаётся по центру.
 Taille et place d'origine	Исходный размер и положение
 Chaîne ouverte au démarrage	Канал при запуске
@@ -424,7 +404,6 @@ En attente de messages…	Ожидание сообщений…
 Confirmer la déconnexion	Подтвердить выход
 Affiche d'abord les lives qui ont le plus de spectateurs.	Сначала показывает трансляции с наибольшим числом зрителей.
 Affiche d'abord les lives qui ont le moins de spectateurs.	Сначала показывает трансляции с наименьшим числом зрителей.
-Éclaircit ou assombrit la couleur choisie pour que le texte reste lisible.	Осветляет или затемняет выбранный цвет, чтобы текст оставался читаемым.
 Spectateurs : décroissant	Зрители: по убыванию
 Spectateurs : croissant	Зрители: по возрастанию
 5 s	5 с
@@ -531,3 +510,6 @@ Soutenir le projet	Поддержать проект
 La connexion Twitch n'a pas pu être enregistrée de façon sécurisée (trousseau du système indisponible) : elle sera perdue à la fermeture de Velka.	Не удалось надёжно сохранить вход в Twitch (системная связка ключей недоступна): он будет потерян при закрытии Velka.
 Velka est gratuit et le restera. Si l'application vous plaît, un petit don aide à la faire vivre.	Velka бесплатна и останется такой. Если приложение вам нравится, небольшое пожертвование помогает его развивать.
 Plus tard	Позже
+En direct maintenant	Сейчас в эфире
+Tous	Все
+Thème de l'application.	Тема приложения.

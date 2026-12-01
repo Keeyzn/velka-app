@@ -327,24 +327,10 @@ Automatique	자동
 Activé	켜짐
 Focus clavier renforcé	키보드 포커스 강조
 Couleurs	색상
-Palette de couleurs	색상 팔레트
-Turquoise	청록색
-Bleu	파란색
-Vert	초록색
-Orange foncé	진한 주황
-Rose	분홍색
-Personnalisée	사용자 지정
-Couleur d'accent personnalisée	사용자 지정 강조 색상
 Code couleur	색상 코드
-Rouge	빨강
-Exemple	예시
-Contraste du texte sur l'accent	강조 색상 위 텍스트 대비
-Conforme	기준 충족
-Insuffisant, minimum	부족함, 최소
 Couleur non appliquée : le contraste est trop faible.	색상이 적용되지 않았습니다. 대비가 너무 낮습니다.
 Couleur conforme la plus proche :	기준을 충족하는 가장 가까운 색상:
 Utiliser cette couleur	이 색상 사용
-Rétablir les couleurs par défaut	기본 색상으로 복원
 Mises à jour	업데이트
 À jour	최신 상태
 Mise à jour disponible	업데이트 가능
@@ -375,8 +361,6 @@ Propriété du lecteur refusée :	플레이어가 속성을 거부했습니다:
 Commande du lecteur refusée :	플레이어가 명령을 거부했습니다:
 Se connecter	로그인
 Autres langues	다른 언어
-Personnaliser	사용자 지정
-Améliorer le contraste	대비 개선
 Replier le chat	채팅 접기
 Afficher le chat	채팅 표시
 Qualité maximale proposée par la chaîne, sans réduction.	채널이 제공하는 최고 화질이며 축소되지 않습니다.
@@ -392,11 +376,9 @@ C'est parti	시작하기
 Chat avec émotes	이모티콘 채팅
 Mini-lecteur et PiP	미니 플레이어와 PiP
 Choisissez votre style	스타일 선택
-Couleur d'accent	강조 색상
 Réglez la lecture	재생 설정
 Restez informé	소식 놓치지 않기
 Tout se règle aussi plus tard dans les Réglages.	모든 항목은 나중에 설정에서 바꿀 수 있습니다.
-Thème et couleur de l'application.	앱의 테마와 색상.
 Les réglages les plus utiles, en un coup d'œil.	가장 유용한 설정을 한눈에.
 Ne ratez plus vos streamers préférés.	좋아하는 스트리머를 놓치지 마세요.
 Ultra légère et optimisée, parfaite pour jouer en même temps.	매우 가볍고 최적화되어 게임을 하면서 쓰기에 좋습니다.
@@ -407,11 +389,9 @@ Affiche l'heure devant chaque message du chat.	각 채팅 메시지 앞에 시�
 Place le chat à gauche de la vidéo au lieu de la droite.	채팅을 영상의 오른쪽 대신 왼쪽에 둡니다.
 Favori	즐겨찾기
 Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux favoris ».	아직 즐겨찾기가 없습니다. 채널을 검색한 뒤 '즐겨찾기에 추가'를 선택하세요.
-Orange (par défaut)	주황 (기본값)
 Retirer des favoris	즐겨찾기에서 제거
 Connexion en cours	연결 중
 Audio du live uniquement	라이브 오디오만
-Lecteur au format de la vidéo	플레이어를 영상 비율에 맞추기
 Dans la fenêtre principale, l'image prend exactement le format du live (coins arrondis, sans bandes autour) et reste centrée.	메인 창에서 화면이 라이브의 비율에 정확히 맞춰지고(둥근 모서리, 검은 띠 없음) 가운데에 배치됩니다.
 Taille et place d'origine	원래 크기와 위치
 Chaîne ouverte au démarrage	시작 시 여는 채널
@@ -424,7 +404,6 @@ En attente de messages…	메시지를 기다리는 중…
 Confirmer la déconnexion	로그아웃 확인
 Affiche d'abord les lives qui ont le plus de spectateurs.	시청자가 많은 방송을 먼저 표시합니다.
 Affiche d'abord les lives qui ont le moins de spectateurs.	시청자가 적은 방송을 먼저 표시합니다.
-Éclaircit ou assombrit la couleur choisie pour que le texte reste lisible.	선택한 색을 밝게 또는 어둡게 조정해 글자를 읽기 쉽게 유지합니다.
 Spectateurs : décroissant	시청자: 내림차순
 Spectateurs : croissant	시청자: 오름차순
 5 s	5초
@@ -531,3 +510,6 @@ Soutenir le projet	프로젝트 후원하기
 La connexion Twitch n'a pas pu être enregistrée de façon sécurisée (trousseau du système indisponible) : elle sera perdue à la fermeture de Velka.	Twitch 로그인을 안전하게 저장하지 못했습니다(시스템 키체인을 사용할 수 없음). Velka를 닫으면 로그인이 사라집니다.
 Velka est gratuit et le restera. Si l'application vous plaît, un petit don aide à la faire vivre.	Velka는 무료이며 앞으로도 무료입니다. 앱이 마음에 드신다면 작은 후원이 큰 힘이 됩니다.
 Plus tard	나중에
+En direct maintenant	지금 라이브
+Tous	전체
+Thème de l'application.	앱 테마.

@@ -327,24 +327,10 @@ Automatique	Automaticky
 Activé	Zapnuto
 Focus clavier renforcé	Zvýrazněné zaměření klávesnice
 Couleurs	Barvy
-Palette de couleurs	Barevná paleta
-Turquoise	Tyrkysová
-Bleu	Modrá
-Vert	Zelená
-Orange foncé	Tmavě oranžová
-Rose	Růžová
-Personnalisée	Vlastní
-Couleur d'accent personnalisée	Vlastní akcentová barva
 Code couleur	Kód barvy
-Rouge	Červená
-Exemple	Ukázka
-Contraste du texte sur l'accent	Kontrast textu na zvýrazňovací barvě
-Conforme	Vyhovuje
-Insuffisant, minimum	Nedostatečné, minimum
 Couleur non appliquée : le contraste est trop faible.	Barva nebyla použita: kontrast je příliš nízký.
 Couleur conforme la plus proche :	Nejbližší vyhovující barva:
 Utiliser cette couleur	Použít tuto barvu
-Rétablir les couleurs par défaut	Obnovit výchozí barvy
 Mises à jour	Aktualizace
 À jour	Aktuální
 Mise à jour disponible	Je dostupná aktualizace
@@ -375,8 +361,6 @@ Propriété du lecteur refusée :	Přehrávač odmítl vlastnost:
 Commande du lecteur refusée :	Přehrávač odmítl příkaz:
 Se connecter	Přihlásit se
 Autres langues	Další jazyky
-Personnaliser	Přizpůsobit
-Améliorer le contraste	Zlepšit kontrast
 Replier le chat	Sbalit chat
 Afficher le chat	Zobrazit chat
 Qualité maximale proposée par la chaîne, sans réduction.	Nejvyšší kvalita, kterou kanál nabízí, bez zmenšení.
@@ -392,11 +376,9 @@ C'est parti	Jdeme na to
 Chat avec émotes	Chat s emotikony
 Mini-lecteur et PiP	Mini přehrávač a PiP
 Choisissez votre style	Vyberte si styl
-Couleur d'accent	Barva zvýraznění
 Réglez la lecture	Nastavte přehrávání
 Restez informé	Buďte v obraze
 Tout se règle aussi plus tard dans les Réglages.	Vše můžete později změnit v Nastavení.
-Thème et couleur de l'application.	Motiv a barva aplikace.
 Les réglages les plus utiles, en un coup d'œil.	Nejužitečnější nastavení na první pohled.
 Ne ratez plus vos streamers préférés.	Už nezmeškáte své oblíbené streamery.
 Ultra légère et optimisée, parfaite pour jouer en même temps.	Ultralehká a optimalizovaná, ideální při hraní her.
@@ -407,11 +389,9 @@ Affiche l'heure devant chaque message du chat.	Zobrazí čas před každou zprá
 Place le chat à gauche de la vidéo au lieu de la droite.	Umístí chat vlevo od videa místo vpravo.
 Favori	Oblíbené
 Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux favoris ».	Zatím žádné oblíbené. Vyhledejte kanál a zvolte „Přidat do oblíbených“.
-Orange (par défaut)	Oranžová (výchozí)
 Retirer des favoris	Odebrat z oblíbených
 Connexion en cours	Připojování
 Audio du live uniquement	Pouze zvuk živého vysílání
-Lecteur au format de la vidéo	Přehrávač ve formátu videa
 Dans la fenêtre principale, l'image prend exactement le format du live (coins arrondis, sans bandes autour) et reste centrée.	V hlavním okně má obraz přesně formát vysílání (zaoblené rohy, bez pruhů kolem) a je vystředěný.
 Taille et place d'origine	Původní velikost a poloha
 Chaîne ouverte au démarrage	Kanál otevřený při spuštění
@@ -424,7 +404,6 @@ En attente de messages…	Čekání na zprávy…
 Confirmer la déconnexion	Potvrdit odhlášení
 Affiche d'abord les lives qui ont le plus de spectateurs.	Nejdříve zobrazí vysílání s nejvíce diváky.
 Affiche d'abord les lives qui ont le moins de spectateurs.	Nejdříve zobrazí vysílání s nejméně diváky.
-Éclaircit ou assombrit la couleur choisie pour que le texte reste lisible.	Zesvětlí nebo ztmaví zvolenou barvu, aby zůstal text čitelný.
 Spectateurs : décroissant	Diváci: sestupně
 Spectateurs : croissant	Diváci: vzestupně
 5 s	5 s
@@ -531,3 +510,6 @@ Soutenir le projet	Podpořit projekt
 La connexion Twitch n'a pas pu être enregistrée de façon sécurisée (trousseau du système indisponible) : elle sera perdue à la fermeture de Velka.	Přihlášení k Twitchi se nepodařilo bezpečně uložit (systémová klíčenka není dostupná): po zavření Velky bude ztraceno.
 Velka est gratuit et le restera. Si l'application vous plaît, un petit don aide à la faire vivre.	Velka je zdarma a zůstane zdarma. Pokud se vám aplikace líbí, malý dar pomáhá ji udržet.
 Plus tard	Později
+En direct maintenant	Právě živě
+Tous	Vše
+Thème de l'application.	Motiv aplikace.

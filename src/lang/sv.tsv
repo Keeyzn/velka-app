@@ -327,24 +327,10 @@ Automatique	Automatiskt
 Activé	På
 Focus clavier renforcé	Förstärkt tangentbordsfokus
 Couleurs	Färger
-Palette de couleurs	Färgpalett
-Turquoise	Turkos
-Bleu	Blå
-Vert	Grön
-Orange foncé	Mörk orange
-Rose	Rosa
-Personnalisée	Anpassad
-Couleur d'accent personnalisée	Anpassad accentfärg
 Code couleur	Färgkod
-Rouge	Röd
-Exemple	Exempel
-Contraste du texte sur l'accent	Textkontrast på accentfärgen
-Conforme	Uppfyller kravet
-Insuffisant, minimum	Otillräcklig, minst
 Couleur non appliquée : le contraste est trop faible.	Färgen har inte tillämpats: kontrasten är för låg.
 Couleur conforme la plus proche :	Närmaste färg som uppfyller kravet:
 Utiliser cette couleur	Använd den här färgen
-Rétablir les couleurs par défaut	Återställ standardfärger
 Mises à jour	Uppdateringar
 À jour	Uppdaterad
 Mise à jour disponible	Uppdatering tillgänglig
@@ -375,8 +361,6 @@ Propriété du lecteur refusée :	Spelaren avvisade egenskapen:
 Commande du lecteur refusée :	Spelaren avvisade kommandot:
 Se connecter	Logga in
 Autres langues	Andra språk
-Personnaliser	Anpassa
-Améliorer le contraste	Förbättra kontrasten
 Replier le chat	Fäll ihop chatten
 Afficher le chat	Visa chatten
 Qualité maximale proposée par la chaîne, sans réduction.	Högsta kvalitet som kanalen erbjuder, utan nedskalning.
@@ -392,11 +376,9 @@ C'est parti	Kör igång
 Chat avec émotes	Chatt med emotes
 Mini-lecteur et PiP	Minispelare och PiP
 Choisissez votre style	Välj din stil
-Couleur d'accent	Accentfärg
 Réglez la lecture	Ställ in uppspelning
 Restez informé	Håll dig uppdaterad
 Tout se règle aussi plus tard dans les Réglages.	Allt kan ändras senare i Inställningar.
-Thème et couleur de l'application.	Appens tema och färg.
 Les réglages les plus utiles, en un coup d'œil.	De mest användbara inställningarna i en blick.
 Ne ratez plus vos streamers préférés.	Missa aldrig dina favoritstreamers.
 Ultra légère et optimisée, parfaite pour jouer en même temps.	Ultralätt och optimerad, perfekt att använda medan du spelar.
@@ -407,11 +389,9 @@ Affiche l'heure devant chaque message du chat.	Visar klockslaget framför varje 
 Place le chat à gauche de la vidéo au lieu de la droite.	Placerar chatten till vänster om videon i stället för till höger.
 Favori	Favorit
 Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux favoris ».	Inga favoriter ännu. Sök efter en kanal och välj ”Lägg till i favoriter”.
-Orange (par défaut)	Orange (standard)
 Retirer des favoris	Ta bort från favoriter
 Connexion en cours	Ansluter
 Audio du live uniquement	Endast ljud från livesändningen
-Lecteur au format de la vidéo	Spelare i videons format
 Dans la fenêtre principale, l'image prend exactement le format du live (coins arrondis, sans bandes autour) et reste centrée.	I huvudfönstret får bilden exakt livesändningens format (rundade hörn, inga fält) och är centrerad.
 Taille et place d'origine	Ursprunglig storlek och placering
 Chaîne ouverte au démarrage	Kanal som öppnas vid start
@@ -424,7 +404,6 @@ En attente de messages…	Väntar på meddelanden…
 Confirmer la déconnexion	Bekräfta utloggning
 Affiche d'abord les lives qui ont le plus de spectateurs.	Visar först sändningarna med flest tittare.
 Affiche d'abord les lives qui ont le moins de spectateurs.	Visar först sändningarna med minst tittare.
-Éclaircit ou assombrit la couleur choisie pour que le texte reste lisible.	Gör den valda färgen ljusare eller mörkare så att texten förblir läsbar.
 Spectateurs : décroissant	Tittare: fallande
 Spectateurs : croissant	Tittare: stigande
 5 s	5 s
@@ -531,3 +510,6 @@ Soutenir le projet	Stöd projektet
 La connexion Twitch n'a pas pu être enregistrée de façon sécurisée (trousseau du système indisponible) : elle sera perdue à la fermeture de Velka.	Twitch-inloggningen kunde inte sparas säkert (systemets nyckelring är inte tillgänglig): den försvinner när Velka stängs.
 Velka est gratuit et le restera. Si l'application vous plaît, un petit don aide à la faire vivre.	Velka är gratis och förblir gratis. Gillar du appen hjälper en liten donation till att hålla den vid liv.
 Plus tard	Senare
+En direct maintenant	Live nu
+Tous	Alla
+Thème de l'application.	Appens tema.

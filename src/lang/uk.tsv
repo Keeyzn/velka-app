@@ -327,24 +327,10 @@ Automatique	Автоматично
 Activé	Увімкнено
 Focus clavier renforcé	Посилений фокус клавіатури
 Couleurs	Кольори
-Palette de couleurs	Колірна палітра
-Turquoise	Бірюзовий
-Bleu	Синій
-Vert	Зелений
-Orange foncé	Темно-помаранчевий
-Rose	Рожевий
-Personnalisée	Власний
-Couleur d'accent personnalisée	Власний колір акценту
 Code couleur	Код кольору
-Rouge	Червоний
-Exemple	Приклад
-Contraste du texte sur l'accent	Контраст тексту на акценті
-Conforme	Відповідає
-Insuffisant, minimum	Недостатньо, мінімум
 Couleur non appliquée : le contraste est trop faible.	Колір не застосовано: контраст занадто низький.
 Couleur conforme la plus proche :	Найближчий відповідний колір:
 Utiliser cette couleur	Використати цей колір
-Rétablir les couleurs par défaut	Відновити кольори за замовчуванням
 Mises à jour	Оновлення
 À jour	Актуально
 Mise à jour disponible	Доступне оновлення
@@ -375,8 +361,6 @@ Propriété du lecteur refusée :	Програвач відхилив власт
 Commande du lecteur refusée :	Програвач відхилив команду:
 Se connecter	Увійти
 Autres langues	Інші мови
-Personnaliser	Налаштувати
-Améliorer le contraste	Покращити контраст
 Replier le chat	Згорнути чат
 Afficher le chat	Показати чат
 Qualité maximale proposée par la chaîne, sans réduction.	Найвища якість, яку пропонує канал, без зменшення.
@@ -392,11 +376,9 @@ C'est parti	Починаймо
 Chat avec émotes	Чат зі смайлами
 Mini-lecteur et PiP	Міні-плеєр і PiP
 Choisissez votre style	Оберіть стиль
-Couleur d'accent	Колір акценту
 Réglez la lecture	Налаштуйте відтворення
 Restez informé	Будьте в курсі
 Tout se règle aussi plus tard dans les Réglages.	Усе можна змінити пізніше в налаштуваннях.
-Thème et couleur de l'application.	Тема й колір застосунку.
 Les réglages les plus utiles, en un coup d'œil.	Найкорисніші налаштування з першого погляду.
 Ne ratez plus vos streamers préférés.	Не пропускайте улюблених стримерів.
 Ultra légère et optimisée, parfaite pour jouer en même temps.	Надлегкий і оптимізований, ідеально для гри одночасно.
@@ -407,11 +389,9 @@ Affiche l'heure devant chaque message du chat.	Показує час перед 
 Place le chat à gauche de la vidéo au lieu de la droite.	Розміщує чат ліворуч від відео замість правої сторони.
 Favori	Вибране
 Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux favoris ».	Поки немає вибраного. Знайдіть канал і оберіть «Додати до вибраного».
-Orange (par défaut)	Помаранчевий (за замовчуванням)
 Retirer des favoris	Видалити з вибраного
 Connexion en cours	Підключення
 Audio du live uniquement	Лише звук трансляції
-Lecteur au format de la vidéo	Плеєр у форматі відео
 Dans la fenêtre principale, l'image prend exactement le format du live (coins arrondis, sans bandes autour) et reste centrée.	У головному вікні зображення точно відповідає формату трансляції (заокруглені кути, без смуг) і лишається по центру.
 Taille et place d'origine	Початковий розмір і положення
 Chaîne ouverte au démarrage	Канал, що відкривається під час запуску
@@ -424,7 +404,6 @@ En attente de messages…	Очікування повідомлень…
 Confirmer la déconnexion	Підтвердити вихід
 Affiche d'abord les lives qui ont le plus de spectateurs.	Спочатку показує трансляції з найбільшою кількістю глядачів.
 Affiche d'abord les lives qui ont le moins de spectateurs.	Спочатку показує трансляції з найменшою кількістю глядачів.
-Éclaircit ou assombrit la couleur choisie pour que le texte reste lisible.	Освітлює або затемнює вибраний колір, щоб текст залишався читабельним.
 Spectateurs : décroissant	Глядачі: за спаданням
 Spectateurs : croissant	Глядачі: за зростанням
 5 s	5 с
@@ -531,3 +510,6 @@ Soutenir le projet	Підтримати проєкт
 La connexion Twitch n'a pas pu être enregistrée de façon sécurisée (trousseau du système indisponible) : elle sera perdue à la fermeture de Velka.	Не вдалося надійно зберегти вхід у Twitch (системна в'язка ключів недоступна): його буде втрачено після закриття Velka.
 Velka est gratuit et le restera. Si l'application vous plaît, un petit don aide à la faire vivre.	Velka безкоштовна і такою залишиться. Якщо застосунок вам подобається, невеликий донат допомагає його розвивати.
 Plus tard	Пізніше
+En direct maintenant	Зараз в ефірі
+Tous	Усі
+Thème de l'application.	Тема застосунку.

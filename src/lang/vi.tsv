@@ -327,24 +327,10 @@ Automatique	Tự động
 Activé	Bật
 Focus clavier renforcé	Tô đậm tiêu điểm bàn phím
 Couleurs	Màu sắc
-Palette de couleurs	Bảng màu
-Turquoise	Xanh ngọc
-Bleu	Xanh dương
-Vert	Xanh lá
-Orange foncé	Cam đậm
-Rose	Hồng
-Personnalisée	Tùy chỉnh
-Couleur d'accent personnalisée	Màu nhấn tùy chỉnh
 Code couleur	Mã màu
-Rouge	Đỏ
-Exemple	Ví dụ
-Contraste du texte sur l'accent	Độ tương phản của chữ trên màu nhấn
-Conforme	Đạt
-Insuffisant, minimum	Không đủ, tối thiểu
 Couleur non appliquée : le contraste est trop faible.	Chưa áp dụng màu: độ tương phản quá thấp.
 Couleur conforme la plus proche :	Màu đạt chuẩn gần nhất:
 Utiliser cette couleur	Dùng màu này
-Rétablir les couleurs par défaut	Khôi phục màu mặc định
 Mises à jour	Cập nhật
 À jour	Mới nhất
 Mise à jour disponible	Có bản cập nhật
@@ -375,8 +361,6 @@ Propriété du lecteur refusée :	Trình phát từ chối thuộc tính:
 Commande du lecteur refusée :	Trình phát từ chối lệnh:
 Se connecter	Đăng nhập
 Autres langues	Ngôn ngữ khác
-Personnaliser	Tùy chỉnh
-Améliorer le contraste	Cải thiện độ tương phản
 Replier le chat	Thu gọn trò chuyện
 Afficher le chat	Hiện trò chuyện
 Qualité maximale proposée par la chaîne, sans réduction.	Chất lượng cao nhất mà kênh cung cấp, không giảm.
@@ -392,11 +376,9 @@ C'est parti	Bắt đầu thôi
 Chat avec émotes	Chat có emote
 Mini-lecteur et PiP	Trình phát mini và PiP
 Choisissez votre style	Chọn phong cách của bạn
-Couleur d'accent	Màu nhấn
 Réglez la lecture	Thiết lập phát video
 Restez informé	Luôn cập nhật
 Tout se règle aussi plus tard dans les Réglages.	Bạn có thể đổi mọi thứ sau trong Cài đặt.
-Thème et couleur de l'application.	Giao diện và màu của ứng dụng.
 Les réglages les plus utiles, en un coup d'œil.	Các cài đặt hữu ích nhất trong một cái nhìn.
 Ne ratez plus vos streamers préférés.	Không bỏ lỡ streamer yêu thích của bạn.
 Ultra légère et optimisée, parfaite pour jouer en même temps.	Siêu nhẹ và được tối ưu, rất hợp để vừa chơi game vừa xem.
@@ -407,11 +389,9 @@ Affiche l'heure devant chaque message du chat.	Hiển thị giờ trước mỗi
 Place le chat à gauche de la vidéo au lieu de la droite.	Đặt khung trò chuyện ở bên trái video thay vì bên phải.
 Favori	Yêu thích
 Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux favoris ».	Chưa có kênh yêu thích. Hãy tìm một kênh rồi chọn “Thêm vào yêu thích”.
-Orange (par défaut)	Cam (mặc định)
 Retirer des favoris	Xóa khỏi yêu thích
 Connexion en cours	Đang kết nối
 Audio du live uniquement	Chỉ âm thanh của buổi phát trực tiếp
-Lecteur au format de la vidéo	Trình phát theo tỷ lệ video
 Dans la fenêtre principale, l'image prend exactement le format du live (coins arrondis, sans bandes autour) et reste centrée.	Ở cửa sổ chính, hình ảnh có đúng tỷ lệ của buổi phát (góc bo tròn, không có dải) và nằm giữa.
 Taille et place d'origine	Kích thước và vị trí ban đầu
 Chaîne ouverte au démarrage	Kênh mở khi khởi động
@@ -424,7 +404,6 @@ En attente de messages…	Đang chờ tin nhắn…
 Confirmer la déconnexion	Xác nhận đăng xuất
 Affiche d'abord les lives qui ont le plus de spectateurs.	Hiển thị trước các buổi phát có nhiều người xem nhất.
 Affiche d'abord les lives qui ont le moins de spectateurs.	Hiển thị trước các buổi phát có ít người xem nhất.
-Éclaircit ou assombrit la couleur choisie pour que le texte reste lisible.	Làm sáng hoặc tối màu đã chọn để chữ vẫn dễ đọc.
 Spectateurs : décroissant	Người xem: giảm dần
 Spectateurs : croissant	Người xem: tăng dần
 5 s	5 giây
@@ -531,3 +510,6 @@ Soutenir le projet	Ủng hộ dự án
 La connexion Twitch n'a pas pu être enregistrée de façon sécurisée (trousseau du système indisponible) : elle sera perdue à la fermeture de Velka.	Không thể lưu đăng nhập Twitch một cách an toàn (chuỗi khóa hệ thống không khả dụng): đăng nhập sẽ mất khi đóng Velka.
 Velka est gratuit et le restera. Si l'application vous plaît, un petit don aide à la faire vivre.	Velka miễn phí và sẽ luôn như vậy. Nếu bạn thích ứng dụng, một khoản ủng hộ nhỏ giúp duy trì nó.
 Plus tard	Để sau
+En direct maintenant	Đang phát trực tiếp
+Tous	Tất cả
+Thème de l'application.	Giao diện ứng dụng.

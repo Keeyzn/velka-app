@@ -327,24 +327,10 @@ Automatique	Αυτόματο
 Activé	Ενεργό
 Focus clavier renforcé	Ενισχυμένη εστίαση πληκτρολογίου
 Couleurs	Χρώματα
-Palette de couleurs	Παλέτα χρωμάτων
-Turquoise	Τιρκουάζ
-Bleu	Μπλε
-Vert	Πράσινο
-Orange foncé	Σκούρο πορτοκαλί
-Rose	Ροζ
-Personnalisée	Προσαρμοσμένο
-Couleur d'accent personnalisée	Προσαρμοσμένο χρώμα έμφασης
 Code couleur	Κωδικός χρώματος
-Rouge	Κόκκινο
-Exemple	Παράδειγμα
-Contraste du texte sur l'accent	Αντίθεση κειμένου στο χρώμα έμφασης
-Conforme	Συμμορφώνεται
-Insuffisant, minimum	Ανεπαρκές, ελάχιστο
 Couleur non appliquée : le contraste est trop faible.	Το χρώμα δεν εφαρμόστηκε: η αντίθεση είναι πολύ χαμηλή.
 Couleur conforme la plus proche :	Πλησιέστερο συμμορφούμενο χρώμα:
 Utiliser cette couleur	Χρήση αυτού του χρώματος
-Rétablir les couleurs par défaut	Επαναφορά προεπιλεγμένων χρωμάτων
 Mises à jour	Ενημερώσεις
 À jour	Ενημερωμένο
 Mise à jour disponible	Διαθέσιμη ενημέρωση
@@ -375,8 +361,6 @@ Propriété du lecteur refusée :	Το πρόγραμμα αναπαραγωγή
 Commande du lecteur refusée :	Το πρόγραμμα αναπαραγωγής απέρριψε την εντολή:
 Se connecter	Σύνδεση
 Autres langues	Άλλες γλώσσες
-Personnaliser	Προσαρμογή
-Améliorer le contraste	Βελτίωση αντίθεσης
 Replier le chat	Σύμπτυξη συνομιλίας
 Afficher le chat	Εμφάνιση συνομιλίας
 Qualité maximale proposée par la chaîne, sans réduction.	Η υψηλότερη ποιότητα που προσφέρει το κανάλι, χωρίς μείωση.
@@ -392,11 +376,9 @@ C'est parti	Πάμε
 Chat avec émotes	Συνομιλία με emotes
 Mini-lecteur et PiP	Μίνι αναπαραγωγέας και PiP
 Choisissez votre style	Διαλέξτε το στυλ σας
-Couleur d'accent	Χρώμα έμφασης
 Réglez la lecture	Ρυθμίστε την αναπαραγωγή
 Restez informé	Μείνετε ενημερωμένοι
 Tout se règle aussi plus tard dans les Réglages.	Όλα αλλάζουν αργότερα στις Ρυθμίσεις.
-Thème et couleur de l'application.	Θέμα και χρώμα της εφαρμογής.
 Les réglages les plus utiles, en un coup d'œil.	Οι πιο χρήσιμες ρυθμίσεις με μια ματιά.
 Ne ratez plus vos streamers préférés.	Μην χάσετε ποτέ τους αγαπημένους σας streamers.
 Ultra légère et optimisée, parfaite pour jouer en même temps.	Εξαιρετικά ελαφριά και βελτιστοποιημένη, ιδανική για παιχνίδι ταυτόχρονα.
@@ -407,11 +389,9 @@ Affiche l'heure devant chaque message du chat.	Εμφανίζει την ώρα 
 Place le chat à gauche de la vidéo au lieu de la droite.	Τοποθετεί το chat αριστερά του βίντεο αντί για δεξιά.
 Favori	Αγαπημένο
 Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux favoris ».	Κανένα αγαπημένο ακόμη. Αναζητήστε ένα κανάλι και επιλέξτε «Προσθήκη στα αγαπημένα».
-Orange (par défaut)	Πορτοκαλί (προεπιλογή)
 Retirer des favoris	Αφαίρεση από τα αγαπημένα
 Connexion en cours	Σύνδεση σε εξέλιξη
 Audio du live uniquement	Μόνο ήχος της ζωντανής μετάδοσης
-Lecteur au format de la vidéo	Πρόγραμμα αναπαραγωγής στη μορφή του βίντεο
 Dans la fenêtre principale, l'image prend exactement le format du live (coins arrondis, sans bandes autour) et reste centrée.	Στο κύριο παράθυρο η εικόνα παίρνει ακριβώς τη μορφή της μετάδοσης (στρογγυλεμένες γωνίες, χωρίς γραμμές) και μένει στο κέντρο.
 Taille et place d'origine	Αρχικό μέγεθος και θέση
 Chaîne ouverte au démarrage	Κανάλι που ανοίγει κατά την εκκίνηση
@@ -424,7 +404,6 @@ En attente de messages…	Αναμονή για μηνύματα…
 Confirmer la déconnexion	Επιβεβαίωση αποσύνδεσης
 Affiche d'abord les lives qui ont le plus de spectateurs.	Εμφανίζει πρώτα τις μεταδόσεις με τους περισσότερους θεατές.
 Affiche d'abord les lives qui ont le moins de spectateurs.	Εμφανίζει πρώτα τις μεταδόσεις με τους λιγότερους θεατές.
-Éclaircit ou assombrit la couleur choisie pour que le texte reste lisible.	Φωτίζει ή σκουραίνει το επιλεγμένο χρώμα ώστε το κείμενο να παραμένει ευανάγνωστο.
 Spectateurs : décroissant	Θεατές: φθίνουσα
 Spectateurs : croissant	Θεατές: αύξουσα
 5 s	5 δευτ.
@@ -531,3 +510,6 @@ Soutenir le projet	Υποστηρίξτε το έργο
 La connexion Twitch n'a pas pu être enregistrée de façon sécurisée (trousseau du système indisponible) : elle sera perdue à la fermeture de Velka.	Δεν ήταν δυνατή η ασφαλής αποθήκευση της σύνδεσης Twitch (η κλειδοθήκη του συστήματος δεν είναι διαθέσιμη): θα χαθεί όταν κλείσει το Velka.
 Velka est gratuit et le restera. Si l'application vous plaît, un petit don aide à la faire vivre.	Το Velka είναι δωρεάν και θα παραμείνει. Αν σας αρέσει η εφαρμογή, μια μικρή δωρεά βοηθά να συνεχίσει.
 Plus tard	Αργότερα
+En direct maintenant	Ζωντανά τώρα
+Tous	Όλα
+Thème de l'application.	Θέμα της εφαρμογής.

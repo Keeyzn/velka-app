@@ -327,24 +327,10 @@ Automatique	自动
 Activé	开
 Focus clavier renforcé	加强键盘焦点
 Couleurs	颜色
-Palette de couleurs	调色板
-Turquoise	青绿色
-Bleu	蓝色
-Vert	绿色
-Orange foncé	深橙色
-Rose	粉色
-Personnalisée	自定义
-Couleur d'accent personnalisée	自定义强调色
 Code couleur	颜色代码
-Rouge	红
-Exemple	示例
-Contraste du texte sur l'accent	强调色上文字的对比度
-Conforme	符合
-Insuffisant, minimum	不足，至少
 Couleur non appliquée : le contraste est trop faible.	未应用该颜色：对比度过低。
 Couleur conforme la plus proche :	最接近的合规颜色：
 Utiliser cette couleur	使用此颜色
-Rétablir les couleurs par défaut	恢复默认颜色
 Mises à jour	更新
 À jour	已是最新
 Mise à jour disponible	有可用更新
@@ -375,8 +361,6 @@ Propriété du lecteur refusée :	播放器拒绝了属性：
 Commande du lecteur refusée :	播放器拒绝了命令：
 Se connecter	登录
 Autres langues	其他语言
-Personnaliser	自定义
-Améliorer le contraste	提高对比度
 Replier le chat	收起聊天
 Afficher le chat	显示聊天
 Qualité maximale proposée par la chaîne, sans réduction.	频道提供的最高画质，不做缩减。
@@ -392,11 +376,9 @@ C'est parti	开始吧
 Chat avec émotes	带表情的聊天
 Mini-lecteur et PiP	迷你播放器和画中画
 Choisissez votre style	选择你的风格
-Couleur d'accent	强调色
 Réglez la lecture	设置播放
 Restez informé	随时掌握动态
 Tout se règle aussi plus tard dans les Réglages.	之后都可以在设置中更改。
-Thème et couleur de l'application.	应用的主题和颜色。
 Les réglages les plus utiles, en un coup d'œil.	最实用的设置，一目了然。
 Ne ratez plus vos streamers préférés.	不再错过喜欢的主播。
 Ultra légère et optimisée, parfaite pour jouer en même temps.	超轻量且经过优化，边玩游戏边看也很流畅。
@@ -407,11 +389,9 @@ Affiche l'heure devant chaque message du chat.	在每条聊天消息前显示时
 Place le chat à gauche de la vidéo au lieu de la droite.	将聊天放在视频左侧而不是右侧。
 Favori	收藏
 Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux favoris ».	还没有收藏。搜索频道后选择“添加到收藏”。
-Orange (par défaut)	橙色（默认）
 Retirer des favoris	从收藏中移除
 Connexion en cours	正在连接
 Audio du live uniquement	仅直播音频
-Lecteur au format de la vidéo	播放器采用视频比例
 Dans la fenêtre principale, l'image prend exactement le format du live (coins arrondis, sans bandes autour) et reste centrée.	在主窗口中，画面完全采用直播的比例（圆角，无黑边）并居中显示。
 Taille et place d'origine	原始大小和位置
 Chaîne ouverte au démarrage	启动时打开的频道
@@ -424,7 +404,6 @@ En attente de messages…	正在等待消息…
 Confirmer la déconnexion	确认退出登录
 Affiche d'abord les lives qui ont le plus de spectateurs.	优先显示观众最多的直播。
 Affiche d'abord les lives qui ont le moins de spectateurs.	优先显示观众最少的直播。
-Éclaircit ou assombrit la couleur choisie pour que le texte reste lisible.	调亮或调暗所选颜色，使文字保持清晰可读。
 Spectateurs : décroissant	观众：降序
 Spectateurs : croissant	观众：升序
 5 s	5 秒
@@ -531,3 +510,6 @@ Soutenir le projet	支持本项目
 La connexion Twitch n'a pas pu être enregistrée de façon sécurisée (trousseau du système indisponible) : elle sera perdue à la fermeture de Velka.	无法安全保存 Twitch 登录（系统钥匙串不可用）：关闭 Velka 后登录将丢失。
 Velka est gratuit et le restera. Si l'application vous plaît, un petit don aide à la faire vivre.	Velka 免费，并将一直免费。如果你喜欢这个应用，一点小小的捐助能帮助它持续发展。
 Plus tard	稍后
+En direct maintenant	正在直播
+Tous	全部
+Thème de l'application.	应用主题。

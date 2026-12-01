@@ -327,24 +327,10 @@ Automatique	自動
 Activé	オン
 Focus clavier renforcé	キーボードフォーカスの強調
 Couleurs	カラー
-Palette de couleurs	カラーパレット
-Turquoise	ターコイズ
-Bleu	ブルー
-Vert	グリーン
-Orange foncé	ダークオレンジ
-Rose	ピンク
-Personnalisée	カスタム
-Couleur d'accent personnalisée	カスタムのアクセントカラー
 Code couleur	カラーコード
-Rouge	赤
-Exemple	サンプル
-Contraste du texte sur l'accent	アクセントカラー上の文字のコントラスト
-Conforme	基準を満たす
-Insuffisant, minimum	不十分、最低
 Couleur non appliquée : le contraste est trop faible.	この色は適用されません。コントラストが低すぎます。
 Couleur conforme la plus proche :	基準を満たす最も近い色:
 Utiliser cette couleur	この色を使う
-Rétablir les couleurs par défaut	既定の色に戻す
 Mises à jour	アップデート
 À jour	最新
 Mise à jour disponible	アップデートがあります
@@ -375,8 +361,6 @@ Propriété du lecteur refusée :	プレーヤーがプロパティを拒否し�
 Commande du lecteur refusée :	プレーヤーがコマンドを拒否しました：
 Se connecter	ログイン
 Autres langues	その他の言語
-Personnaliser	カスタマイズ
-Améliorer le contraste	コントラストを改善
 Replier le chat	チャットを折りたたむ
 Afficher le chat	チャットを表示
 Qualité maximale proposée par la chaîne, sans réduction.	チャンネルが提供する最高画質です。縮小はされません。
@@ -392,11 +376,9 @@ C'est parti	始めましょう
 Chat avec émotes	エモート付きチャット
 Mini-lecteur et PiP	ミニプレーヤーとPiP
 Choisissez votre style	スタイルを選択
-Couleur d'accent	アクセントカラー
 Réglez la lecture	再生を設定
 Restez informé	最新情報を受け取る
 Tout se règle aussi plus tard dans les Réglages.	すべて後から設定で変更できます。
-Thème et couleur de l'application.	アプリのテーマと色。
 Les réglages les plus utiles, en un coup d'œil.	よく使う設定をひと目で。
 Ne ratez plus vos streamers préférés.	お気に入りの配信者を見逃しません。
 Ultra légère et optimisée, parfaite pour jouer en même temps.	超軽量で最適化済み。ゲームをしながらでも快適です。
@@ -407,11 +389,9 @@ Affiche l'heure devant chaque message du chat.	各チャットメッセージの
 Place le chat à gauche de la vidéo au lieu de la droite.	チャットを動画の右ではなく左に配置します。
 Favori	お気に入り
 Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux favoris ».	お気に入りはまだありません。チャンネルを検索して「お気に入りに追加」を選んでください。
-Orange (par défaut)	オレンジ（デフォルト）
 Retirer des favoris	お気に入りから削除
 Connexion en cours	接続中
 Audio du live uniquement	ライブの音声のみ
-Lecteur au format de la vidéo	プレーヤーを動画の比率に合わせる
 Dans la fenêtre principale, l'image prend exactement le format du live (coins arrondis, sans bandes autour) et reste centrée.	メインウィンドウで、映像がライブの比率にぴったり合います（角丸、帯なし）。中央に配置されます。
 Taille et place d'origine	元のサイズと位置
 Chaîne ouverte au démarrage	起動時に開くチャンネル
@@ -424,7 +404,6 @@ En attente de messages…	メッセージを待っています…
 Confirmer la déconnexion	ログアウトを確認
 Affiche d'abord les lives qui ont le plus de spectateurs.	視聴者数が多いライブを先に表示します。
 Affiche d'abord les lives qui ont le moins de spectateurs.	視聴者数が少ないライブを先に表示します。
-Éclaircit ou assombrit la couleur choisie pour que le texte reste lisible.	選んだ色を明るく、または暗くして、文字を読みやすく保ちます。
 Spectateurs : décroissant	視聴者：降順
 Spectateurs : croissant	視聴者：昇順
 5 s	5 秒
@@ -531,3 +510,6 @@ Soutenir le projet	プロジェクトを支援
 La connexion Twitch n'a pas pu être enregistrée de façon sécurisée (trousseau du système indisponible) : elle sera perdue à la fermeture de Velka.	Twitch のログインを安全に保存できませんでした（システムのキーチェーンが使用できません）。Velka を閉じるとログインは失われます。
 Velka est gratuit et le restera. Si l'application vous plaît, un petit don aide à la faire vivre.	Velka は無料で、これからも無料です。アプリを気に入っていただけたら、少額の寄付が開発の支えになります。
 Plus tard	後で
+En direct maintenant	配信中
+Tous	すべて
+Thème de l'application.	アプリのテーマ。

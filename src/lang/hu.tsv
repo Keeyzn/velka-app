@@ -327,24 +327,10 @@ Automatique	Automatikus
 Activé	Be
 Focus clavier renforcé	Erősített billentyűzetfókusz
 Couleurs	Színek
-Palette de couleurs	Színpaletta
-Turquoise	Türkiz
-Bleu	Kék
-Vert	Zöld
-Orange foncé	Sötét narancs
-Rose	Rózsaszín
-Personnalisée	Egyéni
-Couleur d'accent personnalisée	Egyéni kiemelőszín
 Code couleur	Színkód
-Rouge	Piros
-Exemple	Példa
-Contraste du texte sur l'accent	Szöveg kontrasztja a kiemelőszínen
-Conforme	Megfelel
-Insuffisant, minimum	Nem elegendő, minimum
 Couleur non appliquée : le contraste est trop faible.	A szín nem lett alkalmazva: túl alacsony a kontraszt.
 Couleur conforme la plus proche :	Legközelebbi megfelelő szín:
 Utiliser cette couleur	Ennek a színnek a használata
-Rétablir les couleurs par défaut	Alapértelmezett színek visszaállítása
 Mises à jour	Frissítések
 À jour	Naprakész
 Mise à jour disponible	Frissítés érhető el
@@ -375,8 +361,6 @@ Propriété du lecteur refusée :	A lejátszó elutasította a tulajdonságot:
 Commande du lecteur refusée :	A lejátszó elutasította a parancsot:
 Se connecter	Bejelentkezés
 Autres langues	További nyelvek
-Personnaliser	Testreszabás
-Améliorer le contraste	Kontraszt javítása
 Replier le chat	Csevegés összecsukása
 Afficher le chat	Csevegés megjelenítése
 Qualité maximale proposée par la chaîne, sans réduction.	A csatorna által kínált legjobb minőség, kicsinyítés nélkül.
@@ -392,11 +376,9 @@ C'est parti	Kezdjük
 Chat avec émotes	Csevegés emote-okkal
 Mini-lecteur et PiP	Miniplayer és PiP
 Choisissez votre style	Válaszd ki a stílusod
-Couleur d'accent	Kiemelőszín
 Réglez la lecture	A lejátszás beállítása
 Restez informé	Maradj képben
 Tout se règle aussi plus tard dans les Réglages.	Minden később is módosítható a Beállításokban.
-Thème et couleur de l'application.	Az alkalmazás témája és színe.
 Les réglages les plus utiles, en un coup d'œil.	A leghasznosabb beállítások egy pillantásra.
 Ne ratez plus vos streamers préférés.	Soha többé ne maradj le a kedvenc streamereidről.
 Ultra légère et optimisée, parfaite pour jouer en même temps.	Ultrakönnyű és optimalizált, tökéletes játék közben.
@@ -407,11 +389,9 @@ Affiche l'heure devant chaque message du chat.	Kiírja az időpontot minden csev
 Place le chat à gauche de la vidéo au lieu de la droite.	A csevegőt a videótól balra helyezi jobb oldal helyett.
 Favori	Kedvenc
 Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux favoris ».	Még nincs kedvenc. Keressen egy csatornát, és válassza a „Hozzáadás a kedvencekhez” lehetőséget.
-Orange (par défaut)	Narancs (alapértelmezett)
 Retirer des favoris	Eltávolítás a kedvencek közül
 Connexion en cours	Csatlakozás folyamatban
 Audio du live uniquement	Csak az élő adás hangja
-Lecteur au format de la vidéo	Lejátszó a videó képarányában
 Dans la fenêtre principale, l'image prend exactement le format du live (coins arrondis, sans bandes autour) et reste centrée.	A főablakban a kép pontosan az élő adás képarányát kapja (lekerekített sarkok, sávok nélkül), és középen marad.
 Taille et place d'origine	Eredeti méret és hely
 Chaîne ouverte au démarrage	Induláskor megnyitott csatorna
@@ -424,7 +404,6 @@ En attente de messages…	Várakozás üzenetekre…
 Confirmer la déconnexion	Kijelentkezés megerősítése
 Affiche d'abord les lives qui ont le plus de spectateurs.	Először a legtöbb nézővel rendelkező adásokat mutatja.
 Affiche d'abord les lives qui ont le moins de spectateurs.	Először a legkevesebb nézővel rendelkező adásokat mutatja.
-Éclaircit ou assombrit la couleur choisie pour que le texte reste lisible.	Világosítja vagy sötétíti a választott színt, hogy a szöveg olvasható maradjon.
 Spectateurs : décroissant	Nézők: csökkenő
 Spectateurs : croissant	Nézők: növekvő
 5 s	5 mp
@@ -531,3 +510,6 @@ Soutenir le projet	A projekt támogatása
 La connexion Twitch n'a pas pu être enregistrée de façon sécurisée (trousseau du système indisponible) : elle sera perdue à la fermeture de Velka.	A Twitch-bejelentkezést nem sikerült biztonságosan menteni (a rendszer kulcskarikája nem érhető el): a Velka bezárásakor elvész.
 Velka est gratuit et le restera. Si l'application vous plaît, un petit don aide à la faire vivre.	A Velka ingyenes, és az is marad. Ha tetszik az alkalmazás, egy kis adomány segít fenntartani.
 Plus tard	Később
+En direct maintenant	Most élőben
+Tous	Összes
+Thème de l'application.	Az alkalmazás témája.

@@ -327,24 +327,10 @@ Automatique	Otomatis
 Activé	Aktif
 Focus clavier renforcé	Fokus keyboard yang diperkuat
 Couleurs	Warna
-Palette de couleurs	Palet warna
-Turquoise	Toska
-Bleu	Biru
-Vert	Hijau
-Orange foncé	Oranye tua
-Rose	Merah muda
-Personnalisée	Kustom
-Couleur d'accent personnalisée	Warna aksen kustom
 Code couleur	Kode warna
-Rouge	Merah
-Exemple	Contoh
-Contraste du texte sur l'accent	Kontras teks pada warna aksen
-Conforme	Memenuhi
-Insuffisant, minimum	Tidak cukup, minimum
 Couleur non appliquée : le contraste est trop faible.	Warna tidak diterapkan: kontrasnya terlalu rendah.
 Couleur conforme la plus proche :	Warna sesuai terdekat:
 Utiliser cette couleur	Gunakan warna ini
-Rétablir les couleurs par défaut	Pulihkan warna default
 Mises à jour	Pembaruan
 À jour	Terbaru
 Mise à jour disponible	Pembaruan tersedia
@@ -375,8 +361,6 @@ Propriété du lecteur refusée :	Pemutar menolak properti:
 Commande du lecteur refusée :	Pemutar menolak perintah:
 Se connecter	Masuk
 Autres langues	Bahasa lain
-Personnaliser	Sesuaikan
-Améliorer le contraste	Tingkatkan kontras
 Replier le chat	Ciutkan obrolan
 Afficher le chat	Tampilkan obrolan
 Qualité maximale proposée par la chaîne, sans réduction.	Kualitas tertinggi yang ditawarkan kanal, tanpa pengurangan.
@@ -392,11 +376,9 @@ C'est parti	Ayo mulai
 Chat avec émotes	Obrolan dengan emote
 Mini-lecteur et PiP	Mini player dan PiP
 Choisissez votre style	Pilih gaya Anda
-Couleur d'accent	Warna aksen
 Réglez la lecture	Atur pemutaran
 Restez informé	Tetap terinformasi
 Tout se règle aussi plus tard dans les Réglages.	Semua bisa diubah nanti di Pengaturan.
-Thème et couleur de l'application.	Tema dan warna aplikasi.
 Les réglages les plus utiles, en un coup d'œil.	Pengaturan paling berguna sekilas.
 Ne ratez plus vos streamers préférés.	Jangan lewatkan streamer favorit Anda.
 Ultra légère et optimisée, parfaite pour jouer en même temps.	Sangat ringan dan dioptimalkan, pas untuk bermain bersamaan.
@@ -407,11 +389,9 @@ Affiche l'heure devant chaque message du chat.	Menampilkan jam di depan setiap p
 Place le chat à gauche de la vidéo au lieu de la droite.	Menempatkan obrolan di sebelah kiri video, bukan kanan.
 Favori	Favorit
 Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux favoris ».	Belum ada favorit. Cari saluran, lalu pilih “Tambahkan ke favorit”.
-Orange (par défaut)	Oranye (default)
 Retirer des favoris	Hapus dari favorit
 Connexion en cours	Menghubungkan
 Audio du live uniquement	Hanya audio siaran langsung
-Lecteur au format de la vidéo	Pemutar sesuai rasio video
 Dans la fenêtre principale, l'image prend exactement le format du live (coins arrondis, sans bandes autour) et reste centrée.	Di jendela utama, gambar mengikuti rasio siaran langsung secara tepat (sudut membulat, tanpa bilah) dan tetap di tengah.
 Taille et place d'origine	Ukuran dan posisi asli
 Chaîne ouverte au démarrage	Saluran yang dibuka saat mulai
@@ -424,7 +404,6 @@ En attente de messages…	Menunggu pesan…
 Confirmer la déconnexion	Konfirmasi keluar
 Affiche d'abord les lives qui ont le plus de spectateurs.	Menampilkan siaran dengan penonton terbanyak lebih dulu.
 Affiche d'abord les lives qui ont le moins de spectateurs.	Menampilkan siaran dengan penonton tersedikit lebih dulu.
-Éclaircit ou assombrit la couleur choisie pour que le texte reste lisible.	Mencerahkan atau menggelapkan warna yang dipilih agar teks tetap terbaca.
 Spectateurs : décroissant	Penonton: menurun
 Spectateurs : croissant	Penonton: naik
 5 s	5 dtk
@@ -531,3 +510,6 @@ Soutenir le projet	Dukung proyek ini
 La connexion Twitch n'a pas pu être enregistrée de façon sécurisée (trousseau du système indisponible) : elle sera perdue à la fermeture de Velka.	Login Twitch tidak dapat disimpan dengan aman (gantungan kunci sistem tidak tersedia): login akan hilang saat Velka ditutup.
 Velka est gratuit et le restera. Si l'application vous plaît, un petit don aide à la faire vivre.	Velka gratis dan akan tetap gratis. Jika Anda menyukai aplikasinya, donasi kecil membantu menjaganya tetap berjalan.
 Plus tard	Nanti
+En direct maintenant	Live sekarang
+Tous	Semua
+Thème de l'application.	Tema aplikasi.

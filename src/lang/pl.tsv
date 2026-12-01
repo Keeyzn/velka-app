@@ -327,24 +327,10 @@ Automatique	Automatycznie
 Activé	Włączone
 Focus clavier renforcé	Wzmocniony fokus klawiatury
 Couleurs	Kolory
-Palette de couleurs	Paleta kolorów
-Turquoise	Turkusowy
-Bleu	Niebieski
-Vert	Zielony
-Orange foncé	Ciemnopomarańczowy
-Rose	Różowy
-Personnalisée	Niestandardowy
-Couleur d'accent personnalisée	Własny kolor akcentu
 Code couleur	Kod koloru
-Rouge	Czerwony
-Exemple	Przykład
-Contraste du texte sur l'accent	Kontrast tekstu na kolorze akcentu
-Conforme	Zgodny
-Insuffisant, minimum	Niewystarczający, minimum
 Couleur non appliquée : le contraste est trop faible.	Kolor nie został zastosowany: kontrast jest za niski.
 Couleur conforme la plus proche :	Najbliższy zgodny kolor:
 Utiliser cette couleur	Użyj tego koloru
-Rétablir les couleurs par défaut	Przywróć kolory domyślne
 Mises à jour	Aktualizacje
 À jour	Aktualne
 Mise à jour disponible	Dostępna aktualizacja
@@ -375,8 +361,6 @@ Propriété du lecteur refusée :	Odtwarzacz odrzucił właściwość:
 Commande du lecteur refusée :	Odtwarzacz odrzucił polecenie:
 Se connecter	Zaloguj
 Autres langues	Inne języki
-Personnaliser	Dostosuj
-Améliorer le contraste	Popraw kontrast
 Replier le chat	Zwiń czat
 Afficher le chat	Pokaż czat
 Qualité maximale proposée par la chaîne, sans réduction.	Najwyższa jakość oferowana przez kanał, bez zmniejszania.
@@ -392,11 +376,9 @@ C'est parti	Zaczynamy
 Chat avec émotes	Czat z emotkami
 Mini-lecteur et PiP	Miniodtwarzacz i PiP
 Choisissez votre style	Wybierz swój styl
-Couleur d'accent	Kolor akcentu
 Réglez la lecture	Skonfiguruj odtwarzanie
 Restez informé	Bądź na bieżąco
 Tout se règle aussi plus tard dans les Réglages.	Wszystko zmienisz później w Ustawieniach.
-Thème et couleur de l'application.	Motyw i kolor aplikacji.
 Les réglages les plus utiles, en un coup d'œil.	Najprzydatniejsze ustawienia w jednym miejscu.
 Ne ratez plus vos streamers préférés.	Nie przegap swoich ulubionych streamerów.
 Ultra légère et optimisée, parfaite pour jouer en même temps.	Ultralekka i zoptymalizowana, idealna do grania w tym samym czasie.
@@ -407,11 +389,9 @@ Affiche l'heure devant chaque message du chat.	Pokazuje godzinę przed każdą w
 Place le chat à gauche de la vidéo au lieu de la droite.	Umieszcza czat po lewej stronie wideo zamiast po prawej.
 Favori	Ulubiony
 Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux favoris ».	Brak ulubionych. Wyszukaj kanał i wybierz „Dodaj do ulubionych”.
-Orange (par défaut)	Pomarańczowy (domyślny)
 Retirer des favoris	Usuń z ulubionych
 Connexion en cours	Łączenie
 Audio du live uniquement	Tylko dźwięk transmisji
-Lecteur au format de la vidéo	Odtwarzacz w proporcjach wideo
 Dans la fenêtre principale, l'image prend exactement le format du live (coins arrondis, sans bandes autour) et reste centrée.	W głównym oknie obraz przyjmuje dokładnie proporcje transmisji (zaokrąglone rogi, bez pasów) i pozostaje wyśrodkowany.
 Taille et place d'origine	Pierwotny rozmiar i położenie
 Chaîne ouverte au démarrage	Kanał otwierany przy uruchomieniu
@@ -424,7 +404,6 @@ En attente de messages…	Oczekiwanie na wiadomości…
 Confirmer la déconnexion	Potwierdź wylogowanie
 Affiche d'abord les lives qui ont le plus de spectateurs.	Najpierw pokazuje transmisje z największą liczbą widzów.
 Affiche d'abord les lives qui ont le moins de spectateurs.	Najpierw pokazuje transmisje z najmniejszą liczbą widzów.
-Éclaircit ou assombrit la couleur choisie pour que le texte reste lisible.	Rozjaśnia lub przyciemnia wybrany kolor, aby tekst pozostał czytelny.
 Spectateurs : décroissant	Widzowie: malejąco
 Spectateurs : croissant	Widzowie: rosnąco
 5 s	5 s
@@ -531,3 +510,6 @@ Soutenir le projet	Wesprzyj projekt
 La connexion Twitch n'a pas pu être enregistrée de façon sécurisée (trousseau du système indisponible) : elle sera perdue à la fermeture de Velka.	Nie udało się bezpiecznie zapisać połączenia z Twitchem (pęk kluczy systemu niedostępny): zostanie utracone po zamknięciu Velki.
 Velka est gratuit et le restera. Si l'application vous plaît, un petit don aide à la faire vivre.	Velka jest darmowa i taka pozostanie. Jeśli aplikacja ci się podoba, mała darowizna pomaga ją utrzymać.
 Plus tard	Później
+En direct maintenant	Teraz na żywo
+Tous	Wszystkie
+Thème de l'application.	Motyw aplikacji.

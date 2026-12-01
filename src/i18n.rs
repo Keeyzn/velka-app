@@ -441,12 +441,10 @@ pub(crate) fn english(fr: &str) -> Option<&'static str> {
         "Nom de la chaîne" => "Channel name",
         "Au lancement, si cette chaîne est en direct, son live s'ouvre directement dans le lecteur. Hors ligne ou introuvable, l'accueil s'affiche normalement." => "At launch, if this channel is live, its stream opens straight in the player. If it is offline or not found, the home page appears normally.",
         "Taille et place d'origine" => "Original size and position",
-        "Lecteur au format de la vidéo" => "Player matches the video shape",
         "Dans la fenêtre principale, l'image prend exactement le format du live (coins arrondis, sans bandes autour) et reste centrée." => "In the main window, the picture takes exactly the live's aspect ratio (rounded corners, no bars around it) and stays centered.",
         "Connexion en cours" => "Connecting",
         "Audio du live uniquement" => "Live audio only",
         "Retirer des favoris" => "Remove from favorites",
-        "Orange (par défaut)" => "Orange (default)",
         "Favori" => "Favorite",
         "Le live démarre sans le son ; vous le réactivez quand vous voulez." => "The live starts without sound; turn it back on whenever you like.",
         "Agrandit ou réduit le texte des messages du chat." => "Makes the chat message text larger or smaller.",
@@ -460,11 +458,9 @@ pub(crate) fn english(fr: &str) -> Option<&'static str> {
         "Chat avec émotes" => "Chat with emotes",
         "Mini-lecteur et PiP" => "Mini player and PiP",
         "Choisissez votre style" => "Choose your style",
-        "Couleur d'accent" => "Accent color",
         "Réglez la lecture" => "Set up playback",
         "Restez informé" => "Stay informed",
         "Tout se règle aussi plus tard dans les Réglages." => "You can change everything later in Settings.",
-        "Thème et couleur de l'application." => "Theme and color of the app.",
         "Thème de l'application." => "App theme.",
         "Les réglages les plus utiles, en un coup d'œil." => "The most useful settings at a glance.",
         "Ne ratez plus vos streamers préférés." => "Never miss your favorite streamers again.",
@@ -581,33 +577,16 @@ pub(crate) fn english(fr: &str) -> Option<&'static str> {
         "À propos" => "About",
         "Version de l'application" => "App version",
         "Couleurs" => "Colors",
-        "Palette de couleurs" => "Color palette",
-        "Turquoise" => "Turquoise",
-        "Bleu" => "Blue",
-        "Vert" => "Green",
-        "Orange foncé" => "Dark orange",
-        "Éclaircit ou assombrit la couleur choisie pour que le texte reste lisible." => {
-            "Lightens or darkens the chosen color so text stays readable."
-        }
         "État et version de Streamlink et de libmpv, mise à jour, et chemins personnalisés (facultatifs) vers streamlink.exe et libmpv-2.dll." => {
             "Status and version of Streamlink and libmpv, update, and optional custom paths to streamlink.exe and libmpv-2.dll."
         }
         "Ouvre le dossier du journal, copie le diagnostic (version, Windows, carte graphique, composants) ou le rapport de plantage local pour le support. Rien n'est envoyé automatiquement." => {
             "Opens the log folder, copies the diagnostics (version, Windows, graphics card, components) or the local crash report for support. Nothing is sent automatically."
         }
-        "Rose" => "Pink",
-        "Personnalisée" => "Custom",
-        "Couleur d'accent personnalisée" => "Custom accent color",
         "Code couleur" => "Color code",
-        "Rouge" => "Red",
-        "Exemple" => "Example",
-        "Contraste du texte sur l'accent" => "Text contrast on the accent",
-        "Conforme" => "Passes",
-        "Insuffisant, minimum" => "Insufficient, minimum",
         "Couleur non appliquée : le contraste est trop faible." => "Color not applied: the contrast is too low.",
         "Couleur conforme la plus proche :" => "Closest passing color:",
         "Utiliser cette couleur" => "Use this color",
-        "Rétablir les couleurs par défaut" => "Reset colors to default",
         "Accessibilité" => "Accessibility",
         "Taille de l'interface" => "Interface size",
         "Mise à l'échelle" => "Scaling",
@@ -769,8 +748,6 @@ pub(crate) fn english(fr: &str) -> Option<&'static str> {
         "Se déconnecter" => "Sign out",
         "Se connecter" => "Sign in",
         "Autres langues" => "Other languages",
-        "Personnaliser" => "Customize",
-        "Améliorer le contraste" => "Improve contrast",
         "Une page Twitch s'est ouverte. Vérifiez ce code, puis cliquez sur « Autoriser » :" => {
             "A Twitch page has opened. Check this code, then click “Authorize”:"
         }
