@@ -158,7 +158,12 @@ impl VelkaApp {
                 let mut recherche = barre
                     .data(|d| d.get_temp::<String>(egui::Id::unique("galerie_recherche")))
                     .unwrap_or_default();
-                c::champ_recherche(&mut barre, &mut recherche, crate::i18n::tr("Rechercher"));
+                c::champ_recherche(
+                    &mut barre,
+                    &mut recherche,
+                    crate::i18n::tr("Rechercher"),
+                    egui::Id::unique("galerie_champ"),
+                );
                 barre.data_mut(|d| d.insert_temp(egui::Id::unique("galerie_recherche"), recherche));
                 barre.add_space(style::espace(2));
                 c::ligne_nav(

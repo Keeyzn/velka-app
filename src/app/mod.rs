@@ -248,8 +248,6 @@ pub struct VelkaApp {
     /// Recommandations quand un live est hors ligne ou terminé : chaîne, jeu, lives du même jeu, lives les plus regardés.
     recs: Option<RecsData>,
     recs_inflight: bool,
-    /// Demande de défilement vers le bas dans la liste de la barre latérale.
-    sidebar_scroll_down: bool,
     /// Demande de défilement vers le bas dans la page d'accueil (flèche en bas des cartes).
     home_scroll_down: bool,
     /// Liste des chaînes de la barre latérale : une seule ligne est un arrêt de Tab (la dernière utilisée), les flèches
@@ -260,10 +258,9 @@ pub struct VelkaApp {
     /// L'utilisateur a ouvert la barre à la main malgré le manque de place : elle reste ouverte jusqu'à ce que la place revienne.
     side_force: bool,
     side_focus_to: Option<usize>,
-    /// Groupes de la barre latérale repliés d'un clic sur leur titre : chaînes suivies sur Twitch, favoris (le temps de la
-    /// session ; tout est déplié au lancement).
-    side_collapsed: [bool; 2],
-    /// Largeur actuelle de la barre latérale (animée vers 236 px ou 76 px).
+    /// Barre latérale complète ouverte sur la page du lecteur (sinon la fine colonne), le temps de la session.
+    barre_lecteur: bool,
+    /// Largeur actuelle de la barre latérale (animée vers sa largeur ou celle de la colonne).
     sidebar_w: f32,
     /// Placer le curseur dans la recherche dès que le champ existe (la barre réduite s'agrandit en animation).
     focus_search: bool,
@@ -624,10 +621,9 @@ impl VelkaApp {
             home_game: home_game0,
             recs: None,
             recs_inflight: false,
-            sidebar_scroll_down: false,
             home_scroll_down: false,
             side_rove: 0,
-            side_collapsed: [false, false],
+            barre_lecteur: false,
             side_auto: false,
             side_force: false,
             side_focus_to: None,
@@ -1179,10 +1175,12 @@ impl eframe::App for VelkaApp {
             return;
         }
         // La fenêtre n'a pas de bordure Windows : le contenu va jusqu'aux bords, avec une barre de titre intégrée.
+        let fond = crate::ui::style::palette().fond;
+        let surface = crate::ui::style::palette().surface;
         egui::CentralPanel::default()
             .frame(
                 egui::Frame::new()
-                    .fill(theme::BG())
+                    .fill(fond)
                     .inner_margin(theme::maximized_inset(&ctx)),
             )
             .show(ui, |ui| {
@@ -1194,101 +1192,108 @@ impl eframe::App for VelkaApp {
                     } else {
                         self.view
                     };
-                    if !matches!(base, View::Home | View::Multi | View::Settings) {
+                    if base == View::FirstRun {
                         self.title_bar_panel(ui, &ctx);
-                    }
-                    match base {
-                        View::FirstRun => {
-                            egui::CentralPanel::default()
-                                .frame(egui::Frame::NONE)
-                                .show(ui, |ui| {
-                                    if first_run::show(ui, &self.rows, self.busy) {
-                                        self.start_install(&ctx);
-                                    }
-                                });
-                        }
-                        View::Home | View::Multi | View::Settings => {
-                            // Repli automatique : sous une largeur utile (en points, donc zoom compris), la barre se réduit
-                            // seule ; elle revient quand la place revient (hystérésis). Le réglage de l'utilisateur n'est pas
-                            // modifié. Ouvrir la barre à la main malgré le manque de place la garde ouverte (`side_force`).
-                            let width = ctx.content_rect().width();
-                            if self.side_auto {
-                                if width >= SIDEBAR_AUTO_OPEN_W {
-                                    self.side_auto = false;
-                                    self.side_force = false;
+                        egui::CentralPanel::default()
+                            .frame(egui::Frame::NONE)
+                            .show(ui, |ui| {
+                                if first_run::show(ui, &self.rows, self.busy) {
+                                    self.start_install(&ctx);
                                 }
-                            } else if width < SIDEBAR_AUTO_CLOSE_W {
-                                self.side_auto = true;
-                            }
-                            let collapsed = self.settings.sidebar_collapsed
-                                || (self.side_auto && !self.side_force);
-                            // Largeur animée : 236 px, ou 76 px quand la barre est réduite.
-                            let target_w = if collapsed { 76.0 } else { 236.0 };
-                            // Approche exponentielle : départ rapide, arrivée douce (pas de saccade).
-                            if !crate::ui::theme::moves(&ctx) {
-                                self.sidebar_w = target_w;
-                            } else if (self.sidebar_w - target_w).abs() > 0.5 {
-                                let dt = ctx.input(|i| i.stable_dt).clamp(0.001, 0.05);
-                                self.sidebar_w +=
-                                    (target_w - self.sidebar_w) * (1.0 - (-dt * 16.0).exp());
-                                ctx.request_repaint();
-                            } else {
-                                self.sidebar_w = target_w;
-                            }
-                            let side_w = self.sidebar_w;
-                            // Le contenu s'efface autour du changement de présentation (150 px) pour qu'il passe inaperçu.
-                            let fade = ((side_w - 150.0).abs() / 36.0).clamp(0.0, 1.0);
-                            // macOS : les boutons ronds du système sont en haut à gauche, sur la barre latérale ; elle
-                            // commence donc sous une bande de la hauteur de la barre de titre, qui sert à déplacer la fenêtre.
-                            let side_top = if theme::NATIVE_FRAME {
-                                theme::TITLE_BAR_H as i8
-                            } else {
-                                16
-                            };
-                            let side = egui::Panel::left("sidebar")
-                                .exact_size(side_w)
-                                .resizable(false)
-                                .frame(egui::Frame::NONE.inner_margin(egui::Margin {
-                                    left: 16,
-                                    right: 16,
-                                    top: side_top,
-                                    bottom: 16,
-                                }))
-                                .show(ui, |ui| {
-                                    ui.set_opacity(fade);
-                                    if side_w < 150.0 {
-                                        self.sidebar_collapsed_ui(ui, &ctx);
-                                    } else {
-                                        self.sidebar_ui(ui, &ctx);
-                                    }
-                                });
-                            if theme::NATIVE_FRAME {
-                                let r = side.response.rect;
-                                let strip = egui::Rect::from_min_size(
-                                    r.min,
-                                    egui::vec2(r.width(), theme::TITLE_BAR_H),
-                                );
-                                theme::window_drag_zone(ui, &ctx, strip, "sidebar");
-                            }
-                            self.title_bar_panel(ui, &ctx);
-                            egui::CentralPanel::default()
-                                .frame(egui::Frame::NONE.inner_margin(egui::Margin {
-                                    left: 24,
-                                    right: 24,
-                                    top: 4,
-                                    bottom: 24,
-                                }))
-                                .show(ui, |ui| {
-                                    self.update_banner(ui, &ctx);
-                                    self.support_banner(ui, &ctx);
-                                    if base == View::Multi {
-                                        self.multi_main(ui, &ctx);
-                                    } else {
-                                        self.home_main(ui, &ctx);
-                                    }
-                                });
+                            });
+                        return;
+                    }
+                    // Repli automatique : sous une largeur utile (en points, donc zoom compris), la barre se réduit
+                    // seule ; elle revient quand la place revient (hystérésis). Le réglage de l'utilisateur n'est pas
+                    // modifié. Ouvrir la barre à la main malgré le manque de place la garde ouverte (`side_force`).
+                    let width = ctx.content_rect().width();
+                    if self.side_auto {
+                        if width >= SIDEBAR_AUTO_OPEN_W {
+                            self.side_auto = false;
+                            self.side_force = false;
                         }
-                        View::Watch => self.watch_view(ui, &ctx),
+                    } else if width < SIDEBAR_AUTO_CLOSE_W {
+                        self.side_auto = true;
+                    }
+                    // Lecteur : fine colonne, sauf si la barre y a été rouverte. Ailleurs : barre complète, sauf
+                    // réglage « réduite » ou manque de place.
+                    let replie = if base == View::Watch {
+                        !self.barre_lecteur
+                    } else {
+                        self.settings.sidebar_collapsed || (self.side_auto && !self.side_force)
+                    };
+                    let target_w = if replie {
+                        vues::barre::LARGEUR_COLONNE
+                    } else {
+                        vues::barre::largeur_barre(width)
+                    };
+                    // Approche exponentielle : départ rapide, arrivée douce (pas de saccade).
+                    if !crate::ui::theme::moves(&ctx) {
+                        self.sidebar_w = target_w;
+                    } else if (self.sidebar_w - target_w).abs() > 0.5 {
+                        let dt = ctx.input(|i| i.stable_dt).clamp(0.001, 0.05);
+                        self.sidebar_w += (target_w - self.sidebar_w) * (1.0 - (-dt * 16.0).exp());
+                        ctx.request_repaint();
+                    } else {
+                        self.sidebar_w = target_w;
+                    }
+                    let side_w = self.sidebar_w;
+                    // La colonne et la barre se relaient à mi-chemin ; le contenu s'efface autour de ce point.
+                    let bascule = (vues::barre::LARGEUR_COLONNE + 220.0) / 2.0;
+                    let fade = ((side_w - bascule).abs() / 36.0).clamp(0.0, 1.0);
+                    // macOS : les boutons ronds du système sont en haut à gauche, sur la barre latérale ; elle
+                    // commence donc sous une bande de la hauteur de la barre de titre, qui sert à déplacer la fenêtre.
+                    let side_top = if theme::NATIVE_FRAME {
+                        theme::TITLE_BAR_H as i8
+                    } else {
+                        16
+                    };
+                    let side = egui::Panel::left("sidebar")
+                        .exact_size(side_w)
+                        .resizable(false)
+                        .show_separator_line(false)
+                        .frame(egui::Frame::new().fill(surface).inner_margin(egui::Margin {
+                            left: 12,
+                            right: 12,
+                            top: side_top,
+                            bottom: 12,
+                        }))
+                        .show(ui, |ui| {
+                            ui.set_opacity(fade);
+                            if side_w < bascule {
+                                self.colonne_ui(ui, &ctx);
+                            } else {
+                                self.barre_ui(ui, &ctx);
+                            }
+                        });
+                    if theme::NATIVE_FRAME {
+                        let r = side.response.rect;
+                        let strip = egui::Rect::from_min_size(
+                            r.min,
+                            egui::vec2(r.width(), theme::TITLE_BAR_H),
+                        );
+                        theme::window_drag_zone(ui, &ctx, strip, "sidebar");
+                    }
+                    self.title_bar_panel(ui, &ctx);
+                    if base == View::Watch {
+                        self.watch_view(ui, &ctx);
+                    } else {
+                        egui::CentralPanel::default()
+                            .frame(egui::Frame::NONE.inner_margin(egui::Margin {
+                                left: 24,
+                                right: 24,
+                                top: 4,
+                                bottom: 24,
+                            }))
+                            .show(ui, |ui| {
+                                self.update_banner(ui, &ctx);
+                                self.support_banner(ui, &ctx);
+                                if base == View::Multi {
+                                    self.multi_main(ui, &ctx);
+                                } else {
+                                    self.home_main(ui, &ctx);
+                                }
+                            });
                     }
                 });
             });

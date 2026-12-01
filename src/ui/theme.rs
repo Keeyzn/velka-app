@@ -885,6 +885,12 @@ pub fn install_fonts_with(ctx: &egui::Context, extra: Vec<(String, egui::FontDat
 pub fn apply(ctx: &egui::Context, theme: u8) {
     let theme = resolve(ctx, theme);
     CURRENT.store(theme, Ordering::Relaxed);
+    // Nouveau style : même thème (0 Dark = noir, 1 Sombre = bleu nuit, 2 Clair).
+    crate::ui::style::choisir_palette(match theme {
+        0 => 1,
+        1 => 2,
+        _ => 0,
+    });
     let light = theme == 2;
     let v = visuals_of(&palette_of(theme), light);
     ctx.set_visuals_of(egui::Theme::Dark, v.clone());
@@ -1470,7 +1476,6 @@ pub fn avatar(
 /// Icônes dessinées (traits fins, 16 px) des entrées de navigation et des boutons.
 #[derive(Clone, Copy, PartialEq)]
 pub enum NavIcon {
-    Home,
     Settings,
     Back,
     Stop,
@@ -1514,7 +1519,6 @@ pub enum NavIcon {
     /// À propos : « i » dans un cercle.
     Info,
     /// Multistream : quatre carrés arrondis (grille 2 x 2).
-    Grid,
     /// Haut-parleur avec deux ondes (son actif) ou barré d'une croix (son coupé).
     Sound,
     SoundOff,
@@ -1551,17 +1555,6 @@ pub fn paint_nav_icon(p: &egui::Painter, c: Pos2, icon: NavIcon, color: Color32)
         p.add(egui::Shape::line(pts, st));
     };
     match icon {
-        NavIcon::Home => {
-            // Toit + corps de la maison.
-            line(vec![v(-7.5, -0.5), v(0.0, -7.0), v(7.5, -0.5)]);
-            line(vec![v(-5.0, -2.5), v(-5.0, 6.5), v(5.0, 6.5), v(5.0, -2.5)]);
-            p.rect_stroke(
-                Rect::from_center_size(v(0.0, 3.5), Vec2::new(3.4, 6.0)),
-                CornerRadius::same(1),
-                st,
-                egui::StrokeKind::Middle,
-            );
-        }
         NavIcon::Settings => {
             // Roue dentée : anneau, huit dents, moyeu.
             p.circle_stroke(c, 4.6, st);
@@ -1840,17 +1833,6 @@ pub fn paint_nav_icon(p: &egui::Painter, c: Pos2, icon: NavIcon, color: Color32)
                 CornerRadius::same(1),
                 color,
             );
-        }
-        NavIcon::Grid => {
-            // Quatre écrans de 6 px, séparés de 2 px.
-            for (x, y) in [(-4.0, -4.0), (4.0, -4.0), (-4.0, 4.0), (4.0, 4.0)] {
-                p.rect_stroke(
-                    Rect::from_center_size(v(x, y), Vec2::splat(6.0)),
-                    CornerRadius::same(1),
-                    st,
-                    egui::StrokeKind::Middle,
-                );
-            }
         }
         NavIcon::Sound | NavIcon::SoundOff => {
             // Même dessin que le haut-parleur du lecteur (`Icon::Speaker`), à la taille des icônes de navigation.
@@ -3549,41 +3531,6 @@ pub fn switch_only(ui: &mut egui::Ui, key: &str, on: &mut bool) -> Response {
     resp
 }
 
-/// Entrée de navigation : active = surface-3 ; texte et icône restent bien lisibles.
-pub fn nav_item(ui: &mut egui::Ui, icon: NavIcon, label: &str, active: bool) -> Response {
-    let (rect, resp) =
-        ui.allocate_exact_size(Vec2::new(ui.available_width(), 34.0), Sense::click());
-    let k = hover_k(ui, resp.id, resp.hovered());
-    let base = if active {
-        SURFACE_3()
-    } else {
-        Color32::TRANSPARENT
-    };
-    let fill = base.lerp_to_gamma(ACCENT(), k);
-    let color = TEXT().lerp_to_gamma(Color32::WHITE, k);
-    ui.painter()
-        .rect_filled(rect, CornerRadius::same(RADIUS_INNER), fill);
-    paint_pressed(ui, &resp, rect, RADIUS_INNER);
-    paint_nav_icon(
-        ui.painter(),
-        rect.left_center() + Vec2::new(20.0, 0.0),
-        icon,
-        color,
-    );
-    ui.painter().text(
-        rect.left_center() + Vec2::new(38.0, 0.0),
-        Align2::LEFT_CENTER,
-        label,
-        FontId::proportional(14.0),
-        color,
-    );
-    focus_ring(ui, &resp, rect, RADIUS_INNER);
-    resp.widget_info(|| {
-        egui::WidgetInfo::selected(egui::Role::Button, ui.is_enabled(), active, label)
-    });
-    resp
-}
-
 /// Champ de recherche : fond surface-2, loupe à gauche, badge de raccourci à droite.
 /// Renvoie le champ de saisie et le cadre complet (pour aligner une liste de résultats dessous).
 pub fn search_input(
@@ -3945,121 +3892,6 @@ pub fn window_drag_zone(ui: &egui::Ui, ctx: &egui::Context, rect: Rect, salt: &s
         ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(!maximized));
     } else if drag.drag_started() {
         ctx.send_viewport_cmd(egui::ViewportCommand::StartDrag);
-    }
-}
-
-#[derive(Clone, Copy)]
-enum WinButton {
-    Minimize,
-    Maximize,
-    Restore,
-    Close,
-}
-
-/// Bouton de fenêtre au style de Windows 11 : fond gris au survol, rouge pour Fermer ; icône fine dessinée.
-fn win_button(ui: &egui::Ui, resp: &Response, r: Rect, kind: WinButton, label: &str) -> Response {
-    let hovered = resp.hovered() || resp.is_pointer_button_down_on();
-    let close = matches!(kind, WinButton::Close);
-    let p = ui.painter();
-    if hovered {
-        let fill = if close {
-            Color32::from_rgb(196, 43, 28)
-        } else {
-            SURFACE_3()
-        };
-        p.rect_filled(r, CornerRadius::ZERO, fill);
-    }
-    let ink = if hovered && close {
-        Color32::WHITE
-    } else {
-        TEXT()
-    };
-    let st = Stroke::new(1.0, ink);
-    let c = r.center();
-    let h = 5.0;
-    match kind {
-        WinButton::Minimize => {
-            p.line_segment([c + Vec2::new(-h, 0.0), c + Vec2::new(h, 0.0)], st);
-        }
-        WinButton::Maximize => {
-            p.rect_stroke(
-                Rect::from_center_size(c, Vec2::splat(2.0 * h)),
-                CornerRadius::same(1),
-                st,
-                egui::StrokeKind::Middle,
-            );
-        }
-        WinButton::Restore => {
-            let back = Rect::from_center_size(c + Vec2::new(1.5, -1.5), Vec2::splat(2.0 * h - 2.0));
-            p.line_segment(
-                [back.left_top() + Vec2::new(0.0, 0.0), back.right_top()],
-                st,
-            );
-            p.line_segment([back.right_top(), back.right_bottom()], st);
-            p.rect_stroke(
-                Rect::from_center_size(c + Vec2::new(-1.5, 1.5), Vec2::splat(2.0 * h - 2.0)),
-                CornerRadius::same(1),
-                st,
-                egui::StrokeKind::Middle,
-            );
-        }
-        WinButton::Close => {
-            p.line_segment([c + Vec2::new(-h, -h), c + Vec2::new(h, h)], st);
-            p.line_segment([c + Vec2::new(-h, h), c + Vec2::new(h, -h)], st);
-        }
-    }
-    focus_ring(ui, resp, r.shrink(3.0), 4);
-    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
-    show_tip(resp.clone(), label)
-}
-
-/// Barre de titre intégrée (la fenêtre n'a pas de bordure Windows) : zone de déplacement (double-clic = agrandir
-/// ou restaurer) et boutons Réduire, Agrandir / Restaurer, Fermer en haut à droite, comme ceux de Windows.
-/// `salt` distingue les identifiants quand la barre est dessinée plusieurs fois ; `labels` = Réduire, Agrandir,
-/// Restaurer, Fermer (déjà traduits par l'appelant). macOS (`NATIVE_FRAME`) : zone de déplacement seule, les boutons
-/// ronds du système sont en haut à gauche.
-pub fn window_title_bar(ui: &mut egui::Ui, ctx: &egui::Context, salt: &str, labels: [&str; 4]) {
-    const BTN: Vec2 = Vec2::new(46.0, TITLE_BAR_H);
-    let rect = ui.max_rect();
-    if NATIVE_FRAME {
-        window_drag_zone(ui, ctx, rect, salt);
-        return;
-    }
-    let maximized = ctx.input(|i| i.viewport().maximized.unwrap_or(false));
-    let buttons_left = rect.right() - 3.0 * BTN.x;
-    window_drag_zone(
-        ui,
-        ctx,
-        Rect::from_min_max(rect.min, Pos2::new(buttons_left, rect.bottom())),
-        salt,
-    );
-    let [minimize, maximize, restore, close] = labels;
-    let buttons = [
-        (WinButton::Minimize, minimize),
-        (
-            if maximized {
-                WinButton::Restore
-            } else {
-                WinButton::Maximize
-            },
-            if maximized { restore } else { maximize },
-        ),
-        (WinButton::Close, close),
-    ];
-    for (i, (kind, label)) in buttons.into_iter().enumerate() {
-        let r = Rect::from_min_size(Pos2::new(buttons_left + i as f32 * BTN.x, rect.top()), BTN);
-        let resp = ui.interact(r, egui::Id::unique(("win_button", salt, i)), Sense::click());
-        if win_button(ui, &resp, r, kind, label).clicked() {
-            match kind {
-                WinButton::Minimize => {
-                    ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true))
-                }
-                WinButton::Maximize | WinButton::Restore => {
-                    ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(!maximized))
-                }
-                WinButton::Close => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
-            }
-        }
     }
 }
 

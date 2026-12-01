@@ -97,6 +97,111 @@ impl VelkaApp {
     }
 }
 
+impl VelkaApp {
+    /// Spectateurs d'une chaîne en direct (statut connu, sinon suggestion Twitch).
+    pub(in crate::app) fn spectateurs_de(&self, login: &str) -> Option<u64> {
+        match self.status_cache.get(login).map(|(_, s)| s) {
+            Some(LiveStatus::Live { viewers, .. }) => Some(*viewers),
+            _ => self
+                .suggestions
+                .iter()
+                .find(|s| s.login == login)
+                .and_then(|s| s.viewers),
+        }
+    }
+
+    /// Lives de la barre latérale et de la colonne du lecteur : chaînes suivies sur Twitch en direct, puis favoris en
+    /// direct, les plus regardés d'abord.
+    pub(in crate::app) fn lives_barre(&mut self) -> Vec<LiveInfo> {
+        let mut logins = self.live_followed_with(self.settings.sidebar_limit(), true);
+        for f in &self.settings.favorites {
+            if !logins.contains(f) {
+                logins.push(f.clone());
+            }
+        }
+        let mut v = self.live_infos(logins);
+        v.sort_by_key(|l| std::cmp::Reverse(l.viewers));
+        v
+    }
+
+    /// Propositions de la recherche, au plus 6 + suggestions : favoris et récents qui correspondent (en direct
+    /// d'abord), puis les chaînes proposées par Twitch, puis le nom tapé s'il est valide.
+    pub(in crate::app) fn propositions(&self) -> Vec<String> {
+        let needle = self
+            .input
+            .trim()
+            .trim_start_matches(['@', '#'])
+            .to_lowercase();
+        let mut rows: Vec<String> = Vec::new();
+        for l in self
+            .settings
+            .favorites
+            .iter()
+            .chain(self.history.items.iter())
+        {
+            // Une chaîne masquée n'apparaît plus tant qu'on ne tape pas son nom.
+            let hidden = needle.is_empty() && self.settings.search_hidden.contains(l);
+            if !rows.contains(l) && !hidden && (needle.is_empty() || l.contains(&needle)) {
+                rows.push(l.clone());
+            }
+        }
+        rows.sort_by_key(|l| std::cmp::Reverse(self.spectateurs_de(l).unwrap_or(0)));
+        rows.truncate(6);
+        if self.suggest_for == self.suggest_want {
+            for s in self.suggestions.iter().take(6) {
+                if !rows.contains(&s.login) {
+                    rows.push(s.login.clone());
+                }
+            }
+        }
+        if let Some(t) = crate::login::normalize(&self.input) {
+            if !rows.contains(&t) {
+                rows.push(t);
+            }
+        }
+        rows
+    }
+
+    /// Vrai si la chaîne existe sûrement (proposée par Twitch, ou statut connu) : sa photo peut être affichée.
+    pub(in crate::app) fn chaine_connue(&self, login: &str) -> bool {
+        self.suggestions.iter().any(|s| s.login == login)
+            || matches!(
+                self.status_cache.get(login).map(|(_, s)| s),
+                Some(LiveStatus::Live { .. } | LiveStatus::Offline)
+            )
+    }
+
+    /// Chaîne choisie dans la recherche : le champ montre son nom complet et elle redevient visible.
+    pub(in crate::app) fn choisir_recherche(&mut self, login: &str) {
+        self.settings.search_hidden.retain(|h| h != login);
+        self.input = login.to_string();
+    }
+
+    /// Retire une chaîne de l'historique (un favori est seulement masqué de la recherche).
+    pub(in crate::app) fn retirer_de_l_historique(&mut self, login: &str) {
+        if self.settings.favorites.iter().any(|f| f == login)
+            && !self.settings.search_hidden.iter().any(|h| h == login)
+        {
+            self.settings.search_hidden.push(login.to_string());
+        }
+        self.history.remove(login);
+        if let Err(e) = self.history.save() {
+            crate::logging::log(&format!("Historique non enregistré : {e}"));
+        }
+    }
+
+    pub(in crate::app) fn ajouter_favori(&mut self, ctx: &egui::Context, login: &str) {
+        if !self.settings.favorites.iter().any(|f| f == login) {
+            self.settings.favorites.push(login.to_string());
+            self.refresh_after_follow(ctx, login);
+        }
+    }
+
+    pub(in crate::app) fn retirer_favori(&mut self, login: &str) {
+        self.settings.favorites.retain(|f| f != login);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -44,6 +44,24 @@ fn melange(a: Color32, b: Color32, t: f32) -> Color32 {
     Color32::from_rgb(m(a.r(), b.r()), m(a.g(), b.g()), m(a.b(), b.b()))
 }
 
+/// Texte sur une seule ligne, coupé avec « … » au-delà de `largeur`.
+pub fn une_ligne(
+    painter: &egui::Painter,
+    texte: &str,
+    police: egui::FontId,
+    couleur: Color32,
+    largeur: f32,
+) -> std::sync::Arc<egui::Galley> {
+    let mut job = egui::text::LayoutJob::simple_singleline(texte.to_owned(), police, couleur);
+    job.wrap = egui::text::TextWrapping {
+        max_width: largeur.max(1.0),
+        max_rows: 1,
+        break_anywhere: true,
+        overflow_character: Some('…'),
+    };
+    painter.layout_job(job)
+}
+
 /// Bouton principal : pilule noire, texte blanc.
 pub fn bouton_principal(ui: &mut Ui, texte: &str) -> Response {
     let p = style::palette();
@@ -101,7 +119,12 @@ pub fn pastille(ui: &mut Ui, texte: &str, active: bool) -> Response {
 }
 
 /// Champ de recherche : pilule blanche, loupe à gauche. Prend toute la largeur disponible.
-pub fn champ_recherche(ui: &mut Ui, texte: &mut String, indication: &str) -> Response {
+pub fn champ_recherche(
+    ui: &mut Ui,
+    texte: &mut String,
+    indication: &str,
+    id: egui::Id,
+) -> Response {
     let p = style::palette();
     let h = style::espace(9);
     let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), h), Sense::hover());
@@ -118,6 +141,7 @@ pub fn champ_recherche(ui: &mut Ui, texte: &mut String, indication: &str) -> Res
     let resp = ui.put(
         zone,
         egui::TextEdit::singleline(texte)
+            .id(id)
             .frame(egui::Frame::NONE)
             .font(style::police(style::T_TEXTE, Graisse::Normal))
             .text_color(p.texte)
@@ -334,8 +358,9 @@ pub fn ligne_jeu(
     let p = style::palette();
     let mut x = gauche.x;
     if !jeu.is_empty() {
-        let g = painter.layout(
-            jeu.to_owned(),
+        let g = une_ligne(
+            painter,
+            jeu,
             style::police(style::T_PETIT, Graisse::Normal),
             p.discret,
             (max_x - x - 60.0).max(20.0),
@@ -393,8 +418,9 @@ pub fn carte(
         );
     }
     let t = zt.translate(rect.min.to_vec2());
-    let nom_g = ui.painter().layout(
-        nom.to_owned(),
+    let nom_g = une_ligne(
+        ui.painter(),
+        nom,
         style::police(style::T_TEXTE, Graisse::DemiGras),
         p.texte,
         t.width(),
@@ -409,6 +435,176 @@ pub fn carte(
         spectateurs,
     );
     anneau_focus(ui, &resp, img, style::R_CARTE);
+    resp
+}
+
+/// Bouton de fenêtre (Réduire, Agrandir, Restaurer, Fermer) : trait fin, fond gris au survol.
+#[derive(Clone, Copy, PartialEq)]
+enum BoutonFenetre {
+    Reduire,
+    Agrandir,
+    Restaurer,
+    Fermer,
+}
+
+fn bouton_fenetre(ui: &Ui, rect: Rect, id: egui::Id, genre: BoutonFenetre, nom: &str) -> Response {
+    let p = style::palette();
+    let resp = ui.interact(rect, id, Sense::click());
+    nommer(ui, &resp, egui::Role::Button, nom);
+    if resp.hovered() || resp.is_pointer_button_down_on() {
+        ui.painter()
+            .rect_filled(rect, CornerRadius::ZERO, style::survol(false));
+    }
+    let c = rect.center();
+    let t = Stroke::new(1.0, p.texte);
+    let pt = ui.painter();
+    match genre {
+        BoutonFenetre::Reduire => {
+            pt.line_segment([c + vec2(-5.0, 0.0), c + vec2(5.0, 0.0)], t);
+        }
+        BoutonFenetre::Agrandir => {
+            pt.rect_stroke(
+                Rect::from_center_size(c, vec2(10.0, 10.0)),
+                CornerRadius::same(2),
+                t,
+                StrokeKind::Middle,
+            );
+        }
+        BoutonFenetre::Restaurer => {
+            pt.rect_stroke(
+                Rect::from_center_size(c + vec2(-1.0, 1.0), vec2(8.0, 8.0)),
+                CornerRadius::same(2),
+                t,
+                StrokeKind::Middle,
+            );
+            pt.line_segment([c + vec2(-3.0, -5.0), c + vec2(3.0, -5.0)], t);
+            pt.line_segment([c + vec2(5.0, -3.0), c + vec2(5.0, 3.0)], t);
+            pt.line_segment([c + vec2(3.0, -5.0), c + vec2(5.0, -3.0)], t);
+        }
+        BoutonFenetre::Fermer => {
+            pt.line_segment([c + vec2(-5.0, -5.0), c + vec2(5.0, 5.0)], t);
+            pt.line_segment([c + vec2(-5.0, 5.0), c + vec2(5.0, -5.0)], t);
+        }
+    }
+    anneau_focus(ui, &resp, rect, 0);
+    resp.on_hover_text(nom)
+}
+
+/// Hauteur de la barre de titre.
+pub const H_BARRE_TITRE: f32 = 36.0;
+
+/// Barre de titre de la fenêtre sans bordure : zone de déplacement (double-clic = agrandir ou restaurer) et
+/// boutons Réduire, Agrandir / Restaurer, Fermer à droite. `noms` : Réduire, Agrandir, Restaurer, Fermer.
+pub fn barre_de_titre(ui: &mut Ui, ctx: &egui::Context, sel: &str, noms: [&str; 4]) {
+    let rect = ui.max_rect();
+    if crate::ui::theme::NATIVE_FRAME {
+        crate::ui::theme::window_drag_zone(ui, ctx, rect, sel);
+        return;
+    }
+    let largeur = 46.0;
+    let gauche = rect.right() - 3.0 * largeur;
+    crate::ui::theme::window_drag_zone(
+        ui,
+        ctx,
+        Rect::from_min_max(rect.min, pos2(gauche, rect.bottom())),
+        sel,
+    );
+    let agrandie = ctx.input(|i| i.viewport().maximized.unwrap_or(false));
+    let [reduire, agrandir, restaurer, fermer] = noms;
+    let boutons = [
+        (BoutonFenetre::Reduire, reduire),
+        if agrandie {
+            (BoutonFenetre::Restaurer, restaurer)
+        } else {
+            (BoutonFenetre::Agrandir, agrandir)
+        },
+        (BoutonFenetre::Fermer, fermer),
+    ];
+    for (i, (genre, nom)) in boutons.into_iter().enumerate() {
+        let r = Rect::from_min_size(
+            pos2(gauche + i as f32 * largeur, rect.top()),
+            vec2(largeur, H_BARRE_TITRE),
+        );
+        if bouton_fenetre(ui, r, egui::Id::unique(("fenetre", sel, i)), genre, nom).clicked() {
+            match genre {
+                BoutonFenetre::Reduire => {
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true))
+                }
+                BoutonFenetre::Agrandir | BoutonFenetre::Restaurer => {
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(!agrandie))
+                }
+                BoutonFenetre::Fermer => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
+            }
+        }
+    }
+}
+
+/// Titre de section discret (« En direct ») : 12, discret.
+pub fn titre_section(ui: &mut Ui, texte: &str) {
+    ui.add_space(style::espace(2));
+    ui.label(
+        egui::RichText::new(texte)
+            .font(style::police(style::T_PETIT, Graisse::Moyen))
+            .color(style::palette().discret),
+    );
+    ui.add_space(style::espace(1));
+}
+
+/// Ligne d'une chaîne en direct dans la barre : avatar avec point rouge, nom (14/500) et jeu (12, discret).
+/// Survol : pilule grise. `sense` permet une seule ligne arrêt de Tab (les flèches passent aux autres).
+pub fn ligne_chaine(
+    ui: &mut Ui,
+    image: Option<TextureId>,
+    nom: &str,
+    jeu: &str,
+    en_cours: bool,
+    sense: Sense,
+) -> Response {
+    let p = style::palette();
+    let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), style::espace(11)), sense);
+    nommer(ui, &resp, egui::Role::Button, nom);
+    let r = reduit(rect, echelle(ui, &resp));
+    if resp.hovered() || en_cours {
+        ui.painter()
+            .rect_filled(r, CornerRadius::same(style::R_PILULE), style::survol(true));
+    }
+    let a = Rect::from_center_size(
+        pos2(r.left() + style::espace(2) + 14.0, r.center().y),
+        vec2(28.0, 28.0),
+    );
+    avatar(
+        ui.painter(),
+        a,
+        image,
+        nom.chars().next().unwrap_or('?'),
+        true,
+        false,
+    );
+    let x = a.right() + style::espace(3);
+    let largeur = (r.right() - style::espace(3) - x).max(10.0);
+    let nom_g = une_ligne(
+        ui.painter(),
+        nom,
+        style::police(style::T_TEXTE, Graisse::Moyen),
+        p.texte,
+        largeur,
+    );
+    let jeu_g = une_ligne(
+        ui.painter(),
+        jeu,
+        style::police(style::T_PETIT, Graisse::Normal),
+        p.discret,
+        largeur,
+    );
+    let haut = r.center().y - (nom_g.size().y + jeu_g.size().y) / 2.0;
+    let h_nom = nom_g.size().y;
+    ui.painter()
+        .with_clip_rect(r)
+        .galley(pos2(x, haut), nom_g, p.texte);
+    ui.painter()
+        .with_clip_rect(r)
+        .galley(pos2(x, haut + h_nom), jeu_g, p.discret);
+    anneau_focus(ui, &resp, rect, style::R_PILULE);
     resp
 }
 

@@ -104,7 +104,7 @@ impl VelkaApp {
     /// `salt` distingue les identifiants quand la barre est aussi dessinée au-dessus de l'overlay des Réglages.
     pub(in crate::app) fn title_bar(&mut self, ui: &mut egui::Ui, ctx: &egui::Context, salt: &str) {
         let tr = crate::i18n::tr;
-        theme::window_title_bar(
+        crate::ui::composants::barre_de_titre(
             ui,
             ctx,
             salt,
