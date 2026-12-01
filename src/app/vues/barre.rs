@@ -184,14 +184,18 @@ impl VelkaApp {
                             vec2(28.0, 28.0),
                         );
                         ui.painter().circle_filled(a.center(), 14.0, p.trait_);
-                        ui.painter().rect_filled(
-                            Rect::from_min_size(
-                                pos2(a.right() + 12.0, r.center().y - 5.0),
-                                vec2(r.width() * 0.45, 10.0),
-                            ),
-                            CornerRadius::same(5),
-                            p.trait_,
-                        );
+                        // Nom puis jeu, à la place qu'ils auront dans `ligne_chaine`.
+                        let x = a.right() + style::espace(3);
+                        for (cy, w, h) in [(-8.0, 0.45, 10.0), (8.0, 0.3, 8.0)] {
+                            ui.painter().rect_filled(
+                                Rect::from_center_size(
+                                    pos2(x + r.width() * w / 2.0, r.center().y + cy),
+                                    vec2(r.width() * w, h),
+                                ),
+                                CornerRadius::same(style::R_PILULE),
+                                p.trait_,
+                            );
+                        }
                     }
                     return;
                 }

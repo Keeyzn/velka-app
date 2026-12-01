@@ -39,15 +39,6 @@ fn menu_favori(resp: &egui::Response, login: &str, favori: bool, fav: &mut Optio
     });
 }
 
-/// Titre du live au survol (il n'a pas sa place sur la carte).
-fn titre_en_infobulle(resp: egui::Response, info: &LiveInfo) -> egui::Response {
-    if info.title.is_empty() {
-        resp
-    } else {
-        resp.on_hover_text(&info.title)
-    }
-}
-
 /// Avatar au centre d'une image absente (aperçus désactivés ou pas encore chargés).
 fn avatar_au_centre(painter: &egui::Painter, zone: Rect, info: &LiveInfo) {
     let cote = (zone.height() * 0.35).clamp(32.0, 72.0);
@@ -167,7 +158,6 @@ fn vedette(
             egui::StrokeKind::Inside,
         );
     }
-    let resp = titre_en_infobulle(resp, info);
     if resp.clicked() {
         choix.carte = Some(info.login.clone());
     }
@@ -227,24 +217,100 @@ fn vedette(
     }
 }
 
-/// Bandeau et cartes grises de même taille, le temps que les lives arrivent.
-fn attente(ui: &mut egui::Ui, vue: f32) {
+/// Barre grise arrondie d'un squelette (texte à venir).
+fn barre(ui: &egui::Ui, r: Rect) {
+    ui.painter().rect_filled(
+        r,
+        CornerRadius::same(style::R_PILULE),
+        style::palette().trait_,
+    );
+}
+
+/// Pastilles grises à la place des jeux, mêmes hauteur et espacements que les vraies.
+fn attente_pastilles(ui: &mut egui::Ui) {
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing = vec2(style::espace(2), style::espace(2));
+        for largeur in [56.0, 104.0, 88.0, 120.0] {
+            let (r, _) = ui.allocate_exact_size(vec2(largeur, style::espace(8)), Sense::hover());
+            ui.painter().rect_filled(
+                r,
+                CornerRadius::same(style::R_PILULE),
+                style::palette().surface,
+            );
+        }
+    });
+    ui.add_space(style::espace(4));
+}
+
+/// Bandeau vedette gris de même taille, aperçu et textes à leur future place.
+fn attente_vedette(ui: &mut egui::Ui, vue: f32) {
     let p = style::palette();
     let largeur = ui.available_width();
     let (bande, _) =
         ui.allocate_exact_size(vec2(largeur, hauteur_vedette(largeur, vue)), Sense::hover());
     ui.painter()
         .rect_filled(bande, CornerRadius::same(style::R_CARTE), p.surface);
-    ui.add_space(style::espace(8));
+    let m = style::espace(2);
+    let img = Rect::from_min_max(
+        pos2(bande.center().x, bande.top() + m),
+        bande.right_bottom() - vec2(m, m),
+    );
+    ui.painter()
+        .rect_filled(img, CornerRadius::same(style::R_IMAGE_VEDETTE), p.trait_);
+    // Même bloc que `vedette` : nom (28), titre, ligne du jeu, bouton.
+    let x = bande.left() + style::espace(6);
+    let w = img.left() - style::espace(6) - x;
+    let bloc = 34.0 + style::espace(1) + 21.0 + 16.0 + style::espace(5) + style::espace(9);
+    let haut = bande.center().y - bloc / 2.0;
+    barre(
+        ui,
+        Rect::from_min_size(pos2(x, haut + 5.0), vec2(w * 0.45, 24.0)),
+    );
+    let y_titre = haut + 34.0 + style::espace(1);
+    barre(
+        ui,
+        Rect::from_min_size(pos2(x, y_titre + 3.0), vec2(w * 0.7, 12.0)),
+    );
+    let y_jeu = y_titre + 21.0 + 8.0;
+    barre(
+        ui,
+        Rect::from_center_size(pos2(x + w * 0.15, y_jeu), vec2(w * 0.3, 10.0)),
+    );
+    let y_bouton = y_jeu + 8.0 + style::espace(5);
+    ui.painter().rect_filled(
+        Rect::from_min_size(pos2(x, y_bouton), vec2(112.0, style::espace(9))),
+        CornerRadius::same(style::R_PILULE),
+        p.trait_,
+    );
+}
+
+/// Une ligne de cartes grises : image au format des vraies, puis nom, titre et jeu à leur future place.
+fn attente_cartes(ui: &mut egui::Ui) {
+    let p = style::palette();
+    let largeur = ui.available_width();
     let w = largeur_carte(largeur);
-    let (zi, _) = c::zones_carte(w);
-    ui.horizontal(|ui| {
-        ui.spacing_mut().item_spacing.x = ECART;
+    let (zi, zt) = c::zones_carte(w);
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing = vec2(ECART, style::espace(6));
         let colonnes = ((largeur + ECART) / (w + ECART)).floor().max(1.0) as usize;
         for _ in 0..colonnes {
-            let (r, _) = ui.allocate_exact_size(zi.size(), Sense::hover());
+            let (r, _) = ui.allocate_exact_size(vec2(w, zt.bottom()), Sense::hover());
+            let img = zi.translate(r.min.to_vec2());
             ui.painter()
-                .rect_filled(r, CornerRadius::same(style::R_CARTE), p.surface);
+                .rect_filled(img, CornerRadius::same(style::R_CARTE), p.surface);
+            let t = zt.translate(r.min.to_vec2());
+            barre(
+                ui,
+                Rect::from_min_size(t.left_top() + vec2(0.0, 4.0), vec2(w * 0.4, 12.0)),
+            );
+            barre(
+                ui,
+                Rect::from_min_size(t.left_top() + vec2(0.0, 26.0), vec2(w * 0.75, 10.0)),
+            );
+            barre(
+                ui,
+                Rect::from_min_size(t.left_top() + vec2(0.0, 45.0), vec2(w * 0.35, 10.0)),
+            );
         }
     });
 }
@@ -315,8 +381,13 @@ impl VelkaApp {
             .map(|(i, _)| i);
         let en_vedette = vedette_i.map(|i| lives.remove(i));
         sort_infos(&mut lives, self.settings.home_sort, None);
+        // Même règle que la barre latérale : chaînes suivies pas encore reçues, ou statuts des favoris pas encore lus.
         let attend = (self.settings.show_follows
-            && matches!(self.follows_state, crate::app::FollowsState::Loading))
+            && self.connected()
+            && matches!(
+                self.follows_state,
+                crate::app::FollowsState::Idle | crate::app::FollowsState::Loading
+            ))
             || (!self.settings.favorites.is_empty()
                 && self
                     .settings
@@ -337,7 +408,9 @@ impl VelkaApp {
                 );
                 ui.add_space(style::espace(4));
 
-                if jeux.len() >= 2 {
+                if attend && en_vedette.is_none() {
+                    attente_pastilles(ui);
+                } else if jeux.len() >= 2 {
                     ui.horizontal_wrapped(|ui| {
                         ui.spacing_mut().item_spacing = vec2(style::espace(2), style::espace(2));
                         if c::pastille(ui, tr("Tous"), jeu.is_none()).clicked() {
@@ -360,7 +433,12 @@ impl VelkaApp {
                         let ambiance = v.thumb.and_then(|_| self.thumbs.ambiance(&v.login));
                         vedette(ui, vue, v, ambiance, favori, &mut choix);
                     }
-                    None if attend => attente(ui, vue),
+                    None if attend => {
+                        attente_vedette(ui, vue);
+                        ui.add_space(style::espace(6));
+                        self.titre_cartes(ui, &mut choix);
+                        attente_cartes(ui);
+                    }
                     None if self.settings.favorites.is_empty() => vide(
                         ui,
                         tr("Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux favoris »."),
@@ -377,7 +455,6 @@ impl VelkaApp {
                         ui.spacing_mut().item_spacing = vec2(ECART, style::espace(6));
                         for l in &lives {
                             let resp = c::carte(ui, w, l.thumb, &l.login, &l.title, &l.game, Some(l.viewers));
-                            let resp = titre_en_infobulle(resp, l);
                             if l.thumb.is_none() {
                                 avatar_au_centre(
                                     ui.painter(),

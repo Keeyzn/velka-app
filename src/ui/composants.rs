@@ -455,7 +455,7 @@ pub fn fraction(valeur: u8, max: u8) -> f32 {
 }
 
 /// Curseur de volume fin : piste, partie remplie et poignée de couleur `encre`. Clic, glisser, flèches gauche et
-/// droite (5 %) ; repère à 100 % quand `max` dépasse 100. Renvoie `true` si la valeur change.
+/// droite (5 %). Renvoie `true` si la valeur change.
 pub fn curseur_volume(ui: &mut Ui, valeur: &mut u8, max: u8, largeur: f32, encre: Color32) -> bool {
     let (rect, resp) =
         ui.allocate_exact_size(vec2(largeur, style::espace(6)), Sense::click_and_drag());
@@ -496,13 +496,6 @@ pub fn curseur_volume(ui: &mut Ui, valeur: &mut u8, max: u8, largeur: f32, encre
         CornerRadius::same(2),
         encre,
     );
-    if max > 100 {
-        let m = x0 + (x1 - x0) * fraction(100, max);
-        ui.painter().line_segment(
-            [pos2(m, y - 5.0), pos2(m, y + 5.0)],
-            Stroke::new(1.0, encre.gamma_multiply(0.6)),
-        );
-    }
     let rayon = if resp.hovered() || resp.dragged() {
         7.0
     } else {

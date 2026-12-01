@@ -132,6 +132,100 @@ pub(in crate::app) fn paint_placeholder(
     }
 }
 
+/// Ce que montre l'écran de connexion à un live : la chaîne, sa photo et le fond flou tiré de son aperçu.
+pub(in crate::app) struct Chargement<'a> {
+    pub login: &'a str,
+    pub avatar: Option<egui::TextureId>,
+    pub fond: Option<egui::TextureId>,
+}
+
+/// Écran de connexion à un live (« Connexion en cours »), à la place de l'image : aperçu du live flou et assombri,
+/// photo de la chaîne entourée d'un anneau de couleur qui tourne, nom et état dessous.
+pub(in crate::app) fn paint_chargement(ui: &egui::Ui, rect: Rect, text: &str, ch: &Chargement) {
+    let ctx = ui.ctx();
+    let time = ctx.input(|i| i.time);
+    let p = ui.painter_at(rect);
+    // Fond : l'aperçu du live réduit à quelques pixels puis étiré (flou naturel), assombri ; noir sinon.
+    p.rect_filled(rect, CornerRadius::ZERO, Color32::BLACK);
+    if let Some(tex) = ch.fond {
+        p.image(
+            tex,
+            rect,
+            Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)),
+            Color32::WHITE,
+        );
+        p.rect_filled(rect, CornerRadius::ZERO, Color32::from_black_alpha(150));
+    }
+    // Apparition en fondu après un court délai (une connexion rapide ne fait rien clignoter).
+    let age = loader_age(ctx, time);
+    let fade = f64::from(t::anim_secs(ctx, LOADER_FADE)).max(0.001);
+    let k = (((age - LOADER_DELAY) / fade).clamp(0.0, 1.0)) as f32;
+    ctx.request_repaint();
+    if k <= 0.0 {
+        return;
+    }
+    let bouge = t::moves(ctx);
+    // Accent clair (celui des thèmes sombres) : lisible sur le fond sombre, quel que soit le thème.
+    let accent = style::palette_de(1, false).accent.gamma_multiply(k);
+    let blanc = Color32::WHITE.gamma_multiply(k);
+    let discret = Color32::from_white_alpha((170.0 * k) as u8);
+    let initiale = ch.login.chars().next().unwrap_or('?');
+    // Photo de la chaîne au centre, anneau qui tourne autour, nom et état dessous.
+    let cote = (rect.width().min(rect.height()) * 0.2).clamp(32.0, 80.0);
+    let montre_texte = rect.height() >= 150.0 && rect.width() >= 160.0;
+    let groupe = cote + 16.0 + if montre_texte { 52.0 } else { 0.0 };
+    let centre = pos2(
+        rect.center().x,
+        rect.center().y - groupe / 2.0 + cote / 2.0 + 8.0,
+    );
+    c::avatar(
+        &p,
+        Rect::from_center_size(centre, vec2(cote, cote)),
+        ch.avatar,
+        initiale,
+        false,
+        false,
+    );
+    let r = cote / 2.0 + 8.0;
+    p.circle_stroke(
+        centre,
+        r,
+        egui::Stroke::new(3.0, Color32::from_white_alpha((40.0 * k) as u8)),
+    );
+    let debut = if bouge {
+        (time * 1.4) as f32 * std::f32::consts::TAU
+    } else {
+        0.0
+    };
+    let points: Vec<Pos2> = (0..=32)
+        .map(|i| {
+            let a = debut + i as f32 / 32.0 * std::f32::consts::FRAC_PI_2 * 1.5;
+            centre + vec2(a.cos(), a.sin()) * r
+        })
+        .collect();
+    p.add(egui::Shape::line(points, egui::Stroke::new(3.0, accent)));
+    if montre_texte {
+        let y = centre.y + r + style::espace(4);
+        let nom = c::une_ligne(
+            &p,
+            ch.login,
+            style::police(style::T_TITRE, Graisse::Gras),
+            blanc,
+            rect.width() - 32.0,
+        );
+        let w = nom.size().x;
+        let h = nom.size().y;
+        p.galley(pos2(rect.center().x - w / 2.0, y), nom, blanc);
+        p.text(
+            pos2(rect.center().x, y + h + 4.0),
+            egui::Align2::CENTER_TOP,
+            text,
+            style::police(style::T_PETIT, Graisse::Moyen),
+            discret,
+        );
+    }
+}
+
 /// Délai (secondes) avant que le logo et le libellé d'un chargement apparaissent, durée de leur fondu, et durée d'un tour du logo.
 const LOADER_DELAY: f64 = 0.25;
 const LOADER_FADE: f32 = 0.15;
@@ -394,17 +488,14 @@ impl VelkaApp {
             let r = Rect::from_min_max(from.min.lerp(rect.min, k), from.max.lerp(rect.max, k));
             self.shown_video_rect = r;
             ui.painter()
-                .rect_filled(r, CornerRadius::same(style::R_CARTE), Color32::BLACK);
+                .rect_filled(r, CornerRadius::ZERO, Color32::BLACK);
             if let Some(p) = &self.player {
                 p.paint(ui, crate::app::logique::lecteur::fit_ratio(r, ratio));
             }
             return None;
         }
-        let radius = if mode == Mode::Normal {
-            style::R_CARTE
-        } else {
-            0
-        };
+        // Vidéo à angles droits dans tous les modes (choix de l'utilisateur, 01/12/2026).
+        let radius = 0;
         // Bandes : couleur de fond de l'application ; noir en plein écran et en PiP.
         let bg = if mode == Mode::Normal {
             style::palette().fond
@@ -442,7 +533,14 @@ impl VelkaApp {
             WatchState::Error(_) => None,
             WatchState::Playing => None,
         };
-        if let Some((text, animated)) = placeholder {
+        if matches!(state, WatchState::Checking | WatchState::Starting) {
+            let ch = Chargement {
+                login: &login,
+                avatar: self.avatars.get(&login),
+                fond: self.thumbs.ambiance(&login).map(|a| a.texture),
+            };
+            paint_chargement(ui, rect, crate::i18n::tr("Connexion en cours"), &ch);
+        } else if let Some((text, animated)) = placeholder {
             paint_placeholder(ui, rect, radius, text, animated);
         }
 
@@ -452,7 +550,7 @@ impl VelkaApp {
             egui::Id::unique("video_area"),
             Sense::click_and_drag(),
         );
-        t::focus_ring(ui, &video, rect, style::R_CARTE);
+        t::focus_ring(ui, &video, rect, 0);
         let mut resizing = false;
         if mode == Mode::Pip {
             self.pip_fit_ratio(ctx);
@@ -640,10 +738,6 @@ impl VelkaApp {
                         }
                     });
                 });
-
-            if open_chat {
-                self.settings.chat_visible = !self.settings.chat_visible;
-            }
 
             // Barre du bas : lecture, son, en direct ; à droite qualité, options, chat, PiP, plein écran.
             let largeur = if mode == Mode::Pip {
@@ -1324,6 +1418,9 @@ impl VelkaApp {
         }
         // Faible latence changée depuis le menu : le flux est relancé tout de suite (comme un changement de qualité).
         restart |= latency_changed;
+        if open_chat {
+            self.settings.chat_visible = !self.settings.chat_visible;
+        }
         if fs_toggle {
             self.toggle_fullscreen(ctx, !self.fullscreen);
         }

@@ -10,8 +10,8 @@ use eframe::egui::{Color32, CornerRadius, Pos2, Rect, RichText, Sense, Vec2};
 
 /// Écart entre deux vignettes (points).
 const TILE_GAP: f32 = 12.0;
-/// Arrondi des vignettes ; l'image de la vidéo, dessinée à angles droits, a ses coins masqués (`coins_arrondis`).
-const TILE_RADIUS: u8 = style::R_CARTE;
+/// Vignettes à angles droits, comme la vidéo du lecteur (`coins_arrondis` ne masque alors rien).
+const TILE_RADIUS: u8 = 0;
 /// Durée d'affichage d'un message sous le champ (chaîne déjà affichée, maximum atteint).
 const MSG_SHOWN: Duration = Duration::from_secs(4);
 /// Chaînes en direct proposées sous le champ, au plus.
@@ -308,13 +308,25 @@ impl VelkaApp {
                 .multi_swap_at
                 .is_some_and(|at| at.elapsed() < SWAP_GLIDE);
             let mut tiles: Vec<(u64, Rect, egui::Response)> = Vec::new();
+            let avatars: Vec<Option<egui::TextureId>> = self
+                .multi
+                .iter()
+                .map(|s| self.avatars.get(&s.login))
+                .collect();
             for (i, target) in rects.into_iter().enumerate() {
                 let Some(id) = self.multi.get(i).map(|s| s.id) else {
                     continue;
                 };
                 let target = snap(target, ppp);
                 let shown = snap(glide(ctx, id, target, gliding), ppp);
-                if let Some(resp) = self.multi_tile(ui, ctx, i, shown, &mut actions) {
+                if let Some(resp) = self.multi_tile(
+                    ui,
+                    ctx,
+                    i,
+                    shown,
+                    avatars.get(i).copied().flatten(),
+                    &mut actions,
+                ) {
                     tiles.push((id, target, resp));
                 }
             }
@@ -654,6 +666,7 @@ impl VelkaApp {
         ctx: &egui::Context,
         idx: usize,
         rect: Rect,
+        avatar: Option<egui::TextureId>,
         actions: &mut Vec<(u64, TileAction)>,
     ) -> Option<egui::Response> {
         let tr = crate::i18n::tr;
@@ -702,13 +715,12 @@ impl VelkaApp {
                 );
             }
             SlotState::Checking | SlotState::Starting => {
-                crate::app::vues::watch::paint_placeholder(
-                    ui,
-                    rect,
-                    TILE_RADIUS,
-                    tr("Connexion en cours"),
-                    true,
-                );
+                let ch = crate::app::vues::watch::Chargement {
+                    login: &s.login,
+                    avatar,
+                    fond: self.thumbs.ambiance(&s.login).map(|a| a.texture),
+                };
+                crate::app::vues::watch::paint_chargement(ui, rect, tr("Connexion en cours"), &ch);
             }
             SlotState::Switching => {
                 crate::app::vues::watch::paint_placeholder(
