@@ -26,6 +26,8 @@ pub struct Settings {
     pub multi_quality: u8,
     /// Multistream : un clic sur un live ajoute son son à ceux déjà écoutés (jusqu'aux quatre lives) au lieu de le remplacer.
     pub multi_mix_sounds: bool,
+    /// Multistream en disposition « Focus » (un live en grand, les autres en colonne) au lieu de la grille.
+    pub multi_focus: bool,
     /// 0 à 130.
     pub volume: u8,
     pub low_latency: bool,
@@ -242,6 +244,7 @@ impl Default for Settings {
             quality: 0,
             multi_quality: 1,
             multi_mix_sounds: false,
+            multi_focus: false,
             // Nouvelle installation : volume modéré au premier live ; ensuite le dernier volume est mémorisé.
             volume: 30,
             low_latency: true,

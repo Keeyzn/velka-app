@@ -392,6 +392,8 @@ pub(crate) fn english(fr: &str) -> Option<&'static str> {
         "Ajouter une chaîne" => "Add a channel",
         "Ajouter" => "Add",
         "Tout arrêter" => "Stop all",
+        "Grille" => "Grid",
+        "Focus" => "Focus",
         "Cette chaîne est déjà affichée." => "This channel is already shown.",
         "4 lives au maximum." => "4 streams at most.",
         "Ajoutez une chaîne pour commencer." => "Add a channel to start.",

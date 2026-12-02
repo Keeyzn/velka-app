@@ -37,6 +37,8 @@ enum TileAction {
     Remove,
     /// Donne le son à ce live (en plus d'un autre si le réglage le permet).
     Listen,
+    /// Clic sur la vignette : lui donne le son et, en disposition « Focus », la met en grand.
+    Choisir,
     /// Coupe le son de ce live.
     Mute,
     Volume(u8),
@@ -85,6 +87,41 @@ pub(in crate::app) fn tile_rects(area: Rect, n: usize) -> Vec<Rect> {
             Rect::from_min_size(min.round(), size)
         })
         .collect()
+}
+
+/// Disposition « Focus » : le premier live en grand à gauche, les autres en colonne à droite (taille fixe d'un tiers de
+/// colonne, centrés en hauteur). Toutes les vignettes au format 16:9, l'ensemble centré dans la zone.
+pub(in crate::app) fn focus_rects(area: Rect, n: usize) -> Vec<Rect> {
+    if n < 2 {
+        return tile_rects(area, n);
+    }
+    let ratio = 16.0 / 9.0;
+    // Colonne : trois places, quel que soit le nombre de lives (taille stable quand on en ajoute un).
+    let side_w = ((area.width() - TILE_GAP) / 3.0)
+        .min((area.height() - TILE_GAP * 2.0) / 3.0 * ratio)
+        .max(1.0);
+    let side = Vec2::new(side_w, side_w / ratio);
+    let room = Vec2::new((area.width() - TILE_GAP - side_w).max(1.0), area.height());
+    let main = if room.x / room.y > ratio {
+        Vec2::new(room.y * ratio, room.y)
+    } else {
+        Vec2::new(room.x, room.x / ratio)
+    };
+    let left = area.center().x - (main.x + TILE_GAP + side.x) / 2.0;
+    let mut out = vec![Rect::from_min_size(
+        Pos2::new(left, area.center().y - main.y / 2.0).round(),
+        main,
+    )];
+    let k = (n - 1).min(3) as f32;
+    let top = area.center().y - (side.y * k + TILE_GAP * (k - 1.0)) / 2.0;
+    for i in 0..(n - 1).min(3) {
+        let min = Pos2::new(
+            left + main.x + TILE_GAP,
+            top + i as f32 * (side.y + TILE_GAP),
+        );
+        out.push(Rect::from_min_size(min.round(), side));
+    }
+    out
 }
 
 /// Place affichée d'une vignette. Juste après un échange (`gliding`), elle glisse de sa place précédente vers la
@@ -207,6 +244,12 @@ impl VelkaApp {
                     add_btn.rect.width(),
                 );
                 if !self.multi.is_empty() {
+                    // Disposition : grille (tous à la même taille) ou focus (un live en grand).
+                    ui.add_space(t::SP_S);
+                    let mut v = u8::from(self.settings.multi_focus);
+                    if t::segmented(ui, &mut v, &[tr("Grille"), tr("Focus")]) {
+                        self.settings.multi_focus = v == 1;
+                    }
                     // De droite à gauche : « Tout arrêter » au bord, le son de tous les lives à sa gauche.
                     // Pas la place pour les trois avec leur texte : icônes seules (nom en infobulle).
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -340,6 +383,10 @@ impl VelkaApp {
                 .and_then(|id| self.multi.iter().position(|s| s.id == id));
             let rects: Vec<(usize, Rect)> = match solo {
                 Some(i) => vec![(i, area)],
+                None if self.settings.multi_focus => focus_rects(area, self.multi.len())
+                    .into_iter()
+                    .enumerate()
+                    .collect(),
                 None => tile_rects(area, self.multi.len())
                     .into_iter()
                     .enumerate()
@@ -379,6 +426,16 @@ impl VelkaApp {
             match a {
                 TileAction::Remove => self.multi_remove(id),
                 TileAction::Listen => self.multi_listen(id),
+                TileAction::Choisir => {
+                    if !self.multi_audio.contains(&id) {
+                        self.multi_listen(id);
+                    }
+                    if self.settings.multi_focus {
+                        if let Some(i) = self.multi.iter().position(|s| s.id == id) {
+                            self.multi.swap(0, i);
+                        }
+                    }
+                }
                 TileAction::Mute => self.multi_mute(id),
                 TileAction::Volume(v) => self.multi_set_volume(id, v),
                 TileAction::PleinEcran => {
@@ -828,8 +885,8 @@ impl VelkaApp {
                 egui::StrokeKind::Outside,
             );
         }
-        if resp.clicked() && !audible {
-            actions.push((s.id, TileAction::Listen));
+        if resp.clicked() {
+            actions.push((s.id, TileAction::Choisir));
         }
         resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, s.login.as_str()));
 
@@ -989,6 +1046,35 @@ mod tests {
         // Trois lives : le troisième est centré sous les deux premiers.
         let three = tile_rects(area(), 3);
         assert!((three[2].center().x - area().center().x).abs() < 1.0);
+    }
+
+    #[test]
+    fn disposition_focus() {
+        let zones = [
+            area(),
+            Rect::from_min_size(egui::pos2(0.0, 0.0), Vec2::new(900.0, 900.0)),
+        ];
+        for zone in zones {
+            for n in 1..=MULTI_MAX {
+                let r = focus_rects(zone, n);
+                assert_eq!(r.len(), n);
+                for (i, a) in r.iter().enumerate() {
+                    assert!(
+                        zone.expand(0.5).contains_rect(*a),
+                        "{n} lives : {i} hors zone"
+                    );
+                    assert!((a.width() / a.height() - 16.0 / 9.0).abs() < 0.02);
+                    for b in r.iter().skip(i + 1) {
+                        assert!(!a.shrink(1.0).intersects(*b), "{n} lives : superposées");
+                    }
+                }
+                // Le live en grand est plus grand que ceux de la colonne, qui ont tous la même taille.
+                for s in r.iter().skip(1) {
+                    assert!(r[0].width() > s.width());
+                    assert!((s.width() - r[r.len() - 1].width()).abs() < 0.5);
+                }
+            }
+        }
     }
 
     /// Pendant un glissement, la taille en pixels de la vidéo ne change jamais (sinon libmpv recalcule ses filtres).
