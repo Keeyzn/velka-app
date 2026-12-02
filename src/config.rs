@@ -895,14 +895,15 @@ mod tests {
     }
 
     /// Couleur d'accent personnalisable supprimée : un ancien `settings.json` qui la contient se lit toujours, sans
-    /// perdre les autres réglages.
+    /// perdre les autres réglages, et passe à la couleur par défaut (Neutre), comme une nouvelle installation.
     #[test]
     fn ancienne_couleur_d_accent_ignoree() {
         let ancien = r#"{"palette": 1, "accent_custom": [10, 120, 200], "accent_boost": true, "volume": 80, "theme": 2}"#;
         let p = tmp("ancien_accent");
         std::fs::write(&p, ancien).unwrap();
         let s = Settings::load_from(&p);
-        assert_eq!((s.volume, s.theme), (80, 2));
+        assert_eq!((s.volume, s.theme, s.couleur), (80, 2, 0));
+        assert_eq!(Settings::load_from(&tmp("absent")).couleur, 0);
     }
 
     /// Réorganisation des Réglages : tous les réglages déplacés (langue, mises à jour, notifications, démarrage, outils,

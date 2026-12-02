@@ -404,9 +404,9 @@ impl VelkaApp {
             lives.retain(|l| l.game.eq_ignore_ascii_case(g));
         }
         // Captures du site (version de développement seulement) : `VELKA_VEDETTE=<login>` force la vedette.
-        let forcee = std::env::var("VELKA_VEDETTE")
-            .ok()
-            .filter(|_| cfg!(debug_assertions))
+        let forcee = cfg!(debug_assertions)
+            .then(|| std::env::var("VELKA_VEDETTE").ok())
+            .flatten()
             .and_then(|v| lives.iter().position(|l| l.login.eq_ignore_ascii_case(&v)));
         let vedette_i = forcee.or_else(|| {
             lives

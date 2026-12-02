@@ -1,7 +1,7 @@
 # Velka — conventions d'interface et d'accessibilité
 
 Charte « Pilule » : fond blanc, surfaces grises `#f3f3f3`, texte noir, accent de la **couleur choisie** (Réglages >
-Apparence > Couleur, bleu par défaut ; « Neutre » = noir, blanc dans les thèmes sombres), rouge `#e5484d` pour le seul
+Apparence > Couleur ; par défaut « Neutre » = noir, blanc dans les thèmes sombres), rouge `#e5484d` pour le seul
 point « en direct » ; cartes rayon 16 (images au format 16:9 ; dessous, photo de la chaîne ronde de 28 avec le point
 « en direct », puis, à 12 à sa droite, nom, titre et « jeu ● spectateurs »), boutons, champs et pastilles en pilule ;
 Geist pour le texte, Space Grotesk 500 pour les chiffres ; icônes Lucide (trait arrondi 1,75).
@@ -39,6 +39,23 @@ Interface **native egui** : WCAG 2.2 AA appliqué via WCAG2ICT, sans CSS ni ARIA
 
 Exceptions assumées : bordures hairline (décoratives, la charte le veut ; les contrôles se repèrent par leur fond, leur
 texte et leur position) ; texte des contrôles désactivés (exempté par WCAG 1.4.3).
+
+## Lecteur
+- Vidéo à angles droits, au format du live (lecteur, plein écran, multistream, mini-lecteur).
+- Commandes posées sur l'image, qui s'effacent (`composants::bouton_video`, icônes Lucide) : en haut Retour, Arrêter
+  (mini-lecteur), Actualiser ; en bas à gauche pause, son, volume, %, « ● En direct » ; à droite qualité, options,
+  PiP (« Fenêtre flottante (PiP) »), chat, plein écran.
+- Sous la vidéo, carte grise rayon 16 (`MARGE_INFO` 16) : nom 20 gras, titre, « jeu ● spectateurs · depuis … » sur la
+  ligne de base du nom (`composants::ligne_de_base`) ; à droite, pilule « ★ Favori » (`composants::bouton_bascule`).
+  Chat fermé : la carte tient sur une ligne (`INFO_HEIGHT_COMPACTE`), nom puis « jeu ● spectateurs », et la vidéo
+  prend la hauteur gagnée.
+- Chat dans une carte grise rayon 16 : en-tête « Chat du live » (14 gras), puis « Changer le côté du chat » et
+  « Replier le chat » (`composants::bouton_icone`) ; champ « Envoyer un message » en pilule.
+- Un seul écran d'attente partout (`watch::paint_chargement`) : aperçu du live flou et assombri, photo de la chaîne
+  avec un anneau de couleur qui tourne, nom et état (connexion, qualité, actualisation). État durable (audio seul,
+  erreur du mini-lecteur ou du multistream) : sans anneau ni délai (`Chargement::attente` faux). L'écran reste
+  jusqu'à la première image (`vo-configured`), en audio seul ou au plus 10 s.
+- Mini-lecteur : même écran d'attente, `bouton_video` sur disque sombre.
 
 ## Clavier et focus
 - Tab / Maj+Tab parcourt tout ; Espace ou Entrée active. Un clic place aussi le focus (`t::focus_follows_click`,
@@ -83,15 +100,16 @@ texte et leur position) ; texte des contrôles désactivés (exempté par WCAG 1
 - Couleur (`settings.couleur`, 0 = Neutre, 1 à 9 = `style::COULEURS`) : chaque couleur a une teinte foncée pour le
   Clair (texte blanc dessus) et une claire pour les sombres ; elle colore aussi légèrement fond, surfaces et traits
   (`style::teinter_avec`, sauf en contraste élevé), le texte discret et le point « en direct » restant lisibles (test
-  `couleurs_lisibles`). L'ancienne couleur libre (`palette`, `accent_custom`, `accent_boost`) est ignorée à la lecture
-  (test `ancienne_couleur_d_accent_ignoree`).
+  `couleurs_lisibles`). Défaut : Neutre (`style::COULEUR_DEFAUT` = 0), pour une nouvelle installation comme pour un
+  `settings.json` d'avant la 3.0, dont l'ancien accent (`palette`, `accent_custom`, `accent_boost`) est ignoré (test
+  `ancienne_couleur_d_accent_ignoree`).
 - Gabarits : tailles 12 / 14 / 20 / 28, grille de 4 (`style::espace`) ; lignes de réglage 38 px (50 avec précision)
   (`ROW_H`, `ROW_H_HINT` de `theme.rs`).
 
 ## Fenêtre, thème et langues
 - Fenêtre sans bordure Windows : barre de titre de 36 px dessinée par l'app (boutons 46 × 36, survol gris, Fermer rouge
   `#C42B1C` comme Windows 11), bords redimensionnables, coins arrondis par Windows 11.
-- Thème « Système » : suit Windows (clair → Clair, sombre → Sombre), choisi par défaut à la première installation.
+- Thème « Système » : suit Windows (clair → Clair, sombre → Dark), choisi par défaut à la première installation.
 - Réglages : panneau centré sur un voile noir, menu gris de 236 px à gauche (« Réglages », recherche en pilule
   `composants::champ_recherche`, sections en `composants::ligne_nav` avec icônes Lucide), contenu à droite, croix
   (`composants::bouton_icone`) ; Échap ferme. Fenêtre étroite : barre d'icônes (`composants::bouton_icone_actif`).

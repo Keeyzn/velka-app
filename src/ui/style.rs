@@ -181,8 +181,9 @@ pub const COULEURS: [(&str, Color32, Color32); 9] = [
     ),
 ];
 
-/// Couleur par défaut d'une nouvelle installation (et d'un ancien fichier de réglages) : bleu.
-pub const COULEUR_DEFAUT: u8 = 6;
+/// Couleur par défaut, la première du choix : Neutre. Nouvelle installation comme ancien fichier de réglages (l'ancien
+/// accent `palette` / `accent_custom` est ignoré).
+pub const COULEUR_DEFAUT: u8 = 0;
 
 /// Nom de la couleur `n` du réglage (« Neutre » pour 0), en français (traduit à l'affichage).
 pub fn nom_couleur(n: u8) -> &'static str {
@@ -568,7 +569,7 @@ mod tests {
                 nom_couleur(n)
             );
         }
-        assert_eq!(nom_couleur(COULEUR_DEFAUT), "Bleu");
+        assert_eq!(nom_couleur(COULEUR_DEFAUT), "Neutre");
     }
 
     fn contrastes(p: &Palette) {
