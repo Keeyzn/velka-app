@@ -21,6 +21,9 @@ Interface **native egui** : WCAG 2.2 AA appliqué via WCAG2ICT, sans CSS ni ARIA
   `contrastes_du_texte_aa`. `FAINT` reste le niveau le plus discret, mais il est lisible (aides, listes vides, placeholders).
 - Couleurs venues de l'extérieur (pseudos du chat) : passer par `t::readable_on(couleur, fond)`.
 - Surcouches sur la vidéo : `t::DarkScope::enter(ui)` (toujours sombres, quel que soit le thème).
+- Bandeau vedette de l'accueil (fond aux couleurs du live) : texte **blanc plein** (nom, titre, jeu, spectateurs) le
+  plus souvent possible. Le fond est assombri d'un voile noir juste assez pour 4,5:1 (au plus 50 %, `ASSOMBRI_MAX`) ; si
+  le blanc reste sous 3:1 même ainsi, texte noir sans voile (`home::assombrir`).
 
 | Élément (thème) | Avant | Après | Ratio avant → après (sur bg / s1 / s2) | Seuil |
 |---|---|---|---|---|

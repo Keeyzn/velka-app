@@ -72,9 +72,16 @@ fn melange(a: Color32, b: Color32, t: f32) -> Color32 {
     Color32::from_rgb(m(a.r(), b.r()), m(a.g(), b.g()), m(a.b(), b.b()))
 }
 
-/// Texte lisible sur `fond` : blanc sur un fond sombre, noir sur un fond clair (luminance relative, seuil où les deux
-/// contrastes sont égaux).
-fn encre_sur(fond: Color32) -> Color32 {
+/// Contraste visé pour le texte blanc du bandeau vedette (4,5:1, seuil WCAG du texte courant).
+const CONTRASTE_VISE: f32 = 4.5;
+/// Contraste minimal du texte blanc (3:1, seuil WCAG des grands textes) : en dessous, même assombri, le texte passe en
+/// noir.
+const CONTRASTE_BLANC_MIN: f32 = 3.0;
+/// Voile noir le plus fort posé sur le bandeau pour garder le texte blanc.
+const ASSOMBRI_MAX: f32 = 0.5;
+
+/// Contraste du texte blanc sur `fond` (luminance relative WCAG).
+fn contraste_blanc(fond: Color32) -> f32 {
     let lin = |c: u8| {
         let c = c as f32 / 255.0;
         if c <= 0.04045 {
@@ -84,11 +91,21 @@ fn encre_sur(fond: Color32) -> Color32 {
         }
     };
     let l = 0.2126 * lin(fond.r()) + 0.7152 * lin(fond.g()) + 0.0722 * lin(fond.b());
-    if l < 0.179 {
-        Color32::WHITE
-    } else {
-        Color32::BLACK
-    }
+    1.05 / (l + 0.05)
+}
+
+/// Voile noir (0 à `ASSOMBRI_MAX`) à poser sur `fond` pour que le texte blanc y soit lisible : le plus léger qui atteint
+/// `CONTRASTE_VISE`, sinon le plus fort s'il atteint au moins `CONTRASTE_BLANC_MIN`. `None` : fond trop clair même
+/// assombri, texte noir sans voile.
+fn assombrir(fond: Color32) -> Option<f32> {
+    let pas = |i: u8| f32::from(i) * ASSOMBRI_MAX / 10.0;
+    (0..=10)
+        .map(pas)
+        .find(|t| contraste_blanc(melange(fond, Color32::BLACK, *t)) >= CONTRASTE_VISE)
+        .or_else(|| {
+            (contraste_blanc(melange(fond, Color32::BLACK, ASSOMBRI_MAX)) >= CONTRASTE_BLANC_MIN)
+                .then_some(ASSOMBRI_MAX)
+        })
 }
 
 /// Bandeau vedette : fond aux couleurs du live (gris sans aperçu), nom, « jeu ● spectateurs », bouton « Regarder »,
@@ -117,8 +134,19 @@ fn vedette(
             );
             ui.painter()
                 .rect_filled(bande, rayon, p.surface.gamma_multiply(VOILE));
-            let encre = encre_sur(melange(a.moyenne, p.surface, VOILE));
-            (encre, encre.gamma_multiply(0.75))
+            // Texte blanc plein (nom, titre, jeu, spectateurs) le plus souvent possible : le fond est assombri juste
+            // assez pour qu'il reste lisible ; noir seulement sur un fond trop clair même assombri.
+            match assombrir(melange(a.moyenne, p.surface, VOILE)) {
+                Some(t) => {
+                    ui.painter().rect_filled(
+                        bande,
+                        rayon,
+                        Color32::from_black_alpha((t * 255.0).round() as u8),
+                    );
+                    (Color32::WHITE, Color32::WHITE)
+                }
+                None => (Color32::BLACK, Color32::BLACK.gamma_multiply(0.75)),
+            }
         }
         None => {
             ui.painter().rect_filled(bande, rayon, p.surface);
@@ -519,8 +547,21 @@ mod tests {
 
     #[test]
     fn encre_lisible_sur_le_fond() {
-        assert_eq!(encre_sur(Color32::from_rgb(20, 30, 60)), Color32::WHITE);
-        assert_eq!(encre_sur(Color32::from_rgb(240, 220, 180)), Color32::BLACK);
+        // Fond sombre : aucun voile.
+        assert_eq!(assombrir(Color32::from_rgb(20, 30, 60)), Some(0.0));
+        // Fond clair (beige, gris clair du thème Clair) : assombri, le blanc y atteint au moins 3:1.
+        for fond in [Color32::from_rgb(240, 220, 180), Color32::from_gray(243)] {
+            let t = assombrir(fond).expect("texte blanc sur un fond assombri");
+            assert!(t > 0.0 && t <= ASSOMBRI_MAX);
+            assert!(contraste_blanc(melange(fond, Color32::BLACK, t)) >= CONTRASTE_BLANC_MIN);
+        }
+        // Gris moyen : le voile le plus léger qui donne 4,5:1.
+        let t = assombrir(Color32::from_gray(128)).unwrap();
+        assert!(
+            contraste_blanc(melange(Color32::from_gray(128), Color32::BLACK, t)) >= CONTRASTE_VISE
+        );
+        // Fond blanc pur : assombri de moitié (gris 128, 3,9:1), le texte reste blanc.
+        assert_eq!(assombrir(Color32::WHITE), Some(ASSOMBRI_MAX));
         assert_eq!(
             melange(Color32::BLACK, Color32::WHITE, 0.5),
             Color32::from_gray(128)
