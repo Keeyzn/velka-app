@@ -168,6 +168,9 @@ fn fetch_release(tool: Tool, pinned: &commun::outils::Pinned) -> Result<Asset, S
     Ok(asset)
 }
 
+/// Taille maximale d'une archive de composant téléchargée.
+const MAX_TOOL_DOWNLOAD: u64 = 500_000_000;
+
 /// Télécharge vers `dest` et renvoie l'empreinte SHA-256 (hexadécimal minuscule) du fichier reçu.
 fn download(url: &str, dest: &Path, progress: &dyn Fn(f32)) -> Result<String, String> {
     use sha2::{Digest, Sha256};
@@ -176,7 +179,13 @@ fn download(url: &str, dest: &Path, progress: &dyn Fn(f32)) -> Result<String, St
         .call()
         .map_err(|e| format!("{} {e}", crate::i18n::tr("Téléchargement impossible :")))?;
     let total = resp.body().content_length().unwrap_or(0);
-    let mut reader = resp.body_mut().as_reader();
+    // Plafond : une archive remplacée chez le tiers qui l'héberge ne peut pas remplir le disque avant l'échec de
+    // l'empreinte (`MAX_TOOL_DOWNLOAD`, bien au-dessus des archives validées).
+    let mut reader = resp
+        .body_mut()
+        .with_config()
+        .limit(MAX_TOOL_DOWNLOAD)
+        .reader();
     let mut file = File::create(dest)
         .map_err(|e| format!("{} {e}", crate::i18n::tr("Écriture impossible :")))?;
     let mut buf = [0u8; 64 * 1024];

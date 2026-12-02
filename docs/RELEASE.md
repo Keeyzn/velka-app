@@ -9,7 +9,9 @@
 3. Attendre la fin du workflow « Compilation » (onglet Actions) : il crée une Release brouillon avec les fichiers et
    `SHA256SUMS.txt`.
 4. Signer : définir `VELKA_SIGNING_KEY_FILE` (chemin de la clé privée), puis `cargo run -p sign-release -- sign vX.Y.Z`
-   (vérifie les empreintes, ajoute `velka-maj.json` à la Release après confirmation ; outil `gh` connecté).
+   (vérifie les empreintes et l'attestation de provenance de chaque fichier, ajoute `velka-maj.json` à la Release
+   après confirmation ; outil `gh` connecté). Une Release compilée avant l'ajout des attestations (3.0.0 et avant)
+   ne peut plus être signée par cet outil.
 5. Publier la Release brouillon à la main sur GitHub.
 6. Site (`site/`) qui montre cette version : le pousser sur `main` seulement maintenant. `site.yml` le publie dès
    qu'il arrive sur `main`, et ses liens « Download » mènent à la dernière Release publiée.

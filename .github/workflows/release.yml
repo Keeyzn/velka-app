@@ -117,8 +117,11 @@ jobs:
 
       - name: Installateur (Inno Setup)
         shell: pwsh
+        # Nom de l'étiquette passé par l'environnement, jamais recopié dans le script (pas d'injection de commande).
+        env:
+          REF_NAME: ${{ github.ref_name }}
         run: |
-          $version = "${{ github.ref_name }}".TrimStart("v")
+          $version = $env:REF_NAME.TrimStart("v")
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$version" "/DExePath=..\target\x86_64-pc-windows-msvc\release\velka.exe" installer\velka.iss
 
       - name: Rassembler les fichiers
@@ -213,9 +216,12 @@ jobs:
     # Release seulement pour une étiquette v* (pas pour un lancement manuel).
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
-    # Seul ce travail peut écrire dans le dépôt (création de la Release brouillon).
+    # Seul ce travail peut écrire dans le dépôt (création de la Release brouillon). id-token et attestations : attestation
+    # de provenance des fichiers, vérifiée par `sign-release` avant de signer (preuve qu'ils sortent de ce workflow).
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
@@ -230,6 +236,12 @@ jobs:
             echo "::error::Une Release existe déjà pour $GITHUB_REF_NAME : rien n'est modifié"
             exit 1
           fi
+      # Attestation signée (Sigstore) : chaque fichier vient de ce workflow, pour cette étiquette. `sign-release` la
+      # vérifie avant de signer le manifeste. Avant SHA256SUMS.txt : seuls les fichiers de l'appli sont attestés.
+      - name: Attestation de provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/*
       - name: SHA256SUMS.txt
         working-directory: dist
         run: |

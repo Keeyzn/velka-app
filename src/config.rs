@@ -16,7 +16,7 @@ pub const DEFAULT_UI_ZOOM: f32 = 1.1;
 /// réutiliser un nom de champ pour un autre sens : créer un nouveau champ.
 pub const SETTINGS_SCHEMA: u32 = 1;
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
     /// 0 = Source, 1 = 720p, 2 = 480p, 3 = Audio.
@@ -235,6 +235,14 @@ impl Settings {
             self.window_pos = Some(pos.map(|v| (v * self.ui_zoom).round()));
         }
         true
+    }
+}
+
+/// Affichage de débogage sans les jetons : mêmes champs que `settings.json` (les jetons n'y sont jamais écrits).
+impl std::fmt::Debug for Settings {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let json = serde_json::to_string(self).unwrap_or_default();
+        write!(f, "Settings {json}")
     }
 }
 
@@ -903,7 +911,7 @@ mod tests {
         std::fs::write(&p, ancien).unwrap();
         let s = Settings::load_from(&p);
         assert_eq!((s.volume, s.theme, s.couleur), (80, 2, 0));
-        assert_eq!(Settings::load_from(&tmp("absent")).couleur, 0);
+        assert_eq!(Settings::load_from(&tmp("absent-couleur")).couleur, 0);
     }
 
     /// Réorganisation des Réglages : tous les réglages déplacés (langue, mises à jour, notifications, démarrage, outils,
@@ -1211,6 +1219,11 @@ mod tests {
             assert!(!json.contains(t) && !sec.contains(t), "{t} en clair");
         }
         assert!(!json.contains("oauth_token") && json.contains("\"account_login\": \"moi\""));
+        let debug = format!("{s:?}");
+        assert!(
+            !debug.contains("jeton-acces-123") && debug.contains("moi"),
+            "{debug}"
+        );
         assert!(sec.starts_with(commun::dpapi::PREFIX));
         assert_eq!(Settings::load_from(&p), s);
         // Déconnexion : secrets.dat disparaît.

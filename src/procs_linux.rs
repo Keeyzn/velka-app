@@ -126,9 +126,15 @@ pub fn startup_enabled() -> bool {
 /// Programme à relancer : le fichier AppImage lui-même s'il y en a un (`APPIMAGE`, donné par l'AppImage), sinon
 /// l'exécutable en cours (dans une AppImage, il est dans un dossier temporaire qui disparaît à la fermeture).
 pub fn launcher_exe() -> Option<PathBuf> {
+    // Seulement un vrai fichier `.AppImage` désigné par un chemin absolu.
     std::env::var_os("APPIMAGE")
-        .filter(|p| !p.is_empty())
         .map(PathBuf::from)
+        .filter(|p| {
+            p.is_absolute()
+                && p.extension()
+                    .is_some_and(|e| e.eq_ignore_ascii_case("AppImage"))
+                && p.is_file()
+        })
         .or_else(|| std::env::current_exe().ok())
 }
 

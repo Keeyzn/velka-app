@@ -15,16 +15,25 @@ pub fn enabled() -> bool {
     *ON.get_or_init(|| std::env::var_os(VAR).is_some())
 }
 
-/// Dossier de données de l'essai (jamais celui de l'utilisateur).
+/// Dossier de données de l'essai (jamais celui de l'utilisateur). Sous Linux, `/tmp` est partagé entre les comptes :
+/// le dossier d'exécution propre à l'utilisateur (`XDG_RUNTIME_DIR`, droits 0700) passe avant. Windows et Mac ont
+/// déjà un dossier temporaire par utilisateur, que le workflow de publication lit.
 pub fn data_dir() -> std::path::PathBuf {
-    std::env::temp_dir().join("velka-essai").join("Velka")
+    let base = std::env::var_os("XDG_RUNTIME_DIR")
+        .filter(|_| cfg!(target_os = "linux"))
+        .map(std::path::PathBuf::from)
+        .filter(|p| p.is_absolute())
+        .unwrap_or_else(std::env::temp_dir);
+    base.join("velka-essai").join("Velka")
 }
 
 /// Essai vidéo : avec `VELKA_SMOKE_LIBMPV` (chemin d'une libmpv) en plus de `VELKA_SMOKE_TEST`,
 /// l'essai crée aussi un vrai lecteur (rendu OpenGL dans la fenêtre), lui fait jouer une mire générée par FFmpeg
 /// (`lavfi`, aucun réseau) et attend des images vidéo avant de se fermer. Sans la variable : rien ne change.
+/// Version de développement seulement : une version publiée ne charge jamais une bibliothèque désignée par une variable
+/// d'environnement.
 fn video_lib() -> Option<std::path::PathBuf> {
-    enabled()
+    (cfg!(debug_assertions) && enabled())
         .then(|| std::env::var_os("VELKA_SMOKE_LIBMPV"))
         .flatten()
         .map(std::path::PathBuf::from)
@@ -152,5 +161,10 @@ mod tests {
         let o = crate::mpv::default_options();
         assert!(o.iter().any(|(k, v)| k == "vo" && v == "libmpv"), "{o:?}");
         assert!(o.iter().any(|(k, _)| k == "osc"), "{o:?}");
+        assert!(o.iter().any(|(k, v)| k == "ytdl" && v == "no"), "{o:?}");
+        assert!(
+            o.iter().any(|(k, v)| k == "load-scripts" && v == "no"),
+            "{o:?}"
+        );
     }
 }

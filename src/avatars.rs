@@ -30,8 +30,17 @@ fn cache_path(login: &str) -> PathBuf {
 }
 
 /// Décode une photo (PNG ou JPEG) et la réduit à 64×64.
+/// Image reçue du réseau : dimensions et mémoire bornées (un fichier de 2 Mo peut annoncer une image géante).
 fn decode(bytes: &[u8]) -> Option<image::RgbaImage> {
-    let img = image::load_from_memory(bytes).ok()?;
+    let mut reader = image::ImageReader::new(std::io::Cursor::new(bytes))
+        .with_guessed_format()
+        .ok()?;
+    let mut limits = image::Limits::default();
+    limits.max_image_width = Some(4096);
+    limits.max_image_height = Some(4096);
+    limits.max_alloc = Some(64 * 1024 * 1024);
+    reader.limits(limits);
+    let img = reader.decode().ok()?;
     Some(
         img.resize_to_fill(SIZE, SIZE, image::imageops::FilterType::Triangle)
             .to_rgba8(),
@@ -153,5 +162,29 @@ impl Avatars {
     pub fn get(&mut self, login: &str) -> Option<egui::TextureId> {
         self.request(login);
         self.textures.get(login).map(|t| t.id())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn png(w: u32, h: u32) -> Vec<u8> {
+        let mut out = std::io::Cursor::new(Vec::new());
+        image::RgbaImage::new(w, h)
+            .write_to(&mut out, image::ImageFormat::Png)
+            .unwrap();
+        out.into_inner()
+    }
+
+    /// Une photo ordinaire est décodée ; une image aux dimensions géantes (fichier pourtant petit) est refusée.
+    #[test]
+    fn decodage_borne() {
+        assert_eq!(
+            decode(&png(300, 300)).map(|i| i.dimensions()),
+            Some((SIZE, SIZE))
+        );
+        assert!(decode(&png(5000, 1)).is_none(), "largeur hors limite");
+        assert!(decode(b"pas une image").is_none());
     }
 }

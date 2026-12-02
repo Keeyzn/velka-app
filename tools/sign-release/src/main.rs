@@ -7,7 +7,8 @@
 //!
 //!   cargo run -p sign-release -- sign <vX.Y.Z>
 //!     Télécharge les fichiers de la Release brouillon (outil `gh`, connecté avec votre compte), vérifie leurs SHA-256
-//!     avec `SHA256SUMS.txt`, écrit `velka-maj.json` signé avec la clé privée dont le chemin est dans la variable
+//!     avec `SHA256SUMS.txt` et leur attestation de provenance (`gh attestation verify` : produits par
+//!     `release.yml` pour cette étiquette), écrit `velka-maj.json` signé avec la clé privée dont le chemin est dans la variable
 //!     d'environnement `VELKA_SIGNING_KEY_FILE`, affiche un résumé, demande confirmation, puis envoie ce fichier dans la
 //!     même Release. La Release reste un brouillon : elle se publie à la main sur GitHub.
 #![cfg_attr(not(test), deny(clippy::unwrap_used, clippy::expect_used))]
@@ -111,8 +112,15 @@ fn sha256_hex(data: &[u8]) -> String {
     commun::to_hex(&Sha256::digest(data))
 }
 
-/// Entrée signée du manifeste pour un fichier.
-fn entry(sk: &SigningKey, version: &str, name: &str, data: &[u8]) -> serde_json::Value {
+/// Entrée signée du manifeste pour un fichier. `sig` : lue par Velka 3.0.0 et avant (version, empreinte, taille).
+/// `sig2` : lue depuis la 3.0.1, liée aussi à la plateforme et au nom du fichier.
+fn entry(
+    sk: &SigningKey,
+    version: &str,
+    platform: &str,
+    name: &str,
+    data: &[u8],
+) -> serde_json::Value {
     let sha = sha256_hex(data);
     let size = data.len() as u64;
     let sig = commun::publication_sign(
@@ -120,7 +128,12 @@ fn entry(sk: &SigningKey, version: &str, name: &str, data: &[u8]) -> serde_json:
         commun::Publication::MiseAJour,
         &commun::update_text(version, &sha, size),
     );
-    serde_json::json!({ "asset": name, "size": size, "sha256": sha, "sig": sig })
+    let sig2 = commun::publication_sign(
+        sk,
+        commun::Publication::MiseAJourCiblee,
+        &commun::update_target_text(version, platform, name, &sha, size),
+    );
+    serde_json::json!({ "asset": name, "size": size, "sha256": sha, "sig": sig, "sig2": sig2 })
 }
 
 /// Manifeste complet, chaque signature revérifiée avec la clé publique de l'application.
@@ -132,18 +145,21 @@ fn build_manifest(
 ) -> Result<serde_json::Value, String> {
     let mut m = serde_json::json!({ "version": version });
     for (platform, name, data) in files {
-        let e = entry(sk, version, name, data);
-        let text = commun::update_text(
-            version,
-            e["sha256"].as_str().unwrap_or_default(),
-            data.len() as u64,
-        );
-        if !commun::publication_verify(
+        let e = entry(sk, version, platform, name, data);
+        let sha = e["sha256"].as_str().unwrap_or_default();
+        let size = data.len() as u64;
+        let ok = commun::publication_verify(
             public,
             commun::Publication::MiseAJour,
-            &text,
+            &commun::update_text(version, sha, size),
             e["sig"].as_str().unwrap_or_default(),
-        ) {
+        ) && commun::publication_verify(
+            public,
+            commun::Publication::MiseAJourCiblee,
+            &commun::update_target_text(version, platform, name, sha, size),
+            e["sig2"].as_str().unwrap_or_default(),
+        );
+        if !ok {
             return Err(format!("signature de {name} refusée par la clé publique"));
         }
         m[*platform] = e;
@@ -164,6 +180,28 @@ fn gh(args: &[&str]) -> Result<String, String> {
         ));
     }
     Ok(String::from_utf8_lossy(&out.stdout).into_owned())
+}
+
+/// Le fichier sort bien de `release.yml` de ce dépôt, pour cette étiquette, sur un runner de GitHub (attestation
+/// de provenance Sigstore créée par le workflow) : un fichier remplacé à la main dans la Release est refusé.
+fn verify_attestation(file: &Path, repo: &str, tag: &str) -> Result<(), String> {
+    gh(&[
+        "attestation",
+        "verify",
+        &file.to_string_lossy(),
+        "--repo",
+        repo,
+        "--signer-workflow",
+        &format!("{repo}/.github/workflows/release.yml"),
+        "--source-ref",
+        &format!("refs/tags/{tag}"),
+        "--deny-self-hosted-runners",
+    ])
+    .map(|_| ())
+    .map_err(|e| {
+        let name = file.file_name().unwrap_or_default().to_string_lossy();
+        format!("{name} : attestation de provenance absente ou refusée ({e}) : rien n'est signé")
+    })
 }
 
 /// Restreint les droits du fichier de clé à l'utilisateur courant.
@@ -316,6 +354,7 @@ fn sign(tag: &str) -> Result<(), String> {
                     "{name} : empreinte différente de {SUMS} : rien n'est signé"
                 ));
             }
+            verify_attestation(&dir.join(name), &repo, tag)?;
         }
         let mut files = Vec::new();
         for (platform, name) in FILES {
@@ -476,6 +515,25 @@ mod tests {
             &text,
             e["sig"].as_str().unwrap()
         ));
+        let cible = |plat: &str, asset: &str| {
+            commun::update_target_text("1.2.3", plat, asset, e["sha256"].as_str().unwrap(), 3)
+        };
+        let sig2 = e["sig2"].as_str().unwrap();
+        assert!(commun::publication_verify(
+            &pk,
+            commun::Publication::MiseAJourCiblee,
+            &cible("windows", "velka.exe"),
+            sig2
+        ));
+        assert!(
+            !commun::publication_verify(
+                &pk,
+                commun::Publication::MiseAJourCiblee,
+                &cible("linux", "velka.exe"),
+                sig2
+            ),
+            "sig2 liée à la plateforme"
+        );
         let autre = SigningKey::from_bytes(&[6; 32]).verifying_key().to_bytes();
         assert!(
             build_manifest(&sk, &autre, "1.2.3", &files).is_err(),

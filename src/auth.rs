@@ -38,12 +38,23 @@ pub struct DeviceCode {
     pub interval: u64,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct Tokens {
     pub access_token: String,
     pub refresh_token: String,
     /// Fin de validité (secondes depuis 1970).
     pub expires_at: u64,
+}
+
+/// Affichage de débogage sans les jetons eux-mêmes.
+impl std::fmt::Debug for Tokens {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Tokens")
+            .field("access_token", &"***")
+            .field("refresh_token", &"***")
+            .field("expires_at", &self.expires_at)
+            .finish()
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -89,11 +100,26 @@ pub fn form_encode(pairs: &[(&str, &str)]) -> String {
         .join("&")
 }
 
+/// Page d'activation ouverte dans le navigateur : seulement une page HTTPS de twitch.tv, sinon la page habituelle.
+fn twitch_page(url: &str) -> String {
+    let host = url
+        .strip_prefix("https://")
+        .and_then(|rest| rest.split(['/', '?', '#']).next())
+        .unwrap_or_default();
+    let ok = (host == "twitch.tv" || host.ends_with(".twitch.tv"))
+        && !url.contains(['"', ' ', '\\', '\n']);
+    if ok {
+        url.to_string()
+    } else {
+        "https://www.twitch.tv/activate".to_string()
+    }
+}
+
 pub fn parse_device(v: &Value) -> Option<DeviceCode> {
     Some(DeviceCode {
         device_code: v.get("device_code")?.as_str()?.to_string(),
         user_code: v.get("user_code")?.as_str()?.to_string(),
-        verification_uri: v.get("verification_uri")?.as_str()?.to_string(),
+        verification_uri: twitch_page(v.get("verification_uri")?.as_str()?),
         expires_in: v.get("expires_in").and_then(Value::as_u64).unwrap_or(1800),
         interval: v
             .get("interval")
@@ -444,7 +470,29 @@ mod tests {
             (d.user_code.as_str(), d.interval, d.expires_in),
             ("ABCDEFGH", 5, 1800)
         );
+        assert_eq!(
+            d.verification_uri,
+            "https://www.twitch.tv/activate?public=true&device-code=ABCDEFGH"
+        );
         assert!(parse_device(&json!({})).is_none());
+        // Page hors de twitch.tv (ou sans HTTPS) : remplacée par la page d'activation habituelle.
+        for autre in [
+            "https://evil.example/activate",
+            "https://twitch.tv.evil.example/",
+            "http://www.twitch.tv/activate",
+            "file:///C:/x.exe",
+            "https://eviltwitch.tv/",
+        ] {
+            assert_eq!(
+                super::twitch_page(autre),
+                "https://www.twitch.tv/activate",
+                "{autre}"
+            );
+        }
+        assert_eq!(
+            super::twitch_page("https://id.twitch.tv/x"),
+            "https://id.twitch.tv/x"
+        );
     }
 
     #[test]

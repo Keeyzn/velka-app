@@ -219,6 +219,11 @@ pub const MPV_OPTIONS: &[(&str, &str)] = &[
     ("terminal", "no"),
     ("idle", "yes"),
     ("msg-level", "all=warn"),
+    // Aucun script (Lua/JavaScript) et pas de yt-dlp : la libmpv Windows embarque LuaJIT et le hook ytdl, qui
+    // lancerait un `yt-dlp` trouvé dans le PATH si l'ouverture du flux local échouait. Velka n'utilise ni l'un ni
+    // l'autre (le flux vient de Streamlink).
+    ("load-scripts", "no"),
+    ("ytdl", "no"),
 ];
 
 /// `MPV_OPTIONS` sous la forme attendue par `Player::new`.

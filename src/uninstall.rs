@@ -24,9 +24,12 @@ pub struct AppFiles {
 }
 
 #[cfg(windows)]
+/// Chemin entre guillemets pour `cmd`. Refusé s'il contient `"` ou `%` : `cmd` développe `%VAR%` même entre
+/// guillemets, et supprimerait alors un autre dossier que celui vérifié. Sans désinstallation automatique, l'utilisateur
+/// supprime le dossier à la main (rare : `%` dans un nom de compte ou de dossier).
 fn quoted(p: &Path) -> Option<String> {
     let s = p.display().to_string();
-    (!s.contains('"')).then(|| format!("\"{s}\""))
+    (!s.contains(['"', '%'])).then(|| format!("\"{s}\""))
 }
 
 #[cfg(windows)]
@@ -382,6 +385,12 @@ mod tests {
         assert!(l.starts_with("/C ping"));
         assert_eq!(l.matches("rmdir /s /q").count(), 2);
         assert!(cleanup_command_line(&PathBuf::from(r"C:\Windows"), None).is_none());
+        // `%…%` serait développé par cmd : le chemin supprimé ne serait plus celui vérifié.
+        assert!(cleanup_command_line(
+            &PathBuf::from(r"D:\Profils\%SystemRoot%\AppData\Local\Velka"),
+            None
+        )
+        .is_none());
     }
 
     #[test]

@@ -1,6 +1,7 @@
 //! Mise à jour automatique depuis les Releases publiques du dépôt GitHub `GITHUB_REPO`, sans serveur intermédiaire.
 //! Chaque Release porte un manifeste (`MANIFEST_ASSET`) : pour chaque plateforme, nom du fichier, taille, empreinte
-//! SHA-256 et signature Ed25519 de (version, empreinte, taille) par la clé de publication (`assets/publication.pub`).
+//! SHA-256 et signature Ed25519 de (version, plateforme, nom du fichier, empreinte, taille) par la clé de publication
+//! (`assets/publication.pub`), dans `sig2`. `sig` (sans plateforme ni nom) reste pour Velka 3.0.0 et avant.
 //! Le fichier téléchargé est vérifié (taille et empreinte) avant de remplacer l'application : GitHub seul ne peut pas
 //! imposer un exécutable.
 #![cfg_attr(not(test), deny(clippy::indexing_slicing))] // données reçues du réseau : aucune indexation qui panique
@@ -180,21 +181,32 @@ fn check_from(api_url: &str, prefix: &str, public_key: &[u8; 32]) -> Result<Opti
     let Some(entry) = manifest.get(platform()).filter(|e| !e.is_null()) else {
         return Ok(None); // pas de fichier pour cette plateforme dans cette Release
     };
+    // Version pas plus récente : rien à proposer, sans erreur (une Release signée avant la 3.0.1 n'a pas de `sig2`).
+    if !manifest
+        .get("version")
+        .and_then(serde_json::Value::as_str)
+        .is_some_and(|v| is_newer(v, current()))
+    {
+        return Ok(None);
+    }
+    let asset = entry["asset"].as_str().unwrap_or_default();
     let signed = serde_json::json!({
         "version": manifest.get("version"),
+        "platform": platform(),
+        "asset": asset,
         "size": entry["size"],
         "sha256": entry["sha256"],
-        "sig": entry["sig"],
+        "sig2": entry["sig2"],
     });
     let mut info = parse_info(&signed, public_key)?;
-    let asset = entry["asset"].as_str().unwrap_or_default();
     info.url = asset_url(&release, asset, prefix)
         .ok_or("fichier de la mise à jour absent de la Release")?
         .to_string();
     Ok(is_newer(&info.version, current()).then_some(info))
 }
 
-/// Lit et vérifie une entrée du manifeste : champs bornés et signature de l'éditeur sur (version, empreinte, taille).
+/// Lit et vérifie une entrée du manifeste : champs bornés et signature de l'éditeur (`sig2`) sur (version, plateforme,
+/// nom du fichier, empreinte, taille).
 fn parse_info(v: &serde_json::Value, public_key: &[u8; 32]) -> Result<Info, String> {
     let info = Info {
         version: v["version"].as_str().unwrap_or_default().to_string(),
@@ -210,12 +222,18 @@ fn parse_info(v: &serde_json::Value, public_key: &[u8; 32]) -> Result<Info, Stri
     if !valid {
         return Err("manifeste de mise à jour invalide".into());
     }
-    let text = commun::update_text(&info.version, &info.sha256, info.size);
+    let text = commun::update_target_text(
+        &info.version,
+        v["platform"].as_str().unwrap_or_default(),
+        v["asset"].as_str().unwrap_or_default(),
+        &info.sha256,
+        info.size,
+    );
     if !commun::publication_verify(
         public_key,
-        commun::Publication::MiseAJour,
+        commun::Publication::MiseAJourCiblee,
         &text,
-        v["sig"].as_str().unwrap_or_default(),
+        v["sig2"].as_str().unwrap_or_default(),
     ) {
         return Err("mise à jour non signée par l'éditeur : refusée".into());
     }
@@ -254,7 +272,12 @@ fn download_from(dir: &Path, info: &Info, progress: &dyn Fn(f32)) -> Result<Path
         return Err(crate::i18n::tr("Téléchargement refusé par le serveur.").into());
     }
     let mut reader = resp.body_mut().with_config().limit(100_000_000).reader();
-    let mut file = std::fs::File::create(&dest)
+    // Fichier neuf : un reste d'un essai précédent (ou un lien posé à sa place) est retiré, jamais suivi.
+    let _ = std::fs::remove_file(&dest);
+    let mut file = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&dest)
         .map_err(|e| format!("{} {e}", crate::i18n::tr("Écriture impossible :")))?;
     let mut hasher = Sha256::new();
     let mut buf = [0u8; 64 * 1024];
@@ -571,18 +594,49 @@ pub fn startup() -> bool {
 mod tests {
     use super::*;
 
-    /// Une mise à jour n'est acceptée que signée par la clé de publication, pour cette version, taille et empreinte.
+    /// Signature `sig2` d'un fichier de 5 000 000 octets.
+    fn signe(
+        sk: &ed25519_dalek::SigningKey,
+        version: &str,
+        plat: &str,
+        asset: &str,
+        sha: &str,
+    ) -> String {
+        commun::publication_sign(
+            sk,
+            commun::Publication::MiseAJourCiblee,
+            &commun::update_target_text(version, plat, asset, sha, 5_000_000),
+        )
+    }
+
+    /// Une mise à jour n'est acceptée que signée par la clé de publication, pour cette version, plateforme, nom de
+    /// fichier, taille et empreinte.
     #[test]
     fn mise_a_jour_signee_exigee() {
         let sk = ed25519_dalek::SigningKey::from_bytes(&[2; 32]);
         let pk = sk.verifying_key().to_bytes();
         let sha = "ab".repeat(32);
-        let sig = commun::publication_sign(
+        let sig = signe(&sk, "9.0.0", "windows", "velka.exe", &sha);
+        let cible = |plat: &str, asset: &str, sig: &str| serde_json::json!({ "version": "9.0.0", "platform": plat, "asset": asset, "size": 5_000_000, "sha256": sha, "sig2": sig });
+        assert!(parse_info(&cible("windows", "velka.exe", &sig), &pk).is_ok());
+        assert!(
+            parse_info(&cible("linux", "velka.exe", &sig), &pk).is_err(),
+            "autre plateforme"
+        );
+        assert!(
+            parse_info(&cible("windows", "Velka-x86_64.AppImage", &sig), &pk).is_err(),
+            "autre fichier"
+        );
+        let v1 = commun::publication_sign(
             &sk,
             commun::Publication::MiseAJour,
             &commun::update_text("9.0.0", &sha, 5_000_000),
         );
-        let rep = |version: &str, size: u64, sha: &str, sig: &str| serde_json::json!({ "version": version, "size": size, "sha256": sha, "sig": sig });
+        assert!(
+            parse_info(&cible("windows", "velka.exe", &v1), &pk).is_err(),
+            "ancienne signature (sans plateforme) refusée"
+        );
+        let rep = |version: &str, size: u64, sha: &str, sig: &str| serde_json::json!({ "version": version, "platform": "windows", "asset": "velka.exe", "size": size, "sha256": sha, "sig2": sig });
         let ok = parse_info(&rep("9.0.0", 5_000_000, &sha, &sig), &pk).unwrap();
         assert_eq!(
             (ok.version.as_str(), ok.size, ok.sha256.as_str()),
@@ -719,14 +773,10 @@ mod tests {
         let sk = ed25519_dalek::SigningKey::from_bytes(&[2; 32]);
         let pk = sk.verifying_key().to_bytes();
         let sha = "ab".repeat(32);
-        let sig = commun::publication_sign(
-            &sk,
-            commun::Publication::MiseAJour,
-            &commun::update_text("999.0.0", &sha, 5_000_000),
-        );
+        let sig = signe(&sk, "999.0.0", platform(), "velka-app", &sha);
         let manifeste = |sig: &str| {
             let mut m = serde_json::json!({ "version": "999.0.0" });
-            m[platform()] = serde_json::json!({ "asset": "velka-app", "size": 5_000_000, "sha256": sha, "sig": sig });
+            m[platform()] = serde_json::json!({ "asset": "velka-app", "size": 5_000_000, "sha256": sha, "sig2": sig });
             m.to_string().into_bytes()
         };
         let release = |base: &str| {
@@ -753,11 +803,7 @@ mod tests {
         assert!(info.url.ends_with("/dl/v999/velka-app"), "{}", info.url);
         // Signature d'une autre clé (dépôt compromis).
         let autre = ed25519_dalek::SigningKey::from_bytes(&[3; 32]);
-        let fausse = commun::publication_sign(
-            &autre,
-            commun::Publication::MiseAJour,
-            &commun::update_text("999.0.0", &sha, 5_000_000),
-        );
+        let fausse = signe(&autre, "999.0.0", platform(), "velka-app", &sha);
         assert!(
             verifier(manifeste(&fausse)).is_err(),
             "signature d'une autre clé"
@@ -766,6 +812,40 @@ mod tests {
         assert!(
             verifier(manifeste(&sig.replace(&sig[..4], "0000"))).is_err(),
             "signature abîmée"
+        );
+        // Entrée signée pour une autre plateforme, recopiée sous celle-ci : refusée.
+        let ailleurs = if platform() == "linux" {
+            "windows"
+        } else {
+            "linux"
+        };
+        assert!(
+            verifier(manifeste(&signe(
+                &sk,
+                "999.0.0",
+                ailleurs,
+                "velka-app",
+                &sha
+            )))
+            .is_err(),
+            "fichier signé pour une autre plateforme"
+        );
+        // Manifeste signé avant la 3.0.1 (`sig` seule) : refusé s'il est plus récent, ignoré sinon.
+        let v1 = |version: &str| {
+            let sig = commun::publication_sign(
+                &sk,
+                commun::Publication::MiseAJour,
+                &commun::update_text(version, &sha, 5_000_000),
+            );
+            let mut m = serde_json::json!({ "version": version });
+            m[platform()] = serde_json::json!({ "asset": "velka-app", "size": 5_000_000, "sha256": sha, "sig": sig });
+            m.to_string().into_bytes()
+        };
+        assert!(verifier(v1("999.0.0")).is_err(), "sans sig2");
+        assert_eq!(
+            verifier(v1("0.0.1")).unwrap(),
+            None,
+            "ancienne version : rien, sans erreur"
         );
         // Aucune Release (404) : rien à proposer, sans erreur.
         assert_eq!(
@@ -792,13 +872,9 @@ mod tests {
         let sk = ed25519_dalek::SigningKey::from_bytes(&[2; 32]);
         let pk = sk.verifying_key().to_bytes();
         let sha = "ab".repeat(32);
-        let sig = commun::publication_sign(
-            &sk,
-            commun::Publication::MiseAJour,
-            &commun::update_text("999.0.0", &sha, 5_000_000),
-        );
+        let sig = signe(&sk, "999.0.0", platform(), "velka-app", &sha);
         let mut m = serde_json::json!({ "version": "999.0.0" });
-        m[platform()] = serde_json::json!({ "asset": "velka-app", "size": 5_000_000, "sha256": sha, "sig": sig });
+        m[platform()] = serde_json::json!({ "asset": "velka-app", "size": 5_000_000, "sha256": sha, "sig2": sig });
         let essai = |draft: serde_json::Value, prerelease: serde_json::Value| {
             let mut prefix = String::new();
             let base = serve_with(|b| {
@@ -839,15 +915,14 @@ mod tests {
     fn cle_embarquee_refuse_signature_invalide_ou_etrangere() {
         let pk = crate::publication::public_key();
         let sha = "cd".repeat(32);
-        let text = commun::update_text("999.0.0", &sha, 5_000_000);
         let autre = ed25519_dalek::SigningKey::from_bytes(&[0x5a; 32]);
         assert_ne!(
             autre.verifying_key().to_bytes(),
             pk,
             "clé d'essai différente de la clé embarquée"
         );
-        let etrangere = commun::publication_sign(&autre, commun::Publication::MiseAJour, &text);
-        let entree = |sig: &str| serde_json::json!({ "version": "999.0.0", "size": 5_000_000, "sha256": sha, "sig": sig });
+        let etrangere = signe(&autre, "999.0.0", "windows", "velka.exe", &sha);
+        let entree = |sig: &str| serde_json::json!({ "version": "999.0.0", "platform": "windows", "asset": "velka.exe", "size": 5_000_000, "sha256": sha, "sig2": sig });
         assert!(
             parse_info(&entree(&etrangere), &pk).is_err(),
             "signée par une autre clé"

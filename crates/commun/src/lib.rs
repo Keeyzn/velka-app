@@ -68,14 +68,19 @@ pub fn today_days() -> u32 {
 /// Ce que signe la clé de publication. Chaque usage a son propre domaine : une signature ne vaut que pour lui.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Publication {
-    /// Version de l'application proposée en mise à jour (version, empreinte, taille).
+    /// Version de l'application proposée en mise à jour (version, empreinte, taille). Seule signature lue par
+    /// Velka 3.0.0 et avant : à garder dans le manifeste tant que ces versions doivent se mettre à jour.
     MiseAJour,
+    /// Même chose, liée aussi à la plateforme et au nom du fichier (`update_target_text`) : un fichier signé pour
+    /// une plateforme ne peut pas être resservi à une autre. Seule signature lue depuis la 3.0.1.
+    MiseAJourCiblee,
 }
 
 impl Publication {
     fn domain(self) -> &'static [u8] {
         match self {
             Publication::MiseAJour => b"velka-maj-v1",
+            Publication::MiseAJourCiblee => b"velka-maj-v2",
         }
     }
 }
@@ -118,6 +123,20 @@ pub fn publication_verify(
 /// Texte signé d'une mise à jour de l'application.
 pub fn update_text(version: &str, sha256: &str, size: u64) -> String {
     format!("{version}\n{}\n{size}", sha256.to_ascii_lowercase())
+}
+
+/// Texte signé d'une mise à jour pour une plateforme et un fichier précis (`Publication::MiseAJourCiblee`).
+pub fn update_target_text(
+    version: &str,
+    platform: &str,
+    asset: &str,
+    sha256: &str,
+    size: u64,
+) -> String {
+    format!(
+        "{version}\n{platform}\n{asset}\n{}\n{size}",
+        sha256.to_ascii_lowercase()
+    )
 }
 
 /// Lit une clé publique écrite en hexadécimal (64 caractères) ; `None` si vide ou invalide.
@@ -173,6 +192,14 @@ mod tests {
         assert_eq!(public_key_from_hex(""), None);
         assert_eq!(public_key_from_hex(&"0".repeat(64)), None);
         assert_eq!(update_text("1.5.0", "AB", 12), "1.5.0\nab\n12");
+        assert_eq!(
+            update_target_text("1.5.0", "linux", "V.AppImage", "AB", 12),
+            "1.5.0\nlinux\nV.AppImage\nab\n12"
+        );
+        assert!(
+            !publication_verify(&pk(9), Publication::MiseAJourCiblee, &t, &s),
+            "signature v1 refusée comme v2 (domaines séparés)"
+        );
         let k = signing_key_from_hex(&to_hex(&[9; 32])).map(|k| k.verifying_key().to_bytes());
         assert_eq!(k, Some(pk(9)));
         assert!(signing_key_from_hex("zz").is_none());
