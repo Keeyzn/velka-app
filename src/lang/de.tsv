@@ -178,7 +178,6 @@ Notifications	Benachrichtigungen
 Avancé et Système	Erweitert und System
 Stockage et configuration	Speicher und Konfiguration
 Émotes et badges	Emotes und Abzeichen
-Les changements s'appliquent tout de suite.	Änderungen gelten sofort.
 2,5 s	2,5 s
 Mo	MB
 Ko	KB
@@ -358,7 +357,6 @@ Option du lecteur refusée :	Player-Option abgelehnt:
 Propriété du lecteur refusée :	Player-Eigenschaft abgelehnt:
 Commande du lecteur refusée :	Player-Befehl abgelehnt:
 Se connecter	Anmelden
-Autres langues	Weitere Sprachen
 Replier le chat	Chat einklappen
 Chat du live	Live-Chat
 Changer le côté du chat	Chat auf die andere Seite verschieben
@@ -525,3 +523,6 @@ Bleu	Blau
 Cyan	Cyan
 Sarcelle	Petrol
 Vert	Grün
+Récent en direct	Zuletzt live
+Filtrer les langues	Sprachen filtern
+Aucune langue trouvée.	Keine Sprache gefunden.

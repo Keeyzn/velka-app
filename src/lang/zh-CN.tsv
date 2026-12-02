@@ -178,7 +178,6 @@ Notifications	通知
 Avancé et Système	高级与系统
 Stockage et configuration	存储与配置
 Émotes et badges	表情和徽章
-Les changements s'appliquent tout de suite.	更改会立即生效。
 2,5 s	2.5 秒
 Mo	MB
 Ko	KB
@@ -358,7 +357,6 @@ Option du lecteur refusée :	播放器拒绝了选项：
 Propriété du lecteur refusée :	播放器拒绝了属性：
 Commande du lecteur refusée :	播放器拒绝了命令：
 Se connecter	登录
-Autres langues	其他语言
 Replier le chat	收起聊天
 Chat du live	直播聊天
 Changer le côté du chat	将聊天移到另一侧
@@ -525,3 +523,6 @@ Bleu	蓝色
 Cyan	青色
 Sarcelle	蓝绿色
 Vert	绿色
+Récent en direct	最近直播
+Filtrer les langues	筛选语言
+Aucune langue trouvée.	未找到语言。

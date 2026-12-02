@@ -178,7 +178,6 @@ Notifications	Meldingen
 Avancé et Système	Geavanceerd en systeem
 Stockage et configuration	Opslag en configuratie
 Émotes et badges	Emotes en badges
-Les changements s'appliquent tout de suite.	Wijzigingen gelden meteen.
 2,5 s	2,5 s
 Mo	MB
 Ko	KB
@@ -358,7 +357,6 @@ Option du lecteur refusée :	Optie van de speler geweigerd:
 Propriété du lecteur refusée :	Eigenschap van de speler geweigerd:
 Commande du lecteur refusée :	Opdracht van de speler geweigerd:
 Se connecter	Aanmelden
-Autres langues	Andere talen
 Replier le chat	Chat inklappen
 Chat du live	Livechat
 Changer le côté du chat	Chat naar de andere kant verplaatsen
@@ -525,3 +523,6 @@ Bleu	Blauw
 Cyan	Cyaan
 Sarcelle	Blauwgroen
 Vert	Groen
+Récent en direct	Recent live
+Filtrer les langues	Talen filteren
+Aucune langue trouvée.	Geen taal gevonden.

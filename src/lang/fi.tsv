@@ -178,7 +178,6 @@ Notifications	Ilmoitukset
 Avancé et Système	Lisäasetukset ja järjestelmä
 Stockage et configuration	Tallennustila ja asetukset
 Émotes et badges	Emotet ja merkit
-Les changements s'appliquent tout de suite.	Muutokset tulevat voimaan heti.
 2,5 s	2,5 s
 Mo	Mt
 Ko	kt
@@ -358,7 +357,6 @@ Option du lecteur refusée :	Soitin hylkäsi asetuksen:
 Propriété du lecteur refusée :	Soitin hylkäsi ominaisuuden:
 Commande du lecteur refusée :	Soitin hylkäsi komennon:
 Se connecter	Kirjaudu sisään
-Autres langues	Muut kielet
 Replier le chat	Piilota chat
 Chat du live	Lähetyksen chat
 Changer le côté du chat	Siirrä chat toiselle puolelle
@@ -525,3 +523,6 @@ Bleu	Sininen
 Cyan	Syaani
 Sarcelle	Sinivihreä
 Vert	Vihreä
+Récent en direct	Äskettäin livenä
+Filtrer les langues	Suodata kieliä
+Aucune langue trouvée.	Kieltä ei löytynyt.

@@ -159,6 +159,18 @@ fn quality_dropdown_sized(
     changed
 }
 
+/// Hauteur visible de la liste des langues (cinq lignes et demie : on voit qu'elle défile).
+const LISTE_LANGUES_H: f32 = 236.0;
+
+/// Langue `i` retenue par le filtre `besoin` (en minuscules) : nom dans la langue, nom traduit, nom français ou code.
+fn langue_correspond(i: usize, besoin: &str) -> bool {
+    let l = &crate::i18n::LANGUAGES[i];
+    besoin.is_empty()
+        || [l.native, crate::i18n::tr(l.name), l.name, l.code]
+            .iter()
+            .any(|n| n.to_lowercase().contains(besoin))
+}
+
 /// Cadre des listes déroulantes : fond de la page, contour fin, rayon 16.
 fn liste_frame() -> egui::Frame {
     egui::Frame::new()
@@ -1116,51 +1128,117 @@ impl VelkaApp {
         }
     }
 
-    /// Carte « Langue » (section Général, tout en haut) : la langue courante, et la liste complète (un deuxième niveau) seulement
-    /// quand on l'ouvre. Les polices chinoise et coréenne ne sont chargées que liste ouverte.
+    /// Carte « Langue » (section Général, tout en haut) : un champ pour filtrer, puis la liste des 25 langues qui défile
+    /// (cinq lignes visibles), la langue choisie mise en avant avec une coche. Les polices chinoise, japonaise et
+    /// coréenne (nom de ces langues) ne sont chargées que carte visible.
     fn card_language(&mut self, cols: &mut [egui::Ui], pick: &mut dyn FnMut(f32) -> usize) {
         let tr = crate::i18n::tr;
-        let c = pick(if self.lang_open { 1300.0 } else { 300.0 });
+        let c = pick(LISTE_LANGUES_H + 120.0);
+        self.lang_list_shown = true;
         t::card(&mut cols[c], |ui| {
             ui.set_width(ui.available_width());
             t::card_title(ui, tr("Langue"));
             ui.add_space(t::SP_S);
-            // Quatre langues visibles (la langue choisie en fait toujours partie), les autres dans un menu dépliable.
-            let current = usize::from(self.settings.language).min(crate::i18n::LANGUAGES.len() - 1);
-            let mut shown: Vec<usize> = vec![0, 1, 2, 3];
-            if !shown.contains(&current) {
-                shown[3] = current;
-            }
-            self.language_rows(ui, &shown);
-            ui.add_space(t::SP_S);
-            // Accordéon : l'en-tête se déplie sur place et montre les autres langues.
-            let rest: Vec<usize> = (0..crate::i18n::LANGUAGES.len())
-                .filter(|i| !shown.contains(i))
-                .collect();
-            // En-tête dessiné à la main : la zone passe par `animated_section` (0,2 s, comme la section des couleurs).
-            // Les polices chinoise et coréenne (nom de ces langues) sont chargées dès que la carte est visible, pas au
-            // clic : leur installation, lourde, figerait l'animation en route. Le dépliage attend qu'elles soient prêtes.
-            self.lang_list_shown = true;
-            let open = self.lang_open && crate::ui::fonts::carousel_ready();
-            if t::disclosure_header(ui, "lang_accordion", tr("Autres langues"), open).clicked() {
-                self.lang_open = !self.lang_open;
-            }
-            t::animated_section(ui, "lang_accordion", open, |ui| {
-                ui.add_space(t::SP_S);
-                self.language_rows(ui, &rest);
+            liste_frame().show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                c::champ_recherche(
+                    ui,
+                    &mut self.lang_filtre,
+                    tr("Filtrer les langues"),
+                    egui::Id::unique("lang_filtre"),
+                );
+                ui.add_space(6.0);
+                let besoin = self.lang_filtre.trim().to_lowercase();
+                let langues: Vec<usize> = (0..crate::i18n::LANGUAGES.len())
+                    .filter(|&i| langue_correspond(i, &besoin))
+                    .collect();
+                egui::ScrollArea::vertical()
+                    .id_salt("lang_liste")
+                    .max_height(LISTE_LANGUES_H)
+                    .auto_shrink([false, true])
+                    .show(ui, |ui| {
+                        t::follow_keyboard_focus(ui);
+                        if langues.is_empty() {
+                            ui.add_space(t::SP_S);
+                            ui.label(RichText::new(tr("Aucune langue trouvée.")).color(t::MUTED()));
+                            ui.add_space(t::SP_S);
+                        }
+                        self.language_rows(ui, &langues);
+                    });
             });
         });
         cols[c].add_space(t::SP_M);
     }
 
-    /// Lignes de langues : nom dans la langue elle-même à gauche, nom traduit à droite.
+    /// Lignes de langues : nom dans la langue elle-même (demi-gras), puis son nom traduit (discret) sur la même ligne de
+    /// base ; la langue choisie sur fond gris avec une coche à droite.
     fn language_rows(&mut self, ui: &mut egui::Ui, which: &[usize]) {
-        ui.spacing_mut().item_spacing.y = 6.0;
+        ui.spacing_mut().item_spacing.y = 2.0;
         for &i in which {
             let l = &crate::i18n::LANGUAGES[i];
             let selected = usize::from(self.settings.language) == i;
-            if t::choice_row(ui, l.native, crate::i18n::tr(l.name), selected).clicked() && !selected
-            {
+            let (rect, resp) = ui.allocate_exact_size(
+                egui::vec2(ui.available_width(), style::espace(10)),
+                egui::Sense::click(),
+            );
+            let traduit = crate::i18n::tr(l.name);
+            // Le nom traduit n'apparaît pas quand il répète le nom (« Français » en français).
+            let sous = (traduit != l.native).then_some(traduit);
+            resp.widget_info(|| {
+                egui::WidgetInfo::selected(egui::Role::RadioButton, true, selected, l.native)
+            });
+            if selected && std::mem::take(&mut self.lang_defiler) {
+                resp.scroll_to_me(Some(egui::Align::Center));
+            }
+            let k = t::hover_k(ui, resp.id, resp.hovered());
+            let fond = if selected {
+                style::survol(true)
+            } else {
+                t::SURFACE_1().gamma_multiply(k)
+            };
+            let p = ui.painter();
+            p.rect_filled(rect, egui::CornerRadius::same(style::R_PILULE), fond);
+            t::paint_pressed(ui, &resp, rect, style::R_PILULE);
+            let x = rect.left() + style::espace(4);
+            let fin = rect.right() - style::espace(4) - 16.0 - style::espace(2);
+            let nom = c::une_ligne(
+                p,
+                l.native,
+                style::police(style::T_TEXTE, style::Graisse::DemiGras),
+                t::TEXT(),
+                fin - x,
+            );
+            let haut = rect.center().y - nom.size().y / 2.0;
+            let base = haut + c::ligne_de_base(&nom);
+            let fin_nom = x + nom.size().x;
+            p.galley(egui::pos2(x, haut), nom, t::TEXT());
+            if let Some(sous) = sous {
+                let place = fin - fin_nom - style::espace(2);
+                if place > 24.0 {
+                    let g = c::une_ligne(
+                        p,
+                        sous,
+                        style::police(style::T_PETIT, style::Graisse::Normal),
+                        t::MUTED(),
+                        place,
+                    );
+                    let y = base - c::ligne_de_base(&g);
+                    p.galley(egui::pos2(fin_nom + style::espace(2), y), g, t::MUTED());
+                }
+            }
+            if selected {
+                crate::ui::icones::dessiner(
+                    p,
+                    egui::Rect::from_center_size(
+                        egui::pos2(rect.right() - style::espace(4) - 8.0, rect.center().y),
+                        egui::Vec2::splat(16.0),
+                    ),
+                    Icone::Coche,
+                    t::TEXT(),
+                );
+            }
+            t::focus_ring(ui, &resp, rect, style::R_PILULE);
+            if resp.clicked() && !selected {
                 self.settings.language = i as u8;
                 crate::i18n::set(self.settings.language);
             }
@@ -1176,7 +1254,6 @@ impl VelkaApp {
         self.settings_nav_open = false;
         // Les blocs repliés (chemins personnalisés, liste des langues) s'ouvrent pour montrer le réglage trouvé.
         self.paths_open |= label == "Chemins personnalisés (facultatif)";
-        self.lang_open |= label == "Langue";
         t::highlight_setting(ctx, crate::i18n::tr(label));
     }
 
@@ -1211,6 +1288,8 @@ impl VelkaApp {
             .is_none_or(|last| pass.saturating_sub(last) > 1)
         {
             self.paths_open = false;
+            self.lang_filtre.clear();
+            self.lang_defiler = true;
         }
         ctx.data_mut(|d| d.insert_temp(seen_id, pass));
 
@@ -1221,11 +1300,10 @@ impl VelkaApp {
         } else {
             tr("Résultats de la recherche")
         };
-        // Fenêtre basse : la phrase « Les changements s'appliquent tout de suite. » est retirée, les cartes gagnent de la place.
+        // Fenêtre basse : moins d'espace sous l'en-tête, les cartes gagnent de la place.
         let low = ui.available_height() < 600.0;
-        // Fenêtre basse : en-tête plus court (44 px au lieu de 62), sans la phrase sous le titre. Hauteurs prévues pour
-        // le titre en 28 (environ 34 px de ligne) et la phrase en 12.
-        let hdr_h = if low { 44.0 } else { 62.0 };
+        // En-tête : le titre seul (28, environ 34 px de ligne).
+        let hdr_h = 44.0;
         let (hdr, _) = ui.allocate_exact_size(
             egui::vec2(ui.available_width(), hdr_h),
             egui::Sense::hover(),
@@ -1240,19 +1318,12 @@ impl VelkaApp {
                 egui::pos2(btn.left() - 12.0, hdr.bottom()),
             )),
             |ui| {
-                ui.add_space(if low { 8.0 } else { 4.0 });
+                ui.add_space(8.0);
                 t::heading(ui, title);
-                if !low {
-                    ui.label(
-                        RichText::new(tr("Les changements s'appliquent tout de suite."))
-                            .size(12.0)
-                            .color(t::FAINT()),
-                    );
-                }
             },
         );
         let croix = egui::Rect::from_center_size(
-            egui::pos2(btn.center().x, hdr.top() + if low { 20.0 } else { 22.0 }),
+            egui::pos2(btn.center().x, hdr.top() + 20.0),
             egui::Vec2::splat(style::espace(8)),
         );
         if ui

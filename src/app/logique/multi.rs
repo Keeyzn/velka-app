@@ -47,10 +47,24 @@ pub(in crate::app) fn sounds_after_listen(current: &[u64], id: u64, mix: bool) -
     v
 }
 
+/// Délai entre l'arrêt d'un lecteur retiré et sa destruction. Mesuré le 02/12/2026 (4 lives, Source) : détruit tout
+/// de suite, le contexte de rendu de libmpv attend que mpv ait fini de couper la vidéo, soit 226 ms d'interface figée ;
+/// une seconde après l'arrêt, 25 à 29 ms (une image).
+pub(in crate::app) const DELAI_DESTRUCTION: Duration = Duration::from_secs(1);
+
+/// Rang du premier lecteur arrêté depuis au moins `DELAI_DESTRUCTION` (heures d'arrêt dans l'ordre de la liste).
+pub(in crate::app) fn pret_a_detruire(
+    mut arrets: impl Iterator<Item = Instant>,
+    now: Instant,
+) -> Option<usize> {
+    arrets.position(|at| now.saturating_duration_since(at) >= DELAI_DESTRUCTION)
+}
+
 impl VelkaApp {
     /// Libère des vignettes sans figer l'interface : chaque lecteur est coupé tout de suite (son et image), l'arrêt des
     /// Streamlink (qui attend la fin de chaque processus) se fait dans un fil à part, et les lecteurs sont détruits un
-    /// par image (`multi_free_one`), la fin de leur destruction se faisant elle aussi dans un fil à part.
+    /// par image après `DELAI_DESTRUCTION` (`multi_free_one`), la fin de leur destruction se faisant elle aussi dans un
+    /// fil à part.
     pub(in crate::app) fn multi_release(&mut self, slots: Vec<Slot>) {
         let mut streams: Vec<Stream> = Vec::new();
         for mut s in slots {
@@ -61,7 +75,7 @@ impl VelkaApp {
                 let _ = p.set_property("mute", "yes");
                 p.stop();
                 p.destroy_in_background();
-                self.multi_dying.push(p);
+                self.multi_dying.push((p, Instant::now()));
             }
         }
         if !streams.is_empty() {
@@ -76,10 +90,15 @@ impl VelkaApp {
         }
     }
 
-    /// Détruit un lecteur libéré (au plus un par image, contexte OpenGL courant : début de `ui`).
+    /// Détruit un lecteur libéré depuis `DELAI_DESTRUCTION` (au plus un par image, contexte OpenGL courant : début de
+    /// `ui`).
     pub(in crate::app) fn multi_free_one(&mut self, ctx: &egui::Context) {
-        if self.multi_dying.pop().is_some() && !self.multi_dying.is_empty() {
-            ctx.request_repaint();
+        let arrets = self.multi_dying.iter().map(|(_, at)| *at);
+        if let Some(i) = pret_a_detruire(arrets, Instant::now()) {
+            self.multi_dying.remove(i);
+        }
+        if !self.multi_dying.is_empty() {
+            ctx.request_repaint_after(Duration::from_millis(100));
         }
     }
 
@@ -492,6 +511,21 @@ impl VelkaApp {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Lecteur retiré : pas détruit avant une seconde (sinon l'interface se fige), puis le premier prêt l'est.
+    #[test]
+    fn destruction_differee() {
+        let t0 = Instant::now();
+        let s = Duration::from_millis;
+        assert_eq!(pret_a_detruire([t0].into_iter(), t0 + s(500)), None);
+        assert_eq!(pret_a_detruire([t0].into_iter(), t0 + s(1000)), Some(0));
+        // Le premier prêt, même s'il n'est pas en tête de liste.
+        assert_eq!(
+            pret_a_detruire([t0 + s(800), t0].into_iter(), t0 + s(1200)),
+            Some(1)
+        );
+        assert_eq!(pret_a_detruire(std::iter::empty(), t0), None);
+    }
 
     #[test]
     fn son_d_un_ou_de_plusieurs_lives() {

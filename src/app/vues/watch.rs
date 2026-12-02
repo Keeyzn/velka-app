@@ -1316,8 +1316,8 @@ impl VelkaApp {
                     style::police(style::T_PETIT, Graisse::Normal),
                     p.discret,
                 );
-                let cy =
-                    haut_nom + ligne_de_base(&nom) - ligne_de_base(&petit) + petit.size().y / 2.0;
+                let cy = haut_nom + c::ligne_de_base(&nom) - c::ligne_de_base(&petit)
+                    + petit.size().y / 2.0;
                 painter.galley(pos2(x, haut_nom), nom, p.texte);
                 if offline {
                     painter.text(
@@ -1458,14 +1458,6 @@ impl VelkaApp {
         }
         to_send
     }
-}
-
-/// Ligne de base de la première ligne d'un texte mis en page (depuis son haut).
-fn ligne_de_base(g: &egui::Galley) -> f32 {
-    g.rows
-        .first()
-        .and_then(|r| r.row.glyphs.first().map(|gl| r.pos.y + gl.pos.y))
-        .unwrap_or(g.size().y * 0.8)
 }
 
 /// Partage de la zone du lecteur (mode normal) entre la vidéo et la carte d'infos dessous. La vidéo garde au moins

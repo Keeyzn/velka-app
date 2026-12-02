@@ -178,7 +178,6 @@ Notifications	Уведомления
 Avancé et Système	Дополнительно и система
 Stockage et configuration	Хранилище и конфигурация
 Émotes et badges	Эмоуты и значки
-Les changements s'appliquent tout de suite.	Изменения применяются сразу.
 2,5 s	2,5 с
 Mo	МБ
 Ko	КБ
@@ -358,7 +357,6 @@ Option du lecteur refusée :	Проигрыватель отклонил пар�
 Propriété du lecteur refusée :	Проигрыватель отклонил свойство:
 Commande du lecteur refusée :	Проигрыватель отклонил команду:
 Se connecter	Войти
-Autres langues	Другие языки
 Replier le chat	Свернуть чат
 Chat du live	Чат трансляции
 Changer le côté du chat	Переместить чат на другую сторону
@@ -525,3 +523,6 @@ Bleu	Синий
 Cyan	Голубой
 Sarcelle	Бирюзовый
 Vert	Зелёный
+Récent en direct	Недавно в эфире
+Filtrer les langues	Фильтр языков
+Aucune langue trouvée.	Язык не найден.

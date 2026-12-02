@@ -178,7 +178,6 @@ Notifications	Ειδοποιήσεις
 Avancé et Système	Για προχωρημένους και σύστημα
 Stockage et configuration	Αποθήκευση και διαμόρφωση
 Émotes et badges	Emotes και σήματα
-Les changements s'appliquent tout de suite.	Οι αλλαγές εφαρμόζονται αμέσως.
 2,5 s	2,5 δευτ.
 Mo	MB
 Ko	KB
@@ -358,7 +357,6 @@ Option du lecteur refusée :	Το πρόγραμμα αναπαραγωγής α
 Propriété du lecteur refusée :	Το πρόγραμμα αναπαραγωγής απέρριψε την ιδιότητα:
 Commande du lecteur refusée :	Το πρόγραμμα αναπαραγωγής απέρριψε την εντολή:
 Se connecter	Σύνδεση
-Autres langues	Άλλες γλώσσες
 Replier le chat	Σύμπτυξη συνομιλίας
 Chat du live	Συνομιλία ζωντανής μετάδοσης
 Changer le côté du chat	Μετακίνηση της συνομιλίας στην άλλη πλευρά
@@ -525,3 +523,6 @@ Bleu	Μπλε
 Cyan	Κυανό
 Sarcelle	Πετρόλ
 Vert	Πράσινο
+Récent en direct	Πρόσφατα ζωντανά
+Filtrer les langues	Φιλτράρισμα γλωσσών
+Aucune langue trouvée.	Δεν βρέθηκε γλώσσα.

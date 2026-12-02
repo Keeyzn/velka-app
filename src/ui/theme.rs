@@ -1009,87 +1009,6 @@ fn segmented_ltr(
     changed
 }
 
-/// Zone qui s'ouvre et se ferme en douceur (hauteur et opacité animées sur `motion::SECTION`). Le contenu n'est dessiné
-/// que tant que la zone est (en partie) ouverte ; sa hauteur est mémorisée pour animer l'ouverture suivante.
-/// Renvoie l'avancement (0 fermée, 1 ouverte).
-pub fn animated_section(
-    ui: &mut egui::Ui,
-    id: &str,
-    open: bool,
-    add: impl FnOnce(&mut egui::Ui),
-) -> f32 {
-    let ctx = ui.ctx().clone();
-    let key = egui::Id::unique(("animated_section", id));
-    // Dépliage = déplacement : en animations réduites, la zone apparaît ou disparaît d'un coup.
-    let t = motion::eased(&ctx, key, open, move_secs(&ctx, motion::SECTION));
-    if t <= 0.0 {
-        return t;
-    }
-    let height_key = key.with("height");
-    if t >= 1.0 {
-        let top = ui.cursor().top();
-        add(ui);
-        let h = ui.cursor().top() - top;
-        ctx.data_mut(|d| d.insert_temp(height_key, h));
-        return t;
-    }
-    let full = ctx.data(|d| d.get_temp::<f32>(height_key)).unwrap_or(260.0);
-    let rect = Rect::from_min_size(ui.cursor().min, Vec2::new(ui.available_width(), full * t));
-    let mut child = ui.new_child(egui::UiBuilder::new().max_rect(Rect::from_min_size(
-        rect.min,
-        Vec2::new(rect.width(), 4000.0),
-    )));
-    child.set_clip_rect(rect.intersect(ui.clip_rect()));
-    child.set_opacity(t);
-    add(&mut child);
-    let measured = child.min_rect().height();
-    ctx.data_mut(|d| d.insert_temp(height_key, measured));
-    ui.allocate_rect(rect, Sense::hover());
-    t
-}
-
-/// En-tête d'une zone dépliable, dessiné à la main : flèche qui pivote (sur `motion::SECTION`, comme la zone dépliée par
-/// `animated_section`), libellé qui vire à la couleur d'accent au survol, anneau de focus au clavier. Pas d'animation
-/// propre à egui, donc ouverture et flèche restent synchrones avec la zone. Le clic est à traiter par l'appelant.
-pub fn disclosure_header(ui: &mut egui::Ui, id: &str, label: &str, open: bool) -> Response {
-    let (rect, resp) =
-        ui.allocate_exact_size(Vec2::new(ui.available_width(), BTN_H), Sense::click());
-    let key = egui::Id::unique(("disclosure_header", id));
-    // Flèche : 0 = vers la droite (fermé), 1 = vers le bas (ouvert). Un pivot est un déplacement : coupé en mode réduit.
-    let turn = motion::eased(
-        ui.ctx(),
-        key.with("turn"),
-        open,
-        move_secs(ui.ctx(), motion::SECTION),
-    );
-    let k = hover_k(ui, key, resp.hovered());
-    let color = TEXT().lerp_to_gamma(ACCENT_TEXT(), k);
-    let p = ui.painter();
-    let c = Pos2::new(rect.left() + 12.0, rect.center().y);
-    let angle = turn * std::f32::consts::FRAC_PI_2;
-    let (sin, cos) = angle.sin_cos();
-    let pts: Vec<Pos2> = [
-        Vec2::new(-2.5, -4.5),
-        Vec2::new(3.5, 0.0),
-        Vec2::new(-2.5, 4.5),
-    ]
-    .iter()
-    .map(|v| c + Vec2::new(v.x * cos - v.y * sin, v.x * sin + v.y * cos))
-    .collect();
-    p.add(egui::Shape::convex_polygon(pts, color, Stroke::NONE));
-    p.text(
-        Pos2::new(rect.left() + 28.0, rect.center().y),
-        Align2::LEFT_CENTER,
-        label,
-        FontId::proportional(14.0),
-        color,
-    );
-    paint_pressed(ui, &resp, rect, RADIUS_INNER);
-    focus_ring(ui, &resp, rect, RADIUS_INNER);
-    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), label));
-    resp
-}
-
 /// Icône d'un thème : 0 = lune (noir, « Dark »), 1 = lune et étoile (bleu nuit, « Sombre »), 2 = soleil (Clair),
 /// 3 = écran (Système).
 fn paint_theme_icon(p: &egui::Painter, c: Pos2, kind: usize, fg: Color32, bg: Color32) {
@@ -2003,8 +1922,6 @@ pub mod motion {
     pub const CONTROLS: f32 = 0.15;
     /// Ouverture de la fenêtre des Réglages (voile et fenêtre ensemble).
     pub const MODAL: f32 = 0.20;
-    /// Dépliage et repli d'une section.
-    pub const SECTION: f32 = 0.20;
     /// Didacticiel : apparition, puis fermeture (plus courte : on veut reprendre la main).
     pub const INTRO_IN: f32 = 0.45;
     pub const INTRO_OUT: f32 = 0.28;
@@ -2295,64 +2212,6 @@ pub fn menu_item_icon(
     focus_ring(ui, &resp, rect, RADIUS_PILL);
     resp.widget_info(|| {
         egui::WidgetInfo::selected(egui::Role::Tab, ui.is_enabled(), active, label)
-    });
-    resp
-}
-
-/// Ligne de choix unique (liste des langues) : bouton radio à gauche, titre, texte secondaire aligné à droite.
-/// Choisie = fond surface-3 et liseré d'accent, radio rempli (pas seulement une couleur).
-pub fn choice_row(ui: &mut egui::Ui, title: &str, sub: &str, selected: bool) -> Response {
-    let (rect, resp) =
-        ui.allocate_exact_size(Vec2::new(ui.available_width(), 46.0), Sense::click());
-    let fill = if selected || resp.hovered() {
-        SURFACE_3()
-    } else {
-        SURFACE_2()
-    };
-    let stroke = if selected {
-        Stroke::new(1.4, ACCENT_LINE())
-    } else {
-        Stroke::new(1.0, BORDER())
-    };
-    let p = ui.painter();
-    p.rect(
-        rect,
-        CornerRadius::same(RADIUS_PILL),
-        fill,
-        stroke,
-        egui::StrokeKind::Inside,
-    );
-    let c = Pos2::new(rect.left() + 24.0, rect.center().y);
-    if selected {
-        p.circle_stroke(c, 8.0, Stroke::new(2.0, ACCENT_GFX()));
-        p.circle_filled(c, 4.0, ACCENT_GFX());
-    } else {
-        p.circle_stroke(c, 8.0, Stroke::new(1.5, MUTED()));
-    }
-    let sub_w = p
-        .layout_no_wrap(sub.to_string(), FontId::proportional(12.0), MUTED())
-        .size()
-        .x
-        .min(rect.width() * 0.4);
-    paint_one_line(
-        p,
-        Pos2::new(rect.left() + 44.0, rect.center().y - 9.5),
-        title,
-        15.0,
-        TEXT(),
-        rect.width() - 64.0 - sub_w,
-    );
-    p.text(
-        Pos2::new(rect.right() - 16.0, rect.center().y),
-        Align2::RIGHT_CENTER,
-        sub,
-        FontId::proportional(12.0),
-        MUTED(),
-    );
-    focus_ring(ui, &resp, rect, RADIUS_PILL);
-    let name = format!("{title} ({sub})");
-    resp.widget_info(|| {
-        egui::WidgetInfo::selected(egui::Role::RadioButton, ui.is_enabled(), selected, &name)
     });
     resp
 }

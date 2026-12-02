@@ -385,6 +385,7 @@ pub(crate) fn english(fr: &str) -> Option<&'static str> {
         "Accueil" => "Home",
         "En direct" => "Live",
         "En direct maintenant" => "Live now",
+        "Récent en direct" => "Recently live",
         "Tous" => "All",
         // Multistream
         "Multistream" => "Multistream",
@@ -497,6 +498,8 @@ pub(crate) fn english(fr: &str) -> Option<&'static str> {
         "Général" => "General",
         "Thème" => "Theme",
         "Langue" => "Language",
+        "Filtrer les langues" => "Filter languages",
+        "Aucune langue trouvée." => "No language found.",
         "Sombre" => "Slate",
         "Dark" => "Dark",
         "Clair" => "Light",
@@ -644,7 +647,6 @@ pub(crate) fn english(fr: &str) -> Option<&'static str> {
         "Avancé et Système" => "Advanced and System",
         "Stockage et configuration" => "Storage and configuration",
         "Émotes et badges" => "Emotes and badges",
-        "Les changements s'appliquent tout de suite." => "Changes apply immediately.",
         "2,5 s" => "2.5 s",
         "5 s" => "5 s",
         "10 s" => "10 s",
@@ -760,7 +762,6 @@ pub(crate) fn english(fr: &str) -> Option<&'static str> {
         "Ajouter aux favoris" => "Add to favorites",
         "Se déconnecter" => "Sign out",
         "Se connecter" => "Sign in",
-        "Autres langues" => "Other languages",
         "Une page Twitch s'est ouverte. Vérifiez ce code, puis cliquez sur « Autoriser » :" => {
             "A Twitch page has opened. Check this code, then click “Authorize”:"
         }

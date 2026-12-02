@@ -178,7 +178,6 @@ Notifications	Varsler
 Avancé et Système	Avansert og system
 Stockage et configuration	Lagring og konfigurasjon
 Émotes et badges	Emotes og merker
-Les changements s'appliquent tout de suite.	Endringer gjelder med en gang.
 2,5 s	2,5 s
 Mo	MB
 Ko	kB
@@ -358,7 +357,6 @@ Option du lecteur refusée :	Spilleren avviste alternativet:
 Propriété du lecteur refusée :	Spilleren avviste egenskapen:
 Commande du lecteur refusée :	Spilleren avviste kommandoen:
 Se connecter	Logg inn
-Autres langues	Andre språk
 Replier le chat	Skjul chat
 Chat du live	Livechat
 Changer le côté du chat	Flytt chatten til den andre siden
@@ -525,3 +523,6 @@ Bleu	Blå
 Cyan	Cyan
 Sarcelle	Blågrønn
 Vert	Grønn
+Récent en direct	Nylig direkte
+Filtrer les langues	Filtrer språk
+Aucune langue trouvée.	Fant ikke noe språk.

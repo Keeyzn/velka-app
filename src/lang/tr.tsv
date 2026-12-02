@@ -178,7 +178,6 @@ Notifications	Bildirimler
 Avancé et Système	Gelişmiş ve sistem
 Stockage et configuration	Depolama ve yapılandırma
 Émotes et badges	Emote'lar ve rozetler
-Les changements s'appliquent tout de suite.	Değişiklikler hemen uygulanır.
 2,5 s	2,5 sn
 Mo	MB
 Ko	KB
@@ -358,7 +357,6 @@ Option du lecteur refusée :	Oynatıcı seçeneği reddedildi:
 Propriété du lecteur refusée :	Oynatıcı özelliği reddedildi:
 Commande du lecteur refusée :	Oynatıcı komutu reddedildi:
 Se connecter	Oturum aç
-Autres langues	Diğer diller
 Replier le chat	Sohbeti daralt
 Chat du live	Yayın sohbeti
 Changer le côté du chat	Sohbeti diğer tarafa taşı
@@ -525,3 +523,6 @@ Bleu	Mavi
 Cyan	Camgöbeği
 Sarcelle	Deniz mavisi
 Vert	Yeşil
+Récent en direct	Son canlı yayınlar
+Filtrer les langues	Dilleri filtrele
+Aucune langue trouvée.	Dil bulunamadı.

@@ -300,9 +300,12 @@ pub struct VelkaApp {
     cache_size: Option<u64>,
     /// Dernier zoom appliqué à la fenêtre (pour détecter Ctrl + / Ctrl − et appliquer le curseur au relâchement).
     zoom_applied: f32,
-    /// Blocs repliés des Réglages : « Chemins personnalisés (facultatif) » (section Avancé et Système) et liste des langues.
+    /// Bloc replié des Réglages « Chemins personnalisés (facultatif) » (section Avancé et Système).
     paths_open: bool,
-    lang_open: bool,
+    /// Filtre de la liste des langues (Réglages > Général).
+    lang_filtre: String,
+    /// Liste des langues à faire défiler jusqu'à la langue choisie (ouverture des Réglages).
+    lang_defiler: bool,
     /// Changement de thème en cours (fondu par capture de l'ancien affichage, voir `theme_fade_ui`).
     theme_fade: Option<settings::ThemeShot>,
     /// Étape courante du didacticiel de bienvenue.
@@ -497,8 +500,9 @@ pub struct VelkaApp {
     /// Bouton maintenu sur un live (numéro, point d'appui) : il s'attrape dès que la souris bouge (`multi::DRAG_SLOP`).
     multi_press: Option<(u64, egui::Pos2)>,
     multi_swap_at: Option<Instant>,
-    /// Lecteurs des lives retirés, détruits un par image (`multi_free_one`) pour ne pas figer l'interface.
-    multi_dying: Vec<Player>,
+    /// Lecteurs des lives retirés et heure de leur arrêt, détruits un par image une seconde plus tard
+    /// (`multi_free_one`) pour ne pas figer l'interface.
+    multi_dying: Vec<(Player, Instant)>,
     /// Saisie du champ « Ajouter une chaîne ».
     multi_input: String,
     /// Message bref sous le champ (texte français, traduit à l'affichage) et son heure.
@@ -649,7 +653,8 @@ impl VelkaApp {
             cache_size: None,
             zoom_applied: zoom0,
             paths_open: false,
-            lang_open: false,
+            lang_filtre: String::new(),
+            lang_defiler: true,
             theme_fade: None,
             onb_step: 0,
             onb_closing: false,

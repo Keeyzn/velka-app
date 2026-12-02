@@ -178,7 +178,6 @@ Notifications	Értesítések
 Avancé et Système	Speciális és rendszer
 Stockage et configuration	Tárhely és konfiguráció
 Émotes et badges	Emote-ok és jelvények
-Les changements s'appliquent tout de suite.	A változások azonnal érvénybe lépnek.
 2,5 s	2,5 mp
 Mo	MB
 Ko	KB
@@ -358,7 +357,6 @@ Option du lecteur refusée :	A lejátszó elutasította a beállítást:
 Propriété du lecteur refusée :	A lejátszó elutasította a tulajdonságot:
 Commande du lecteur refusée :	A lejátszó elutasította a parancsot:
 Se connecter	Bejelentkezés
-Autres langues	További nyelvek
 Replier le chat	Csevegés összecsukása
 Chat du live	Élő chat
 Changer le côté du chat	Chat áthelyezése a másik oldalra
@@ -525,3 +523,6 @@ Bleu	Kék
 Cyan	Cián
 Sarcelle	Kékeszöld
 Vert	Zöld
+Récent en direct	Nemrég élőben
+Filtrer les langues	Nyelvek szűrése
+Aucune langue trouvée.	Nincs találat.

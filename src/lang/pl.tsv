@@ -178,7 +178,6 @@ Notifications	Powiadomienia
 Avancé et Système	Zaawansowane i system
 Stockage et configuration	Pamięć i konfiguracja
 Émotes et badges	Emotki i odznaki
-Les changements s'appliquent tout de suite.	Zmiany działają od razu.
 2,5 s	2,5 s
 Mo	MB
 Ko	KB
@@ -358,7 +357,6 @@ Option du lecteur refusée :	Odtwarzacz odrzucił opcję:
 Propriété du lecteur refusée :	Odtwarzacz odrzucił właściwość:
 Commande du lecteur refusée :	Odtwarzacz odrzucił polecenie:
 Se connecter	Zaloguj
-Autres langues	Inne języki
 Replier le chat	Zwiń czat
 Chat du live	Czat transmisji
 Changer le côté du chat	Przenieś czat na drugą stronę
@@ -525,3 +523,6 @@ Bleu	Niebieski
 Cyan	Cyjan
 Sarcelle	Morski
 Vert	Zielony
+Récent en direct	Ostatnio na żywo
+Filtrer les langues	Filtruj języki
+Aucune langue trouvée.	Nie znaleziono języka.

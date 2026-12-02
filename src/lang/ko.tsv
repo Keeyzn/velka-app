@@ -178,7 +178,6 @@ Notifications	알림
 Avancé et Système	고급 및 시스템
 Stockage et configuration	저장소 및 구성
 Émotes et badges	이모트와 배지
-Les changements s'appliquent tout de suite.	변경 사항은 바로 적용됩니다.
 2,5 s	2.5초
 Mo	MB
 Ko	KB
@@ -358,7 +357,6 @@ Option du lecteur refusée :	플레이어가 옵션을 거부했습니다:
 Propriété du lecteur refusée :	플레이어가 속성을 거부했습니다:
 Commande du lecteur refusée :	플레이어가 명령을 거부했습니다:
 Se connecter	로그인
-Autres langues	다른 언어
 Replier le chat	채팅 접기
 Chat du live	라이브 채팅
 Changer le côté du chat	채팅을 반대쪽으로 이동
@@ -525,3 +523,6 @@ Bleu	파랑
 Cyan	청록
 Sarcelle	틸
 Vert	초록
+Récent en direct	최근 생방송
+Filtrer les langues	언어 필터
+Aucune langue trouvée.	언어를 찾을 수 없습니다.

@@ -52,7 +52,12 @@ texte et leur position) ; texte des contrôles désactivés (exempté par WCAG 1
   met en grand (échange avec le premier). En-tête : champ (Entrée ou clic dans la liste pour ajouter, pas de bouton
   « Ajouter »), qualité, Grille / Focus (`t::segmented_outil`), puis à droite Plein écran, son et Tout arrêter
   (`composants::bouton_outil`) : tout en pilules grises sans contour de 36 points ; les trois actions passent en
-  icônes seules quand leur texte ne tient plus.
+  icônes seules quand leur texte ne tient plus. Titre « Multistream » et phrase sur la même ligne de base
+  (`composants::ligne_de_base`). Sous l'en-tête, « Récent en direct » : pastilles des chaînes en direct avec leur photo et
+  le point rouge « en direct » (`composants::pastille_chaine`). Contrôles d'une vignette au survol (dégradés sombres) :
+  retrait en haut à droite ; en bas, comme le lecteur, son et volume à gauche, nom et plein écran à droite.
+- Live retiré du multistream : son lecteur est arrêté tout de suite et détruit une seconde plus tard
+  (`DELAI_DESTRUCTION`) ; détruit aussitôt, il figeait l'interface 226 ms (mesuré le 02/12/2026).
 - Contrôles segmentés dans une ligne alignée à droite : mesurés puis dessinés de gauche à droite (ordre de Tab = ordre visuel).
 
 ## Mouvement, échelle, tailles
@@ -81,8 +86,11 @@ texte et leur position) ; texte des contrôles désactivés (exempté par WCAG 1
 - Réglages : panneau centré sur un voile noir, menu gris de 236 px à gauche (« Réglages », recherche en pilule
   `composants::champ_recherche`, sections en `composants::ligne_nav` avec icônes Lucide), contenu à droite, croix
   (`composants::bouton_icone`) ; Échap ferme. Fenêtre étroite : barre d'icônes (`composants::bouton_icone_actif`).
-- Langue : liste de lignes de 46 px (`t::choice_row`) : radio à gauche (rempli + liseré d'accent quand choisi), nom dans la
-  langue, nom traduit à droite, pas de drapeaux. Chinois, japonais et coréen utilisent les polices « UI » de Windows.
+  En-tête : le titre seul (pas de phrase dessous).
+- Langue : cadre des listes (fond de la page, contour fin, rayon 16) avec un champ « Filtrer les langues » puis la liste
+  des 25 langues qui défile (cinq lignes et demie visibles, ouverte sur la langue choisie) ; lignes en pilule de 40 px :
+  nom dans la langue (14 demi-gras) puis nom traduit (12 discret) sur la même ligne de base ; langue choisie sur fond
+  gris avec une coche à droite ; pas de drapeaux. Chinois, japonais et coréen utilisent les polices « UI » de Windows.
 
 ## Lecteur d'écran
 - Fonction `accesskit` d'eframe activée (Narrateur, NVDA via UI Automation ; environ +0,3 Mo sur l'exe).

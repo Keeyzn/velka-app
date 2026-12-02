@@ -195,13 +195,28 @@ impl VelkaApp {
 
         // Plein écran : la grille seule, sans en-tête ni commandes.
         if !self.fullscreen {
-            ui.horizontal(|ui| {
-                t::heading(ui, tr("Multistream"));
-                ui.add_space(t::SP_M);
-                ui.label(
-                    RichText::new(tr("Regardez jusqu'à 4 lives en même temps.")).color(t::MUTED()),
-                );
-            });
+            // Titre et phrase sur la même ligne de base (le bas des lettres au même niveau).
+            let titre = ui.painter().layout_no_wrap(
+                tr("Multistream").to_owned(),
+                style::police(style::T_GRAND, style::Graisse::Gras),
+                t::TEXT(),
+            );
+            let (ligne, _) = ui.allocate_exact_size(
+                Vec2::new(ui.available_width(), titre.size().y),
+                Sense::hover(),
+            );
+            let base = ligne.top() + c::ligne_de_base(&titre);
+            let x = ligne.left() + titre.size().x + t::SP_M;
+            let phrase = c::une_ligne(
+                ui.painter(),
+                tr("Regardez jusqu'à 4 lives en même temps."),
+                style::police(style::T_TEXTE, style::Graisse::Normal),
+                t::MUTED(),
+                (ligne.right() - x).max(0.0),
+            );
+            let y = base - c::ligne_de_base(&phrase);
+            ui.painter().galley(ligne.min, titre, t::TEXT());
+            ui.painter().galley(Pos2::new(x, y), phrase, t::MUTED());
             ui.add_space(t::SP_M);
 
             // Champ (Entrée ou un clic dans la liste ajoutent le live), qualité, disposition ; actions à droite. Tout en
@@ -323,11 +338,11 @@ impl VelkaApp {
                 quick.truncate(QUICK_MAX);
                 if !quick.is_empty() {
                     ui.add_space(t::SP_S);
-                    c::titre_section(ui, tr("En direct"));
+                    c::titre_section(ui, tr("Récent en direct"));
                     ui.horizontal_wrapped(|ui| {
                         ui.spacing_mut().item_spacing = Vec2::splat(style::espace(2));
                         for l in &quick {
-                            if c::pastille(ui, l, false).clicked() {
+                            if c::pastille_chaine(ui, l, self.avatars.get(l)).clicked() {
                                 add = Some(l.clone());
                             }
                         }
@@ -549,8 +564,9 @@ impl VelkaApp {
                             p.rect_filled(f, CornerRadius::same(TILE_RADIUS), t::SURFACE_1());
                         }
                     }
+                    // Nom à la même place que sur la vignette : en bas à droite.
                     let pill = Rect::from_min_size(
-                        f.min + Vec2::splat(8.0),
+                        Pos2::new(f.left() + 8.0, f.bottom() - 8.0 - TILE_BTN),
                         Vec2::new(f.width() - 16.0, TILE_BTN),
                     );
                     let mut pill_ui = ui.new_child(
@@ -884,8 +900,8 @@ impl VelkaApp {
             }
         }
 
-        // Surcouches au survol (toujours sombres, quel que soit le thème) : en haut à gauche le retrait, puis le son et le
-        // volume ; en haut à droite le nom de la chaîne.
+        // Surcouches au survol (toujours sombres, quel que soit le thème) : retrait en haut à droite ; en bas comme sur le
+        // lecteur, à gauche le son et le volume, à droite le nom de la chaîne et le plein écran.
         let k = t::motion::eased(
             ctx,
             egui::Id::unique(("multi_bar", s.id)),
@@ -895,22 +911,50 @@ impl VelkaApp {
         if k <= 0.0 {
             return Some(resp);
         }
-        // Dégradé sombre en haut de la vignette : les commandes blanches restent lisibles sur une image claire.
-        let haut = Rect::from_min_size(rect.min, Vec2::new(rect.width(), TILE_BTN + 32.0));
-        let mut mesh = egui::epaint::Mesh::default();
-        let (a, b) = (
-            Color32::from_black_alpha((140.0 * k) as u8),
-            Color32::TRANSPARENT,
+        // Dégradés sombres en haut et en bas de la vignette : les commandes blanches restent lisibles sur une image
+        // claire.
+        let degrade = |zone: Rect, haut: u8, bas: u8| {
+            let mut mesh = egui::epaint::Mesh::default();
+            let (a, b) = (
+                Color32::from_black_alpha((f32::from(haut) * k) as u8),
+                Color32::from_black_alpha((f32::from(bas) * k) as u8),
+            );
+            mesh.colored_vertex(zone.left_top(), a);
+            mesh.colored_vertex(zone.right_top(), a);
+            mesh.colored_vertex(zone.right_bottom(), b);
+            mesh.colored_vertex(zone.left_bottom(), b);
+            mesh.add_triangle(0, 1, 2);
+            mesh.add_triangle(0, 2, 3);
+            ui.painter().add(egui::Shape::mesh(mesh));
+        };
+        degrade(
+            Rect::from_min_size(rect.min, Vec2::new(rect.width(), TILE_BTN + 32.0)),
+            120,
+            0,
         );
-        mesh.colored_vertex(haut.left_top(), a);
-        mesh.colored_vertex(haut.right_top(), a);
-        mesh.colored_vertex(haut.right_bottom(), b);
-        mesh.colored_vertex(haut.left_bottom(), b);
-        mesh.add_triangle(0, 1, 2);
-        mesh.add_triangle(0, 2, 3);
-        ui.painter().add(egui::Shape::mesh(mesh));
+        degrade(
+            Rect::from_min_max(
+                Pos2::new(rect.left(), rect.bottom() - TILE_BTN - 40.0),
+                rect.right_bottom(),
+            ),
+            0,
+            150,
+        );
+        // Retrait du live : en haut à droite.
+        let mut haut_ui = ui.new_child(
+            egui::UiBuilder::new()
+                .max_rect(Rect::from_min_size(
+                    Pos2::new(rect.right() - 8.0 - TILE_BTN, rect.top() + 8.0),
+                    Vec2::splat(TILE_BTN),
+                ))
+                .layout(egui::Layout::left_to_right(egui::Align::Center)),
+        );
+        haut_ui.set_opacity(k);
+        if c::bouton_video(&mut haut_ui, Icone::Fermer, tr("Retirer ce live")).clicked() {
+            actions.push((s.id, TileAction::Remove));
+        }
         let bar = Rect::from_min_size(
-            rect.min + Vec2::splat(8.0),
+            Pos2::new(rect.left() + 8.0, rect.bottom() - 8.0 - TILE_BTN),
             Vec2::new(rect.width() - 16.0, TILE_BTN),
         );
         let mut bar_ui = ui.new_child(
@@ -920,9 +964,6 @@ impl VelkaApp {
         );
         bar_ui.set_opacity(k);
         bar_ui.spacing_mut().item_spacing.x = style::espace(1);
-        if c::bouton_video(&mut bar_ui, Icone::Fermer, tr("Retirer ce live")).clicked() {
-            actions.push((s.id, TileAction::Remove));
-        }
         let (icon, tip) = if audible {
             (Icone::Volume, tr("Couper le son"))
         } else {

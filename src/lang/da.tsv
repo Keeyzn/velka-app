@@ -178,7 +178,6 @@ Notifications	Notifikationer
 Avancé et Système	Avanceret og system
 Stockage et configuration	Lager og konfiguration
 Émotes et badges	Emotes og mærker
-Les changements s'appliquent tout de suite.	Ændringer træder i kraft med det samme.
 2,5 s	2,5 s
 Mo	MB
 Ko	KB
@@ -358,7 +357,6 @@ Option du lecteur refusée :	Afspilleren afviste indstillingen:
 Propriété du lecteur refusée :	Afspilleren afviste egenskaben:
 Commande du lecteur refusée :	Afspilleren afviste kommandoen:
 Se connecter	Log ind
-Autres langues	Andre sprog
 Replier le chat	Skjul chat
 Chat du live	Livechat
 Changer le côté du chat	Flyt chatten til den anden side
@@ -525,3 +523,6 @@ Bleu	Blå
 Cyan	Cyan
 Sarcelle	Blågrøn
 Vert	Grøn
+Récent en direct	Senest live
+Filtrer les langues	Filtrer sprog
+Aucune langue trouvée.	Intet sprog fundet.

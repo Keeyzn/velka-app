@@ -54,14 +54,6 @@ fn load(c: Cjk) -> Option<(String, egui::FontData)> {
     None
 }
 
-/// Vrai quand les polices du carrousel des langues (chinois et coréen) sont installées : on peut alors dérouler la
-/// liste sans que l'installation, lourde, tombe en plein milieu de l'animation.
-pub fn carousel_ready() -> bool {
-    INSTALLED
-        .lock()
-        .is_ok_and(|v| v.contains(&Cjk::ChineseSimplified) && v.contains(&Cjk::Korean))
-}
-
 /// Charge la police de la langue courante si elle en a besoin. Avec `carousel` (carrousel des langues affiché),
 /// charge aussi le chinois (qui couvre aussi le japonais) et le coréen pour écrire le nom de chaque langue.
 /// Les polices inutiles sont libérées dès qu'elles ne servent plus.

@@ -178,7 +178,6 @@ Notifications	Oznámení
 Avancé et Système	Pokročilé a systém
 Stockage et configuration	Úložiště a konfigurace
 Émotes et badges	Emoty a odznaky
-Les changements s'appliquent tout de suite.	Změny platí okamžitě.
 2,5 s	2,5 s
 Mo	MB
 Ko	kB
@@ -358,7 +357,6 @@ Option du lecteur refusée :	Přehrávač odmítl volbu:
 Propriété du lecteur refusée :	Přehrávač odmítl vlastnost:
 Commande du lecteur refusée :	Přehrávač odmítl příkaz:
 Se connecter	Přihlásit se
-Autres langues	Další jazyky
 Replier le chat	Sbalit chat
 Chat du live	Chat živého vysílání
 Changer le côté du chat	Přesunout chat na druhou stranu
@@ -525,3 +523,6 @@ Bleu	Modrá
 Cyan	Azurová
 Sarcelle	Modrozelená
 Vert	Zelená
+Récent en direct	Nedávno živě
+Filtrer les langues	Filtrovat jazyky
+Aucune langue trouvée.	Žádný jazyk nenalezen.

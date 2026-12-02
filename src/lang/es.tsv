@@ -178,7 +178,6 @@ Notifications	Notificaciones
 Avancé et Système	Avanzado y sistema
 Stockage et configuration	Almacenamiento y configuración
 Émotes et badges	Emotes e insignias
-Les changements s'appliquent tout de suite.	Los cambios se aplican al instante.
 2,5 s	2,5 s
 Mo	MB
 Ko	KB
@@ -358,7 +357,6 @@ Option du lecteur refusée :	Opción del reproductor rechazada:
 Propriété du lecteur refusée :	Propiedad del reproductor rechazada:
 Commande du lecteur refusée :	Comando del reproductor rechazado:
 Se connecter	Iniciar sesión
-Autres langues	Otros idiomas
 Replier le chat	Contraer el chat
 Chat du live	Chat del directo
 Changer le côté du chat	Cambiar el chat de lado
@@ -525,3 +523,6 @@ Bleu	Azul
 Cyan	Cian
 Sarcelle	Verde azulado
 Vert	Verde
+Récent en direct	Recientes en directo
+Filtrer les langues	Filtrar idiomas
+Aucune langue trouvée.	No se encontró ningún idioma.

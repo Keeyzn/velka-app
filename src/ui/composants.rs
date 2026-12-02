@@ -44,6 +44,14 @@ fn melange(a: Color32, b: Color32, t: f32) -> Color32 {
     Color32::from_rgb(m(a.r(), b.r()), m(a.g(), b.g()), m(a.b(), b.b()))
 }
 
+/// Ligne de base de la première ligne d'un texte mis en page (depuis son haut).
+pub fn ligne_de_base(g: &egui::Galley) -> f32 {
+    g.rows
+        .first()
+        .and_then(|r| r.row.glyphs.first().map(|gl| r.pos.y + gl.pos.y))
+        .unwrap_or(g.size().y * 0.8)
+}
+
 /// Texte sur une seule ligne, coupé avec « … » au-delà de `largeur`.
 pub fn une_ligne(
     painter: &egui::Painter,
@@ -215,6 +223,20 @@ pub fn bouton_bascule(ui: &mut Ui, icone: Icone, texte: &str, actif: bool, aide:
 
 /// Pastille (catégories) : noire quand elle est active, grise sinon.
 pub fn pastille(ui: &mut Ui, texte: &str, active: bool) -> Response {
+    pastille_avec(ui, texte, active, None)
+}
+
+/// Pastille d'une chaîne en direct : sa photo (20) avec le point rouge « en direct », à gauche du nom.
+pub fn pastille_chaine(ui: &mut Ui, nom: &str, image: Option<TextureId>) -> Response {
+    pastille_avec(ui, nom, false, Some(image))
+}
+
+fn pastille_avec(
+    ui: &mut Ui,
+    texte: &str,
+    active: bool,
+    photo: Option<Option<TextureId>>,
+) -> Response {
     let p = style::palette();
     let couleur = if active { p.sur_accent } else { p.texte };
     let galley = ui.painter().layout_no_wrap(
@@ -222,7 +244,12 @@ pub fn pastille(ui: &mut Ui, texte: &str, active: bool) -> Response {
         style::police(style::T_TEXTE, Graisse::Moyen),
         couleur,
     );
-    let taille = vec2(galley.size().x + style::espace(7), style::espace(8));
+    // Photo : 20 de diamètre, à 6 du bord gauche, puis 8 avant le nom : le nom commence à 34 au lieu de 14.
+    let decalage = if photo.is_some() { 20.0 } else { 0.0 };
+    let taille = vec2(
+        galley.size().x + style::espace(7) + decalage,
+        style::espace(8),
+    );
     let (rect, resp) = ui.allocate_exact_size(taille, Sense::click());
     let actif = active;
     resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, actif, texte));
@@ -236,8 +263,22 @@ pub fn pastille(ui: &mut Ui, texte: &str, active: bool) -> Response {
     };
     ui.painter()
         .rect_filled(r, CornerRadius::same(style::R_PILULE), fond);
-    ui.painter()
-        .galley(r.center() - galley.size() / 2.0, galley, couleur);
+    if let Some(image) = photo {
+        let a = Rect::from_center_size(pos2(r.left() + 6.0 + 10.0, r.center().y), vec2(20.0, 20.0));
+        avatar(
+            ui.painter(),
+            a,
+            image,
+            texte.chars().next().unwrap_or('?'),
+            true,
+            false,
+        );
+    }
+    ui.painter().galley(
+        r.center() + vec2(decalage / 2.0, 0.0) - galley.size() / 2.0,
+        galley,
+        couleur,
+    );
     anneau_focus(ui, &resp, rect, style::R_PILULE);
     resp
 }

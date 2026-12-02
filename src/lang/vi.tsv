@@ -178,7 +178,6 @@ Notifications	Thông báo
 Avancé et Système	Nâng cao và hệ thống
 Stockage et configuration	Lưu trữ và cấu hình
 Émotes et badges	Emote và huy hiệu
-Les changements s'appliquent tout de suite.	Thay đổi được áp dụng ngay.
 2,5 s	2,5 giây
 Mo	MB
 Ko	KB
@@ -358,7 +357,6 @@ Option du lecteur refusée :	Trình phát từ chối tùy chọn:
 Propriété du lecteur refusée :	Trình phát từ chối thuộc tính:
 Commande du lecteur refusée :	Trình phát từ chối lệnh:
 Se connecter	Đăng nhập
-Autres langues	Ngôn ngữ khác
 Replier le chat	Thu gọn trò chuyện
 Chat du live	Trò chuyện trực tiếp
 Changer le côté du chat	Chuyển khung chat sang bên kia
@@ -525,3 +523,6 @@ Bleu	Xanh dương
 Cyan	Lục lam
 Sarcelle	Xanh mòng két
 Vert	Xanh lá
+Récent en direct	Đang trực tiếp gần đây
+Filtrer les langues	Lọc ngôn ngữ
+Aucune langue trouvée.	Không tìm thấy ngôn ngữ.
