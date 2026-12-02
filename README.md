@@ -18,13 +18,14 @@ chat in one window, multistream, mini-player, notifications). The interface is a
 ## Fonctionnalités
 
 - **Une seule fenêtre** : vidéo et chat côte à côte, chat à gauche ou à droite, repliable.
-- **Multistream** : jusqu'à 4 lives en même temps.
+- **Multistream** : jusqu'à 4 lives en même temps, en grille ou en disposition Focus (un live en grand), en plein
+  écran si vous le souhaitez.
 - **Mini-lecteur et PiP** : la vidéo continue dans une petite fenêtre, toujours au premier plan si vous le souhaitez.
 - **Chat complet** : émotes Twitch, 7TV, BTTV et FFZ, badges, écriture dans le chat une fois connecté.
 - **Favoris et notifications** : vos chaînes favorites sur l'accueil, une notification quand l'une d'elles passe en
   direct ; avec la connexion Twitch, vos chaînes suivies aussi.
 - **Lecture** : qualité au choix, faible latence, décodage matériel, captures d'écran, minuteur de veille.
-- **Confort** : thèmes clair et sombres, couleur d'accent, raccourcis clavier modifiables, taille de l'interface,
+- **Confort** : thèmes clair et sombres, couleur au choix, raccourcis clavier modifiables, taille de l'interface,
   options d'accessibilité (contraste élevé, focus renforcé, animations réduites), 25 langues.
 - **Léger et discret** : aucune publicité ajoutée, aucune télémétrie, aucune statistique d'usage. Les jetons de
   connexion sont chiffrés sur votre ordinateur.

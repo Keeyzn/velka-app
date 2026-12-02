@@ -65,6 +65,8 @@ texte et leur position) ; texte des contrôles désactivés (exempté par WCAG 1
 - Live retiré du multistream : son lecteur est arrêté tout de suite et détruit une seconde plus tard
   (`DELAI_DESTRUCTION`) ; détruit aussitôt, il figeait l'interface 226 ms (mesuré le 02/12/2026).
 - Contrôles segmentés dans une ligne alignée à droite : mesurés puis dessinés de gauche à droite (ordre de Tab = ordre visuel).
+- Pastille d'aide « ? » des réglages : 12 points entre la fin du libellé et le cercle (`theme::AIDE_ECART` = 20, fin du
+  texte → centre du cercle de rayon 8) ; le libellé est mesuré à la taille où il est dessiné (14,5).
 
 ## Mouvement, échelle, tailles
 - Animations : `t::anim_secs` (0 si le réglage « Animations » est coupé ou si Windows désactive les animations).
