@@ -89,6 +89,70 @@ pub fn bouton_principal(ui: &mut Ui, texte: &str) -> Response {
     resp
 }
 
+/// Largeur d'un `bouton_outil` avec son texte.
+pub fn bouton_outil_largeur(ui: &Ui, texte: &str) -> f32 {
+    let g = ui.painter().layout_no_wrap(
+        texte.to_owned(),
+        egui::FontId::proportional(14.0),
+        Color32::WHITE,
+    );
+    style::espace(3) + 16.0 + style::espace(2) + g.size().x + style::espace(4)
+}
+
+/// Bouton d'une barre d'outils (Multistream) : pilule grise sans contour de 36 points, comme la liste de qualité ;
+/// icône Lucide et texte, ou icône seule (`icone_seule`, nom en infobulle). `danger` : icône et texte rouges.
+pub fn bouton_outil(
+    ui: &mut Ui,
+    icone: Icone,
+    texte: &str,
+    icone_seule: bool,
+    danger: bool,
+) -> Response {
+    use crate::ui::theme as t;
+    let h = style::espace(9);
+    let largeur = if icone_seule {
+        h
+    } else {
+        bouton_outil_largeur(ui, texte)
+    };
+    let (rect, resp) = ui.allocate_exact_size(vec2(largeur, h), Sense::click());
+    nommer(ui, &resp, egui::Role::Button, texte);
+    let r = reduit(rect, echelle(ui, &resp));
+    let k = t::hover_k(ui, resp.id, resp.hovered());
+    ui.painter().rect_filled(
+        r,
+        CornerRadius::same(style::R_PILULE),
+        t::SURFACE_1().lerp_to_gamma(t::SURFACE_3(), k),
+    );
+    let encre = if danger { t::NEGATIVE() } else { t::TEXT() };
+    let centre_icone = if icone_seule {
+        r.center()
+    } else {
+        pos2(r.left() + style::espace(3) + 8.0, r.center().y)
+    };
+    icones::dessiner(
+        ui.painter(),
+        Rect::from_center_size(centre_icone, vec2(16.0, 16.0)),
+        icone,
+        encre,
+    );
+    if !icone_seule {
+        ui.painter().text(
+            pos2(centre_icone.x + 8.0 + style::espace(2), r.center().y),
+            egui::Align2::LEFT_CENTER,
+            texte,
+            egui::FontId::proportional(14.0),
+            encre,
+        );
+    }
+    anneau_focus(ui, &resp, rect, style::R_PILULE);
+    if icone_seule {
+        t::show_tip(resp, texte)
+    } else {
+        resp
+    }
+}
+
 /// Bouton à bascule avec icône et texte (favori) : pilule cerclée au repos, pleine (accent) quand il est actif ;
 /// passage animé de l'un à l'autre, survol et appui comme les autres boutons.
 pub fn bouton_bascule(ui: &mut Ui, icone: Icone, texte: &str, actif: bool, aide: &str) -> Response {

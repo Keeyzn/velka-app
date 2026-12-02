@@ -908,7 +908,7 @@ pub fn segmented(ui: &mut egui::Ui, current: &mut u8, labels: &[&str]) -> bool {
 pub fn segmented_tips(ui: &mut egui::Ui, current: &mut u8, labels: &[&str], tips: &[&str]) -> bool {
     let ltr = egui::Layout::left_to_right(egui::Align::Center);
     if !ui.layout().prefer_right_to_left() {
-        return segmented_ltr(ui, current, labels, tips);
+        return segmented_ltr(ui, current, labels, tips, false);
     }
     let mut probe = ui.new_child(
         egui::UiBuilder::new()
@@ -918,23 +918,40 @@ pub fn segmented_tips(ui: &mut egui::Ui, current: &mut u8, labels: &[&str], tips
             .layout(ltr),
     );
     let mut copy = *current;
-    segmented_ltr(&mut probe, &mut copy, labels, tips);
+    segmented_ltr(&mut probe, &mut copy, labels, tips, false);
     let size = probe.min_rect().size();
-    ui.allocate_ui_with_layout(size, ltr, |ui| segmented_ltr(ui, current, labels, tips))
-        .inner
+    ui.allocate_ui_with_layout(size, ltr, |ui| {
+        segmented_ltr(ui, current, labels, tips, false)
+    })
+    .inner
 }
 
-fn segmented_ltr(ui: &mut egui::Ui, current: &mut u8, labels: &[&str], tips: &[&str]) -> bool {
+/// Contrôle segmenté d'une barre d'outils (Multistream) : piste grise sans contour, 36 points de haut, comme la liste
+/// de qualité et les `composants::bouton_outil` posés à côté. Dans une ligne de gauche à droite.
+pub fn segmented_outil(ui: &mut egui::Ui, current: &mut u8, labels: &[&str]) -> bool {
+    segmented_ltr(ui, current, labels, &[], true)
+}
+
+fn segmented_ltr(
+    ui: &mut egui::Ui,
+    current: &mut u8,
+    labels: &[&str],
+    tips: &[&str],
+    outil: bool,
+) -> bool {
     let mut changed = false;
     // Style « Pilule » : piste sur le fond, choix actif en pilule d'accent, survol gris léger.
     egui::Frame::new()
-        .fill(SURFACE_2())
-        .stroke(hairline())
+        .fill(if outil { SURFACE_1() } else { SURFACE_2() })
+        .stroke(if outil { Stroke::NONE } else { hairline() })
         .corner_radius(CornerRadius::same(RADIUS_PILL))
         .inner_margin(3.0)
         .show(ui, |ui| {
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 2.0;
+                if outil {
+                    ui.spacing_mut().interact_size.y = 30.0;
+                }
                 for (i, l) in labels.iter().enumerate() {
                     let active = *current as usize == i;
                     let b = egui::Button::new(RichText::new(*l).color(if active {
@@ -955,7 +972,7 @@ fn segmented_ltr(ui: &mut egui::Ui, current: &mut u8, labels: &[&str], tips: &[&
                         ui.painter().rect_filled(
                             resp.rect,
                             CornerRadius::same(RADIUS_PILL),
-                            SURFACE_1().gamma_multiply(k),
+                            if outil { SURFACE_3() } else { SURFACE_1() }.gamma_multiply(k),
                         );
                         let font = egui::TextStyle::Button.resolve(ui.style());
                         ui.painter().text(
@@ -1222,7 +1239,6 @@ fn paint_pill_in(
 #[derive(Clone, Copy, PartialEq)]
 pub enum NavIcon {
     Back,
-    Stop,
     Play,
     Check,
     Close,
@@ -1241,10 +1257,6 @@ pub enum NavIcon {
     Power,
     /// Étoile (favori).
     Star,
-    /// Haut-parleur avec deux ondes (son actif) ou barré d'une croix (son coupé).
-    Sound,
-    SoundOff,
-    PleinEcran,
 }
 
 /// Icône Lucide d'un ancien bouton (`NavIcon`).
@@ -1252,7 +1264,6 @@ fn lucide(icon: NavIcon) -> crate::ui::icones::Icone {
     use crate::ui::icones::Icone;
     match icon {
         NavIcon::Back => Icone::Retour,
-        NavIcon::Stop => Icone::Arreter,
         NavIcon::Play => Icone::Lecture,
         NavIcon::Check => Icone::Coche,
         NavIcon::Close => Icone::Fermer,
@@ -1267,9 +1278,6 @@ fn lucide(icon: NavIcon) -> crate::ui::icones::Icone {
         NavIcon::Feather => Icone::Plume,
         NavIcon::Power => Icone::Marche,
         NavIcon::Star => Icone::Etoile,
-        NavIcon::Sound => Icone::Volume,
-        NavIcon::SoundOff => Icone::Muet,
-        NavIcon::PleinEcran => Icone::PleinEcran,
     }
 }
 
@@ -1296,8 +1304,6 @@ pub fn paint_nav_icon(p: &egui::Painter, c: Pos2, icon: NavIcon, color: Color32)
 #[derive(Clone, Copy, PartialEq)]
 pub enum BtnKind {
     Secondary,
-    /// Secondaire qui devient rouge au survol (arrêter, quitter).
-    SecondaryDanger,
     /// Secondaire au texte et à l'icône rouges, qui se remplit de rouge (texte blanc) au survol (« Se déconnecter »).
     SecondaryRedText,
     Primary,
@@ -1401,7 +1407,7 @@ fn icon_text_button_core(
     // Fondu doux du survol (remplissage d'accent ou rouge, texte et icône vers le blanc).
     // Secondaire : survol gris léger (style « Pilule ») ; boutons rouges : remplissage rouge.
     let fade_to = match kind {
-        BtnKind::SecondaryDanger | BtnKind::SecondaryRedText => Some(NEGATIVE_FILL()),
+        BtnKind::SecondaryRedText => Some(NEGATIVE_FILL()),
         _ => None,
     };
     let fades = fade_to.is_some() || matches!(kind, BtnKind::Primary | BtnKind::Danger);
@@ -1411,28 +1417,22 @@ fn icon_text_button_core(
         0.0
     };
     let (mut fill, stroke, mut fg) = match kind {
-        BtnKind::Secondary | BtnKind::SecondaryDanger | BtnKind::SecondaryRedText
-            if let Some(to) = fade_to =>
-        {
-            (
-                SURFACE_2().lerp_to_gamma(to, k),
-                Stroke::new(1.0, BORDER().gamma_multiply(1.0 - k)),
-                if kind == BtnKind::SecondaryRedText {
-                    NEGATIVE()
-                } else {
-                    TEXT()
-                }
-                .lerp_to_gamma(Color32::WHITE, k),
-            )
-        }
+        BtnKind::Secondary | BtnKind::SecondaryRedText if let Some(to) = fade_to => (
+            SURFACE_2().lerp_to_gamma(to, k),
+            Stroke::new(1.0, BORDER().gamma_multiply(1.0 - k)),
+            if kind == BtnKind::SecondaryRedText {
+                NEGATIVE()
+            } else {
+                TEXT()
+            }
+            .lerp_to_gamma(Color32::WHITE, k),
+        ),
         BtnKind::Secondary => (
             if hov { SURFACE_3() } else { SURFACE_2() },
             hover_stroke(hov),
             TEXT(),
         ),
-        BtnKind::SecondaryDanger | BtnKind::SecondaryRedText => {
-            (SURFACE_2(), Stroke::new(1.0, BORDER()), TEXT())
-        }
+        BtnKind::SecondaryRedText => (SURFACE_2(), Stroke::new(1.0, BORDER()), TEXT()),
         BtnKind::Primary => (
             ACCENT().lerp_to_gamma(ACCENT_HOVER(), k),
             Stroke::NONE,

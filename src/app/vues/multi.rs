@@ -204,12 +204,14 @@ impl VelkaApp {
             });
             ui.add_space(t::SP_M);
 
-            // Champ, bouton « Ajouter », qualité, puis « Tout arrêter » à droite.
+            // Champ (Entrée ou un clic dans la liste ajoutent le live), qualité, disposition ; actions à droite. Tout en
+            // pilules grises de 36 points, comme la liste de qualité.
             let field_id = egui::Id::unique("multi_input");
             let mut field = Rect::NOTHING;
             let mut focused = false;
             let mut enter = false;
             ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = t::SP_S;
                 let champ = ui.allocate_ui(Vec2::new(280.0, style::espace(9)), |ui| {
                     ui.add_enabled_ui(!full, |ui| {
                         c::champ_recherche(
@@ -225,68 +227,41 @@ impl VelkaApp {
                 field = champ.response.rect;
                 focused = edit.has_focus();
                 enter = edit.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
-                let typed = crate::login::normalize(&self.multi_input);
-                ui.add_space(t::SP_S);
-                let add_btn = ui
-                    .add_enabled_ui(!full && typed.is_some(), |ui| {
-                        c::bouton_principal(ui, tr("Ajouter"))
-                    })
-                    .inner;
-                if add_btn.clicked() {
-                    add = typed;
-                }
-                ui.add_space(t::SP_S);
-                // Qualité : même largeur que « Ajouter ».
                 quality_changed = crate::app::vues::settings::quality_dropdown_min(
                     ui,
                     &mut self.settings.multi_quality,
                     style::espace(9),
-                    add_btn.rect.width(),
+                    0.0,
                 );
                 if !self.multi.is_empty() {
                     // Disposition : grille (tous à la même taille) ou focus (un live en grand).
-                    ui.add_space(t::SP_S);
                     let mut v = u8::from(self.settings.multi_focus);
-                    if t::segmented(ui, &mut v, &[tr("Grille"), tr("Focus")]) {
+                    if t::segmented_outil(ui, &mut v, &[tr("Grille"), tr("Focus")]) {
                         self.settings.multi_focus = v == 1;
                     }
-                    // De droite à gauche : « Tout arrêter » au bord, le son de tous les lives à sa gauche.
-                    // Pas la place pour les trois avec leur texte : icônes seules (nom en infobulle).
+                    // De droite à gauche : « Tout arrêter » au bord. Pas la place pour les trois avec leur texte :
+                    // icônes seules (nom en infobulle).
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        let (son_icone, son_texte) = if self.multi_audio.is_empty() {
-                            (t::NavIcon::Sound, tr("Réactiver le son"))
+                        let son = if self.multi_audio.is_empty() {
+                            (Icone::Volume, tr("Réactiver le son"))
                         } else {
-                            (t::NavIcon::SoundOff, tr("Couper tous les sons"))
+                            (Icone::Muet, tr("Couper tous les sons"))
                         };
                         // Tous les lives en plein écran (le bouton d'une vignette ne met que ce live).
                         let boutons = [
-                            (
-                                t::BtnKind::SecondaryDanger,
-                                t::NavIcon::Stop,
-                                tr("Tout arrêter"),
-                            ),
-                            (t::BtnKind::Secondary, son_icone, son_texte),
-                            (
-                                t::BtnKind::Secondary,
-                                t::NavIcon::PleinEcran,
-                                tr("Plein écran"),
-                            ),
+                            (Icone::Arreter, tr("Tout arrêter")),
+                            son,
+                            (Icone::PleinEcran, tr("Plein écran")),
                         ];
                         let besoin: f32 = boutons
                             .iter()
-                            .map(|(_, _, texte)| t::icon_text_button_width(ui, texte))
+                            .map(|(_, texte)| c::bouton_outil_largeur(ui, texte))
                             .sum::<f32>()
-                            + ui.spacing().item_spacing.x * 2.0
+                            + t::SP_S * 2.0
                             + t::SP_M;
                         let icones_seules = ui.available_width() < besoin;
-                        for (n, (kind, icone, texte)) in boutons.into_iter().enumerate() {
-                            let clic = if icones_seules {
-                                t::icon_only_button(ui, kind, icone, texte)
-                            } else {
-                                t::icon_text_button(ui, kind, icone, texte)
-                            }
-                            .clicked();
-                            if clic {
+                        for (n, (icone, texte)) in boutons.into_iter().enumerate() {
+                            if c::bouton_outil(ui, icone, texte, icones_seules, n == 0).clicked() {
                                 match n {
                                     0 => stop_all = true,
                                     1 => toggle_sound = true,

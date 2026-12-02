@@ -390,7 +390,6 @@ pub(crate) fn english(fr: &str) -> Option<&'static str> {
         "Multistream" => "Multistream",
         "Regardez jusqu'à 4 lives en même temps." => "Watch up to 4 streams at once.",
         "Ajouter une chaîne" => "Add a channel",
-        "Ajouter" => "Add",
         "Tout arrêter" => "Stop all",
         "Grille" => "Grid",
         "Focus" => "Focus",
