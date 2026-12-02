@@ -1244,6 +1244,7 @@ pub enum NavIcon {
     /// Haut-parleur avec deux ondes (son actif) ou barré d'une croix (son coupé).
     Sound,
     SoundOff,
+    PleinEcran,
 }
 
 /// Icône Lucide d'un ancien bouton (`NavIcon`).
@@ -1268,6 +1269,7 @@ fn lucide(icon: NavIcon) -> crate::ui::icones::Icone {
         NavIcon::Star => Icone::Etoile,
         NavIcon::Sound => Icone::Volume,
         NavIcon::SoundOff => Icone::Muet,
+        NavIcon::PleinEcran => Icone::PleinEcran,
     }
 }
 

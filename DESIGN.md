@@ -44,6 +44,11 @@ texte et leur position) ; texte des contrôles désactivés (exempté par WCAG 1
 - **Défilement automatique au clavier** : toute zone défilante appelle `t::follow_keyboard_focus(ui)` au début de son contenu (Réglages, accueil, barre latérale) ; quand le focus change après une touche de navigation, la zone défile pour montrer l'élément (egui ne le fait pas seul). Pas d'effet après un clic. Toute nouvelle `ScrollArea` verticale doit l'appeler.
 - Réglages = fenêtre **modale** pour le clavier : `Memory::set_modal_layer` (le voile est la couche la plus basse autorisée) ; Tab ne sort jamais vers la page du dessous, et à l'ouverture le focus est placé sur le champ de recherche (`settings_focus_frames`, appliqué après `focus_follows_click`). Le voile se clique mais n'est pas un arrêt de Tab (`Sense::CLICK`).
 - Curseurs (`volume_slider`, `value_slider`) : flèches gauche / droite = un pas, Origine / Fin = bornes.
+- Multistream : le bouton plein écran d'une vignette ne met que ce live en plein écran (les autres continuent sans
+  être dessinés) ; le bouton « Plein écran » de l'en-tête et la touche « Plein écran » du lecteur y mettent toute la
+  grille. Échap en sort (sauf pendant un glisser-déposer). Changer de page, retirer le dernier live ou le live affiché
+  seul le quitte. Les trois boutons de l'en-tête passent en icônes seules (`t::icon_only_button`) quand leur texte
+  ne tient plus.
 - Contrôles segmentés dans une ligne alignée à droite : mesurés puis dessinés de gauche à droite (ordre de Tab = ordre visuel).
 
 ## Mouvement, échelle, tailles

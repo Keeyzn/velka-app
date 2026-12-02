@@ -492,6 +492,8 @@ pub struct VelkaApp {
     /// Live tenu à la souris (glisser-déposer) et point saisi (depuis le coin de sa vignette) ; heure du dernier
     /// échange de places (les vignettes glissent vers leur nouvelle place).
     multi_drag: Option<(u64, egui::Vec2)>,
+    /// Plein écran d'un seul live du multistream (son numéro) ; `None` : toute la grille.
+    multi_solo: Option<u64>,
     /// Bouton maintenu sur un live (numéro, point d'appui) : il s'attrape dès que la souris bouge (`multi::DRAG_SLOP`).
     multi_press: Option<(u64, egui::Pos2)>,
     multi_swap_at: Option<Instant>,
@@ -766,6 +768,7 @@ impl VelkaApp {
             multi_audio_at: None,
             multi_muted: Vec::new(),
             multi_drag: None,
+            multi_solo: None,
             multi_press: None,
             multi_swap_at: None,
             multi_dying: Vec::new(),
@@ -1169,6 +1172,26 @@ impl eframe::App for VelkaApp {
             egui::CentralPanel::default()
                 .frame(egui::Frame::new().fill(egui::Color32::BLACK))
                 .show(ui, |ui| self.watch_view(ui, &ctx));
+            self.update_cursor(&ctx);
+            self.save_settings_if_changed(&ctx);
+            return;
+        }
+        // Plein écran du multistream : quitté si on change de page, s'il n'y a plus de live ou si le live seul est retiré.
+        if self.fullscreen
+            && self.view != View::Watch
+            && (self.view != View::Multi
+                || self.multi.is_empty()
+                || self
+                    .multi_solo
+                    .is_some_and(|id| !self.multi.iter().any(|s| s.id == id)))
+        {
+            self.set_fullscreen(&ctx, false);
+        }
+        if self.view == View::Multi && self.fullscreen {
+            egui::CentralPanel::default()
+                .frame(egui::Frame::new().fill(egui::Color32::BLACK))
+                .show(ui, |ui| self.multi_main(ui, &ctx));
+            self.multi_keep_live(&ctx);
             self.update_cursor(&ctx);
             self.save_settings_if_changed(&ctx);
             return;

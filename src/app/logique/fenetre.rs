@@ -3,6 +3,23 @@ use crate::app::*;
 
 impl VelkaApp {
     pub(in crate::app) fn handle_shortcuts(&mut self, ctx: &egui::Context) {
+        // Multistream : seulement le plein écran (sa touche, et Échap pour en sortir, sauf pendant un glisser).
+        if self.view == View::Multi && !self.multi.is_empty() && !ctx.egui_wants_keyboard_input() {
+            let none = egui::Modifiers::NONE;
+            let key = self.shortcut_key("fullscreen");
+            let esc_libre = self.fullscreen && self.multi_drag.is_none();
+            let (toggle, esc) = ctx.input_mut(|i| {
+                (
+                    key.is_some_and(|k| i.consume_key(none, k)),
+                    esc_libre && i.consume_key(none, egui::Key::Escape),
+                )
+            });
+            if toggle || esc {
+                self.multi_solo = None;
+                self.toggle_fullscreen(ctx, !self.fullscreen);
+            }
+            return;
+        }
         if self.view != View::Watch || ctx.egui_wants_keyboard_input() {
             return;
         }

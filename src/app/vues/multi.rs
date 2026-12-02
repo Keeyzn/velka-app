@@ -40,6 +40,8 @@ enum TileAction {
     /// Coupe le son de ce live.
     Mute,
     Volume(u8),
+    /// Entre dans le plein écran (toute la grille) ou en sort.
+    PleinEcran,
 }
 
 /// Rectangles des vignettes pour `n` lives dans `area` : 1 = toute la place ; 2 = côte à côte (l'un sous l'autre si la
@@ -151,143 +153,171 @@ impl VelkaApp {
         let mut stop_all = false;
         let mut quality_changed = false;
         let mut toggle_sound = false;
+        let mut plein_tout = false;
         let full = self.multi.len() >= MULTI_MAX;
 
-        ui.horizontal(|ui| {
-            t::heading(ui, tr("Multistream"));
-            ui.add_space(t::SP_M);
-            ui.label(
-                RichText::new(tr("Regardez jusqu'à 4 lives en même temps.")).color(t::MUTED()),
-            );
-        });
-        ui.add_space(t::SP_M);
-
-        // Champ, bouton « Ajouter », qualité, puis « Tout arrêter » à droite.
-        let field_id = egui::Id::unique("multi_input");
-        let mut field = Rect::NOTHING;
-        let mut focused = false;
-        let mut enter = false;
-        ui.horizontal(|ui| {
-            let champ = ui.allocate_ui(Vec2::new(280.0, style::espace(9)), |ui| {
-                ui.add_enabled_ui(!full, |ui| {
-                    c::champ_recherche(
-                        ui,
-                        &mut self.multi_input,
-                        tr("Ajouter une chaîne"),
-                        field_id,
-                    )
-                })
-                .inner
-            });
-            let edit = champ.inner;
-            field = champ.response.rect;
-            focused = edit.has_focus();
-            enter = edit.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
-            let typed = crate::login::normalize(&self.multi_input);
-            ui.add_space(t::SP_S);
-            let add_btn = ui
-                .add_enabled_ui(!full && typed.is_some(), |ui| {
-                    c::bouton_principal(ui, tr("Ajouter"))
-                })
-                .inner;
-            if add_btn.clicked() {
-                add = typed;
-            }
-            ui.add_space(t::SP_S);
-            // Qualité : même largeur que « Ajouter ».
-            quality_changed = crate::app::vues::settings::quality_dropdown_min(
-                ui,
-                &mut self.settings.multi_quality,
-                style::espace(9),
-                add_btn.rect.width(),
-            );
-            if !self.multi.is_empty() {
-                // De droite à gauche : « Tout arrêter » au bord, le son de tous les lives à sa gauche.
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if t::icon_text_button(
-                        ui,
-                        t::BtnKind::SecondaryDanger,
-                        t::NavIcon::Stop,
-                        tr("Tout arrêter"),
-                    )
-                    .clicked()
-                    {
-                        stop_all = true;
-                    }
-                    let (icon, label) = if self.multi_audio.is_empty() {
-                        (t::NavIcon::Sound, tr("Réactiver le son"))
-                    } else {
-                        (t::NavIcon::SoundOff, tr("Couper tous les sons"))
-                    };
-                    if t::icon_text_button(ui, t::BtnKind::Secondary, icon, label).clicked() {
-                        toggle_sound = true;
-                    }
-                });
-            }
-        });
-        // Autocomplétion : liste sous le champ (flèches haut / bas, Entrée, clic).
-        let (selected, clicked) = self.multi_dropdown(ctx, field, focused || enter);
-        if enter {
-            if let Some(l) = selected.or_else(|| crate::login::normalize(&self.multi_input)) {
-                add = Some(l);
-                // Entrée : le curseur reste dans le champ pour enchaîner les chaînes.
-                ctx.memory_mut(|m| m.request_focus(field_id));
-            }
-        } else if clicked.is_some() {
-            add = clicked;
-        }
-
-        // Message bref (chaîne déjà affichée, maximum atteint).
-        if let Some((at, msg)) = self.multi_msg {
-            if at.elapsed() < MSG_SHOWN {
-                ui.add_space(t::SP_XS);
+        // Plein écran : la grille seule, sans en-tête ni commandes.
+        if !self.fullscreen {
+            ui.horizontal(|ui| {
+                t::heading(ui, tr("Multistream"));
+                ui.add_space(t::SP_M);
                 ui.label(
-                    RichText::new(tr(msg))
-                        .font(style::police(style::T_PETIT, style::Graisse::Normal))
-                        .color(t::MUTED()),
+                    RichText::new(tr("Regardez jusqu'à 4 lives en même temps.")).color(t::MUTED()),
                 );
-                ctx.request_repaint_after(MSG_SHOWN.saturating_sub(at.elapsed()));
-            } else {
-                self.multi_msg = None;
-            }
-        }
+            });
+            ui.add_space(t::SP_M);
 
-        // Chaînes en direct (favoris, puis chaînes suivies) pas encore affichées : un clic les ajoute.
-        if !full {
-            let mut quick: Vec<String> = Vec::new();
-            let live = |l: &String| {
-                matches!(
-                    self.status_cache.get(l).map(|(_, s)| s),
-                    Some(LiveStatus::Live { .. })
-                )
-            };
-            for l in self
-                .settings
-                .favorites
-                .iter()
-                .filter(|l| live(l))
-                .cloned()
-                .chain(self.live_followed_with(QUICK_MAX, true))
-            {
-                if !quick.contains(&l) && !self.multi.iter().any(|s| s.login == l) {
-                    quick.push(l);
+            // Champ, bouton « Ajouter », qualité, puis « Tout arrêter » à droite.
+            let field_id = egui::Id::unique("multi_input");
+            let mut field = Rect::NOTHING;
+            let mut focused = false;
+            let mut enter = false;
+            ui.horizontal(|ui| {
+                let champ = ui.allocate_ui(Vec2::new(280.0, style::espace(9)), |ui| {
+                    ui.add_enabled_ui(!full, |ui| {
+                        c::champ_recherche(
+                            ui,
+                            &mut self.multi_input,
+                            tr("Ajouter une chaîne"),
+                            field_id,
+                        )
+                    })
+                    .inner
+                });
+                let edit = champ.inner;
+                field = champ.response.rect;
+                focused = edit.has_focus();
+                enter = edit.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+                let typed = crate::login::normalize(&self.multi_input);
+                ui.add_space(t::SP_S);
+                let add_btn = ui
+                    .add_enabled_ui(!full && typed.is_some(), |ui| {
+                        c::bouton_principal(ui, tr("Ajouter"))
+                    })
+                    .inner;
+                if add_btn.clicked() {
+                    add = typed;
+                }
+                ui.add_space(t::SP_S);
+                // Qualité : même largeur que « Ajouter ».
+                quality_changed = crate::app::vues::settings::quality_dropdown_min(
+                    ui,
+                    &mut self.settings.multi_quality,
+                    style::espace(9),
+                    add_btn.rect.width(),
+                );
+                if !self.multi.is_empty() {
+                    // De droite à gauche : « Tout arrêter » au bord, le son de tous les lives à sa gauche.
+                    // Pas la place pour les trois avec leur texte : icônes seules (nom en infobulle).
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        let (son_icone, son_texte) = if self.multi_audio.is_empty() {
+                            (t::NavIcon::Sound, tr("Réactiver le son"))
+                        } else {
+                            (t::NavIcon::SoundOff, tr("Couper tous les sons"))
+                        };
+                        // Tous les lives en plein écran (le bouton d'une vignette ne met que ce live).
+                        let boutons = [
+                            (
+                                t::BtnKind::SecondaryDanger,
+                                t::NavIcon::Stop,
+                                tr("Tout arrêter"),
+                            ),
+                            (t::BtnKind::Secondary, son_icone, son_texte),
+                            (
+                                t::BtnKind::Secondary,
+                                t::NavIcon::PleinEcran,
+                                tr("Plein écran"),
+                            ),
+                        ];
+                        let besoin: f32 = boutons
+                            .iter()
+                            .map(|(_, _, texte)| t::icon_text_button_width(ui, texte))
+                            .sum::<f32>()
+                            + ui.spacing().item_spacing.x * 2.0
+                            + t::SP_M;
+                        let icones_seules = ui.available_width() < besoin;
+                        for (n, (kind, icone, texte)) in boutons.into_iter().enumerate() {
+                            let clic = if icones_seules {
+                                t::icon_only_button(ui, kind, icone, texte)
+                            } else {
+                                t::icon_text_button(ui, kind, icone, texte)
+                            }
+                            .clicked();
+                            if clic {
+                                match n {
+                                    0 => stop_all = true,
+                                    1 => toggle_sound = true,
+                                    _ => plein_tout = true,
+                                }
+                            }
+                        }
+                    });
+                }
+            });
+            // Autocomplétion : liste sous le champ (flèches haut / bas, Entrée, clic).
+            let (selected, clicked) = self.multi_dropdown(ctx, field, focused || enter);
+            if enter {
+                if let Some(l) = selected.or_else(|| crate::login::normalize(&self.multi_input)) {
+                    add = Some(l);
+                    // Entrée : le curseur reste dans le champ pour enchaîner les chaînes.
+                    ctx.memory_mut(|m| m.request_focus(field_id));
+                }
+            } else if clicked.is_some() {
+                add = clicked;
+            }
+
+            // Message bref (chaîne déjà affichée, maximum atteint).
+            if let Some((at, msg)) = self.multi_msg {
+                if at.elapsed() < MSG_SHOWN {
+                    ui.add_space(t::SP_XS);
+                    ui.label(
+                        RichText::new(tr(msg))
+                            .font(style::police(style::T_PETIT, style::Graisse::Normal))
+                            .color(t::MUTED()),
+                    );
+                    ctx.request_repaint_after(MSG_SHOWN.saturating_sub(at.elapsed()));
+                } else {
+                    self.multi_msg = None;
                 }
             }
-            quick.truncate(QUICK_MAX);
-            if !quick.is_empty() {
-                ui.add_space(t::SP_S);
-                c::titre_section(ui, tr("En direct"));
-                ui.horizontal_wrapped(|ui| {
-                    ui.spacing_mut().item_spacing = Vec2::splat(style::espace(2));
-                    for l in &quick {
-                        if c::pastille(ui, l, false).clicked() {
-                            add = Some(l.clone());
-                        }
+
+            // Chaînes en direct (favoris, puis chaînes suivies) pas encore affichées : un clic les ajoute.
+            if !full {
+                let mut quick: Vec<String> = Vec::new();
+                let live = |l: &String| {
+                    matches!(
+                        self.status_cache.get(l).map(|(_, s)| s),
+                        Some(LiveStatus::Live { .. })
+                    )
+                };
+                for l in self
+                    .settings
+                    .favorites
+                    .iter()
+                    .filter(|l| live(l))
+                    .cloned()
+                    .chain(self.live_followed_with(QUICK_MAX, true))
+                {
+                    if !quick.contains(&l) && !self.multi.iter().any(|s| s.login == l) {
+                        quick.push(l);
                     }
-                });
+                }
+                quick.truncate(QUICK_MAX);
+                if !quick.is_empty() {
+                    ui.add_space(t::SP_S);
+                    c::titre_section(ui, tr("En direct"));
+                    ui.horizontal_wrapped(|ui| {
+                        ui.spacing_mut().item_spacing = Vec2::splat(style::espace(2));
+                        for l in &quick {
+                            if c::pastille(ui, l, false).clicked() {
+                                add = Some(l.clone());
+                            }
+                        }
+                    });
+                }
             }
+            ui.add_space(t::SP_M);
         }
-        ui.add_space(t::SP_M);
 
         // Vignettes : toute la place restante.
         let area = ui.available_rect_before_wrap();
@@ -303,7 +333,18 @@ impl VelkaApp {
             );
         } else {
             let ppp = ctx.pixels_per_point();
-            let rects = tile_rects(area, self.multi.len());
+            // Plein écran d'un seul live : sa vignette prend toute la place, les autres ne sont pas dessinés.
+            let solo = self
+                .multi_solo
+                .filter(|_| self.fullscreen)
+                .and_then(|id| self.multi.iter().position(|s| s.id == id));
+            let rects: Vec<(usize, Rect)> = match solo {
+                Some(i) => vec![(i, area)],
+                None => tile_rects(area, self.multi.len())
+                    .into_iter()
+                    .enumerate()
+                    .collect(),
+            };
             let gliding = self
                 .multi_swap_at
                 .is_some_and(|at| at.elapsed() < SWAP_GLIDE);
@@ -313,7 +354,7 @@ impl VelkaApp {
                 .iter()
                 .map(|s| self.avatars.get(&s.login))
                 .collect();
-            for (i, target) in rects.into_iter().enumerate() {
+            for (i, target) in rects {
                 let Some(id) = self.multi.get(i).map(|s| s.id) else {
                     continue;
                 };
@@ -340,6 +381,10 @@ impl VelkaApp {
                 TileAction::Listen => self.multi_listen(id),
                 TileAction::Mute => self.multi_mute(id),
                 TileAction::Volume(v) => self.multi_set_volume(id, v),
+                TileAction::PleinEcran => {
+                    self.multi_solo = (!self.fullscreen).then_some(id);
+                    self.toggle_fullscreen(ctx, !self.fullscreen);
+                }
             }
         }
         if quality_changed {
@@ -347,6 +392,10 @@ impl VelkaApp {
         }
         if toggle_sound {
             self.multi_toggle_all_sound();
+        }
+        if plein_tout {
+            self.multi_solo = None;
+            self.toggle_fullscreen(ctx, true);
         }
         if stop_all {
             self.multi_stop_all();
@@ -869,7 +918,16 @@ impl VelkaApp {
                 actions.push((s.id, TileAction::Volume(v)));
             }
         }
+        let plein = self.fullscreen;
         bar_ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            let (fi, ftip) = if plein {
+                (Icone::QuitterPleinEcran, tr("Quitter le plein écran"))
+            } else {
+                (Icone::PleinEcran, tr("Plein écran"))
+            };
+            if c::bouton_video(ui, fi, ftip).clicked() {
+                actions.push((s.id, TileAction::PleinEcran));
+            }
             egui::Frame::new()
                 .fill(Color32::from_black_alpha(150))
                 .corner_radius(CornerRadius::same(t::RADIUS_PILL))
