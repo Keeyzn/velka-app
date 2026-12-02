@@ -712,11 +712,17 @@ pub fn curseur_volume(ui: &mut Ui, valeur: &mut u8, max: u8, largeur: f32, encre
     change
 }
 
-/// Carte de live : image 4:3 arrondie, puis nom et « jeu ● spectateurs » dessous. Anneau fin au survol.
+/// Côté de la photo de chaîne d'une carte, posée à gauche du texte, avec le point « en direct » de la barre latérale.
+const AVATAR_CARTE: f32 = 28.0;
+
+/// Carte de live : image 16:9 arrondie, puis photo de la chaîne et, à sa droite, nom, titre et « jeu ● spectateurs ».
+/// Anneau fin au survol.
+#[allow(clippy::too_many_arguments)]
 pub fn carte(
     ui: &mut Ui,
     largeur: f32,
     image: Option<TextureId>,
+    avatar_chaine: Option<TextureId>,
     nom: &str,
     titre: &str,
     jeu: &str,
@@ -749,7 +755,19 @@ pub fn carte(
             StrokeKind::Outside,
         );
     }
-    let t = zt.translate(rect.min.to_vec2());
+    let zt = zt.translate(rect.min.to_vec2());
+    avatar(
+        ui.painter(),
+        Rect::from_min_size(zt.left_top(), vec2(AVATAR_CARTE, AVATAR_CARTE)),
+        avatar_chaine,
+        nom.chars().next().unwrap_or('?'),
+        true,
+        false,
+    );
+    let t = Rect::from_min_max(
+        pos2(zt.left() + AVATAR_CARTE + style::espace(3), zt.top()),
+        zt.right_bottom(),
+    );
     let nom_g = une_ligne(
         ui.painter(),
         nom,

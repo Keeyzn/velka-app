@@ -2,8 +2,9 @@
 
 Charte « Pilule » : fond blanc, surfaces grises `#f3f3f3`, texte noir, accent de la **couleur choisie** (Réglages >
 Apparence > Couleur, bleu par défaut ; « Neutre » = noir, blanc dans les thèmes sombres), rouge `#e5484d` pour le seul
-point « en direct » ; cartes rayon 16 (images au format 16:9), boutons, champs et pastilles en pilule ; Geist pour le
-texte, Space Grotesk 500 pour les chiffres ; icônes Lucide (trait arrondi 1,75).
+point « en direct » ; cartes rayon 16 (images au format 16:9 ; dessous, photo de la chaîne ronde de 28 avec le point
+« en direct », puis, à 12 à sa droite, nom, titre et « jeu ● spectateurs »), boutons, champs et pastilles en pilule ;
+Geist pour le texte, Space Grotesk 500 pour les chiffres ; icônes Lucide (trait arrondi 1,75).
 Interface **native egui** : WCAG 2.2 AA appliqué via WCAG2ICT, sans CSS ni ARIA.
 - `src/ui/style.rs` : jetons (palettes Clair / Dark / Sombre et leurs variantes à contraste élevé, rayons, tailles,
   espacements de 4, polices, courbe et durées de mouvement).

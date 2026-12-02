@@ -33,8 +33,15 @@ pub struct Thumbs {
 
 /// Adresse de l'aperçu d'un live (CDN public de Twitch) ; `None` si le nom est invalide.
 pub fn preview_url(login: &str) -> Option<String> {
-    (crate::login::normalize(login).as_deref() == Some(login))
-        .then(|| format!("https://static-cdn.jtvnw.net/previews-ttv/live_user_{login}-440x248.jpg"))
+    // Captures du site (version de développement seulement) : `VELKA_APERCU_HD` demande les aperçus en 1920×1080.
+    let taille = if cfg!(debug_assertions) && std::env::var_os("VELKA_APERCU_HD").is_some() {
+        "1920x1080"
+    } else {
+        "440x248"
+    };
+    (crate::login::normalize(login).as_deref() == Some(login)).then(|| {
+        format!("https://static-cdn.jtvnw.net/previews-ttv/live_user_{login}-{taille}.jpg")
+    })
 }
 
 fn download(agent: &ureq::Agent, login: &str) -> Option<(egui::ColorImage, egui::ColorImage)> {

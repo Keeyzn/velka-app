@@ -262,6 +262,7 @@ impl VelkaApp {
                             ui,
                             264.0,
                             None,
+                            None,
                             "Camille",
                             "Classées ce soir",
                             "Valorant",
@@ -270,6 +271,7 @@ impl VelkaApp {
                         c::carte(
                             ui,
                             264.0,
+                            None,
                             None,
                             "Tom",
                             "On discute",
@@ -282,6 +284,7 @@ impl VelkaApp {
                             ui,
                             264.0,
                             l.thumb,
+                            l.avatar,
                             &l.login,
                             &l.title,
                             &l.game,

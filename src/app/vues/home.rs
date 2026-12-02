@@ -403,11 +403,18 @@ impl VelkaApp {
         if let Some(g) = &jeu {
             lives.retain(|l| l.game.eq_ignore_ascii_case(g));
         }
-        let vedette_i = lives
-            .iter()
-            .enumerate()
-            .max_by_key(|(_, l)| l.viewers)
-            .map(|(i, _)| i);
+        // Captures du site (version de développement seulement) : `VELKA_VEDETTE=<login>` force la vedette.
+        let forcee = std::env::var("VELKA_VEDETTE")
+            .ok()
+            .filter(|_| cfg!(debug_assertions))
+            .and_then(|v| lives.iter().position(|l| l.login.eq_ignore_ascii_case(&v)));
+        let vedette_i = forcee.or_else(|| {
+            lives
+                .iter()
+                .enumerate()
+                .max_by_key(|(_, l)| l.viewers)
+                .map(|(i, _)| i)
+        });
         let en_vedette = vedette_i.map(|i| lives.remove(i));
         sort_infos(&mut lives, self.settings.home_sort, None);
         // Même règle que la barre latérale : chaînes suivies pas encore reçues, ou statuts des favoris pas encore lus.
@@ -483,7 +490,16 @@ impl VelkaApp {
                     ui.horizontal_wrapped(|ui| {
                         ui.spacing_mut().item_spacing = vec2(ECART, style::espace(6));
                         for l in &lives {
-                            let resp = c::carte(ui, w, l.thumb, &l.login, &l.title, &l.game, Some(l.viewers));
+                            let resp = c::carte(
+                                ui,
+                                w,
+                                l.thumb,
+                                l.avatar,
+                                &l.login,
+                                &l.title,
+                                &l.game,
+                                Some(l.viewers),
+                            );
                             if l.thumb.is_none() {
                                 avatar_au_centre(
                                     ui.painter(),
