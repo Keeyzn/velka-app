@@ -50,18 +50,7 @@ fn scrim(ctx: &egui::Context, id: &'static str, rect: Rect, from: u8, to: u8) {
         egui::Order::Middle,
         egui::Id::unique(id),
     ));
-    let mut mesh = egui::epaint::Mesh::default();
-    let (a, b) = (
-        Color32::from_black_alpha(from),
-        Color32::from_black_alpha(to),
-    );
-    mesh.colored_vertex(rect.left_top(), a);
-    mesh.colored_vertex(rect.right_top(), a);
-    mesh.colored_vertex(rect.right_bottom(), b);
-    mesh.colored_vertex(rect.left_bottom(), b);
-    mesh.add_triangle(0, 1, 2);
-    mesh.add_triangle(0, 2, 3);
-    painter.add(egui::Shape::mesh(mesh));
+    c::degrade_video(&painter, rect, from, to);
 }
 
 /// Ce que montre l'écran de connexion à un live : la chaîne, sa photo et le fond flou tiré de son aperçu.
@@ -640,19 +629,20 @@ impl VelkaApp {
         if alpha > 0.0 {
             // Dégradés sombres sous les barres : les contrôles restent lisibles sur une image claire.
             let fade = |a: f32| (a * alpha).round() as u8;
+            // Ombres plus hautes et plus denses près des bords (commandes lisibles sur une image claire).
             let top = Rect::from_min_size(
                 image.left_top(),
-                Vec2::new(image.width(), 84.0_f32.min(image.height() * 0.4)),
+                Vec2::new(image.width(), 110.0_f32.min(image.height() * 0.4)),
             );
             let bottom = Rect::from_min_max(
                 Pos2::new(
                     image.left(),
-                    image.bottom() - 110.0_f32.min(image.height() * 0.5),
+                    image.bottom() - 150.0_f32.min(image.height() * 0.5),
                 ),
                 image.right_bottom(),
             );
-            scrim(ctx, "watch_scrim_top", top, fade(120.0), 0);
-            scrim(ctx, "watch_scrim_bottom", bottom, 0, fade(150.0));
+            scrim(ctx, "watch_scrim_top", top, fade(170.0), 0);
+            scrim(ctx, "watch_scrim_bottom", bottom, 0, fade(210.0));
             // Barre du haut : retour, arrêt, actualisation (PiP : sortir du PiP, premier plan).
             egui::Area::new(egui::Id::unique("watch_top"))
                 .fixed_pos(image.left_top() + Vec2::splat(12.0))

@@ -913,32 +913,24 @@ impl VelkaApp {
         }
         // Dégradés sombres en haut et en bas de la vignette : les commandes blanches restent lisibles sur une image
         // claire.
-        let degrade = |zone: Rect, haut: u8, bas: u8| {
-            let mut mesh = egui::epaint::Mesh::default();
-            let (a, b) = (
-                Color32::from_black_alpha((f32::from(haut) * k) as u8),
-                Color32::from_black_alpha((f32::from(bas) * k) as u8),
-            );
-            mesh.colored_vertex(zone.left_top(), a);
-            mesh.colored_vertex(zone.right_top(), a);
-            mesh.colored_vertex(zone.right_bottom(), b);
-            mesh.colored_vertex(zone.left_bottom(), b);
-            mesh.add_triangle(0, 1, 2);
-            mesh.add_triangle(0, 2, 3);
-            ui.painter().add(egui::Shape::mesh(mesh));
-        };
-        degrade(
-            Rect::from_min_size(rect.min, Vec2::new(rect.width(), TILE_BTN + 32.0)),
-            120,
+        let fondu = |a: f32| (a * k).round() as u8;
+        // Hauteurs bornées à un tiers de la vignette (les petites vignettes du Focus gardent leur image).
+        let h_haut = (TILE_BTN + 48.0).min(rect.height() / 3.0);
+        let h_bas = (TILE_BTN + 72.0).min(rect.height() / 2.0);
+        c::degrade_video(
+            ui.painter(),
+            Rect::from_min_size(rect.min, Vec2::new(rect.width(), h_haut)),
+            fondu(160.0),
             0,
         );
-        degrade(
+        c::degrade_video(
+            ui.painter(),
             Rect::from_min_max(
-                Pos2::new(rect.left(), rect.bottom() - TILE_BTN - 40.0),
+                Pos2::new(rect.left(), rect.bottom() - h_bas),
                 rect.right_bottom(),
             ),
             0,
-            150,
+            fondu(210.0),
         );
         // Retrait du live : en haut à droite.
         let mut haut_ui = ui.new_child(

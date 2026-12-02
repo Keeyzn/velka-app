@@ -598,12 +598,15 @@ pub fn bouton_video(ui: &mut Ui, icone: Icone, infobulle: &str) -> Response {
             Color32::from_white_alpha((40.0 * survol) as u8),
         );
     }
+    // Ombre portée légère sous l'icône : elle reste lisible même sur une image très claire.
+    let zone = Rect::from_center_size(r.center(), vec2(20.0, 20.0));
     icones::dessiner(
         ui.painter(),
-        Rect::from_center_size(r.center(), vec2(20.0, 20.0)),
+        zone.translate(vec2(0.0, 1.0)),
         icone,
-        Color32::WHITE,
+        Color32::from_black_alpha(110),
     );
+    icones::dessiner(ui.painter(), zone, icone, Color32::WHITE);
     if resp.has_focus() && crate::ui::theme::focus_visible() {
         ui.painter().circle_stroke(
             r.center(),
@@ -612,6 +615,32 @@ pub fn bouton_video(ui: &mut Ui, icone: Icone, infobulle: &str) -> Response {
         );
     }
     resp.on_hover_text(infobulle)
+}
+
+/// Dégradé noir vertical posé sur la vidéo sous les commandes : opacité `haut` en haut de `zone`, `bas` en bas (0 à
+/// 255), avec une courbe douce (smoothstep) : l'ombre reste dense près du bord, là où sont les commandes, et s'efface
+/// sans marque vers l'image.
+pub fn degrade_video(painter: &egui::Painter, zone: Rect, haut: u8, bas: u8) {
+    if haut == 0 && bas == 0 {
+        return;
+    }
+    const BANDES: u32 = 8;
+    let mut mesh = egui::epaint::Mesh::default();
+    for i in 0..=BANDES {
+        let t = i as f32 / BANDES as f32;
+        let k = t * t * (3.0 - 2.0 * t);
+        let a = f32::from(haut) + (f32::from(bas) - f32::from(haut)) * k;
+        let c = Color32::from_black_alpha(a.round() as u8);
+        let y = zone.top() + zone.height() * t;
+        mesh.colored_vertex(pos2(zone.left(), y), c);
+        mesh.colored_vertex(pos2(zone.right(), y), c);
+        if i > 0 {
+            let b = i * 2;
+            mesh.add_triangle(b - 2, b - 1, b + 1);
+            mesh.add_triangle(b - 2, b + 1, b);
+        }
+    }
+    painter.add(egui::Shape::mesh(mesh));
 }
 
 /// Position (0 à 1) d'une valeur sur un curseur : `valeur / max`, bornée.
@@ -654,18 +683,27 @@ pub fn curseur_volume(ui: &mut Ui, valeur: &mut u8, max: u8, largeur: f32, encre
     let y = rect.center().y;
     let x = x0 + (x1 - x0) * fraction(v, max);
     let piste = Rect::from_min_max(pos2(x0, y - 2.0), pos2(x1, y + 2.0));
-    ui.painter()
-        .rect_filled(piste, CornerRadius::same(2), encre.gamma_multiply(0.3));
-    ui.painter().rect_filled(
-        Rect::from_min_max(piste.min, pos2(x, piste.bottom())),
-        CornerRadius::same(2),
-        encre,
-    );
     let rayon = if resp.hovered() || resp.dragged() {
         7.0
     } else {
         6.0
     };
+    // Ombre légère sous la piste et la poignée : le curseur reste lisible sur une image claire.
+    let ombre = Color32::from_black_alpha(70);
+    ui.painter().rect_filled(
+        piste.expand(1.0).translate(vec2(0.0, 1.0)),
+        CornerRadius::same(3),
+        ombre,
+    );
+    ui.painter()
+        .circle_filled(pos2(x, y + 1.0), rayon + 1.0, ombre);
+    ui.painter()
+        .rect_filled(piste, CornerRadius::same(2), encre.gamma_multiply(0.45));
+    ui.painter().rect_filled(
+        Rect::from_min_max(piste.min, pos2(x, piste.bottom())),
+        CornerRadius::same(2),
+        encre,
+    );
     ui.painter().circle_filled(pos2(x, y), rayon, encre);
     if resp.has_focus() && crate::ui::theme::focus_visible() {
         ui.painter()
