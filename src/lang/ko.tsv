@@ -296,7 +296,6 @@ arrêt inattendu	예기치 않은 정지
 Impossible de lancer Streamlink :	Streamlink를 실행할 수 없습니다:
 Préparation…	준비 중…
 Le rendu OpenGL n'est pas disponible.	OpenGL 렌더링을 사용할 수 없습니다.
-Aucun port local disponible.	사용할 수 있는 로컬 포트가 없습니다.
 Impossible de joindre GitHub :	GitHub에 연결할 수 없습니다:
 Réponse GitHub illisible :	GitHub 응답을 읽을 수 없습니다:
 Aucune archive compatible dans la dernière version.	최신 버전에 호환되는 압축 파일이 없습니다.

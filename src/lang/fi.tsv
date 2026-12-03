@@ -296,7 +296,6 @@ arrêt inattendu	odottamaton pysähdys
 Impossible de lancer Streamlink :	Streamlinkia ei voitu käynnistää:
 Préparation…	Valmistellaan…
 Le rendu OpenGL n'est pas disponible.	OpenGL-piirto ei ole käytettävissä.
-Aucun port local disponible.	Vapaata paikallista porttia ei ole.
 Impossible de joindre GitHub :	GitHubiin ei saada yhteyttä:
 Réponse GitHub illisible :	GitHubin vastausta ei voi lukea:
 Aucune archive compatible dans la dernière version.	Uusimmassa versiossa ei ole sopivaa arkistoa.

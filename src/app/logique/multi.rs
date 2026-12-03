@@ -222,12 +222,10 @@ impl VelkaApp {
                     "Streamlink est introuvable. Réinstallez les outils depuis les réglages.",
                 ),
             )?;
-            let port =
-                stream::free_port().ok_or(crate::i18n::tr("Aucun port local disponible."))?;
             let s = &self.settings;
-            let args = stream::build_args(&login, s.multi_quality, s.low_latency, port);
+            let args = stream::build_args(&login, s.multi_quality, s.low_latency);
             let (tx, ctx) = (self.tx.clone(), ctx.clone());
-            Stream::start(&exe, &args, port, move |ev| {
+            Stream::start(&exe, &args, move |ev| {
                 let _ = tx.send(Msg::MultiStream(id, ev));
                 ctx.request_repaint();
             })

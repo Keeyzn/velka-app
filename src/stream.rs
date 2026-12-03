@@ -2,7 +2,6 @@
 //! Streamlink expose le flux sur un serveur HTTP local (127.0.0.1), lu ensuite par libmpv.
 #![cfg_attr(not(test), deny(clippy::indexing_slicing))] // données reçues du réseau : aucune indexation qui panique
 use std::io::{BufRead, BufReader};
-use std::net::{Ipv4Addr, SocketAddr, TcpListener, TcpStream};
 use std::path::Path;
 use std::process::{Child, Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -56,19 +55,19 @@ pub fn quality_spec(q: u8) -> &'static str {
     }
 }
 
-/// Arguments fixes de Streamlink (le port local est ajouté juste après `--player-external-http-port`).
+/// Arguments fixes de Streamlink. Port 0 : Streamlink ouvre lui-même un port libre et l'écrit dans sa sortie
+/// (`server_port`), sans fenêtre entre le choix du port et son ouverture.
 pub const STREAMLINK_ARGS: &[&str] = &[
     "--loglevel=info",
     "--stream-segment-threads=2",
     "--player-external-http",
     "--player-external-http-interface=127.0.0.1",
-    "--player-external-http-port",
+    "--player-external-http-port=0",
 ];
 
 /// Arguments de Streamlink pour une chaîne.
-pub fn build_args(login: &str, quality: u8, low_latency: bool, port: u16) -> Vec<String> {
+pub fn build_args(login: &str, quality: u8, low_latency: bool) -> Vec<String> {
     let mut a: Vec<String> = STREAMLINK_ARGS.iter().map(|s| s.to_string()).collect();
-    a.push(port.to_string());
     if low_latency {
         a.push("--twitch-low-latency".into());
     }
@@ -77,10 +76,12 @@ pub fn build_args(login: &str, quality: u8, low_latency: bool, port: u16) -> Vec
     a
 }
 
-/// Choisit un port libre en ouvrant puis fermant un socket local.
-pub fn free_port() -> Option<u16> {
-    let l = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).ok()?;
-    l.local_addr().ok().map(|a| a.port())
+/// Port du serveur local annoncé par Streamlink (« [cli][info]  http://127.0.0.1:64050/ »). Seule l'adresse
+/// 127.0.0.1 est acceptée.
+pub fn server_port(line: &str) -> Option<u16> {
+    let rest = line.split("http://127.0.0.1:").nth(1)?;
+    let port = rest.split('/').next()?.trim().parse().ok()?;
+    (port != 0).then_some(port)
 }
 
 /// Interprète une ligne de sortie de Streamlink.
@@ -133,14 +134,14 @@ impl Stream {
     pub fn start(
         exe: &Path,
         args: &[String],
-        port: u16,
         notify: impl Fn(StreamEvent) + Send + Sync + 'static,
     ) -> Result<Stream, String> {
         let mut cmd = Command::new(exe);
+        // Streamlink écrit son journal et ses erreurs sur la sortie standard, pas sur stderr.
         cmd.args(args)
             .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::piped());
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null());
         #[cfg(windows)]
         {
             use std::os::windows::process::CommandExt;
@@ -159,15 +160,22 @@ impl Stream {
 
         let notify = Arc::new(notify);
         let stopped = Arc::new(AtomicBool::new(false));
+        // Démarrage tranché (port annoncé, échec ou délai dépassé) : un seul de ces événements est envoyé.
+        let settled = Arc::new(AtomicBool::new(false));
 
-        if let Some(stderr) = child.stderr.take() {
-            let (n, st) = (notify.clone(), stopped.clone());
+        if let Some(out) = child.stdout.take() {
+            let (n, st, se) = (notify.clone(), stopped.clone(), settled.clone());
             std::thread::spawn(move || {
                 let mut tail: Vec<String> = Vec::new();
                 // Fin du live déjà signalée : pas de second message quand Streamlink est ensuite arrêté.
                 let mut ended = false;
-                for line in BufReader::new(stderr).lines().map_while(Result::ok) {
+                for line in BufReader::new(out).lines().map_while(Result::ok) {
                     crate::logging::log(&format!("streamlink: {line}"));
+                    if let Some(port) = server_port(&line) {
+                        if !se.swap(true, Ordering::Relaxed) && !st.load(Ordering::Relaxed) {
+                            n(StreamEvent::Ready(port));
+                        }
+                    }
                     if let Some(ev) = classify_line(&line) {
                         n(ev);
                     }
@@ -188,6 +196,7 @@ impl Stream {
                         tail.remove(0);
                     }
                 }
+                se.store(true, Ordering::Relaxed);
                 if !ended && !st.load(Ordering::Relaxed) {
                     let mut err = classify_failure(&tail);
                     // Une chaîne hors ligne reste hors ligne ; toute autre panne sans Internet est une coupure de connexion.
@@ -201,19 +210,14 @@ impl Stream {
 
         let (n, st) = (notify, stopped.clone());
         std::thread::spawn(move || {
-            let addr = SocketAddr::from((Ipv4Addr::LOCALHOST, port));
             let start = Instant::now();
             while start.elapsed() < Duration::from_secs(15) {
-                if st.load(Ordering::Relaxed) {
-                    return;
-                }
-                if TcpStream::connect_timeout(&addr, Duration::from_millis(300)).is_ok() {
-                    n(StreamEvent::Ready(port));
+                if st.load(Ordering::Relaxed) || settled.load(Ordering::Relaxed) {
                     return;
                 }
                 std::thread::sleep(Duration::from_millis(250));
             }
-            if !st.load(Ordering::Relaxed) {
+            if !settled.swap(true, Ordering::Relaxed) && !st.load(Ordering::Relaxed) {
                 let err = if crate::net::internet_up() {
                     StreamError::Timeout
                 } else {
@@ -245,7 +249,7 @@ mod tests {
 
     #[test]
     fn arguments() {
-        let a = build_args("xqc", 1, true, 5000);
+        let a = build_args("xqc", 1, true);
         assert_eq!(
             a[..STREAMLINK_ARGS.len()],
             STREAMLINK_ARGS
@@ -253,18 +257,14 @@ mod tests {
                 .map(|s| s.to_string())
                 .collect::<Vec<_>>()[..]
         );
-        assert_eq!(
-            a[STREAMLINK_ARGS.len()],
-            "5000",
-            "le port suit --player-external-http-port"
-        );
+        assert!(a.contains(&"--player-external-http-port=0".to_string()));
         assert!(a.contains(&"--twitch-low-latency".to_string()));
         assert!(!a
             .iter()
             .any(|x| x.contains("Authorization") || x == "--config"));
         assert_eq!(a[a.len() - 2], "twitch.tv/xqc");
         assert_eq!(a[a.len() - 1], "720p60,720p,best");
-        let b = build_args("xqc", 0, false, 5000);
+        let b = build_args("xqc", 0, false);
         assert!(!b.contains(&"--twitch-low-latency".to_string()));
     }
 
@@ -305,8 +305,18 @@ mod tests {
     }
 
     #[test]
-    fn port_libre() {
-        assert!(free_port().is_some());
+    fn port_du_serveur() {
+        assert_eq!(
+            server_port("[cli][info]  http://127.0.0.1:64050/"),
+            Some(64050)
+        );
+        assert_eq!(
+            server_port("[cli][info] Starting server, access with one of:"),
+            None
+        );
+        assert_eq!(server_port("[cli][info]  http://192.168.1.5:64050/"), None);
+        assert_eq!(server_port("[cli][info]  http://127.0.0.1:0/"), None);
+        assert_eq!(server_port("[cli][info]  http://127.0.0.1:99999/"), None);
     }
 }
 
@@ -330,11 +340,14 @@ mod reseau {
             .iter()
             .find(|l| matches!(st[*l], LiveStatus::Live { .. }));
         let exe = detect(Tool::Streamlink, "").expect("streamlink absent");
-        let target = live.cloned().unwrap_or_else(|| "xqc".into());
-        let port = free_port().unwrap();
+        // `VELKA_TEST_CHAINE=<login>` : essayer une chaîne précise (en direct ou non).
+        let target = std::env::var("VELKA_TEST_CHAINE")
+            .ok()
+            .or_else(|| live.cloned())
+            .unwrap_or_else(|| "xqc".into());
         let (tx, rx) = std::sync::mpsc::channel();
         let tx = std::sync::Mutex::new(tx);
-        let mut s = Stream::start(&exe, &build_args(&target, 0, true, port), port, move |ev| {
+        let mut s = Stream::start(&exe, &build_args(&target, 0, true), move |ev| {
             let _ = tx.lock().unwrap().send(ev);
         })
         .unwrap();

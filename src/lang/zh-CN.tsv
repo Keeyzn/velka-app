@@ -296,7 +296,6 @@ arrêt inattendu	意外停止
 Impossible de lancer Streamlink :	无法启动 Streamlink：
 Préparation…	正在准备…
 Le rendu OpenGL n'est pas disponible.	OpenGL 渲染不可用。
-Aucun port local disponible.	没有可用的本地端口。
 Impossible de joindre GitHub :	无法连接 GitHub：
 Réponse GitHub illisible :	无法读取 GitHub 的响应：
 Aucune archive compatible dans la dernière version.	最新版本中没有兼容的压缩包。

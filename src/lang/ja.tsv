@@ -296,7 +296,6 @@ arrêt inattendu	予期しない停止
 Impossible de lancer Streamlink :	Streamlink を起動できません：
 Préparation…	準備中…
 Le rendu OpenGL n'est pas disponible.	OpenGL の描画を利用できません。
-Aucun port local disponible.	使用できるローカルポートがありません。
 Impossible de joindre GitHub :	GitHub に接続できません：
 Réponse GitHub illisible :	GitHub の応答を読み取れません：
 Aucune archive compatible dans la dernière version.	最新バージョンに対応するアーカイブがありません。

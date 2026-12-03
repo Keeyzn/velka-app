@@ -865,7 +865,6 @@ pub(crate) fn english(fr: &str) -> Option<&'static str> {
         "Streamlink est introuvable. Réinstallez les outils depuis les réglages." => {
             "Streamlink not found. Reinstall the tools from Settings."
         }
-        "Aucun port local disponible." => "No local port available.",
         // Outils
         "Impossible de joindre GitHub :" => "Couldn't reach GitHub:",
         "Réponse GitHub illisible :" => "Unreadable GitHub response:",
