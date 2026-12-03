@@ -164,6 +164,14 @@ impl VelkaApp {
                 None,
                 &mut self.settings.click_pause,
             );
+            // Lueur derrière la page du lecteur : aucune, aux couleurs de l'aperçu, ou qui suit l'image.
+            t::control_row(ui, tr("Lueur du lecteur"), |ui| {
+                t::segmented(
+                    ui,
+                    &mut self.settings.player_glow,
+                    &[tr("Aucune"), tr("Statique"), tr("Vidéo")],
+                );
+            });
             let mut sleep_changed = false;
             t::control_row(ui, tr("Minuteur de veille"), |ui| {
                 sleep_changed =

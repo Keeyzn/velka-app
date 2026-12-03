@@ -44,6 +44,8 @@ enum TileAction {
     Volume(u8),
     /// Entre dans le plein écran (toute la grille) ou en sort.
     PleinEcran,
+    /// Quitte le mode « Remplir la fenêtre ».
+    QuitterFenetre,
 }
 
 /// Rectangles des vignettes pour `n` lives dans `area` : 1 = toute la place ; 2 = côte à côte (l'un sous l'autre si la
@@ -191,10 +193,11 @@ impl VelkaApp {
         let mut quality_changed = false;
         let mut toggle_sound = false;
         let mut plein_tout = false;
+        let mut fenetre = false;
         let full = self.multi.len() >= MULTI_MAX;
 
-        // Plein écran : la grille seule, sans en-tête ni commandes.
-        if !self.fullscreen {
+        // Plein écran ou « Remplir la fenêtre » : la grille seule, sans en-tête ni commandes.
+        if !self.fullscreen && !self.multi_fenetre {
             // Titre et phrase sur la même ligne de base (le bas des lettres au même niveau).
             let titre = ui.painter().layout_no_wrap(
                 tr("Multistream").to_owned(),
@@ -267,6 +270,7 @@ impl VelkaApp {
                             (Icone::Arreter, tr("Tout arrêter")),
                             son,
                             (Icone::PleinEcran, tr("Plein écran")),
+                            (Icone::Agrandir, tr("Remplir la fenêtre")),
                         ];
                         let besoin: f32 = boutons
                             .iter()
@@ -280,7 +284,8 @@ impl VelkaApp {
                                 match n {
                                     0 => stop_all = true,
                                     1 => toggle_sound = true,
-                                    _ => plein_tout = true,
+                                    2 => plein_tout = true,
+                                    _ => fenetre = true,
                                 }
                             }
                         }
@@ -314,7 +319,7 @@ impl VelkaApp {
                 }
             }
 
-            // Chaînes en direct (favoris, puis chaînes suivies) pas encore affichées : un clic les ajoute.
+            // Chaînes en direct (favoris, récents, puis chaînes suivies) pas encore affichées : un clic les ajoute.
             if !full {
                 let mut quick: Vec<String> = Vec::new();
                 let live = |l: &String| {
@@ -327,6 +332,7 @@ impl VelkaApp {
                     .settings
                     .favorites
                     .iter()
+                    .chain(self.history.items.iter())
                     .filter(|l| live(l))
                     .cloned()
                     .chain(self.live_followed_with(QUICK_MAX, true))
@@ -432,6 +438,7 @@ impl VelkaApp {
                     self.multi_solo = (!self.fullscreen).then_some(id);
                     self.toggle_fullscreen(ctx, !self.fullscreen);
                 }
+                TileAction::QuitterFenetre => self.multi_fenetre = false,
             }
         }
         if quality_changed {
@@ -439,6 +446,9 @@ impl VelkaApp {
         }
         if toggle_sound {
             self.multi_toggle_all_sound();
+        }
+        if fenetre {
+            self.multi_fenetre = true;
         }
         if plein_tout {
             self.multi_solo = None;
@@ -984,6 +994,7 @@ impl VelkaApp {
             }
         }
         let plein = self.fullscreen;
+        let fenetre_seule = self.multi_fenetre && !plein;
         bar_ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             let (fi, ftip) = if plein {
                 (Icone::QuitterPleinEcran, tr("Quitter le plein écran"))
@@ -992,6 +1003,12 @@ impl VelkaApp {
             };
             if c::bouton_video(ui, fi, ftip).clicked() {
                 actions.push((s.id, TileAction::PleinEcran));
+            }
+            // « Remplir la fenêtre » : le retour à la page est sur chaque vignette (et Échap).
+            if fenetre_seule
+                && c::bouton_video(ui, Icone::Reduire, tr("Revenir à la page")).clicked()
+            {
+                actions.push((s.id, TileAction::QuitterFenetre));
             }
             egui::Frame::new()
                 .fill(Color32::from_black_alpha(150))

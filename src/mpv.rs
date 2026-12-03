@@ -127,7 +127,38 @@ struct GlRes {
     rendered: Option<(i32, i32)>,
     /// Vrai une fois le lecteur détruit : un rendu déjà programmé par egui ne doit plus toucher au contexte libéré.
     closed: bool,
+    /// Lueur qui suit la vidéo : petite copie de l'image lue en différé.
+    lueur: Lueur,
 }
+
+/// Taille de la copie réduite de l'image lue pour la lueur qui suit la vidéo (2 304 octets).
+const LUEUR_TAILLE: (i32, i32) = (32, 18);
+/// Intervalle entre deux lectures de l'image pour la lueur.
+const LUEUR_PAS: Duration = Duration::from_millis(250);
+
+/// Lueur qui suit la vidéo, au moindre coût : au plus 4 fois par seconde, la carte graphique réduit l'image rendue par
+/// mpv à 32 × 18 pixels (`blit`), puis la copie dans un tampon (PBO) sans attendre ; le tampon est lu à la mesure
+/// suivante, quand la copie est finie depuis longtemps, sans jamais bloquer l'affichage.
+#[derive(Default)]
+struct Lueur {
+    /// Demandée par l'interface (réglage « Vidéo », page du lecteur).
+    voulue: bool,
+    fbo: Option<glow::Framebuffer>,
+    tex: Option<glow::Texture>,
+    pbo: Option<glow::Buffer>,
+    /// Une copie attend dans le PBO.
+    en_attente: bool,
+    derniere: Option<Instant>,
+    couleurs: Option<[egui::Color32; 2]>,
+}
+
+/// Ressources de lueur des lecteurs détruits (voir `DROPPED`).
+type LueurLaissee = (
+    Option<glow::Framebuffer>,
+    Option<glow::Texture>,
+    Option<glow::Buffer>,
+);
+static DROPPED_LUEUR: Mutex<Vec<LueurLaissee>> = Mutex::new(Vec::new());
 
 /// FBO et texture d'un lecteur détruit, à supprimer côté OpenGL.
 type Leftover = (Option<glow::Framebuffer>, Option<glow::Texture>);
@@ -157,6 +188,24 @@ fn take_queue(queue: &Mutex<Vec<Leftover>>) -> Vec<Leftover> {
 /// Supprime les FBO et textures des lecteurs détruits. À appeler à chaque image, contexte OpenGL courant
 /// (début de `ui`) ; sans effet quand rien n'attend.
 pub fn free_dropped(gl: &glow::Context) {
+    let lueurs = DROPPED_LUEUR
+        .lock()
+        .map(|mut q| std::mem::take(&mut *q))
+        .unwrap_or_default();
+    for (fbo, tex, pbo) in lueurs {
+        // SAFETY : contexte OpenGL courant ; ces objets n'appartiennent plus à aucun lecteur.
+        unsafe {
+            if let Some(f) = fbo {
+                gl.delete_framebuffer(f);
+            }
+            if let Some(t) = tex {
+                gl.delete_texture(t);
+            }
+            if let Some(b) = pbo {
+                gl.delete_buffer(b);
+            }
+        }
+    }
     for (fbo, tex) in take_queue(&DROPPED) {
         // SAFETY : contexte OpenGL courant (voir ci-dessus) ; ces objets n'appartiennent plus à aucun lecteur.
         unsafe {
@@ -436,6 +485,25 @@ impl Player {
         self.command(&["loadfile", url])
     }
 
+    /// Lueur qui suit la vidéo : lit (ou cesse de lire) l'image rendue, au plus 4 fois par seconde.
+    pub fn suivre_couleurs(&self, on: bool) {
+        let mut res = self.shared.gl.lock().unwrap_or_else(|e| e.into_inner());
+        if res.lueur.voulue != on {
+            res.lueur.voulue = on;
+            res.lueur.en_attente = false;
+            res.lueur.couleurs = None;
+        }
+    }
+
+    /// Dernières couleurs lues dans l'image (voir `suivre_couleurs`).
+    pub fn couleurs(&self) -> Option<[egui::Color32; 2]> {
+        self.shared
+            .gl
+            .lock()
+            .map(|r| r.lueur.couleurs)
+            .unwrap_or(None)
+    }
+
     /// Dessine la vidéo dans `rect` ; les widgets ajoutés ensuite passent par-dessus.
     pub fn paint(&self, ui: &egui::Ui, rect: egui::Rect) {
         self.last_paint
@@ -615,6 +683,9 @@ unsafe fn render(
     ];
     (sh.lib.rc_render)(sh.rc, params.as_mut_ptr());
 
+    if show && res.lueur.voulue && res.lueur.derniere.is_none_or(|t| t.elapsed() >= LUEUR_PAS) {
+        echantillonner(gl, &mut res.lueur, fbo, (rw, rh));
+    }
     let dst = painter.intermediate_fbo();
     if !show {
         gl.bind_framebuffer(glow::FRAMEBUFFER, dst);
@@ -653,6 +724,127 @@ unsafe fn render(
     gl.bind_framebuffer(glow::FRAMEBUFFER, dst);
 }
 
+/// Une mesure de la lueur (voir `Lueur`) : lit la copie précédente, puis lance la suivante.
+///
+/// # Safety
+/// Contexte OpenGL courant ; `src` est le FBO où mpv vient de rendre une image de `rw` × `rh`.
+unsafe fn echantillonner(
+    gl: &glow::Context,
+    l: &mut Lueur,
+    src: glow::Framebuffer,
+    (rw, rh): (i32, i32),
+) {
+    let (w, h) = LUEUR_TAILLE;
+    let n = (w * h * 4) as usize;
+    if l.en_attente {
+        if let Some(pbo) = l.pbo {
+            gl.bind_buffer(glow::PIXEL_PACK_BUFFER, Some(pbo));
+            let p = gl.map_buffer_range(glow::PIXEL_PACK_BUFFER, 0, n as i32, glow::MAP_READ_BIT);
+            if !p.is_null() {
+                // SAFETY : tampon de `n` octets projeté en lecture jusqu'à `unmap_buffer`.
+                let octets = std::slice::from_raw_parts(p, n);
+                l.couleurs = Some(crate::thumbs::vives_video(&reduire(octets, w, h)));
+                gl.unmap_buffer(glow::PIXEL_PACK_BUFFER);
+            }
+            gl.bind_buffer(glow::PIXEL_PACK_BUFFER, None);
+        }
+        l.en_attente = false;
+    }
+    if l.fbo.is_none() {
+        let (Ok(tex), Ok(fbo), Ok(pbo)) = (
+            gl.create_texture(),
+            gl.create_framebuffer(),
+            gl.create_buffer(),
+        ) else {
+            return;
+        };
+        gl.bind_texture(glow::TEXTURE_2D, Some(tex));
+        gl.tex_image_2d(
+            glow::TEXTURE_2D,
+            0,
+            glow::RGBA8 as i32,
+            w,
+            h,
+            0,
+            glow::RGBA,
+            glow::UNSIGNED_BYTE,
+            glow::PixelUnpackData::Slice(None),
+        );
+        gl.bind_framebuffer(glow::FRAMEBUFFER, Some(fbo));
+        gl.framebuffer_texture_2d(
+            glow::FRAMEBUFFER,
+            glow::COLOR_ATTACHMENT0,
+            glow::TEXTURE_2D,
+            Some(tex),
+            0,
+        );
+        gl.bind_buffer(glow::PIXEL_PACK_BUFFER, Some(pbo));
+        gl.buffer_data_size(glow::PIXEL_PACK_BUFFER, n as i32, glow::STREAM_READ);
+        gl.bind_buffer(glow::PIXEL_PACK_BUFFER, None);
+        (l.fbo, l.tex, l.pbo) = (Some(fbo), Some(tex), Some(pbo));
+    }
+    let (Some(petit), Some(pbo)) = (l.fbo, l.pbo) else {
+        return;
+    };
+    gl.bind_framebuffer(glow::READ_FRAMEBUFFER, Some(src));
+    gl.bind_framebuffer(glow::DRAW_FRAMEBUFFER, Some(petit));
+    gl.blit_framebuffer(
+        0,
+        0,
+        rw,
+        rh,
+        0,
+        0,
+        w,
+        h,
+        glow::COLOR_BUFFER_BIT,
+        glow::LINEAR,
+    );
+    gl.bind_framebuffer(glow::READ_FRAMEBUFFER, Some(petit));
+    gl.bind_buffer(glow::PIXEL_PACK_BUFFER, Some(pbo));
+    gl.read_pixels(
+        0,
+        0,
+        w,
+        h,
+        glow::RGBA,
+        glow::UNSIGNED_BYTE,
+        glow::PixelPackData::BufferOffset(0),
+    );
+    gl.bind_buffer(glow::PIXEL_PACK_BUFFER, None);
+    l.en_attente = true;
+    l.derniere = Some(Instant::now());
+}
+
+/// Moyenne de la copie `w` × `h` (RGBA) par blocs de 4 × 3 pixels : 8 × 6 couleurs, sans le bruit d'un seul pixel.
+fn reduire(octets: &[u8], w: i32, h: i32) -> egui::ColorImage {
+    let (w, h) = (w as usize, h as usize);
+    let (bw, bh) = (w / 8, h / 6);
+    let mut pixels = Vec::with_capacity(48);
+    for by in 0..6 {
+        for bx in 0..8 {
+            let mut s = [0u32; 3];
+            for y in by * bh..(by + 1) * bh {
+                for x in bx * bw..(bx + 1) * bw {
+                    let i = (y * w + x) * 4;
+                    if let Some(p) = octets.get(i..i + 3) {
+                        for c in 0..3 {
+                            s[c] += u32::from(p[c]);
+                        }
+                    }
+                }
+            }
+            let k = (bw * bh).max(1) as u32;
+            pixels.push(egui::Color32::from_rgb(
+                (s[0] / k) as u8,
+                (s[1] / k) as u8,
+                (s[2] / k) as u8,
+            ));
+        }
+    }
+    egui::ColorImage::new([8, 6], pixels)
+}
+
 impl Drop for Player {
     fn drop(&mut self) {
         // Verrou pris pendant la destruction : un rendu en cours finit avant, un rendu suivant voit `closed`.
@@ -660,6 +852,12 @@ impl Drop for Player {
         gl.closed = true;
         // Le FBO et la texture de la zone vidéo sont supprimés à l'image suivante (`free_dropped`).
         queue_for_release(&mut gl, &DROPPED);
+        let l = std::mem::take(&mut gl.lueur);
+        if l.fbo.is_some() || l.tex.is_some() || l.pbo.is_some() {
+            if let Ok(mut q) = DROPPED_LUEUR.lock() {
+                q.push((l.fbo, l.tex, l.pbo));
+            }
+        }
         // SAFETY : ordre imposé par libmpv : contexte de rendu, puis lecteur.
         unsafe {
             if !self.shared.rc.is_null() {
@@ -697,6 +895,28 @@ mod tests {
 
     /// à la destruction d'un lecteur, son FBO et sa texture passent dans la file de suppression, une seule
     /// fois ; un lecteur qui n'a jamais rendu (rien d'alloué) n'ajoute rien.
+    /// Copie 32 × 18 moitié rouge, moitié bleue : 8 × 6 blocs, rouges à gauche, bleus à droite.
+    #[test]
+    fn copie_reduite_par_blocs() {
+        let (w, h) = LUEUR_TAILLE;
+        let mut octets = Vec::new();
+        for _y in 0..h {
+            for x in 0..w {
+                octets.extend(if x < w / 2 {
+                    [200, 0, 0, 255]
+                } else {
+                    [0, 0, 200, 255]
+                });
+            }
+        }
+        let img = reduire(&octets, w, h);
+        assert_eq!(img.size, [8, 6]);
+        assert_eq!(img.pixels[0], egui::Color32::from_rgb(200, 0, 0));
+        assert_eq!(img.pixels[7], egui::Color32::from_rgb(0, 0, 200));
+        // Tampon trop court (jamais attendu) : pas de panique, blocs noirs.
+        assert_eq!(reduire(&[], w, h).pixels[0], egui::Color32::BLACK);
+    }
+
     #[test]
     fn ressources_d_un_lecteur_detruit_mises_en_file() {
         let queue = Mutex::new(Vec::new());

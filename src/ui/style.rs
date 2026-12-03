@@ -224,6 +224,35 @@ pub fn choisir_couleur(n: u8) {
     COULEUR.store(n, std::sync::atomic::Ordering::Relaxed);
 }
 
+/// Lueur du lecteur affichée à cette image, de 0 (aucune) à 255 (fondu d'apparition fini ; voir
+/// `app::VelkaApp::lueur`) : les surfaces laissent passer un peu de lumière.
+static LUEUR: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
+
+/// Opacité des surfaces posées sur la lueur, thèmes sombres puis Clair (le reste de la lumière passe au travers ; en
+/// Clair, des surfaces presque blanches en cachent davantage, d'où une opacité plus basse).
+pub const FILM: [f32; 2] = [0.78, 0.55];
+
+/// Force de la lueur à cette image (0 à 1).
+pub fn choisir_lueur(k: f32) {
+    LUEUR.store(
+        (k.clamp(0.0, 1.0) * 255.0).round() as u8,
+        std::sync::atomic::Ordering::Relaxed,
+    );
+}
+
+/// Remplissage d'une surface (barre latérale, chat, carte, intérieur d'un bouton ou d'un champ) : un peu transparent
+/// quand la lueur est affichée, pour qu'elle passe derrière comme un film ; inchangé sinon. Texte, icônes et photos
+/// restent opaques par-dessus.
+pub fn film(c: Color32) -> Color32 {
+    match LUEUR.load(std::sync::atomic::Ordering::Relaxed) {
+        0 => c,
+        n => {
+            let film = FILM[usize::from(palette().fond.r() >= 128)];
+            c.gamma_multiply(1.0 - (1.0 - film) * f32::from(n) / 255.0)
+        }
+    }
+}
+
 fn melanger(a: Color32, b: Color32, k: f32) -> Color32 {
     let m = |x: u8, y: u8| (f32::from(x) + (f32::from(y) - f32::from(x)) * k).round() as u8;
     Color32::from_rgb(m(a.r(), b.r()), m(a.g(), b.g()), m(a.b(), b.b()))

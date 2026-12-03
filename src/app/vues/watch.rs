@@ -63,6 +63,61 @@ pub(in crate::app) struct Chargement<'a> {
     pub attente: bool,
 }
 
+/// Lueur du lecteur : deux grandes taches de lumière douces aux couleurs vives du live (`thumbs::Ambiance::vives`),
+/// en haut à gauche et en bas à droite de `zone` (toute la fenêtre). Peinte sur le fond de la page, sous la barre
+/// latérale, le chat et les cartes, dont le remplissage la laisse passer (`style::film`). `k` : fondu d'apparition.
+pub(in crate::app) fn paint_lueur(
+    painter: &egui::Painter,
+    zone: Rect,
+    (vives, k): ([Color32; 2], f32),
+) {
+    if k <= 0.0 || !zone.is_positive() {
+        return;
+    }
+    // Sur un fond blanc, une couleur peu opaque devient un pastel à peine visible : bien plus forte en Clair.
+    let force = if style::palette().fond.r() < 128 {
+        0.5
+    } else {
+        0.75
+    } * k;
+    let rayon = zone.size().length() * 0.62;
+    let mut m = egui::Mesh::default();
+    for (c, (fx, fy)) in vives.into_iter().zip([(0.18, 0.22), (0.82, 0.8)]) {
+        tache(
+            &mut m,
+            zone.min + Vec2::new(zone.width() * fx, zone.height() * fy),
+            rayon,
+            c.gamma_multiply(force),
+        );
+    }
+    painter.add(m);
+}
+
+/// Disque de lumière : `c` au centre, 40 % de `c` à mi-rayon, transparent au bord (chute douce, sans arête).
+fn tache(m: &mut egui::Mesh, centre: Pos2, rayon: f32, c: Color32) {
+    const N: u32 = 64;
+    let base = m.vertices.len() as u32;
+    m.colored_vertex(centre, c);
+    for (f, couleur) in [(0.5, c.gamma_multiply(0.4)), (1.0, Color32::TRANSPARENT)] {
+        for i in 0..N {
+            let a = std::f32::consts::TAU * i as f32 / N as f32;
+            m.colored_vertex(centre + rayon * f * Vec2::new(a.cos(), a.sin()), couleur);
+        }
+    }
+    for i in 0..N {
+        let j = (i + 1) % N;
+        let (m0, m1, e0, e1) = (
+            base + 1 + i,
+            base + 1 + j,
+            base + 1 + N + i,
+            base + 1 + N + j,
+        );
+        m.add_triangle(base, m0, m1);
+        m.add_triangle(m0, e0, m1);
+        m.add_triangle(m1, e0, e1);
+    }
+}
+
 /// Écran de connexion à un live (« Connexion en cours »), à la place de l'image : aperçu du live flou et assombri,
 /// photo de la chaîne entourée d'un anneau de couleur qui tourne, nom et état dessous.
 pub(in crate::app) fn paint_chargement(ui: &egui::Ui, rect: Rect, text: &str, ch: &Chargement) {
@@ -272,7 +327,7 @@ impl VelkaApp {
                     ui.visuals_mut().widgets.hovered.fg_stroke = old_hover;
                     ui.visuals_mut().widgets.active.fg_stroke = old_active;
                     egui::Frame::new()
-                        .fill(style::palette().surface)
+                        .fill(style::film(style::palette().surface))
                         .corner_radius(CornerRadius::same(style::R_CARTE))
                         .inner_margin(16.0)
                         .show(ui, |ui| {
@@ -1251,8 +1306,11 @@ impl VelkaApp {
         let mut toggle_follow = false;
         if let Some(carte) = info_rect {
             let p = style::palette();
-            ui.painter()
-                .rect_filled(carte, CornerRadius::same(style::R_CARTE), p.surface);
+            ui.painter().rect_filled(
+                carte,
+                CornerRadius::same(style::R_CARTE),
+                style::film(p.surface),
+            );
             let info_rect = if compacte {
                 carte.shrink2(vec2(MARGE_INFO, MARGE_INFO_COMPACTE))
             } else {

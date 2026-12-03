@@ -915,6 +915,13 @@ pub(crate) fn english(fr: &str) -> Option<&'static str> {
         // Rappel de soutien
         "Velka est gratuit et le restera. Si l'application vous plaît, un petit don aide à la faire vivre." => "Velka is free and will stay free. If you like the app, a small donation helps keep it going.",
         "Plus tard" => "Later",
+        "Lueur du lecteur" => "Player glow",
+        "Aucune" => "None",
+        "Statique" => "Static",
+        "Vidéo" => "Video",
+        // Multistream « Remplir la fenêtre »
+        "Remplir la fenêtre" => "Fill the window",
+        "Revenir à la page" => "Back to the page",
         _ => return None,
     })
 }

@@ -17,6 +17,8 @@ const AMBIANCE: [u32; 2] = [8, 4];
 pub struct Ambiance {
     pub texture: egui::TextureId,
     pub moyenne: egui::Color32,
+    /// Deux couleurs vives du live (la plus marquée, puis la plus différente d'elle) : lueur du lecteur.
+    pub vives: [egui::Color32; 2],
 }
 
 /// Aperçu prêt : image, puis sa version réduite pour le fond.
@@ -24,7 +26,7 @@ type Recu = (String, egui::ColorImage, egui::ColorImage);
 
 pub struct Thumbs {
     textures: HashMap<String, egui::TextureHandle>,
-    ambiances: HashMap<String, (egui::TextureHandle, egui::Color32)>,
+    ambiances: HashMap<String, (egui::TextureHandle, egui::Color32, [egui::Color32; 2])>,
     requested: HashMap<String, Instant>,
     request: Sender<String>,
     done: Receiver<Recu>,
@@ -100,6 +102,59 @@ fn moyenne(img: &egui::ColorImage) -> egui::Color32 {
     egui::Color32::from_rgb((s[0] / n) as u8, (s[1] / n) as u8, (s[2] / n) as u8)
 }
 
+/// Deux couleurs pour la lueur : le pixel le plus coloré (saturation × luminosité), puis celui dont la teinte s'en
+/// éloigne le plus (au moins 40°, sinon la même). Ravivées : saturation 0,55 à 0,9, luminosité 0,95 ; une image grise
+/// reste grise.
+fn vives(img: &egui::ColorImage) -> [egui::Color32; 2] {
+    vives_de(img, None)
+}
+
+/// Couleurs de la lueur qui suit la vidéo (`img` : image du live réduite) : comme `vives`, mais leur luminosité suit
+/// celle de l'image (scène sombre, lueur sombre ; 0,2 à 0,95), comme l'éclairage d'ambiance d'un téléviseur.
+pub fn vives_video(img: &egui::ColorImage) -> [egui::Color32; 2] {
+    let n = img.pixels.len().max(1) as f32;
+    let moyenne: f32 = img
+        .pixels
+        .iter()
+        .map(|&c| egui::ecolor::HsvaGamma::from(c).v)
+        .sum::<f32>()
+        / n;
+    vives_de(img, Some((moyenne * 1.6).clamp(0.2, 0.95)))
+}
+
+/// `lumiere` : luminosité imposée aux deux couleurs (0,95 sans).
+fn vives_de(img: &egui::ColorImage, lumiere: Option<f32>) -> [egui::Color32; 2] {
+    use egui::ecolor::HsvaGamma;
+    let hsv: Vec<HsvaGamma> = img.pixels.iter().map(|&c| HsvaGamma::from(c)).collect();
+    let score = |h: &HsvaGamma| h.s * h.v;
+    let Some(a) = hsv
+        .iter()
+        .copied()
+        .max_by(|x, y| score(x).total_cmp(&score(y)))
+    else {
+        return [egui::Color32::GRAY; 2];
+    };
+    let ecart = |h: &HsvaGamma| {
+        let d = (h.h - a.h).abs();
+        d.min(1.0 - d)
+    };
+    let b = hsv
+        .iter()
+        .copied()
+        .filter(|h| ecart(h) >= 40.0 / 360.0 && h.s > 0.15)
+        .max_by(|x, y| score(x).total_cmp(&score(y)))
+        .unwrap_or(a);
+    let raviver = |mut h: HsvaGamma| {
+        if h.s > 0.12 {
+            h.s = h.s.clamp(0.55, 0.9);
+        }
+        h.v = lumiere.unwrap_or(0.95);
+        h.a = 1.0;
+        egui::Color32::from(h)
+    };
+    [raviver(a), raviver(b)]
+}
+
 /// Écart maximal (par canal) pour qu'une colonne compte comme une bande unie.
 const BANDE_ECART: i16 = 10;
 
@@ -171,12 +226,13 @@ impl Thumbs {
         while let Ok((login, img, petit)) = self.done.try_recv() {
             let tex = ctx.load_texture(format!("thumb-{login}"), img, egui::TextureOptions::LINEAR);
             let m = moyenne(&petit);
+            let v = vives(&petit);
             let fond = ctx.load_texture(
                 format!("ambiance-{login}"),
                 petit,
                 egui::TextureOptions::LINEAR,
             );
-            self.ambiances.insert(login.clone(), (fond, m));
+            self.ambiances.insert(login.clone(), (fond, m, v));
             self.textures.insert(login, tex);
         }
         // Aperçu plus demandé depuis deux renouvellements (chaîne hors ligne ou plus affichée) : texture libérée.
@@ -188,9 +244,10 @@ impl Thumbs {
 
     /// Fond aux couleurs du live, s'il est prêt (même cycle de vie que l'aperçu).
     pub fn ambiance(&self, login: &str) -> Option<Ambiance> {
-        self.ambiances.get(login).map(|(t, m)| Ambiance {
+        self.ambiances.get(login).map(|(t, m, v)| Ambiance {
             texture: t.id(),
             moyenne: *m,
+            vives: *v,
         })
     }
 
@@ -212,6 +269,29 @@ impl Thumbs {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn couleurs_de_la_lueur() {
+        // Moitié rouge, moitié bleue : les deux teintes ressortent, ravivées.
+        let mut img = egui::ColorImage::filled([8, 4], egui::Color32::from_rgb(150, 40, 40));
+        for (i, p) in img.pixels.iter_mut().enumerate() {
+            if i % 8 >= 4 {
+                *p = egui::Color32::from_rgb(30, 50, 140);
+            }
+        }
+        let [a, b] = vives(&img);
+        assert!(a.r() > a.b() && b.b() > b.r(), "{a:?} {b:?}");
+        // Vidéo : une scène sombre donne une lueur sombre, une scène claire une lueur vive.
+        let sombre = egui::ColorImage::filled([8, 6], egui::Color32::from_rgb(20, 8, 8));
+        let claire = egui::ColorImage::filled([8, 6], egui::Color32::from_rgb(230, 90, 90));
+        assert!(vives_video(&sombre)[0].r() < vives_video(&claire)[0].r() / 2);
+        // Image grise : pas de couleur inventée.
+        let [g, _] = vives(&egui::ColorImage::filled(
+            [8, 4],
+            egui::Color32::from_gray(90),
+        ));
+        assert!(g.r().abs_diff(g.b()) < 8, "{g:?}");
+    }
 
     #[test]
     fn adresse_apercu() {

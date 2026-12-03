@@ -195,7 +195,10 @@ pub fn bouton_bascule(ui: &mut Ui, icone: Icone, texte: &str, actif: bool, aide:
     // survol ; actif : accent (éclairci au survol, comme le bouton principal).
     let repos = melange(p.fond, style::survol(true), survol);
     let plein = melange(p.accent, p.discret, 0.25 * survol);
-    ui.painter().rect_filled(r, rayon, melange(repos, plein, k));
+    // Au repos, l'intérieur laisse passer la lueur du lecteur (`style::film`).
+    let rempli = melange(repos, plein, k);
+    ui.painter()
+        .rect_filled(r, rayon, if k > 0.0 { rempli } else { style::film(rempli) });
     if k < 1.0 {
         ui.painter().rect_stroke(
             r,
@@ -259,7 +262,7 @@ fn pastille_avec(
     } else if resp.hovered() {
         style::survol(true)
     } else {
-        p.surface
+        style::film(p.surface)
     };
     ui.painter()
         .rect_filled(r, CornerRadius::same(style::R_PILULE), fond);
@@ -323,7 +326,7 @@ pub fn champ_recherche(
         egui::epaint::RectShape::new(
             rect,
             CornerRadius::same(style::R_PILULE),
-            p.fond,
+            style::film(p.fond),
             bord,
             StrokeKind::Inside,
         ),

@@ -77,11 +77,26 @@ texte et leur position) ; texte des contrôles désactivés (exempté par WCAG 1
   « Ajouter »), qualité, Grille / Focus (`t::segmented_outil`), puis à droite Plein écran, son et Tout arrêter
   (`composants::bouton_outil`) : tout en pilules grises sans contour de 36 points ; les trois actions passent en
   icônes seules quand leur texte ne tient plus. Titre « Multistream » et phrase sur la même ligne de base
-  (`composants::ligne_de_base`). Sous l'en-tête, « Récent en direct » : pastilles des chaînes en direct avec leur photo et
-  le point rouge « en direct » (`composants::pastille_chaine`). Contrôles d'une vignette au survol (dégradés sombres) :
+  (`composants::ligne_de_base`). Sous l'en-tête, « Récent en direct » : pastilles des chaînes en direct (favoris,
+  récents, puis chaînes suivies) avec leur photo et le point rouge « en direct » (`composants::pastille_chaine`). Une
+  chaîne ajoutée au multistream entre dans les récents, comme un live ouvert seul. Contrôles d'une vignette au survol (dégradés sombres) :
   retrait en haut à droite ; en bas, comme le lecteur, son et volume à gauche, nom et plein écran à droite.
 - Live retiré du multistream : son lecteur est arrêté tout de suite et détruit une seconde plus tard
   (`DELAI_DESTRUCTION`) ; détruit aussitôt, il figeait l'interface 226 ms (mesuré le 02/12/2026).
+- Multistream « Remplir la fenêtre » (bouton `Icone::Agrandir` à côté de « Plein écran ») : grille ou Focus sur toute
+  la fenêtre, qui reste une fenêtre normale ; barre de titre gardée, barre latérale, barre du haut et en-tête de la
+  page masqués, marge de 8 px. Retour par le bouton `Icone::Reduire` d'une vignette (au survol) ou Échap. Le plein
+  écran entré depuis ce mode y revient en sortant. Quitté en changeant de page ou sans plus aucun live.
+- Lueur du lecteur (réglage « Lueur du lecteur » : Aucune par défaut, Statique, Vidéo ; page du lecteur, Réglages ouverts
+  par-dessus compris, hors plein écran et PiP) : deux grandes taches de lumière douces (rayon 62 % de la diagonale,
+  en haut à gauche et en bas à droite) aux deux couleurs vives du live (`thumbs::vives`, ravivées), peintes sur le fond
+  de la fenêtre sous tout le reste (`watch::paint_lueur`) ; force 0,5 en sombre, 0,75 en Clair, fondu de 0,4 s.
+  Les remplissages de la barre latérale, du chat, de la carte d'infos, des champs et des boutons au repos passent par
+  `style::film` (opacité 78 % en sombre, 55 % en Clair) : la lueur se voit au travers, texte, icônes, contours et photos restent opaques.
+  Statique : couleurs de l'aperçu du live (renouvelé toutes les 5 minutes). Vidéo : couleurs de l'image, 4 mesures par
+  seconde au plus (`mpv::echantillonner` : réduction à 32 × 18 sur la carte graphique, copie dans un PBO lue à la
+  mesure suivante, jamais d'attente du GPU) ; luminosité qui suit la scène ; les couleurs glissent (0,6 s). Aperçu en
+  attendant la première mesure, en audio seul et pendant la connexion.
 - Live terminé par le streamer (grille ou Focus) : sa vignette se ferme seule, sans message (« Stream ended » de
   Streamlink, `stream::live_ended` ; sans Internet, message de coupure à la place).
 - Recherche de la barre : à droite de chaque ligne, les spectateurs (chaîne en direct, avatar à point rouge) ou

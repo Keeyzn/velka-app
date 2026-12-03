@@ -180,6 +180,17 @@ impl VelkaApp {
             LiveStatus::Missing => Some(crate::i18n::tr("Cette chaîne n'existe pas.")),
             _ => None,
         };
+        // Comme un live ouvert seul : une chaîne qui existe entre dans les récents (recherche, « Récent en direct »).
+        if st != LiveStatus::Missing {
+            if let Some(login) = self
+                .multi
+                .iter()
+                .find(|s| s.id == id)
+                .map(|s| s.login.clone())
+            {
+                self.remember_channel(&login);
+            }
+        }
         if let Some(m) = error {
             if let Some(s) = self.multi.iter_mut().find(|s| s.id == id) {
                 s.state = SlotState::Error(m.to_string());

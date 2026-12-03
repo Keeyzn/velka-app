@@ -95,6 +95,7 @@ pub(in crate::app) const SEARCH_INDEX: &[(&str, u8)] = &[
     ("Masquage des contrôles", TAB_PLAYBACK),
     ("Molette de la souris sur la vidéo = volume", TAB_PLAYBACK),
     ("Clic sur la vidéo = pause", TAB_PLAYBACK),
+    ("Lueur du lecteur", TAB_PLAYBACK),
     ("Minuteur de veille", TAB_PLAYBACK),
     ("Durée personnalisée", TAB_PLAYBACK),
     ("Mini-lecteur", TAB_PLAYBACK),

@@ -499,6 +499,10 @@ pub struct VelkaApp {
     multi_drag: Option<(u64, egui::Vec2)>,
     /// Plein écran d'un seul live du multistream (son numéro) ; `None` : toute la grille.
     multi_solo: Option<u64>,
+    /// Multistream en grand dans la fenêtre (sans barre latérale, barre du haut ni en-tête), fenêtre normale.
+    multi_fenetre: bool,
+    /// Dernières couleurs de la lueur du lecteur (gardées pendant son fondu de sortie).
+    lueur_vives: Option<[egui::Color32; 2]>,
     /// Bouton maintenu sur un live (numéro, point d'appui) : il s'attrape dès que la souris bouge (`multi::DRAG_SLOP`).
     multi_press: Option<(u64, egui::Pos2)>,
     multi_swap_at: Option<Instant>,
@@ -777,6 +781,8 @@ impl VelkaApp {
             multi_muted: Vec::new(),
             multi_drag: None,
             multi_solo: None,
+            multi_fenetre: false,
+            lueur_vives: None,
             multi_press: None,
             multi_swap_at: None,
             multi_dying: Vec::new(),
@@ -934,6 +940,75 @@ impl VelkaApp {
             }
             None => self.nav_goto(ctx, NavPoint::Home),
         }
+    }
+
+    // ---------- Lueur du lecteur ----------
+
+    /// Lueur de la page du lecteur (réglage « Lueur autour du lecteur », hors plein écran et PiP, Réglages ouverts
+    /// par-dessus compris) : couleurs vives du live et force du fondu d'apparition (0,4 s). Règle aussi
+    /// `style::film` pour cette image ; `None` quand rien n'est à peindre.
+    pub(super) fn lueur(&mut self, ctx: &egui::Context) -> Option<([egui::Color32; 2], f32)> {
+        let page = self.view == View::Watch
+            || (self.view == View::Settings && self.overlay_base == View::Watch);
+        let mode = self.settings.player_glow.min(2);
+        let active = page && mode > 0 && !self.fullscreen && !self.pip;
+        // Suit la vidéo : seulement quand une image est à l'écran (pas en audio seul, pas pendant la connexion).
+        let video = active
+            && mode == 2
+            && self.settings.quality != 3
+            && self
+                .watch
+                .as_ref()
+                .is_some_and(|w| w.state == WatchState::Playing && w.image_attendue.is_none());
+        if let Some(p) = &self.player {
+            p.suivre_couleurs(video);
+        }
+        let mut vives = None;
+        if active {
+            if let Some(login) = self.watch.as_ref().map(|w| w.login.clone()) {
+                self.thumbs.get(&login); // garde l'aperçu (et ses couleurs) à jour tant que le live est affiché
+                                         // Vidéo : couleurs de l'image ; en attendant la première mesure, celles de l'aperçu.
+                vives = self
+                    .player
+                    .as_ref()
+                    .filter(|_| video)
+                    .and_then(|p| p.couleurs())
+                    .or_else(|| self.thumbs.ambiance(&login).map(|a| a.vives));
+            }
+        }
+        if let Some(cible) = vives {
+            // Les couleurs glissent vers la nouvelle mesure (constante de temps 0,6 s) : pas de saut à chaque mesure.
+            let shown = match self.lueur_vives {
+                Some(v) => {
+                    let dt = ctx.input(|i| i.stable_dt).clamp(0.0, 0.1);
+                    let t = 1.0 - (-dt / 0.6).exp();
+                    let proche = |a: egui::Color32, b: egui::Color32| {
+                        a.r().abs_diff(b.r()) <= 2
+                            && a.g().abs_diff(b.g()) <= 2
+                            && a.b().abs_diff(b.b()) <= 2
+                    };
+                    if proche(v[0], cible[0]) && proche(v[1], cible[1]) {
+                        cible
+                    } else {
+                        ctx.request_repaint();
+                        [
+                            v[0].lerp_to_gamma(cible[0], t),
+                            v[1].lerp_to_gamma(cible[1], t),
+                        ]
+                    }
+                }
+                None => cible,
+            };
+            self.lueur_vives = Some(shown);
+        }
+        let k = ctx.animate_bool_with_time(
+            egui::Id::unique("lueur"),
+            vives.is_some(),
+            theme::anim_secs(ctx, 0.4),
+        );
+        crate::ui::style::choisir_lueur(k);
+        // Pendant le fondu de sortie, les dernières couleurs connues.
+        self.lueur_vives.filter(|_| k > 0.0).map(|v| (v, k))
     }
 
     // ---------- Recommandations ----------
@@ -1157,6 +1232,8 @@ impl eframe::App for VelkaApp {
             crate::procs::round_window_corners();
         }
         self.tick_all(&ctx);
+        // Avant tout dessin : la lueur décide si les surfaces sont un peu transparentes à cette image.
+        let lueur = self.lueur(&ctx);
         if apercu_style() {
             crate::ui::style::choisir_palette(
                 match std::env::var("VELKA_APERCU_STYLE").as_deref() {
@@ -1204,9 +1281,37 @@ impl eframe::App for VelkaApp {
             self.save_settings_if_changed(&ctx);
             return;
         }
+        // Multistream en grand dans la fenêtre : quitté comme le plein écran (autre page, plus aucun live).
+        if self.multi_fenetre && (self.view != View::Multi || self.multi.is_empty()) {
+            self.multi_fenetre = false;
+        }
+        if self.multi_fenetre {
+            egui::CentralPanel::default()
+                .frame(
+                    // Fond du thème : la barre de titre (dessinée aux couleurs du thème) reste lisible.
+                    egui::Frame::new()
+                        .fill(crate::ui::style::palette().fond)
+                        .inner_margin(theme::maximized_inset(&ctx)),
+                )
+                .show(ui, |ui| {
+                    self.title_bar_panel(ui, &ctx);
+                    egui::CentralPanel::default()
+                        .frame(egui::Frame::NONE.inner_margin(egui::Margin {
+                            left: 8,
+                            right: 8,
+                            top: 0,
+                            bottom: 8,
+                        }))
+                        .show(ui, |ui| self.multi_main(ui, &ctx));
+                });
+            self.multi_keep_live(&ctx);
+            self.update_cursor(&ctx);
+            self.save_settings_if_changed(&ctx);
+            return;
+        }
         // La fenêtre n'a pas de bordure Windows : le contenu va jusqu'aux bords, avec une barre de titre intégrée.
         let fond = crate::ui::style::palette().fond;
-        let surface = crate::ui::style::palette().surface;
+        let surface = crate::ui::style::film(crate::ui::style::palette().surface);
         egui::CentralPanel::default()
             .frame(
                 egui::Frame::new()
@@ -1216,6 +1321,10 @@ impl eframe::App for VelkaApp {
             .show(ui, |ui| {
                 egui::Frame::NONE.show(ui, |ui| {
                     ui.set_min_size(ui.available_size().max(egui::Vec2::ZERO));
+                    // Lueur du lecteur : peinte sur le fond, sous tout le reste (barre latérale, chat, cartes).
+                    if let Some(couleurs) = lueur {
+                        vues::watch::paint_lueur(ui.painter(), ui.clip_rect(), couleurs);
+                    }
                     // Les Réglages sont un overlay : en dessous, la page d'où on vient continue de s'afficher.
                     let base = if self.view == View::Settings {
                         self.overlay_base

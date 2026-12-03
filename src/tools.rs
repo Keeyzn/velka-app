@@ -818,12 +818,36 @@ fn build_staging(
     }
 }
 
+/// Copie le dossier extrait `src` dans `dst`. Un lien symbolique n'est jamais suivi (il pourrait mener hors de
+/// l'archive, ou boucler) : il est recréé tel quel s'il reste dans `src` (bibliothèques Mac : `libmpv.2.dylib` vers
+/// `libmpv.dylib`), ignoré sinon.
 fn copy_dir(src: &Path, dst: &Path) -> Result<(), String> {
+    copy_dir_in(src, src, dst)
+}
+
+fn copy_dir_in(root: &Path, src: &Path, dst: &Path) -> Result<(), String> {
     fs::create_dir_all(dst).map_err(|e| e.to_string())?;
     for entry in fs::read_dir(src).map_err(|e| e.to_string())?.flatten() {
         let to = dst.join(entry.file_name());
-        if entry.path().is_dir() {
-            copy_dir(&entry.path(), &to)?;
+        let kind = entry.file_type().map_err(|e| e.to_string())?;
+        if kind.is_symlink() {
+            let cible = fs::read_link(entry.path()).map_err(|e| e.to_string())?;
+            if !lien_interne(root, src, &cible) {
+                crate::logging::log(&format!(
+                    "Lien ignoré à l'installation (hors de l'archive) : {}",
+                    entry.path().display()
+                ));
+                continue;
+            }
+            #[cfg(unix)]
+            std::os::unix::fs::symlink(&cible, &to).map_err(|e| e.to_string())?;
+            // Windows : l'extraction n'y crée pas de liens ; un lien posé à la main est copié comme un fichier.
+            #[cfg(not(unix))]
+            if entry.path().is_file() {
+                fs::copy(entry.path(), &to).map_err(|e| e.to_string())?;
+            }
+        } else if kind.is_dir() {
+            copy_dir_in(root, &entry.path(), &to)?;
         } else {
             fs::copy(entry.path(), &to).map_err(|e| e.to_string())?;
         }
@@ -831,9 +855,44 @@ fn copy_dir(src: &Path, dst: &Path) -> Result<(), String> {
     Ok(())
 }
 
+/// Vrai si le lien `cible`, posé dans le dossier `dans`, mène à un endroit de `root` (chemin relatif, sans sortir par
+/// `..`). Calcul sur le texte du chemin, sans rien lire sur le disque.
+fn lien_interne(root: &Path, dans: &Path, cible: &Path) -> bool {
+    use std::path::Component;
+    let Ok(depart) = dans.strip_prefix(root) else {
+        return false;
+    };
+    let mut pile: Vec<std::ffi::OsString> = depart.iter().map(|c| c.to_os_string()).collect();
+    for c in cible.components() {
+        match c {
+            Component::Normal(n) => pile.push(n.to_os_string()),
+            Component::CurDir => {}
+            Component::ParentDir => {
+                if pile.pop().is_none() {
+                    return false;
+                }
+            }
+            Component::RootDir | Component::Prefix(_) => return false,
+        }
+    }
+    true
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Liens de l'archive : gardés s'ils restent dans le dossier, jamais vers l'extérieur.
+    #[test]
+    fn liens_de_l_archive() {
+        let root = Path::new("x");
+        let lib = Path::new("x/lib");
+        assert!(lien_interne(root, lib, Path::new("libmpv.dylib")));
+        assert!(lien_interne(root, lib, Path::new("../bin/streamlink")));
+        assert!(!lien_interne(root, lib, Path::new("../../etc/passwd")));
+        assert!(!lien_interne(root, root, Path::new("../secret")));
+        assert!(!lien_interne(root, lib, Path::new("/etc/passwd")));
+    }
 
     /// libmpv (DLL chargée dans l'application) n'est jamais cherchée dans les dossiers du `PATH`.
     #[test]

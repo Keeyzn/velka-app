@@ -200,7 +200,7 @@ pub fn show(
                 egui::epaint::RectShape::new(
                     rect,
                     egui::CornerRadius::same(style::R_PILULE),
-                    p.fond,
+                    style::film(p.fond),
                     bord,
                     egui::StrokeKind::Inside,
                 ),

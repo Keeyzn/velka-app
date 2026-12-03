@@ -59,6 +59,9 @@ pub struct Settings {
     pub wheel_volume: bool,
     /// Clic simple sur la vidéo = pause / lecture.
     pub click_pause: bool,
+    /// Lueur aux couleurs du live derrière la page du lecteur : 0 = aucune, 1 = statique (aperçu du live, renouvelé
+    /// toutes les 5 minutes), 2 = suit la vidéo.
+    pub player_glow: u8,
     /// Égalise le volume entre les streamers (filtre audio de mpv).
     pub normalize_audio: bool,
     /// Multiplicateur de la vitesse de défilement (0,5 à 3).
@@ -279,6 +282,7 @@ impl Default for Settings {
             chat_visible: true,
             wheel_volume: false,
             click_pause: false,
+            player_glow: 0,
             normalize_audio: false,
             scroll_speed: 1.0,
             home_sort: 0,
