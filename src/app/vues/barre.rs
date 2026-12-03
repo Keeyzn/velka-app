@@ -317,6 +317,48 @@ impl VelkaApp {
         if !focus && !self.palette_hover {
             self.palette_sel = None;
         }
+        // Voile sombre sur toute la fenêtre pendant la recherche, sauf le champ (le menu est au-dessus). Il bloque les
+        // clics vers la page du dessous ; un clic dessus ferme la recherche (le champ perd le focus).
+        let k = ctx.animate_bool_with_time(
+            egui::Id::unique("search_veil_anim"),
+            focus || self.palette_hover,
+            crate::ui::theme::anim_secs(ctx, 0.15),
+        );
+        if k > 0.0 {
+            let ecran = ctx.content_rect();
+            // `champ` n'est que la zone de texte : la pilule commence 36 px avant (loupe et marges de
+            // `composants::champ_recherche`) et finit `espace(4)` après.
+            let trou = Rect::from_min_max(
+                pos2(champ.rect.left() - 36.0, champ.rect.top()),
+                pos2(champ.rect.right() + style::espace(4), champ.rect.bottom()),
+            );
+            let voile = egui::Color32::from_black_alpha((140.0 * k) as u8);
+            // Voile = trait très épais tout autour de la pilule : egui lisse son bord intérieur, qui épouse les coins
+            // arrondis sans liseré clair. Il chevauche d'1 px le contour (noir sur noir, invisible).
+            let epais = ecran.size().length() + 100.0;
+            let forme = egui::epaint::RectShape::stroke(
+                trou.shrink(1.0),
+                CornerRadius::same(style::R_PILULE),
+                Stroke::new(epais, voile),
+                egui::StrokeKind::Outside,
+            );
+            let bandes = [
+                Rect::from_min_max(ecran.min, pos2(ecran.max.x, trou.top())),
+                Rect::from_min_max(pos2(ecran.min.x, trou.bottom()), ecran.max),
+                Rect::from_min_max(pos2(ecran.min.x, trou.top()), trou.left_bottom()),
+                Rect::from_min_max(trou.right_top(), pos2(ecran.max.x, trou.bottom())),
+            ];
+            egui::Area::new(egui::Id::unique("search_veil"))
+                .order(egui::Order::Middle)
+                .fixed_pos(ecran.min)
+                .interactable(true)
+                .show(ctx, |ui| {
+                    for (i, b) in bandes.into_iter().enumerate() {
+                        ui.interact(b, egui::Id::unique(("search_veil", i)), Sense::click());
+                    }
+                    ui.painter().with_clip_rect(ecran).add(forme);
+                });
+        }
         if (focus || self.palette_hover) && !lignes.is_empty() {
             let vide = self.input.trim().is_empty();
             let largeur = champ.rect.width().max(260.0);
@@ -384,24 +426,39 @@ impl VelkaApp {
                                 } else {
                                     r.right() - 12.0
                                 };
+                                // À droite : spectateurs (en direct) ou « Hors ligne ».
+                                let etat = match vues {
+                                    Some(v) => Some(ui.painter().layout_no_wrap(
+                                        crate::login::format_viewers(v),
+                                        style::chiffres(style::T_PETIT),
+                                        p.discret,
+                                    )),
+                                    None if self.hors_ligne(l) => {
+                                        Some(ui.painter().layout_no_wrap(
+                                            tr("Hors ligne").to_string(),
+                                            style::police(style::T_PETIT, Graisse::Normal),
+                                            p.discret,
+                                        ))
+                                    }
+                                    None => None,
+                                };
+                                let place = etat.as_ref().map_or(0.0, |g| g.size().x + 8.0);
                                 let nom = c::une_ligne(
                                     ui.painter(),
                                     l,
                                     style::police(style::T_TEXTE, Graisse::Moyen),
                                     p.texte,
-                                    (droite - 56.0 - (a.right() + 12.0)).max(20.0),
+                                    (droite - place.max(56.0) - (a.right() + 12.0)).max(20.0),
                                 );
                                 ui.painter().galley(
                                     pos2(a.right() + 12.0, r.center().y - nom.size().y / 2.0),
                                     nom,
                                     p.texte,
                                 );
-                                if let Some(v) = vues {
-                                    ui.painter().text(
-                                        pos2(droite, r.center().y),
-                                        egui::Align2::RIGHT_CENTER,
-                                        crate::login::format_viewers(v),
-                                        style::chiffres(style::T_PETIT),
+                                if let Some(g) = etat {
+                                    ui.painter().galley(
+                                        pos2(droite - g.size().x, r.center().y - g.size().y / 2.0),
+                                        g,
                                         p.discret,
                                     );
                                 }

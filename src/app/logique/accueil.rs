@@ -110,6 +110,18 @@ impl VelkaApp {
         }
     }
 
+    /// Vrai si la chaîne est sûrement hors ligne : statut connu, sinon proposée par Twitch sans spectateurs.
+    pub(in crate::app) fn hors_ligne(&self, login: &str) -> bool {
+        match self.status_cache.get(login).map(|(_, s)| s) {
+            Some(LiveStatus::Offline) => true,
+            Some(LiveStatus::Live { .. }) => false,
+            _ => self
+                .suggestions
+                .iter()
+                .any(|s| s.login == login && s.viewers.is_none()),
+        }
+    }
+
     /// Lives de la barre latérale et de la colonne du lecteur : chaînes suivies sur Twitch en direct, puis favoris en
     /// direct, les plus regardés d'abord.
     pub(in crate::app) fn lives_barre(&mut self) -> Vec<LiveInfo> {

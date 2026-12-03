@@ -82,6 +82,13 @@ texte et leur position) ; texte des contrôles désactivés (exempté par WCAG 1
   retrait en haut à droite ; en bas, comme le lecteur, son et volume à gauche, nom et plein écran à droite.
 - Live retiré du multistream : son lecteur est arrêté tout de suite et détruit une seconde plus tard
   (`DELAI_DESTRUCTION`) ; détruit aussitôt, il figeait l'interface 226 ms (mesuré le 02/12/2026).
+- Live terminé par le streamer (grille ou Focus) : sa vignette se ferme seule, sans message (« Stream ended » de
+  Streamlink, `stream::live_ended` ; sans Internet, message de coupure à la place).
+- Recherche de la barre : à droite de chaque ligne, les spectateurs (chaîne en direct, avatar à point rouge) ou
+  « Hors ligne » en texte discret (statut connu ou chaîne proposée par Twitch sans spectateurs) ; le nom se raccourcit
+  pour laisser la place. Pendant la recherche (champ actif ou menu survolé), voile noir à 55 % (fondu de 0,15 s) sur
+  toute la fenêtre sauf le champ ; le menu passe au-dessus. Le voile bloque les clics vers la page, un clic dessus
+  ferme la recherche.
 - Contrôles segmentés dans une ligne alignée à droite : mesurés puis dessinés de gauche à droite (ordre de Tab = ordre visuel).
 - Pastille d'aide « ? » des réglages : 12 points entre la fin du libellé et le cercle (`theme::AIDE_ECART` = 20, fin du
   texte → centre du cercle de rayon 8) ; le libellé est mesuré à la taille où il est dessiné (14,5).

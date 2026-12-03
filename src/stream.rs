@@ -95,6 +95,13 @@ pub fn classify_line(line: &str) -> Option<StreamEvent> {
     }
 }
 
+/// Fin du live chez Twitch : avec `--player-external-http`, Streamlink ne quitte pas, il écrit « Stream ended ». La même
+/// ligne suit « HTTP connection closed » quand c'est le lecteur qui se déconnecte : ce cas-là n'est pas une fin de live.
+pub fn live_ended(prev: Option<&str>, line: &str) -> bool {
+    line.to_lowercase().contains("stream ended")
+        && !prev.is_some_and(|p| p.to_lowercase().contains("http connection closed"))
+}
+
 /// Déduit l'erreur à afficher depuis les dernières lignes de sortie.
 pub fn classify_failure(lines: &[String]) -> StreamError {
     let all = lines.join("\n").to_lowercase();
@@ -157,17 +164,31 @@ impl Stream {
             let (n, st) = (notify.clone(), stopped.clone());
             std::thread::spawn(move || {
                 let mut tail: Vec<String> = Vec::new();
+                // Fin du live déjà signalée : pas de second message quand Streamlink est ensuite arrêté.
+                let mut ended = false;
                 for line in BufReader::new(stderr).lines().map_while(Result::ok) {
                     crate::logging::log(&format!("streamlink: {line}"));
                     if let Some(ev) = classify_line(&line) {
                         n(ev);
+                    }
+                    if !ended
+                        && !st.load(Ordering::Relaxed)
+                        && live_ended(tail.last().map(String::as_str), &line)
+                    {
+                        ended = true;
+                        // Flux coupé sans Internet : coupure de connexion, pas fin du live.
+                        n(StreamEvent::Failed(if crate::net::internet_up() {
+                            StreamError::Offline
+                        } else {
+                            StreamError::NoInternet
+                        }));
                     }
                     tail.push(line);
                     if tail.len() > 8 {
                         tail.remove(0);
                     }
                 }
-                if !st.load(Ordering::Relaxed) {
+                if !ended && !st.load(Ordering::Relaxed) {
                     let mut err = classify_failure(&tail);
                     // Une chaîne hors ligne reste hors ligne ; toute autre panne sans Internet est une coupure de connexion.
                     if err != StreamError::Offline && !crate::net::internet_up() {
@@ -266,6 +287,21 @@ mod tests {
             classify_failure(&["error: Unable to open URL: Max retries exceeded".into()]),
             StreamError::Network
         );
+    }
+
+    #[test]
+    fn fin_du_live() {
+        assert!(live_ended(
+            Some("[stream.hls][info] Stopping worker thread"),
+            "[cli][info] Stream ended"
+        ));
+        assert!(live_ended(None, "[cli][info] Stream ended"));
+        // Lecteur déconnecté (arrêt par Velka) : pas une fin de live.
+        assert!(!live_ended(
+            Some("[cli][info] HTTP connection closed"),
+            "[cli][info] Stream ended"
+        ));
+        assert!(!live_ended(None, "[cli][info] Opening stream: best (hls)"));
     }
 
     #[test]

@@ -261,7 +261,8 @@ impl VelkaApp {
         }
     }
 
-    /// Événement du Streamlink d'une vignette : flux prêt (lecture), pub (ignorée ici), arrêt (message).
+    /// Événement du Streamlink d'une vignette : flux prêt (lecture), pub (ignorée ici), fin du live (vignette fermée),
+    /// arrêt (message).
     pub(in crate::app) fn on_multi_stream(&mut self, id: u64, ev: StreamEvent) {
         let audible = self.multi_audio.contains(&id);
         let (low_latency, hw) = (self.settings.low_latency, self.settings.hw_decode.min(2));
@@ -303,12 +304,23 @@ impl VelkaApp {
             }
             StreamEvent::Break(_) => {}
             StreamEvent::Failed(e) => {
+                let was_playing = s.state == SlotState::Playing;
+                // Le streamer a arrêté son live (ou l'a coupé pendant un changement de qualité) : la vignette se ferme.
+                if e == StreamError::Offline
+                    && matches!(s.state, SlotState::Playing | SlotState::Switching)
+                {
+                    crate::logging::log(&format!(
+                        "Multistream : live de {} terminé, vignette fermée",
+                        s.login
+                    ));
+                    self.multi_remove(id);
+                    return;
+                }
                 s.stream = None;
                 s.image_attendue = None;
                 if let Some(p) = &s.player {
                     p.stop();
                 }
-                let was_playing = s.state == SlotState::Playing;
                 s.state = SlotState::Error(if e == StreamError::NoInternet && was_playing {
                     crate::i18n::tr("La connexion Internet s'est coupée.").to_string()
                 } else {
