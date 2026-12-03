@@ -145,7 +145,7 @@ pub fn unprotect(sealed: &[u8]) -> Option<Vec<u8>> {
 /// Clé des secrets dans le Trousseau, par l'outil système `/usr/bin/security` (aucune dépendance en plus).
 #[cfg(target_os = "macos")]
 mod trousseau {
-    use std::process::Command;
+    use std::process::{Command, Stdio};
     use std::sync::Mutex;
 
     const SECURITY: &str = "/usr/bin/security";
@@ -182,6 +182,34 @@ mod trousseau {
         parse(&String::from_utf8(out.stdout).ok()?)
     }
 
+    /// Ajoute la clé au Trousseau. La commande passe par l'entrée standard de `security -i` : en argument (`-w <clé>`),
+    /// la clé serait lisible par tout programme de la session dans la liste des processus (`ps`).
+    fn add(hex: &str) {
+        use std::io::Write;
+        let mut line = format!("add-generic-password -s {SERVICE} -a {ACCOUNT} -A -w {hex}");
+        for k in super::test_keychain() {
+            let k = k.to_string_lossy();
+            if k.contains('"') {
+                return;
+            }
+            line.push_str(&format!(" \"{k}\""));
+        }
+        line.push('\n');
+        let Ok(mut child) = Command::new(SECURITY)
+            .arg("-i")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+        else {
+            return;
+        };
+        if let Some(mut stdin) = child.stdin.take() {
+            let _ = stdin.write_all(line.as_bytes());
+        } // entrée fermée ici : `security -i` exécute la ligne puis quitte
+        let _ = child.wait();
+    }
+
     /// Clé existante seulement (lecture) : un secret illisible ne crée pas de nouvelle clé.
     pub fn existing_key() -> Option<[u8; 32]> {
         let mut cache = CACHE.lock().ok()?;
@@ -198,20 +226,7 @@ mod trousseau {
         let mut cache = CACHE.lock().ok()?;
         if cache.is_none() {
             *cache = read().or_else(|| {
-                let hex = crate::to_hex(&random::<32>()?);
-                let _ = Command::new(SECURITY)
-                    .args([
-                        "add-generic-password",
-                        "-s",
-                        SERVICE,
-                        "-a",
-                        ACCOUNT,
-                        "-A",
-                        "-w",
-                        &hex,
-                    ])
-                    .args(super::test_keychain())
-                    .output();
+                add(&crate::to_hex(&random::<32>()?));
                 read()
             });
         }

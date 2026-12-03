@@ -25,7 +25,7 @@ ureq = { version = "3.5.2", features = ["json"] }
 zip = { version = "9.7.3", default-features = false, features = ["deflate"] }
 
 [dev-dependencies]
-ed25519-dalek = "2"
+ed25519-dalek = "3"
 # Écriture d'archives 7z pour les tests (la lecture, seule utilisée par l'application, n'en a pas besoin).
 sevenz-rust2 = { version = "0.25.0", default-features = false, features = ["compress"] }
 

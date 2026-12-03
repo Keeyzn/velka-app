@@ -364,24 +364,24 @@ pub fn apply(new: &Path) -> Result<(), String> {
 #[cfg(target_os = "macos")]
 fn mac_script(pid: u32, zip: &Path, bundle: &Path, reopen: bool) -> Option<String> {
     use crate::uninstall::sh_quoted;
-    let parent = bundle.parent()?;
-    // Même volume que le paquet : `mv` ne copie pas, l'échange est quasi instantané.
-    let stage = sh_quoted(&parent.join(".Velka-maj"))?;
-    let old = sh_quoted(&parent.join(".Velka-ancienne.app"))?;
+    // Même volume que le paquet : `mv` ne copie pas, l'échange est quasi instantané. Dossier créé par `mktemp -d`
+    // (nom imprévisible, accès réservé à l'utilisateur) : `/Applications` est modifiable par tout compte
+    // administrateur, un nom fixe pourrait y être créé d'avance par un autre compte pour glisser son propre paquet.
+    let stage = sh_quoted(&bundle.parent()?.join(".Velka-maj.XXXXXX"))?;
     let (zip, bundle) = (sh_quoted(zip)?, sh_quoted(bundle)?);
     let open = if reopen {
         format!("/usr/bin/open {bundle}; ")
     } else {
         String::new()
     };
-    let stage_app = sh_quoted(&parent.join(".Velka-maj").join("Velka.app"))?;
-    let stage_exe = sh_quoted(
-        &parent
-            .join(".Velka-maj")
-            .join("Velka.app/Contents/MacOS/velka"),
-    )?;
     Some(format!(
-        "n=0; while /bin/kill -0 {pid} 2>/dev/null && [ $n -lt 100 ]; do /bin/sleep 0.3; n=$((n+1)); done;          /bin/rm -rf {stage} {old}; /bin/mkdir {stage};          if /usr/bin/ditto -x -k {zip} {stage} && [ -x {stage_exe} ] && /bin/mv {bundle} {old}; then          /bin/mv {stage_app} {bundle} || /bin/mv {old} {bundle}; fi;          /bin/rm -rf {stage} {old}; /bin/rm -f {zip};          /usr/bin/xattr -dr com.apple.quarantine {bundle} 2>/dev/null; {open}true"
+        "n=0; while /bin/kill -0 {pid} 2>/dev/null && [ $n -lt 100 ]; do /bin/sleep 0.3; n=$((n+1)); done; \
+         if s=$(/usr/bin/mktemp -d {stage}); then \
+         if /usr/bin/ditto -x -k {zip} \"$s\" && [ -x \"$s/Velka.app/Contents/MacOS/velka\" ] \
+         && /bin/mv {bundle} \"$s/ancienne.app\"; then \
+         /bin/mv \"$s/Velka.app\" {bundle} || /bin/mv \"$s/ancienne.app\" {bundle}; fi; \
+         /bin/rm -rf \"$s\"; fi; /bin/rm -f {zip}; \
+         /usr/bin/xattr -dr com.apple.quarantine {bundle} 2>/dev/null; {open}true"
     ))
 }
 
@@ -934,6 +934,20 @@ mod tests {
         );
     }
 
+    /// Vraie signature de la Release 3.0.0 (faite avec ed25519-dalek 2) : la version de la bibliothèque compilée dans
+    /// l'appli doit toujours l'accepter, et refuser le même texte modifié.
+    #[test]
+    fn vraie_signature_publiee_acceptee() {
+        let pk = crate::publication::public_key();
+        let sha = "75d386cad2a51175ae9ca554e09237a623406d0ed9bd9ce9f3840ca762c5eaac";
+        let sig = "dfe512b832979ad40c8c31be25d4a2fb23b44b0dbdb7f36f40978ab2caf6ff6544bcc4e2f2d00aa9f23602415062630e5dc31316938d4f6e0b10a90591bcf60b";
+        let v1 = commun::Publication::MiseAJour;
+        let texte = commun::update_text("3.0.0", sha, 12_632_064);
+        assert!(commun::publication_verify(&pk, v1, &texte, sig));
+        let autre = commun::update_text("3.0.0", sha, 12_632_065);
+        assert!(!commun::publication_verify(&pk, v1, &autre, sig));
+    }
+
     #[test]
     fn adresses_des_releases() {
         let p = download_prefix();
@@ -1105,6 +1119,17 @@ mod tests {
         // Processus déjà terminé : le script n'attend rien.
         let mut fini = std::process::Command::new("/usr/bin/true").spawn().unwrap();
         fini.wait().unwrap();
+        // Aucun dossier de préparation ne reste à côté du paquet.
+        let propre = || {
+            std::fs::read_dir(root.join("Applications"))
+                .unwrap()
+                .all(|e| {
+                    !e.unwrap()
+                        .file_name()
+                        .to_string_lossy()
+                        .starts_with(".Velka")
+                })
+        };
         let lance = |zip: &Path| {
             let script = mac_script(fini.id(), zip, &bundle, false).unwrap();
             assert!(std::process::Command::new("/bin/sh")
@@ -1120,10 +1145,12 @@ mod tests {
         lance(&faux);
         assert_eq!(std::fs::read_to_string(&installe).unwrap(), "ancien");
         assert!(!faux.exists(), "le zip reçu est supprimé");
-        assert!(
-            !root.join("Applications/.Velka-maj").exists()
-                && !root.join("Applications/.Velka-ancienne.app").exists()
-        );
+        assert!(propre());
+        // Ancien dossier de préparation à nom fixe posé d'avance (par un autre compte) : ignoré, non utilisé.
+        let piege = root.join("Applications/.Velka-maj/Velka.app/Contents/MacOS/velka");
+        std::fs::create_dir_all(piege.parent().unwrap()).unwrap();
+        std::fs::write(&piege, "piege").unwrap();
+        std::fs::set_permissions(&piege, std::fs::Permissions::from_mode(0o755)).unwrap();
         // Zip réel : le paquet est remplacé et reste exécutable.
         lance(&zip);
         assert_eq!(std::fs::read_to_string(&installe).unwrap(), "nouveau");
@@ -1132,10 +1159,9 @@ mod tests {
             0o111
         );
         assert!(!zip.exists());
-        assert!(
-            !root.join("Applications/.Velka-maj").exists()
-                && !root.join("Applications/.Velka-ancienne.app").exists()
-        );
+        assert_eq!(std::fs::read_to_string(&piege).unwrap(), "piege");
+        std::fs::remove_dir_all(root.join("Applications/.Velka-maj")).unwrap();
+        assert!(propre());
     }
 
     #[cfg(target_os = "macos")]

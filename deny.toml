@@ -11,9 +11,6 @@ all-features = false
 version = 2
 yanked = "deny"
 unmaintained = "workspace"
-# RUSTSEC-2026-0620 (curve25519-dalek 4.1.3, code AVX-512 absent d'une compilation en Rust stable) : accepté pour la
-# 3.0.0 seulement, raison et correction prévue dans .cargo/audit.toml. À retirer à la version suivante.
-ignore = ["RUSTSEC-2026-0620"]
 
 [licenses]
 version = 2
