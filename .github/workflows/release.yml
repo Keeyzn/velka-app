@@ -58,17 +58,39 @@ jobs:
           cargo clippy --workspace --all-targets -- -D warnings
           cargo test --workspace
 
+      # cargo-audit et cargo-deny : binaires publiés par leurs projets (pas de recompilation à chaque sortie), version
+      # fixée et empreinte SHA-256 vérifiée ; toute différence arrête la compilation.
+      - name: Outils de vérification des dépendances
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $outils = @(
+            @{ Repo = "rustsec/rustsec"; Tag = "cargo-audit/v0.23.0"; File = "cargo-audit-x86_64-pc-windows-msvc-v0.23.0.zip"; Sha = "aafeb61206730029601a72e669a12231f8674427e6248d02f6cb382cb36d56b4" },
+            @{ Repo = "EmbarkStudios/cargo-deny"; Tag = "0.22.0"; File = "cargo-deny-0.22.0-x86_64-pc-windows-msvc.tar.gz"; Sha = "a85b270b4aa28633d2cb2be97fccd4518ccb783014914e99463e75468cb3183c" }
+          )
+          $bin = "$env:RUNNER_TEMP\outils\bin"
+          New-Item -ItemType Directory -Force $bin | Out-Null
+          foreach ($o in $outils) {
+            $dir = "$env:RUNNER_TEMP\outils\$($o.Repo.Replace('/', '_'))"
+            gh release download $o.Tag --repo $o.Repo --pattern $o.File --dir $dir
+            if ($LASTEXITCODE -ne 0) { Write-Error "Téléchargement de $($o.File) impossible"; exit 1 }
+            $hash = (Get-FileHash -Algorithm SHA256 "$dir\$($o.File)").Hash
+            if ($hash -ne $o.Sha.ToUpper()) { Write-Error "Empreinte de $($o.File) inattendue ($hash)"; exit 1 }
+            # tar de Windows (bsdtar, lit aussi le zip), pas celui de Git s'il passe avant dans le PATH.
+            & "$env:SystemRoot\System32\tar.exe" -xf "$dir\$($o.File)" -C $dir
+            if ($LASTEXITCODE -ne 0) { Write-Error "Extraction de $($o.File) impossible"; exit 1 }
+            Get-ChildItem $dir -Recurse -Filter "cargo-*.exe" | Copy-Item -Destination $bin
+          }
+          $bin | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+
       # Failles connues (base RustSec) : exceptions acceptées dans .cargo/audit.toml, avec leur raison.
       - name: Audit des dépendances
-        run: |
-          cargo install cargo-audit --locked --version 0.23.0
-          cargo audit
+        run: cargo audit
 
       # Licences, failles, sources et doublons des dépendances : règles dans deny.toml (Windows, Linux, macOS).
       - name: Licences et sources des dépendances
-        run: |
-          cargo install cargo-deny --locked --version 0.22.0
-          cargo deny check
+        run: cargo deny check
 
       - name: Compilation (release)
         run: cargo build --release -p velka --target x86_64-pc-windows-msvc
