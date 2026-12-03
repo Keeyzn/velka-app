@@ -926,10 +926,8 @@ impl VelkaApp {
         }
         self.geometry_hold = Instant::now() + Duration::from_millis(1200);
         apply_on_top(ctx, self.settings.on_top);
-        ctx.send_viewport_cmd(egui::ViewportCommand::MinInnerSize(egui::vec2(
-            crate::config::MIN_WINDOW[0],
-            crate::config::MIN_WINDOW[1],
-        )));
+        // Taille minimale normale (réduite sur un petit écran) : renvoyée à l'image suivante.
+        self.min_size_sent = None;
         if let Some((size, pos)) = self.pip_restore.take() {
             ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(size));
             if let Some(p) = pos {

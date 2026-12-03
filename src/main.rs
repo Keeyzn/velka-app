@@ -46,7 +46,54 @@ fn take_single_instance(patient: bool) -> bool {
     false
 }
 
+/// Linux, X11 : sans `Xft.dpi` dans les ressources X (bureau Xfce par défaut, par exemple), winit déduit l'échelle de la
+/// taille physique de l'écran (1,083 sur un 15,6 pouces 1366 x 768) alors que le bureau et ses applications restent à
+/// 96 ppp : Velka paraissait 8 % plus gros et sa fenêtre minimale dépassait l'écran. On prend alors l'échelle du bureau
+/// (`GDK_SCALE` s'il est posé, sinon 1). Rien ne change si `WINIT_X11_SCALE_FACTOR` est déjà posé ou si `Xft.dpi` existe.
+#[cfg(target_os = "linux")]
+fn x11_scale_override(
+    already_set: bool,
+    resources: Option<&str>,
+    gdk_scale: Option<&str>,
+) -> Option<String> {
+    if already_set || resources?.lines().any(|l| l.starts_with("Xft.dpi:")) {
+        return None;
+    }
+    let scale = gdk_scale
+        .and_then(|s| s.trim().parse::<u32>().ok())
+        .filter(|s| (1..=4).contains(s))
+        .unwrap_or(1);
+    Some(scale.to_string())
+}
+
+#[cfg(target_os = "linux")]
+fn set_x11_scale() {
+    let set = |k: &str| std::env::var_os(k).is_some_and(|v| !v.is_empty());
+    if !set("DISPLAY") || set("WAYLAND_DISPLAY") {
+        return;
+    }
+    // `xrdb -query` lit les ressources X (propriété RESOURCE_MANAGER) ; absent ou en échec : on ne touche à rien.
+    let resources = std::process::Command::new("xrdb")
+        .arg("-query")
+        .stderr(std::process::Stdio::null())
+        .output()
+        .ok()
+        .filter(|o| o.status.success())
+        .map(|o| String::from_utf8_lossy(&o.stdout).into_owned());
+    let gdk = std::env::var("GDK_SCALE").ok();
+    if let Some(v) = x11_scale_override(
+        set("WINIT_X11_SCALE_FACTOR"),
+        resources.as_deref(),
+        gdk.as_deref(),
+    ) {
+        // Premier appel de `main`, avant tout fil d'exécution : la modification de l'environnement est sans risque.
+        std::env::set_var("WINIT_X11_SCALE_FACTOR", v);
+    }
+}
+
 fn main() -> eframe::Result<()> {
+    #[cfg(target_os = "linux")]
+    set_x11_scale();
     logging::init();
     crash::install();
     crash::prune();
@@ -244,5 +291,23 @@ mod tests_relance {
         assert_eq!(a(&["xqc", "--wait-pid", "12", "--diag"]), ["xqc", "--diag"]);
         assert_eq!(a(&["--wait-pid=7", "xqc"]), ["xqc"]);
         assert!(a(&[]).is_empty());
+    }
+}
+
+#[cfg(all(test, target_os = "linux"))]
+mod tests_echelle_x11 {
+    use super::x11_scale_override as f;
+
+    #[test]
+    fn echelle_du_bureau_sans_xft_dpi() {
+        let sans = Some("Xft.antialias:\t1\nXft.hinting:\t1\n");
+        assert_eq!(f(false, sans, None).as_deref(), Some("1"));
+        assert_eq!(f(false, sans, Some("2")).as_deref(), Some("2"));
+        assert_eq!(f(false, sans, Some("abc")).as_deref(), Some("1"));
+        assert_eq!(f(false, Some(""), None).as_deref(), Some("1"));
+        // Xft.dpi présent, variable déjà posée ou ressources illisibles : winit décide seul.
+        assert_eq!(f(false, Some("Xft.dpi:\t120\n"), None), None);
+        assert_eq!(f(true, sans, None), None);
+        assert_eq!(f(false, None, None), None);
     }
 }

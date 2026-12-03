@@ -714,9 +714,10 @@ pub fn install_fonts(ctx: &egui::Context) {
 }
 
 /// Comme `install_fonts`, avec des polices de repli en plus après Inter (nom et données, réglages compris) :
-/// sert au chinois, au japonais et au coréen, absents d'Inter.
+/// sert au chinois, au japonais et au coréen, absents d'Inter. Les polices de symboles du système, une fois lues,
+/// sont toujours ajoutées en dernier recours (`ui::fonts::symbols`).
 pub fn install_fonts_with(ctx: &egui::Context, extra: Vec<(String, egui::FontData)>) {
-    crate::ui::style::installer_polices(ctx, extra);
+    crate::ui::style::installer_polices(ctx, extra, crate::ui::fonts::symbols());
 }
 
 pub fn apply(ctx: &egui::Context, theme: u8) {

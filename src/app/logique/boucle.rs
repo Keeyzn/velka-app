@@ -83,6 +83,7 @@ impl VelkaApp {
             self.tick_screenshot(ctx);
             self.tick_screenshot_dir(ctx);
         }
+        self.fit_window_to_screen(ctx);
         self.track_window(ctx);
     }
 }

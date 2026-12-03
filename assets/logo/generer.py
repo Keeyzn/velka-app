@@ -46,8 +46,35 @@ def icone(taille):
     return fond
 
 
+FOND = (11, 11, 15, 255)
+
+
+def carre(largeur, hauteur, logo):
+    """Aplat noir plein (sans coins arrondis) avec le logo blanc centré, `logo` = largeur du viewBox en pixels."""
+    img = Image.new("RGBA", (largeur, hauteur), FOND)
+    m = marque(max(largeur, hauteur), logo / 100, (max(largeur, hauteur) / 2, max(largeur, hauteur) / 2))
+    img.alpha_composite(m, (int((largeur - m.width) / 2), int((hauteur - m.height) / 2)))
+    return img
+
+
+def sur_blanc(img):
+    """Image sans transparence sur fond blanc (images BMP de l'installateur)."""
+    fond = Image.new("RGBA", img.size, (255, 255, 255, 255))
+    fond.alpha_composite(img)
+    return fond.convert("RGB")
+
+
 def main():
     marque(256, 2.56, (128, 128)).save(RACINE / "logo" / "mark-white.png", optimize=True)
+    # Icône d'écran d'accueil iPhone et iPad du site (carré plein : iOS arrondit lui-même les coins).
+    carre(180, 180, 180 * 0.75).save(RACINE / "logo" / "apple-touch-icon.png", optimize=True)
+    # Installateur Windows (Inno Setup) : petite image en haut des pages, grande image à gauche de la page de fin,
+    # aux tailles de 100 %, 150 %, 200 % et 250 % de l'affichage.
+    installeur = RACINE.parent / "installer"
+    for k, s in [(1, 55), (15, 83), (2, 110), (25, 138)]:
+        sur_blanc(icone(s)).save(installeur / f"petite-{k}.bmp")
+    for k, (w, h) in [(1, (164, 314)), (2, (328, 628))]:
+        carre(w, h, w * 0.55).convert("RGB").save(installeur / f"grande-{k}.bmp")
     icone(256).save(RACINE / "logo" / "app-icon-256.png", optimize=True)
     tailles = [16, 24, 32, 48, 64, 128, 256]
     images = [icone(s) for s in tailles]

@@ -457,6 +457,8 @@ pub struct VelkaApp {
     pip_restore: Option<(egui::Vec2, Option<egui::Pos2>)>,
     /// Fenêtre agrandie avant le PiP : elle l'est de nouveau à la sortie.
     pip_was_maximized: bool,
+    /// Dernière taille minimale envoyée au système (`fit_window_to_screen`) ; `None` : à renvoyer.
+    min_size_sent: Option<egui::Vec2>,
     /// PiP gardé au premier plan (vrai à chaque entrée en PiP, comme avant ; l'icône « punaise » de la barre du haut du
     /// PiP le coupe ou le remet pour la durée de ce PiP).
     pip_on_top: bool,
@@ -750,6 +752,7 @@ impl VelkaApp {
             pip: false,
             pip_restore: None,
             pip_was_maximized: false,
+            min_size_sent: None,
             pip_on_top: true,
             pip_wait: None,
             pip_fit_at: now,

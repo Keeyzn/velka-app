@@ -81,6 +81,37 @@ impl VelkaApp {
         theme::window_edges(ctx);
     }
 
+    /// Petit écran : taille minimale réduite pour tenir dans l'écran (`config::min_window_for`), et fenêtre flottante
+    /// plus grande que l'écran ramenée à sa taille. Recalculé à chaque image (changement d'écran ou de zoom), appliqué
+    /// seulement quand le minimum change : une fenêtre étirée exprès sur deux écrans n'est pas rétrécie en continu.
+    /// Hors PiP, qui a sa propre taille minimale.
+    pub(in crate::app) fn fit_window_to_screen(&mut self, ctx: &egui::Context) {
+        if self.pip {
+            return;
+        }
+        let vp = ctx.input(|i| i.viewport().clone());
+        let min = egui::Vec2::from(crate::config::min_window_for(
+            vp.monitor_size.map(|m| [m.x, m.y]),
+        ));
+        if self.min_size_sent == Some(min) {
+            return;
+        }
+        self.min_size_sent = Some(min);
+        ctx.send_viewport_cmd(egui::ViewportCommand::MinInnerSize(min));
+        let floating = !self.fullscreen
+            && vp.maximized != Some(true)
+            && vp.fullscreen != Some(true)
+            && vp.minimized != Some(true);
+        if let (true, Some(monitor), Some(inner)) = (floating, vp.monitor_size, vp.inner_rect) {
+            let fit = inner
+                .size()
+                .min((monitor - egui::vec2(40.0, 90.0)).max(min));
+            if inner.width() > fit.x + 2.0 || inner.height() > fit.y + 2.0 {
+                ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(fit));
+            }
+        }
+    }
+
     /// Mémorise taille, position et état maximisé (hors plein écran et PiP).
     pub(in crate::app) fn track_window(&mut self, ctx: &egui::Context) {
         if self.fullscreen || self.pip || Instant::now() < self.geometry_hold {

@@ -20,6 +20,9 @@ PrivilegesRequired=lowest
 OutputDir=Output
 OutputBaseFilename=velka-setup
 SetupIconFile=..\assets\velka.ico
+; Logo de Velka à la place des images d'Inno Setup (générées par assets\logo\generer.py), selon l'échelle d'affichage.
+WizardImageFile=grande-1.bmp,grande-2.bmp
+WizardSmallImageFile=petite-1.bmp,petite-15.bmp,petite-2.bmp,petite-25.bmp
 UninstallDisplayIcon={app}\velka.exe
 Compression=lzma2
 SolidCompression=yes

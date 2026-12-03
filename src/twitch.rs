@@ -38,12 +38,21 @@ pub fn build_query(logins: &[String]) -> String {
     q
 }
 
-/// Retire les emojis, que les polices embarquées ne savent pas dessiner (carrés vides).
+/// Retire les emojis en couleur, que les polices ne savent pas dessiner (carrés vides), et les caractères invisibles
+/// de mise en forme qu'egui dessinerait en carré : sélecteurs de variante (le U+FE0F de « ❄️ »), espaces et
+/// liants de largeur nulle, marques de sens, étiquettes U+E0000 (ajoutées par le chat de Twitch pour répéter un
+/// message). Les symboles (❄ ❅ ★ ♥…) restent : les polices de symboles du système les dessinent (`ui::fonts`).
+/// Repère aussi le chinois, le japonais et le coréen, pour charger leur police à la demande.
 pub fn strip_emoji(s: &str) -> String {
     s.chars()
         .filter(|&c| {
+            crate::ui::fonts::note_char(c);
             let n = c as u32;
-            !(n >= 0x1F000 || (0x2600..=0x27BF).contains(&n) || n == 0xFE0F || n == 0x200D)
+            !(n >= 0x1F000
+                || (0xFE00..=0xFE0F).contains(&n)
+                || (0x200B..=0x200F).contains(&n)
+                || (0x2060..=0x2064).contains(&n)
+                || n == 0xFEFF)
         })
         .collect()
 }
@@ -454,6 +463,13 @@ mod tests {
     fn emojis_retires() {
         assert_eq!(strip_emoji("\u{1F334}GTA\u{1F334}"), "GTA");
         assert_eq!(strip_emoji("Café ça va"), "Café ça va");
+        // Titre réel : symboles gardés, sélecteur de variante retiré ; étiquette du chat et liant retirés.
+        assert_eq!(
+            strip_emoji("happy !december ❆༄࿔*:･❅༄˖°.❄\u{FE0F} | !discord"),
+            "happy !december ❆༄࿔*:･❅༄˖°.❄ | !discord"
+        );
+        assert_eq!(strip_emoji("gg \u{E0000}"), "gg ");
+        assert_eq!(strip_emoji("a\u{200D}b\u{200B}c\u{FEFF}"), "abc");
     }
 
     #[test]

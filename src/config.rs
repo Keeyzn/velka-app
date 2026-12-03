@@ -7,6 +7,21 @@ use std::path::{Path, PathBuf};
 /// Taille minimale de la fenêtre principale (points) : la taille d'ouverture choisie, pas plus petite.
 pub const MIN_WINDOW: [f32; 2] = [1007.0, 657.0];
 
+/// Marge laissée autour de la fenêtre sur un petit écran (points) : barre des tâches ou panneau du bureau.
+const SCREEN_MARGIN: [f32; 2] = [40.0, 90.0];
+
+/// Taille minimale effective (points) : `MIN_WINDOW`, réduite pour tenir dans l'écran (`monitor`, en points d'egui,
+/// donc après le zoom de l'interface). Sans elle, sur un écran 1366 x 768 avec zoom, le minimum dépasse l'écran : le
+/// bureau refuse alors d'agrandir la fenêtre et le plein écran déborde sous la barre des tâches.
+pub fn min_window_for(monitor: Option<[f32; 2]>) -> [f32; 2] {
+    match monitor {
+        Some(m) if m[0] > 0.0 && m[1] > 0.0 => {
+            [0, 1].map(|i| MIN_WINDOW[i].min(m[i] - SCREEN_MARGIN[i]).max(320.0))
+        }
+        _ => MIN_WINDOW,
+    }
+}
+
 /// Taille de l'interface d'une nouvelle installation (110 %) ; Ctrl 0 y revient. Un fichier de réglages qui contient déjà
 /// une taille la garde. Bornes : 80 % à 150 %.
 pub const DEFAULT_UI_ZOOM: f32 = 1.1;
@@ -988,6 +1003,11 @@ mod tests {
         petit.grow_window_once([1200.0, 650.0]);
         assert_eq!(petit.window_size, Some([1200.0, 700.0]));
         const { assert!(DEFAULT_WINDOW[0] >= MIN_WINDOW[0] && DEFAULT_WINDOW[1] >= MIN_WINDOW[1]) };
+        // Petit écran (1366 x 768 vu à travers un zoom de 1,19) : le minimum tient dans l'écran.
+        assert_eq!(min_window_for(Some([1146.0, 645.0])), [1007.0, 555.0]);
+        assert_eq!(min_window_for(Some([1920.0, 1080.0])), MIN_WINDOW);
+        assert_eq!(min_window_for(None), MIN_WINDOW);
+        assert_eq!(min_window_for(Some([200.0, 100.0])), [320.0, 320.0]);
     }
 
     /// Les réglages d'accessibilité déplacés gardent leurs valeurs enregistrées (mêmes champs, même fichier).

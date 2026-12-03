@@ -367,15 +367,25 @@ fn statique(octets: &'static [u8]) -> Arc<egui::FontData> {
 }
 
 /// Installe les polices : Geist (4 graisses), Space Grotesk pour les chiffres, Inter en repli, puis `extra`
-/// (polices de Windows pour le chinois, le japonais et le coréen) et les polices par défaut d'egui.
-pub fn installer_polices(ctx: &egui::Context, extra: Vec<(String, egui::FontData)>) {
+/// (polices du système pour le chinois, le japonais et le coréen), les polices par défaut d'egui et enfin `symboles`
+/// (polices de symboles du système, `ui::fonts`).
+pub fn installer_polices(
+    ctx: &egui::Context,
+    extra: Vec<(String, egui::FontData)>,
+    symboles: Vec<(String, egui::FontData)>,
+) {
     ctx.set_fonts(definitions(
         LANGUES_INTER.contains(&crate::i18n::current().code),
         extra,
+        symboles,
     ));
 }
 
-fn definitions(inter_d_abord: bool, extra: Vec<(String, egui::FontData)>) -> egui::FontDefinitions {
+fn definitions(
+    inter_d_abord: bool,
+    extra: Vec<(String, egui::FontData)>,
+    symboles: Vec<(String, egui::FontData)>,
+) -> egui::FontDefinitions {
     let mut f = egui::FontDefinitions::default();
     let donnees: [(&str, &'static [u8]); 7] = [
         (
@@ -418,12 +428,19 @@ fn definitions(inter_d_abord: bool, extra: Vec<(String, egui::FontData)>) -> egu
             mono.push(nom);
         }
     }
-    // Polices par défaut d'egui (symboles, émojis) en tout dernier recours.
-    let defaut = f
+    // Polices par défaut d'egui (symboles, émojis), puis polices de symboles du système, en tout dernier recours.
+    let mut defaut = f
         .families
         .get(&FontFamily::Proportional)
         .cloned()
         .unwrap_or_default();
+    for (nom, data) in symboles {
+        f.font_data.insert(nom.clone(), Arc::new(data));
+        if let Some(mono) = f.families.get_mut(&FontFamily::Monospace) {
+            mono.push(nom.clone());
+        }
+        defaut.push(nom);
+    }
     let liste = |geist: &str, inter: &str| -> Vec<String> {
         let mut v = if inter_d_abord {
             vec![inter.to_owned(), geist.to_owned()]
@@ -667,7 +684,7 @@ mod tests {
 
     #[test]
     fn familles_installees() {
-        let f = definitions(false, Vec::new());
+        let f = definitions(false, Vec::new(), Vec::new());
         for nom in [
             "geist-400",
             "geist-500",
@@ -687,7 +704,7 @@ mod tests {
         );
         assert_eq!(f.families[&FontFamily::Proportional][0], "Geist400");
         assert_eq!(
-            definitions(true, Vec::new()).families[&FontFamily::Proportional][0],
+            definitions(true, Vec::new(), Vec::new()).families[&FontFamily::Proportional][0],
             "Inter"
         );
     }
