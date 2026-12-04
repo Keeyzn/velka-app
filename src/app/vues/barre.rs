@@ -77,17 +77,34 @@ impl VelkaApp {
         }
     }
 
-    /// Le multistream joue (au moins le son) pendant qu'on est sur une autre page.
+    /// Le multistream joue (au moins le son) pendant qu'on est sur une autre page, ou il est mis de côté (live ouvert
+    /// seul) et sera relancé au retour sur sa page.
     fn multi_en_fond(&self) -> bool {
-        !self.multi.is_empty() && self.page_active() != View::Multi
+        (!self.multi.is_empty() || !self.multi_saved.is_empty())
+            && self.page_active() != View::Multi
     }
 
-    /// Multistream qui joue hors de sa page : carte sous la ligne « Multistream » avec les chaînes (clic : retour à la
-    /// page), qui a le son, et deux boutons : couper le son, tout arrêter. Contour rouge discret : quelque chose joue.
+    /// Nombre de lives du multistream, en cours ou mis de côté.
+    fn multi_nombre(&self) -> usize {
+        if self.multi.is_empty() {
+            self.multi_saved.len()
+        } else {
+            self.multi.len()
+        }
+    }
+
+    /// Multistream hors de sa page : carte sous la ligne « Multistream » avec les chaînes, qui a le son (ou « Pause »
+    /// s'il est mis de côté), et les boutons : revenir au multistream, couper le son (s'il joue), tout arrêter. Contour
+    /// rouge discret : quelque chose joue ou attend.
     fn multi_en_fond_ui(&mut self, ui: &mut egui::Ui, actions: &mut Vec<Action>) {
         let tr = crate::i18n::tr;
         let p = style::palette();
-        let logins: Vec<String> = self.multi.iter().map(|s| s.login.clone()).collect();
+        let suspendu = self.multi.is_empty();
+        let logins: Vec<String> = if suspendu {
+            self.multi_saved.clone()
+        } else {
+            self.multi.iter().map(|s| s.login.clone()).collect()
+        };
         let son: Vec<&str> = self
             .multi
             .iter()
@@ -95,6 +112,7 @@ impl VelkaApp {
             .map(|s| s.login.as_str())
             .collect();
         let legende = match son.as_slice() {
+            _ if suspendu => tr("Pause").to_string(),
             [] => tr("Son coupé").to_string(),
             [un] => (*un).to_string(),
             [un, reste @ ..] => format!("{un} +{}", reste.len()),
@@ -107,23 +125,9 @@ impl VelkaApp {
             .corner_radius(CornerRadius::same(14))
             .inner_margin(egui::Margin::same(8))
             .show(ui, |ui| {
-                // Chaînes et son : un clic ramène sur la page du multistream.
-                let (r, resp) =
-                    ui.allocate_exact_size(vec2(ui.available_width(), 24.0), Sense::click());
-                resp.widget_info(|| {
-                    egui::WidgetInfo::labeled(
-                        egui::Role::Button,
-                        true,
-                        tr("Revenir au Multistream"),
-                    )
-                });
-                if resp.hovered() {
-                    ui.painter().rect_filled(
-                        r.expand(2.0),
-                        CornerRadius::same(style::R_PILULE),
-                        style::survol(true),
-                    );
-                }
+                // Chaînes et son (le retour à la page est le bouton dessous).
+                let (r, _) =
+                    ui.allocate_exact_size(vec2(ui.available_width(), 24.0), Sense::hover());
                 let mut x = r.left() + 11.0;
                 for l in logins.iter().take(4) {
                     let a = Rect::from_center_size(pos2(x, r.center().y), vec2(22.0, 22.0));
@@ -144,7 +148,11 @@ impl VelkaApp {
                 crate::ui::icones::dessiner(
                     ui.painter(),
                     icone,
-                    if muet { Icone::Muet } else { Icone::Volume },
+                    match (suspendu, muet) {
+                        (true, _) => Icone::Pause,
+                        (false, true) => Icone::Muet,
+                        (false, false) => Icone::Volume,
+                    },
                     p.discret,
                 );
                 ui.painter().with_clip_rect(r).text(
@@ -154,23 +162,35 @@ impl VelkaApp {
                     style::police(style::T_PETIT, Graisse::Normal),
                     p.discret,
                 );
-                if resp.on_hover_text(tr("Revenir au Multistream")).clicked() {
-                    actions.push(Action::Aller(View::Multi));
-                }
                 ui.add_space(style::espace(1));
                 ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing.x = style::espace(1);
-                    let (icone, texte) = if muet {
-                        (Icone::Volume, tr("Réactiver le son"))
-                    } else {
-                        (Icone::Muet, tr("Couper tous les sons"))
-                    };
-                    if c::bouton_icone(ui, icone, texte, true).clicked() {
-                        actions.push(Action::MultiSon);
+                    // « Revenir au Multistream » à gauche (texte s'il y a la place), petits boutons à droite.
+                    let petits = if suspendu { 1.0 } else { 2.0 };
+                    let retour = tr("Revenir au Multistream");
+                    let besoin = c::bouton_outil_largeur(ui, retour)
+                        + petits * (style::espace(9) + style::espace(1));
+                    let icone_seule = ui.available_width() < besoin;
+                    if c::bouton_outil(ui, Icone::Grille, retour, icone_seule, false).clicked() {
+                        actions.push(Action::Aller(View::Multi));
                     }
-                    if c::bouton_icone(ui, Icone::Arreter, tr("Tout arrêter"), true).clicked() {
-                        actions.push(Action::MultiArreter);
-                    }
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        if c::bouton_icone(ui, Icone::Arreter, tr("Tout arrêter"), true).clicked()
+                        {
+                            actions.push(Action::MultiArreter);
+                        }
+                        // Mis de côté : rien ne joue, pas de son à couper.
+                        if !suspendu {
+                            let (icone, texte) = if muet {
+                                (Icone::Volume, tr("Réactiver le son"))
+                            } else {
+                                (Icone::Muet, tr("Couper tous les sons"))
+                            };
+                            if c::bouton_icone(ui, icone, texte, true).clicked() {
+                                actions.push(Action::MultiSon);
+                            }
+                        }
+                    });
                 });
             });
     }
@@ -218,7 +238,7 @@ impl VelkaApp {
         if c::ligne_nav(ui, Icone::Maison, tr("Accueil"), page == View::Home, None).clicked() {
             actions.push(Action::Aller(View::Home));
         }
-        let n = self.multi.len();
+        let n = self.multi_nombre();
         if c::ligne_nav(
             ui,
             Icone::Grille,
@@ -658,7 +678,7 @@ impl VelkaApp {
             actions.push(Action::Aller(View::Home));
         }
         let en_fond = if self.multi_en_fond() {
-            self.multi.len()
+            self.multi_nombre()
         } else {
             0
         };

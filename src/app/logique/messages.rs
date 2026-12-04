@@ -4,6 +4,13 @@ use crate::app::*;
 impl VelkaApp {
     pub(in crate::app) fn poll(&mut self, ctx: &egui::Context) {
         while let Ok(msg) = self.rx.try_recv() {
+            // Streamlink d'un live repris du multistream : désormais celui du lecteur.
+            let msg = match msg {
+                Msg::MultiStream(id, launch, ev) if self.multi_adopte == Some((id, launch)) => {
+                    Msg::Stream(self.generation, ev)
+                }
+                m => m,
+            };
             match msg {
                 Msg::Progress(t, f, m) => self.set_tool(t, ToolStatus::Installing(f, m)),
                 Msg::Done(t, Ok(p)) => {

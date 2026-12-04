@@ -45,6 +45,14 @@ fn slot_of_launch(slots: &mut [Slot], id: u64, launch: u64) -> Option<&mut Slot>
     slots.iter_mut().find(|s| s.id == id && s.launch == launch)
 }
 
+/// Vignette dont le live peut passer tel quel au lecteur principal : lecture en cours, première image affichée.
+fn reprenable(s: &Slot) -> bool {
+    s.state == SlotState::Playing
+        && s.image_attendue.is_none()
+        && s.player.is_some()
+        && s.stream.is_some()
+}
+
 /// Lives qui ont le son après un clic sur `id` : `id` seul, ou ajouté à ceux qui l'ont déjà (réglage « Cumuler le son
 /// des lives en Multistream », jusqu'à tous les lives affichés).
 pub(in crate::app) fn sounds_after_listen(current: &[u64], id: u64, mix: bool) -> Vec<u64> {
@@ -54,6 +62,15 @@ pub(in crate::app) fn sounds_after_listen(current: &[u64], id: u64, mix: bool) -
     let mut v: Vec<u64> = current.iter().copied().filter(|x| *x != id).collect();
     v.push(id);
     v
+}
+
+/// Options des lecteurs du multistream : celles du lecteur principal, sans l'attente de l'heure d'affichage. Par défaut,
+/// chaque rendu de libmpv attend jusqu'à `video-timing-offset` (50 ms) l'heure de son image ; les 4 lecteurs étant
+/// rendus l'un après l'autre sur le fil d'interface, une image pouvait prendre 200 ms : vidéo au ralenti, son décalé.
+pub(in crate::app) fn multi_options() -> Vec<(String, String)> {
+    let mut o = crate::mpv::default_options();
+    o.push(("video-timing-offset".into(), "0".into()));
+    o
 }
 
 /// Délai entre l'arrêt d'un lecteur retiré et sa destruction. Mesuré le 02/12/2026 (4 lives, Source) : détruit tout
@@ -179,7 +196,7 @@ impl VelkaApp {
             .get_proc
             .clone()
             .ok_or(crate::i18n::tr("Le rendu OpenGL n'est pas disponible."))?;
-        let player = Player::new(get_proc, ctx, &dll, None, &crate::mpv::default_options())?;
+        let player = Player::new(get_proc, ctx, &dll, None, &multi_options())?;
         player.set_background(egui::Color32::BLACK);
         Ok(player)
     }
@@ -200,6 +217,8 @@ impl VelkaApp {
                 .map(|s| s.login.clone())
             {
                 self.remember_channel(&login);
+                // Spectateurs affichés sur la vignette tout de suite, puis renouvelés avec les récents.
+                self.set_status(login, st.clone());
             }
         }
         if let Some(m) = error {
@@ -381,8 +400,14 @@ impl VelkaApp {
     /// Arrête les lives du multistream en les mettant de côté (live ouvert seul, fenêtre cachée) : ils sont relancés
     /// tous ensemble au retour sur la page « Multistream », le son sur le même live.
     pub(in crate::app) fn multi_suspend(&mut self) {
+        let _ = self.multi_suspend_sauf(None);
+    }
+
+    /// Comme `multi_suspend`, mais le live `garder` (s'il joue) n'est pas arrêté : sa vignette est rendue, pour passer
+    /// son lecteur et son Streamlink au lecteur principal sans reconnexion. Il reste dans les lives mis de côté.
+    pub(in crate::app) fn multi_suspend_sauf(&mut self, garder: Option<&str>) -> Option<Slot> {
         if self.multi.is_empty() {
-            return;
+            return None;
         }
         crate::logging::log("Multistream mis de côté : relancé au retour sur la page");
         self.multi_saved = self.multi.iter().map(|s| s.login.clone()).collect();
@@ -392,9 +417,13 @@ impl VelkaApp {
             .filter(|s| self.multi_audio.contains(&s.id))
             .map(|s| s.login.clone())
             .collect();
-        let all = std::mem::take(&mut self.multi);
+        let mut all = std::mem::take(&mut self.multi);
+        let gardee = garder
+            .and_then(|l| all.iter().position(|s| s.login == l && reprenable(s)))
+            .map(|i| all.remove(i));
         self.multi_release(all);
         self.multi_audio.clear();
+        gardee
     }
 
     /// Relance les lives mis de côté (page « Multistream » rouverte), un par image pour ne pas figer l'interface ; une
@@ -566,6 +595,29 @@ mod tests {
         // Pas encore lancée : l'événement « pas d'Internet » du statut (lancement 0) la concerne.
         assert_eq!(slot_of_launch(&mut v, 2, 0).map(|s| s.id), Some(2));
         assert!(slot_of_launch(&mut v, 3, 0).is_none(), "vignette retirée");
+    }
+
+    /// Sans lecteur ni flux, ou avant la première image, un live n'est pas repris : il se relancera normalement.
+    #[test]
+    fn live_reprenable_et_options() {
+        let mut s = Slot {
+            id: 1,
+            login: "x".into(),
+            state: SlotState::Playing,
+            player: None,
+            stream: None,
+            volume: 30,
+            ratio: 16.0 / 9.0,
+            ratio_at: None,
+            image_attendue: None,
+            launch: 1,
+        };
+        assert!(!reprenable(&s), "pas de lecteur");
+        s.image_attendue = Some((SlotState::Starting, Instant::now()));
+        assert!(!reprenable(&s));
+        assert!(multi_options()
+            .iter()
+            .any(|(k, v)| k == "video-timing-offset" && v == "0"));
     }
 
     /// Lecteur retiré : pas détruit avant une seconde (sinon l'interface se fige), puis le premier prêt l'est.

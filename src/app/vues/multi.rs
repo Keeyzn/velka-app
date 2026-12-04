@@ -1015,6 +1015,15 @@ impl VelkaApp {
                 .corner_radius(CornerRadius::same(t::RADIUS_PILL))
                 .inner_margin(egui::Margin::symmetric(10, 3))
                 .show(ui, |ui| {
+                    // Nom puis spectateurs : de droite à gauche, le nombre d'abord (le nom est tronqué en premier).
+                    ui.spacing_mut().item_spacing.x = 6.0;
+                    if let Some(v) = self.spectateurs_de(&s.login) {
+                        ui.label(
+                            RichText::new(crate::login::format_viewers(v))
+                                .font(style::chiffres(style::T_PETIT))
+                                .color(Color32::from_white_alpha(190)),
+                        );
+                    }
                     ui.add(
                         egui::Label::new(
                             RichText::new(&s.login)

@@ -73,8 +73,13 @@ texte et leur position) ; texte des contrôles désactivés (exempté par WCAG 1
 - Lives du multistream qui jouent pendant qu'on est sur une autre page (accueil, VOD) : carte sous la ligne
   « Multistream » de la barre (`barre::multi_en_fond_ui`) : fond `surface`, contour `live` à 45 %, rayon 14.
   Ligne 1 : avatars des chaînes (4 au plus, chevauchés de 15) puis icône du son et chaîne qui l'a (« xqc », « xqc +1 »
-  ou « Son coupé ») ; un clic ramène sur la page (« Revenir au Multistream »). Ligne 2 : couper / réactiver le son
-  (`multi_toggle_all_sound`), « Tout arrêter » (`multi_stop_all`). Pas de vidéo.
+  ou « Son coupé ») ; ligne d'information seule, pas cliquable. Ligne 2 : bouton « Revenir au Multistream »
+  (`bouton_outil`, `Icone::Grille`, icône seule si la place manque) à gauche ; à droite couper / réactiver le son
+  (`multi_toggle_all_sound`) et « Tout arrêter » (`multi_stop_all`). Pas de vidéo.
+- Multistream mis de côté (live ouvert seul depuis la barre) : la carte reste, avec les chaînes mises de côté et
+  « Pause » (`Icone::Pause`) en ligne 1, sans le bouton du son ; « Revenir au Multistream » les relance.
+- Live du multistream ouvert seul depuis la barre : son lecteur et son Streamlink passent au lecteur principal
+  (`reprendre_vignette`), sans écran de connexion ; il garde la qualité du multistream jusqu'à une relance.
 - Barre repliée : l'icône Multistream porte un anneau `live` et une pastille rouge avec le nombre de lives.
 
 ## VOD
@@ -124,7 +129,10 @@ texte et leur position) ; texte des contrôles désactivés (exempté par WCAG 1
   (`composants::ligne_de_base`). Sous l'en-tête, « Récent en direct » : pastilles des chaînes en direct (favoris,
   récents, puis chaînes suivies) avec leur photo et le point rouge « en direct » (`composants::pastille_chaine`). Une
   chaîne ajoutée au multistream entre dans les récents, comme un live ouvert seul. Contrôles d'une vignette au survol (dégradés sombres) :
-  retrait en haut à droite ; en bas, comme le lecteur, son et volume à gauche, nom et plein écran à droite.
+  retrait en haut à droite ; en bas, comme le lecteur, son et volume à gauche, nom et plein écran à droite. Le nom est
+  suivi du nombre de spectateurs (chiffres, blanc à 75 %), renouvelé avec les statuts des récents.
+- Lecteurs du multistream créés avec `video-timing-offset=0` (`multi_options`) : sinon chaque rendu attend jusqu'à
+  50 ms l'heure de son image, et les 4 rendus enchaînés donnaient vidéo au ralenti, son décalé, redimensionnement saccadé.
 - Live retiré du multistream : son lecteur est arrêté tout de suite et détruit une seconde plus tard
   (`DELAI_DESTRUCTION`) ; détruit aussitôt, il figeait l'interface 226 ms (mesuré le 02/12/2026).
 - Multistream « Remplir la fenêtre » (bouton `Icone::Agrandir` à côté de « Plein écran ») : grille ou Focus sur toute

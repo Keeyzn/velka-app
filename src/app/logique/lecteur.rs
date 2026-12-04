@@ -30,8 +30,9 @@ impl VelkaApp {
 
     pub(in crate::app) fn start_watch(&mut self, ctx: &egui::Context, login: String) {
         // Un live ouvert dans le lecteur principal met le multistream de côté : un seul ensemble de lives joue à la fois,
-        // et les lives du multistream sont relancés au retour sur sa page.
-        self.multi_suspend();
+        // et les lives du multistream sont relancés au retour sur sa page. Un live qui jouait dans le multistream passe
+        // tel quel au lecteur principal, sans reconnexion.
+        let gardee = self.multi_suspend_sauf(Some(&login));
         self.start_token_refresh(ctx);
         // Chaîne déjà connue pour ne pas exister (faute de frappe) : un live en cours (page ou mini-lecteur)
         // continue, seul un message est affiché. Sans live en cours, la page du lecteur affichera l'erreur.
@@ -45,6 +46,7 @@ impl VelkaApp {
                 Instant::now(),
                 crate::i18n::tr("Cette chaîne n'existe pas.").to_string(),
             ));
+            self.multi_release(gardee.into_iter().collect());
             return;
         }
         // La recherche a servi : le champ ne garde pas le nom saisi quand on revient du lecteur.
@@ -55,6 +57,7 @@ impl VelkaApp {
                 if self.view != View::Watch {
                     self.restore_watch(ctx);
                 }
+                self.multi_release(gardee.into_iter().collect());
                 return;
             }
         }
@@ -92,7 +95,9 @@ impl VelkaApp {
             vod: None,
             reprise: None,
         };
-        if let Err(e) = self.ensure_player(ctx) {
+        if let Some(slot) = gardee {
+            self.reprendre_vignette(&mut watch, slot);
+        } else if let Err(e) = self.ensure_player(ctx) {
             watch.state = WatchState::Error(e);
         } else {
             let (tx, ctx) = (self.tx.clone(), ctx.clone());
@@ -297,7 +302,43 @@ impl VelkaApp {
         }
     }
 
+    /// Live repris du multistream : son lecteur remplace le lecteur principal (l'ancien est détruit comme un lecteur de
+    /// vignette retiré) et son Streamlink devient le flux du lecteur, déjà en lecture. Ses événements arrivent encore
+    /// sous le numéro de la vignette (`multi_adopte`) et sont traités comme ceux du lecteur.
+    pub(in crate::app) fn reprendre_vignette(&mut self, watch: &mut Watch, slot: multi::Slot) {
+        let (Some(player), Some(stream)) = (slot.player, slot.stream) else {
+            return;
+        };
+        if let Some(mut old) = self.player.take() {
+            let _ = old.set_property("mute", "yes");
+            old.stop();
+            old.destroy_in_background();
+            self.multi_dying.push((old, Instant::now()));
+        }
+        player.set_background(crate::ui::theme::BG());
+        // Seul lecteur rendu : l'attente de l'heure d'affichage (coupée en multistream) revient, valeur par défaut de mpv.
+        let _ = player.set_property("video-timing-offset", "0.05");
+        self.player = Some(player);
+        self.stream = Some(stream);
+        self.multi_adopte = Some((slot.id, slot.launch));
+        self.apply_video_options();
+        self.apply_hwdec();
+        self.apply_audio_device();
+        if let Some(p) = &self.player {
+            p.set_volume(self.settings.volume);
+            let _ = p.set_property("mute", if self.muted { "yes" } else { "no" });
+            let _ = p.set_property("af", audio_filter(self.settings.normalize_audio));
+        }
+        watch.status = self.status_cache.get(&watch.login).map(|(_, s)| s.clone());
+        watch.state = WatchState::Playing;
+        crate::logging::log(&format!(
+            "Multistream : {} repris dans le lecteur sans reconnexion",
+            watch.login
+        ));
+    }
+
     pub(in crate::app) fn stop_stream(&mut self) {
+        self.multi_adopte = None;
         self.stream = None; // `Drop` tue Streamlink
         if let Some(stop) = self.vod_resolve_stop.take() {
             stop.store(true, std::sync::atomic::Ordering::Relaxed);

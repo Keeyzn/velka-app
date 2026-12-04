@@ -538,6 +538,9 @@ pub struct VelkaApp {
     /// Lecteurs des lives retirés et heure de leur arrêt, détruits un par image une seconde plus tard
     /// (`multi_free_one`) pour ne pas figer l'interface.
     multi_dying: Vec<(Player, Instant)>,
+    /// Live du multistream repris dans le lecteur principal (vignette, lancement) : ses événements Streamlink arrivent
+    /// encore en `Msg::MultiStream` et sont traités comme ceux du lecteur. Remis à zéro par `stop_stream`.
+    multi_adopte: Option<(u64, u64)>,
     /// Saisie du champ « Ajouter une chaîne ».
     multi_input: String,
     /// Message bref sous le champ (texte français, traduit à l'affichage) et son heure.
@@ -825,6 +828,7 @@ impl VelkaApp {
             multi_press: None,
             multi_swap_at: None,
             multi_dying: Vec::new(),
+            multi_adopte: None,
             multi_input: String::new(),
             multi_msg: None,
             multi_saved: Vec::new(),
