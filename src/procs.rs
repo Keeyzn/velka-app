@@ -87,8 +87,48 @@ pub fn attach(child: &Child) {
     imp::attach(child);
 }
 
-#[cfg(not(windows))]
+/// Mac : ni Job Object ni `PR_SET_PDEATHSIG`. Les Streamlink lancés sont notés ici pour que le crochet de panique les
+/// arrête avant l'abandon (sinon ils continuent de tourner après un plantage).
+#[cfg(target_os = "macos")]
+static CHILDREN: std::sync::Mutex<Vec<u32>> = std::sync::Mutex::new(Vec::new());
+
+#[cfg(target_os = "macos")]
+pub fn attach(child: &Child) {
+    if let Ok(mut v) = CHILDREN.lock() {
+        v.push(child.id());
+    }
+}
+
+#[cfg(not(any(windows, target_os = "macos")))]
 pub fn attach(_child: &Child) {}
+
+/// Processus arrêté normalement (à appeler avant `kill` + `wait`, tant que son numéro ne peut pas être réutilisé).
+#[cfg(target_os = "macos")]
+pub fn detach(child: &Child) {
+    if let Ok(mut v) = CHILDREN.lock() {
+        v.retain(|&p| p != child.id());
+    }
+}
+
+#[cfg(not(target_os = "macos"))]
+pub fn detach(_child: &Child) {}
+
+/// Plantage (crochet de panique) : SIGKILL aux processus notés par `attach`. `try_lock` : jamais de blocage ici.
+#[cfg(target_os = "macos")]
+pub fn kill_attached() {
+    if let Ok(v) = CHILDREN.try_lock() {
+        for &pid in v.iter() {
+            if let Ok(pid) = libc::pid_t::try_from(pid) {
+                // SAFETY : simple envoi de signal ; le processus n'a pas encore été attendu (`wait`), son numéro n'a pas
+                // pu être réutilisé.
+                unsafe { libc::kill(pid, libc::SIGKILL) };
+            }
+        }
+    }
+}
+
+#[cfg(not(target_os = "macos"))]
+pub fn kill_attached() {}
 
 /// Linux : le processus lancé par `cmd` reçoit SIGKILL quand Velka meurt (plantage, `kill`), comme le Job Object de
 /// Windows. Le signal part à la fin du FIL qui a lancé le processus : n'appeler que depuis le fil de l'interface, qui
@@ -1299,5 +1339,34 @@ mod tests_fenetre {
     #[test]
     fn aucune_fenetre_dans_les_tests() {
         assert!(super::find_window(true).is_none());
+    }
+}
+
+#[cfg(all(test, target_os = "macos"))]
+mod tests_enfants_mac {
+    use std::os::unix::process::ExitStatusExt;
+
+    #[test]
+    fn plantage_arrete_les_enfants_notes() {
+        let mut garde = std::process::Command::new("/bin/sleep")
+            .arg("30")
+            .spawn()
+            .unwrap();
+        let mut libre = std::process::Command::new("/bin/sleep")
+            .arg("30")
+            .spawn()
+            .unwrap();
+        super::attach(&garde);
+        super::attach(&libre);
+        super::detach(&libre); // arrêté normalement : plus concerné
+        super::kill_attached();
+        assert_eq!(garde.wait().unwrap().signal(), Some(libc::SIGKILL));
+        assert!(
+            libre.try_wait().unwrap().is_none(),
+            "un enfant détaché n'est pas tué"
+        );
+        let _ = libre.kill();
+        let _ = libre.wait();
+        super::detach(&garde);
     }
 }

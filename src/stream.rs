@@ -233,6 +233,7 @@ impl Stream {
 
     pub fn stop(&mut self) {
         self.stopped.store(true, Ordering::Relaxed);
+        crate::procs::detach(&self.child);
         let _ = self.child.kill();
         let _ = self.child.wait();
     }

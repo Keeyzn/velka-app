@@ -37,6 +37,8 @@ pub fn prune() {
 pub fn install() {
     let previous = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
+        // Mac : arrête les Streamlink lancés, qui survivraient à l'abandon (Windows et Linux le font déjà).
+        crate::procs::kill_attached();
         let location = info
             .location()
             .map(|l| format!("{}:{}:{}", file_only(l.file()), l.line(), l.column()))
