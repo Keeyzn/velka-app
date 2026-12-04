@@ -150,7 +150,12 @@ pub fn sanitize(text: &str, personal: &[(String, &'static str)]) -> String {
         if needle.is_empty() {
             continue;
         }
-        if lower.len() != s.len() {
+        // Vérifié caractère par caractère : un « İ » qui grandit et un « ẞ » qui rétrécit gardent la même longueur
+        // totale, mais décaleraient les positions trouvées dans `lower` (découpage au milieu d'un caractère).
+        let same_offsets = lower.len() == s.len()
+            && s.chars()
+                .all(|c| c.to_lowercase().map(char::len_utf8).sum::<usize>() == c.len_utf8());
+        if !same_offsets {
             // Casse qui change la longueur en octets (rare) : remplacement exact seulement.
             s = s.replace(val.as_str(), label);
             continue;
@@ -274,6 +279,15 @@ mod tests {
             "les adresses restent lisibles"
         );
         assert!(s.contains("src/app/mod.rs:42:7"));
+    }
+
+    #[test]
+    fn masquage_sans_panique_si_la_casse_change_la_longueur() {
+        // « İ » grandit en minuscule (2 → 3 octets), « ẞ » rétrécit (3 → 2) : longueur totale identique.
+        let perso = vec![("Jean".to_string(), "<utilisateur>")];
+        // Avant la correction : découpage au milieu de « ẞ », panique (abandon de l'appli en release).
+        assert_eq!(sanitize("İJeanẞ", &perso), "İ<utilisateur>ẞ");
+        assert_eq!(sanitize("ẞ chez Jean", &perso), "ẞ chez <utilisateur>");
     }
 
     #[test]
