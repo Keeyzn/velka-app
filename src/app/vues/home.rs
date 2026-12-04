@@ -437,6 +437,7 @@ impl VelkaApp {
                     .all(|l| !self.status_cache.contains_key(l)));
 
         let vue = ui.available_height();
+        let fenetre = ui.available_rect_before_wrap();
         egui::ScrollArea::vertical()
             .id_salt("accueil")
             .auto_shrink([false, false])
@@ -521,10 +522,15 @@ impl VelkaApp {
                     });
                 }
 
-                // Le mini-lecteur flotte au-dessus du contenu : une marge en bas laisse tout voir au-dessus de lui.
+                // Le mini-lecteur flotte au-dessus du contenu : une marge en bas laisse tout voir au-dessus de lui,
+                // seulement si le contenu passerait dessous (sinon une barre de défilement apparaît pour rien).
                 if self.mini_visible() {
                     if let Some(r) = self.mini_last {
-                        ui.add_space(r.height() + 20.0);
+                        let limite = r.top() - 20.0;
+                        let contenu = ui.min_rect();
+                        if fenetre.top() + contenu.height() > limite.min(fenetre.bottom()) {
+                            ui.add_space((fenetre.bottom() - limite).max(0.0));
+                        }
                     }
                 }
             });

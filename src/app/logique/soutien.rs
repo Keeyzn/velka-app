@@ -2,10 +2,8 @@
 //! Jamais aux premiers lancements, et au plus une fois tous les `INTERVALLE_JOURS`.
 use crate::app::*;
 
-/// Formulaire de don de la page Ko-fi du projet (dons sans contrepartie), ouvert directement, sans le reste de la
-/// page.
-pub(crate) const SUPPORT_URL: &str =
-    "https://ko-fi.com/velkaapp/?hidefeed=true&widget=true&embed=true";
+/// Page Buy Me a Coffee du projet (dons sans contrepartie).
+pub(crate) const SUPPORT_URL: &str = "https://buymeacoffee.com/keeyzn";
 
 /// Nombre de lancements avant le premier rappel.
 const LANCEMENTS_MIN: u32 = 5;

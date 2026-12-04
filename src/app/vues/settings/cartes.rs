@@ -840,7 +840,7 @@ impl VelkaApp {
         pick: &mut dyn FnMut(f32) -> usize,
     ) {
         let tr = crate::i18n::tr;
-        let c = pick(280.0);
+        let c = pick(330.0);
         t::card(&mut cols[c], |ui| {
             ui.set_width(ui.available_width());
             let title = tr("Version de l'application");
@@ -873,6 +873,18 @@ impl VelkaApp {
                     "https://github.com/{}",
                     crate::update::GITHUB_REPO
                 )));
+            }
+            ui.add_space(t::SP_XS);
+            t::card_body(ui, |ui| {
+                ui.label(
+                    RichText::new(tr("Signaler un bug"))
+                        .size(12.0)
+                        .color(t::MUTED()),
+                );
+            });
+            if t::setting_link(ui, "app.velka@gmail.com").clicked() {
+                ui.ctx()
+                    .open_url(egui::OpenUrl::new_tab("mailto:app.velka@gmail.com"));
             }
             ui.add_space(t::SP_S);
             let label = tr("Soutenir le projet");

@@ -936,6 +936,7 @@ pub(crate) fn english(fr: &str) -> Option<&'static str> {
         "Application non affiliée à Twitch." => "Not affiliated with Twitch.",
         "Code source sur GitHub" => "Source code on GitHub",
         "Soutenir le projet" => "Support the project",
+        "Signaler un bug" => "Report a bug",
         "La connexion Twitch n'a pas pu être enregistrée de façon sécurisée (trousseau du système indisponible) : elle sera perdue à la fermeture de Velka." => "Your Twitch sign-in could not be saved securely (system keychain unavailable): it will be lost when Velka closes.",
         // Rappel de soutien
         "Velka est gratuit et le restera. Si l'application vous plaît, un petit don aide à la faire vivre." => "Velka is free and will stay free. If you like the app, a small donation helps keep it going.",
