@@ -10,7 +10,7 @@ use eframe::egui::{self, pos2, vec2, Align2, CornerRadius, RichText, Sense};
 const COLONNE: f32 = 220.0;
 const ECART: f32 = 16.0;
 /// Pause de frappe avant de proposer la chaîne tapée (photo et VOD demandées seulement ensuite).
-const RECHERCHE_PAUSE: Duration = Duration::from_millis(500);
+const RECHERCHE_PAUSE: Duration = Duration::from_millis(250);
 /// Âge au-delà duquel la liste des VOD ou des clips d'une chaîne est redemandée.
 const RECHARGE: Duration = Duration::from_secs(600);
 
@@ -212,8 +212,12 @@ impl VelkaApp {
                         } else {
                         match self.vods.get(&cle).cloned() {
                             None | Some(None) => {
-                                ui.add_space(style::espace(4));
-                                ui.spinner();
+                                // Au centre de la zone des vidéos visible.
+                                let h = ui.clip_rect().bottom() - ui.cursor().top();
+                                ui.vertical_centered(|ui| {
+                                    ui.add_space(((h - ui.spacing().interact_size.y) / 2.0).max(0.0));
+                                    ui.spinner();
+                                });
                             }
                             Some(Some(None)) => {
                                 phrase(

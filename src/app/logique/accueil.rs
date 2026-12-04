@@ -159,11 +159,9 @@ impl VelkaApp {
         }
         rows.sort_by_key(|l| std::cmp::Reverse(self.spectateurs_de(l).unwrap_or(0)));
         rows.truncate(6);
-        if self.suggest_for == self.suggest_want {
-            for s in self.suggestions.iter().take(6) {
-                if !rows.contains(&s.login) {
-                    rows.push(s.login.clone());
-                }
+        for s in self.suggestions_pour(&needle).take(6) {
+            if !rows.contains(&s.login) {
+                rows.push(s.login.clone());
             }
         }
         if let Some(t) = crate::login::normalize(&self.input) {
@@ -172,6 +170,18 @@ impl VelkaApp {
             }
         }
         rows
+    }
+
+    /// Chaînes proposées par Twitch pour `needle` : celles de la saisie actuelle ; pendant la demande suivante, les
+    /// précédentes qui contiennent encore le texte (la liste ne se vide pas à chaque touche).
+    pub(in crate::app) fn suggestions_pour<'a>(
+        &'a self,
+        needle: &'a str,
+    ) -> impl Iterator<Item = &'a crate::twitch::Suggestion> + 'a {
+        let a_jour = self.suggest_for == self.suggest_want;
+        self.suggestions
+            .iter()
+            .filter(move |s| a_jour || s.login.contains(needle))
     }
 
     /// Vrai si la chaîne existe sûrement (proposée par Twitch, ou statut connu) : sa photo peut être affichée.

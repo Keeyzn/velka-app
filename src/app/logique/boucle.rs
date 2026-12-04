@@ -59,9 +59,20 @@ impl VelkaApp {
                 self.restore_from_tray(ctx);
                 self.start_watch(ctx, login);
             }
-            if self.view == View::Home {
-                self.tick_status(ctx);
-            } else {
+            // Changement de page : les lives sont revérifiés tout de suite, pour ne pas ouvrir une chaîne qui vient
+            // de finir (au plus une fois toutes les `NAV_RELEVE`).
+            if std::mem::replace(&mut self.vue_relevee, self.view) != self.view {
+                let vieux = |t: Option<Instant>| t.is_some_and(|t| t.elapsed() >= NAV_RELEVE);
+                if vieux(self.last_status_req) {
+                    self.last_status_req = None;
+                }
+                if vieux(self.follows_at) {
+                    self.follows_at = None;
+                }
+            }
+            // Statuts relevés sur toutes les pages : la barre latérale y montre les lives.
+            self.tick_status(ctx);
+            if self.view != View::Home {
                 self.tick_notify_poll(ctx);
             }
             self.emotes.set_animate(self.settings.chat_animated);

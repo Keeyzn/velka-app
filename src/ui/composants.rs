@@ -415,6 +415,19 @@ pub fn ligne_nav(
 
 /// Bouton rond avec une icône ; fond gris au survol. `sur_surface` : posé sur une surface grise.
 pub fn bouton_icone(ui: &mut Ui, icone: Icone, infobulle: &str, sur_surface: bool) -> Response {
+    bouton_icone_bascule(ui, icone, icone, false, infobulle, sur_surface)
+}
+
+/// Comme `bouton_icone`, avec deux icônes : `b` si `sur_b`, sinon `a`. Au changement, l'une s'efface en glissant
+/// vers le haut pendant que l'autre arrive par le bas (fondu seul si les déplacements sont réduits).
+pub fn bouton_icone_bascule(
+    ui: &mut Ui,
+    a: Icone,
+    b: Icone,
+    sur_b: bool,
+    infobulle: &str,
+    sur_surface: bool,
+) -> Response {
     let p = style::palette();
     let (rect, resp) =
         ui.allocate_exact_size(vec2(style::espace(8), style::espace(8)), Sense::click());
@@ -424,12 +437,32 @@ pub fn bouton_icone(ui: &mut Ui, icone: Icone, infobulle: &str, sur_surface: boo
         ui.painter()
             .circle_filled(r.center(), r.width() / 2.0, style::survol(sur_surface));
     }
-    icones::dessiner(
-        ui.painter(),
-        Rect::from_center_size(r.center(), vec2(20.0, 20.0)),
-        icone,
-        p.texte,
-    );
+    let k = if a == b {
+        0.0
+    } else {
+        let cible = if sur_b { 1.0 } else { 0.0 };
+        style::anime(ui.ctx(), resp.id.with("bascule"), cible, style::DUREE)
+    };
+    let glisse = if crate::ui::theme::moves(ui.ctx()) {
+        6.0
+    } else {
+        0.0
+    };
+    let zone = Rect::from_center_size(r.center(), vec2(20.0, 20.0));
+    // Icône `a` en haut quand elle part (k monte), `b` arrive d'en bas ; l'inverse au retour.
+    let peindre = |i: Icone, dy: f32, opacite: f32| {
+        if opacite > 0.01 {
+            let painter = ui.painter().with_clip_rect(r);
+            icones::dessiner(
+                &painter,
+                zone.translate(vec2(0.0, dy)),
+                i,
+                p.texte.gamma_multiply(opacite),
+            );
+        }
+    };
+    peindre(a, -glisse * k, 1.0 - k);
+    peindre(b, glisse * (1.0 - k), k);
     anneau_focus(ui, &resp, rect, style::R_PILULE);
     resp.on_hover_text(infobulle)
 }

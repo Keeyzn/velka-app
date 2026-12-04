@@ -37,10 +37,6 @@ impl VelkaApp {
         match a {
             Action::Regarder(l) => self.start_watch(ctx, l),
             Action::Aller(v) => {
-                // La page VOD s'ouvre barre repliée, pour laisser la place aux vidéos.
-                if v == View::Vod {
-                    self.barre_vod = false;
-                }
                 if self.view == View::Watch {
                     self.minimize_watch(ctx, v);
                 } else {
@@ -52,8 +48,6 @@ impl VelkaApp {
             Action::ReduireBarre => {
                 if self.view == View::Watch {
                     self.barre_lecteur = false;
-                } else if self.page_active() == View::Vod {
-                    self.barre_vod = false;
                 } else {
                     self.settings.sidebar_collapsed = true;
                     self.side_force = false;
@@ -62,8 +56,6 @@ impl VelkaApp {
             Action::OuvrirBarre => {
                 if self.view == View::Watch {
                     self.barre_lecteur = true;
-                } else if self.page_active() == View::Vod {
-                    self.barre_vod = true;
                 } else {
                     self.settings.sidebar_collapsed = false;
                     self.side_force = true;
@@ -253,7 +245,7 @@ impl VelkaApp {
         if self.multi_en_fond() {
             self.multi_en_fond_ui(ui, &mut actions);
         }
-        if c::ligne_nav(ui, Icone::Historique, tr("VOD"), page == View::Vod, None).clicked() {
+        if c::ligne_nav(ui, Icone::TvLecture, tr("VOD"), page == View::Vod, None).clicked() {
             actions.push(Action::Aller(View::Vod));
         }
 
@@ -685,6 +677,8 @@ impl VelkaApp {
         let centre = |ui: &mut egui::Ui, f: &mut dyn FnMut(&mut egui::Ui)| {
             ui.vertical_centered(|ui| f(ui));
         };
+        // Page courante marquée comme dans la barre ouverte (pastille d'accent).
+        let page = self.page_active();
         centre(ui, &mut |ui| {
             if c::bouton_icone(
                 ui,
@@ -697,12 +691,14 @@ impl VelkaApp {
                 actions.push(Action::OuvrirBarre);
             }
             ui.add_space(style::espace(1));
-            if c::bouton_icone(ui, Icone::Maison, tr("Accueil"), true).clicked() {
+            if c::bouton_icone_actif(ui, Icone::Maison, tr("Accueil"), page == View::Home).clicked()
+            {
                 actions.push(Action::Aller(View::Home));
             }
             // Même ordre que la barre ouverte : Multistream et VOD sous l'Accueil, Réglages seuls en bas.
             ui.add_space(style::espace(1));
-            let multi = c::bouton_icone(ui, Icone::Grille, tr("Multistream"), true);
+            let multi =
+                c::bouton_icone_actif(ui, Icone::Grille, tr("Multistream"), page == View::Multi);
             // Multistream qui joue ailleurs : anneau rouge et nombre de lives sur l'icône.
             if en_fond > 0 {
                 let r = multi.rect;
@@ -722,7 +718,7 @@ impl VelkaApp {
                 actions.push(Action::Aller(View::Multi));
             }
             ui.add_space(style::espace(1));
-            if c::bouton_icone(ui, Icone::Historique, tr("VOD"), true).clicked() {
+            if c::bouton_icone_actif(ui, Icone::TvLecture, tr("VOD"), page == View::Vod).clicked() {
                 actions.push(Action::Aller(View::Vod));
             }
         });
@@ -731,7 +727,14 @@ impl VelkaApp {
             .show_separator_line(false)
             .show(ui, |ui| {
                 centre(ui, &mut |ui| {
-                    if c::bouton_icone(ui, Icone::Reglages, tr("Réglages"), true).clicked() {
+                    if c::bouton_icone_actif(
+                        ui,
+                        Icone::Reglages,
+                        tr("Réglages"),
+                        self.view == View::Settings,
+                    )
+                    .clicked()
+                    {
                         actions.push(Action::Reglages);
                     }
                 });

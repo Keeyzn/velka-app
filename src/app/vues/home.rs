@@ -363,18 +363,23 @@ impl VelkaApp {
                     .color(style::palette().texte),
             );
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                let (icone, aide) = if self.settings.home_sort == 0 {
-                    (
-                        Icone::TriDecroissant,
-                        tr("Affiche d'abord les lives qui ont le plus de spectateurs."),
-                    )
+                let croissant = self.settings.home_sort != 0;
+                let aide = if croissant {
+                    tr("Affiche d'abord les lives qui ont le moins de spectateurs.")
                 } else {
-                    (
-                        Icone::TriCroissant,
-                        tr("Affiche d'abord les lives qui ont le moins de spectateurs."),
-                    )
+                    tr("Affiche d'abord les lives qui ont le plus de spectateurs.")
                 };
-                if c::bouton_icone(ui, icone, aide, false).clicked() {
+                // Changement de sens : une flèche glisse et s'efface, l'autre arrive.
+                if c::bouton_icone_bascule(
+                    ui,
+                    Icone::TriDecroissant,
+                    Icone::TriCroissant,
+                    croissant,
+                    aide,
+                    false,
+                )
+                .clicked()
+                {
                     choix.trier = true;
                 }
                 if self.settings.refresh_mode == 2

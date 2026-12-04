@@ -83,13 +83,17 @@ texte et leur position) ; texte des contrôles désactivés (exempté par WCAG 1
 - Barre repliée : l'icône Multistream porte un anneau `live` et une pastille rouge avec le nombre de lives.
 
 ## VOD
-- Ligne « VOD » (`Icone::Historique`) sous Multistream dans la barre latérale, et dans la barre repliée sous
-  Accueil et Multistream, dans le même ordre que la barre ouverte (Réglages seuls en bas). Arriver sur la page
-  replie la barre (`barre_vod`, pour laisser la place aux vidéos) ; elle se rouvre à la main.
+- Ligne « VOD » (`Icone::TvLecture`, « tv-minimal-play » de Lucide) sous Multistream dans la barre latérale, et dans la barre repliée
+  sous Accueil et Multistream, dans le même ordre que la barre ouverte (Réglages seuls en bas). La barre garde son
+  état (ouverte ou repliée) en arrivant sur la page.
+- Barre repliée : l'icône de la page courante (Accueil, Multistream, VOD, Réglages) est sur un disque d'accent
+  (`composants::bouton_icone_actif`), comme la ligne active de la barre ouverte.
+- Chargement de la liste : indicateur au centre de la zone des vidéos visible. Ouverture : écran d'attente du lecteur
+  avec « Chargement de la VOD en cours » ou « Chargement du clip en cours » au lieu de « Connexion en cours ».
 - Page (`vues/vod.rs`) : titre « VOD » suivi du choix « Vidéos | Clips » (`segmented_outil`). Vidéos = 30 derniers
   lives archivés ; Clips = 30 clips les plus vus des 30 derniers jours.
 - Champ « Rechercher une chaîne » (`champ_recherche`) en haut de la colonne, à la hauteur de la première ligne de
-  cartes : il filtre la colonne et ajoute la chaîne tapée si c'est un nom Twitch valide hors liste (après 500 ms sans
+  cartes : il filtre la colonne et ajoute la chaîne tapée si c'est un nom Twitch valide hors liste (après 250 ms sans
   frappe, ou tout de suite avec Entrée) ; Entrée choisit la première. Liste d'une chaîne redemandée après 10 min
   (l'ancienne reste affichée pendant le rechargement).
 - Colonne de 220 à gauche (favoris puis chaînes suivies, `ligne_chaine`, chaîne choisie sur fond gris), grille de
@@ -162,6 +166,12 @@ texte et leur position) ; texte des contrôles désactivés (exempté par WCAG 1
 
 ## Mouvement, échelle, tailles
 - Animations : `t::anim_secs` (0 si le réglage « Animations » est coupé ou si Windows désactive les animations).
+- Bouton de tri de l'accueil (`composants::bouton_icone_bascule`) : au changement de sens, l'ancienne icône
+  s'efface en glissant de 6 vers le haut pendant que la nouvelle arrive du bas (`style::DUREE`) ; fondu seul si les
+  déplacements sont réduits.
+- Lives de la barre latérale relevés sur toutes les pages (lecteur : au plus une fois par minute) ; un changement de
+  page relance la vérification si le dernier relevé a plus de 5 s. Suggestions de recherche après 100 ms sans frappe ;
+  pendant la demande, les suggestions précédentes qui contiennent encore le texte restent affichées.
 - Agrandissement : Ctrl + / Ctrl − / Ctrl 0 (zoom egui) ou Réglages > Apparence > « Taille de l'interface »
   (80 à 150 %, `ui_zoom`, mémorisé ; Ctrl +/− met aussi le réglage à jour). Le curseur applique la taille au relâchement
   (au clavier : tout de suite). Les listes se réorganisent.

@@ -1361,11 +1361,9 @@ impl VelkaApp {
             }
         }
         rows.truncate(4);
-        if self.suggest_for == self.suggest_want {
-            for s in self.suggestions.iter().take(6) {
-                if !rows.contains(&s.login) {
-                    rows.push(s.login.clone());
-                }
+        for s in self.suggestions_pour(&needle).take(6) {
+            if !rows.contains(&s.login) {
+                rows.push(s.login.clone());
             }
         }
         if rows.is_empty() {

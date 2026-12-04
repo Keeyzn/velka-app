@@ -30,8 +30,10 @@ use std::time::{Duration, Instant};
 const FOLLOWS_NAMES_REFRESH: Duration = Duration::from_secs(600);
 /// Délai avant de réessayer le renouvellement du jeton Twitch après une coupure réseau.
 const TOKEN_RETRY: Duration = Duration::from_secs(60);
-const SUGGEST_DEBOUNCE: Duration = Duration::from_millis(250);
-const DEBOUNCE: Duration = Duration::from_millis(450);
+const SUGGEST_DEBOUNCE: Duration = Duration::from_millis(100);
+const DEBOUNCE: Duration = Duration::from_millis(250);
+/// Changement de page : les lives sont revérifiés si le dernier relevé a au moins cet âge.
+const NAV_RELEVE: Duration = Duration::from_secs(5);
 /// Durée de validité d'un statut en cache.
 const CACHE_TTL: Duration = Duration::from_secs(25);
 /// Période du rafraîchissement automatique.
@@ -293,8 +295,6 @@ pub struct VelkaApp {
     side_focus_to: Option<usize>,
     /// Barre latérale complète ouverte sur la page du lecteur (sinon la fine colonne), le temps de la session.
     barre_lecteur: bool,
-    /// Barre latérale complète ouverte sur la page VOD (repliée à chaque arrivée par la navigation).
-    barre_vod: bool,
     /// Largeur actuelle de la barre latérale (animée vers sa largeur ou celle de la colonne).
     sidebar_w: f32,
     /// Placer le curseur dans la recherche dès que le champ existe (la barre réduite s'agrandit en animation).
@@ -357,6 +357,8 @@ pub struct VelkaApp {
     suggest_inflight: bool,
     suggestions: Vec<twitch::Suggestion>,
     last_status_req: Option<Instant>,
+    /// Page vue à l'image précédente : un changement de page relance la vérification des lives (`NAV_RELEVE`).
+    vue_relevee: View,
     /// Rapport du dernier plantage (`crash.txt`), lu au démarrage ; `crash_copied` : copié dans le presse-papiers.
     crash_report: Option<String>,
     crash_copied: bool,
@@ -679,7 +681,6 @@ impl VelkaApp {
             recs_inflight: false,
             side_rove: 0,
             barre_lecteur: false,
-            barre_vod: false,
             side_auto: false,
             side_force: false,
             side_focus_to: None,
@@ -721,6 +722,7 @@ impl VelkaApp {
             suggest_inflight: false,
             suggestions: Vec::new(),
             last_status_req: None,
+            vue_relevee: View::FirstRun,
             crash_report: crate::crash::read(),
             crash_copied: false,
             diag_copied: false,
@@ -1406,8 +1408,6 @@ impl eframe::App for VelkaApp {
                     // réglage « réduite » ou manque de place.
                     let replie = if base == View::Watch {
                         !self.barre_lecteur
-                    } else if base == View::Vod {
-                        !self.barre_vod
                     } else {
                         self.barre_reduite()
                     };

@@ -34,12 +34,15 @@ impl VelkaApp {
                 i.viewport().minimized.unwrap_or(false),
             )
         });
+        // Pendant un live, au moins une minute : le lecteur passe avant.
+        let lecteur = self.view == View::Watch;
         effective_interval(
             self.settings.refresh_interval(),
             focused,
             minimized,
             self.last_activity.elapsed(),
         )
+        .map(|iv| if lecteur { iv.max(IDLE_INTERVAL) } else { iv })
     }
 
     /// Validation du jeton Twitch au plus une fois par heure, quelle que soit la vue (exigence Twitch).

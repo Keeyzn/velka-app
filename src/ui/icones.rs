@@ -54,7 +54,7 @@ pub enum Icone {
     ReplierDroite,
     Agrandir,
     Reduire,
-    Historique,
+    TvLecture,
 }
 
 pub const TOUTES: [Icone; 49] = [
@@ -106,7 +106,7 @@ pub const TOUTES: [Icone; 49] = [
     Icone::ReplierDroite,
     Icone::Agrandir,
     Icone::Reduire,
-    Icone::Historique,
+    Icone::TvLecture,
 ];
 
 /// Épaisseur du trait dans le repère 24 × 24.
@@ -164,10 +164,11 @@ fn elements(i: Icone) -> &'static [Element] {
             Chemin("M3 21L10 14"),
             Chemin("M9 21H3v-6"),
         ],
-        Icone::Historique => &[
-            Chemin("M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"),
-            Chemin("M3 3v5h5"),
-            Chemin("M12 7v5l4 2"),
+        // tv-minimal-play.
+        Icone::TvLecture => &[
+            Chemin("M15.033 9.44a.647.647 0 0 1 0 1.12l-4.065 2.352a.645.645 0 0 1-.968-.56V7.648a.645.645 0 0 1 .967-.56z"),
+            Chemin("M7 21h10"),
+            R(2.0, 3.0, 20.0, 14.0, 2.0),
         ],
         Icone::Reduire => &[
             Chemin("M4 14h6v6"),

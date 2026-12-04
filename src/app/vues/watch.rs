@@ -539,9 +539,14 @@ impl VelkaApp {
         // En audio seul (flux lancé), le même cadre reste fixe avec un simple message.
         let audio_only = self.settings.quality == 3;
         let placeholder = match &state {
-            WatchState::Checking | WatchState::Starting => {
-                Some((crate::i18n::tr("Connexion en cours"), true))
-            }
+            WatchState::Checking | WatchState::Starting => Some((
+                match &w.vod {
+                    Some(v) if v.clip => crate::i18n::tr("Chargement du clip en cours"),
+                    Some(_) => crate::i18n::tr("Chargement de la VOD en cours"),
+                    None => crate::i18n::tr("Connexion en cours"),
+                },
+                true,
+            )),
             WatchState::Switching => Some((crate::i18n::tr("Changement de qualité…"), true)),
             WatchState::Refreshing => Some((crate::i18n::tr("Actualisation en cours"), true)),
             WatchState::Playing if audio_only => {

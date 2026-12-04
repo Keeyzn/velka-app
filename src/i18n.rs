@@ -449,6 +449,8 @@ pub(crate) fn english(fr: &str) -> Option<&'static str> {
         "Taille et place d'origine" => "Original size and position",
         "Dans la fenêtre principale, l'image prend exactement le format du live (coins arrondis, sans bandes autour) et reste centrée." => "In the main window, the picture takes exactly the live's aspect ratio (rounded corners, no bars around it) and stays centered.",
         "Connexion en cours" => "Connecting",
+        "Chargement de la VOD en cours" => "Loading VOD",
+        "Chargement du clip en cours" => "Loading clip",
         "Audio du live uniquement" => "Live audio only",
         "Retirer des favoris" => "Remove from favorites",
         "Favori" => "Favorite",

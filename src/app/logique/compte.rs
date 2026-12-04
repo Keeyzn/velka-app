@@ -59,9 +59,8 @@ impl VelkaApp {
 
     /// Charge les chaînes suivies au démarrage, après la connexion, puis toutes les 10 minutes.
     pub(in crate::app) fn tick_follows(&mut self, ctx: &egui::Context) {
-        // Rien en arrière-plan pendant qu'on regarde un live : on actualise seulement sur l'accueil.
-        if self.view != View::Home
-            || !self.settings.show_follows
+        // Toutes les pages : la barre latérale montre les chaînes suivies en direct (lecteur : `poll_interval`).
+        if !self.settings.show_follows
             || !self.connected()
             || matches!(
                 self.follows_state,
