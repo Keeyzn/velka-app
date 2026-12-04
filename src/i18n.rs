@@ -506,6 +506,8 @@ pub(crate) fn english(fr: &str) -> Option<&'static str> {
         "Qualité par défaut" => "Default quality",
         "Faible latence" => "Low latency",
         "Désactiver pour un flux plus stable" => "Turn off for a more stable stream",
+        "Codecs avancés (jusqu'à 1440p)" => "Advanced codecs (up to 1440p)",
+        "H.265 et AV1, sur les chaînes qui les diffusent. Au prochain live." => "H.265 and AV1, on channels that stream with them. From the next live.",
         "Réduire la barre latérale" => "Collapse sidebar",
         "Agrandir la barre latérale" => "Expand sidebar",
         "Chat à gauche de la vidéo" => "Chat on the left of the video",

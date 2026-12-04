@@ -70,6 +70,8 @@ Lecture vidéo	影片播放
 Qualité par défaut	預設畫質
 Faible latence	低延遲
 Désactiver pour un flux plus stable	關閉可讓串流更穩定
+Codecs avancés (jusqu'à 1440p)	進階編解碼器（最高 1440p）
+H.265 et AV1, sur les chaînes qui les diffusent. Au prochain live.	H.265 與 AV1，適用於使用它們直播的頻道。下次直播時生效。
 Réduire la barre latérale	收合側邊欄
 Agrandir la barre latérale	展開側邊欄
 Chat à gauche de la vidéo	聊天室在影片左側

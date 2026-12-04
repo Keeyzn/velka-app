@@ -1414,6 +1414,12 @@ impl VelkaApp {
                                 quality_changed = quality_segmented(ui, &mut self.settings.quality, true);
                             });
                             t::switch_row(ui, tr("Faible latence"), Some(tr("Désactiver pour un flux plus stable")), &mut self.settings.low_latency);
+                            t::switch_row(
+                                ui,
+                                tr("Codecs avancés (jusqu'à 1440p)"),
+                                Some(tr("H.265 et AV1, sur les chaînes qui les diffusent. Au prochain live.")),
+                                &mut self.settings.codecs_avances,
+                            );
                             t::control_row(ui, tr("Netteté de l'image"), |ui| {
                                 video_changed |= t::segmented(
                                     ui,

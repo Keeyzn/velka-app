@@ -46,6 +46,9 @@ pub struct Settings {
     /// 0 à 130.
     pub volume: u8,
     pub low_latency: bool,
+    /// Annonce H.265 et AV1 à Twitch pour le lecteur principal : flux jusqu'en 1440p sur les chaînes qui les
+    /// diffusent. Désactivé par défaut (décodage plus lourd sans accélération matérielle).
+    pub codecs_avances: bool,
     pub on_top: bool,
     /// 0 = noir (affiché « Dark »), 1 = bleu nuit (affiché « Sombre »), 2 = Clair, 3 = Système (suit Windows).
     pub theme: u8,
@@ -274,6 +277,7 @@ impl Default for Settings {
             // Nouvelle installation : volume modéré au premier live ; ensuite le dernier volume est mémorisé.
             volume: 30,
             low_latency: true,
+            codecs_avances: false,
             on_top: false,
             // Nouvelle installation : thème et langue de Windows (les réglages déjà enregistrés ne changent pas).
             theme: crate::ui::theme::THEME_SYSTEM,

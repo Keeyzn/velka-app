@@ -70,6 +70,8 @@ Lecture vidéo	動画の再生
 Qualité par défaut	既定の画質
 Faible latence	低遅延
 Désactiver pour un flux plus stable	配信を安定させるにはオフにします
+Codecs avancés (jusqu'à 1440p)	高度なコーデック（最大 1440p）
+H.265 et AV1, sur les chaînes qui les diffusent. Au prochain live.	H.265 と AV1 を配信しているチャンネルで有効。次の配信から適用されます。
 Réduire la barre latérale	サイドバーを折りたたむ
 Agrandir la barre latérale	サイドバーを広げる
 Chat à gauche de la vidéo	チャットを動画の左に表示

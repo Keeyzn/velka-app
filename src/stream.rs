@@ -73,11 +73,20 @@ pub const STREAMLINK_ARGS: &[&str] = &[
     "--player-external-http-port=0",
 ];
 
-/// Arguments de Streamlink pour une chaîne.
-pub fn build_args(login: &str, quality: u8, low_latency: bool) -> Vec<String> {
+/// Arguments de Streamlink pour une chaîne. `codecs_avances` : annonce H.265 et AV1 à Twitch, qui propose alors les
+/// flux en 1440p des chaînes diffusées avec ces codecs (sinon Twitch s'arrête au « source » en H.264).
+pub fn build_args(
+    login: &str,
+    quality: u8,
+    low_latency: bool,
+    codecs_avances: bool,
+) -> Vec<String> {
     let mut a: Vec<String> = STREAMLINK_ARGS.iter().map(|s| s.to_string()).collect();
     if low_latency {
         a.push("--twitch-low-latency".into());
+    }
+    if codecs_avances {
+        a.push("--twitch-supported-codecs=h264,h265,av1".into());
     }
     a.push(format!("twitch.tv/{login}"));
     a.push(quality_spec(quality).into());
@@ -368,7 +377,7 @@ mod tests {
 
     #[test]
     fn arguments() {
-        let a = build_args("xqc", 1, true);
+        let a = build_args("xqc", 1, true, false);
         assert_eq!(
             a[..STREAMLINK_ARGS.len()],
             STREAMLINK_ARGS
@@ -383,8 +392,11 @@ mod tests {
             .any(|x| x.contains("Authorization") || x == "--config"));
         assert_eq!(a[a.len() - 2], "twitch.tv/xqc");
         assert_eq!(a[a.len() - 1], "720p60,720p,best");
-        let b = build_args("xqc", 0, false);
+        assert!(!a.iter().any(|x| x.starts_with("--twitch-supported-codecs")));
+        let b = build_args("xqc", 0, false, true);
         assert!(!b.contains(&"--twitch-low-latency".to_string()));
+        assert!(b.contains(&"--twitch-supported-codecs=h264,h265,av1".to_string()));
+        assert_eq!(b[b.len() - 1], "best");
     }
 
     #[test]
@@ -513,7 +525,7 @@ mod reseau {
             .unwrap_or_else(|| "xqc".into());
         let (tx, rx) = std::sync::mpsc::channel();
         let tx = std::sync::Mutex::new(tx);
-        let mut s = Stream::start(&exe, &build_args(&target, 0, true), move |ev| {
+        let mut s = Stream::start(&exe, &build_args(&target, 0, true, false), move |ev| {
             let _ = tx.lock().unwrap().send(ev);
         })
         .unwrap();

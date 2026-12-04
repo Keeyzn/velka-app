@@ -234,7 +234,7 @@ impl VelkaApp {
                 ),
             )?;
             let s = &self.settings;
-            let args = stream::build_args(&login, s.quality, s.low_latency);
+            let args = stream::build_args(&login, s.quality, s.low_latency, s.codecs_avances);
             let (tx, ctx, gen) = (self.tx.clone(), ctx.clone(), self.generation);
             Stream::start(&exe, &args, move |ev| {
                 let _ = tx.send(Msg::Stream(gen, ev));

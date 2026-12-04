@@ -251,7 +251,8 @@ impl VelkaApp {
                 ),
             )?;
             let s = &self.settings;
-            let args = stream::build_args(&login, s.multi_quality, s.low_latency);
+            // Pas de codecs avancés en multistream : quatre flux en H.265 ou AV1 chargeraient trop le décodeur.
+            let args = stream::build_args(&login, s.multi_quality, s.low_latency, false);
             let (tx, ctx) = (self.tx.clone(), ctx.clone());
             Stream::start(&exe, &args, move |ev| {
                 let _ = tx.send(Msg::MultiStream(id, launch, ev));

@@ -70,6 +70,8 @@ Lecture vidéo	Videólejátszás
 Qualité par défaut	Alapértelmezett minőség
 Faible latence	Alacsony késleltetés
 Désactiver pour un flux plus stable	Kapcsold ki a stabilabb streamért
+Codecs avancés (jusqu'à 1440p)	Speciális kodekek (legfeljebb 1440p)
+H.265 et AV1, sur les chaînes qui les diffusent. Au prochain live.	H.265 és AV1 az ezeket sugárzó csatornákon. A következő élő adástól.
 Réduire la barre latérale	Oldalsáv összecsukása
 Agrandir la barre latérale	Oldalsáv kinyitása
 Chat à gauche de la vidéo	Chat a videótól balra

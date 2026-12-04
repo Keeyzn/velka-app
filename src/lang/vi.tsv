@@ -70,6 +70,8 @@ Lecture vidéo	Phát video
 Qualité par défaut	Chất lượng mặc định
 Faible latence	Độ trễ thấp
 Désactiver pour un flux plus stable	Tắt để luồng phát ổn định hơn
+Codecs avancés (jusqu'à 1440p)	Codec nâng cao (tối đa 1440p)
+H.265 et AV1, sur les chaînes qui les diffusent. Au prochain live.	H.265 và AV1, trên các kênh phát bằng chúng. Áp dụng từ buổi live tiếp theo.
 Réduire la barre latérale	Thu gọn thanh bên
 Agrandir la barre latérale	Mở rộng thanh bên
 Chat à gauche de la vidéo	Trò chuyện bên trái video

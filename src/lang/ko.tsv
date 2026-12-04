@@ -70,6 +70,8 @@ Lecture vidéo	동영상 재생
 Qualité par défaut	기본 화질
 Faible latence	낮은 지연 시간
 Désactiver pour un flux plus stable	방송을 더 안정적으로 보려면 끄세요
+Codecs avancés (jusqu'à 1440p)	고급 코덱(최대 1440p)
+H.265 et AV1, sur les chaînes qui les diffusent. Au prochain live.	H.265 및 AV1로 방송하는 채널에서 사용됩니다. 다음 방송부터 적용됩니다.
 Réduire la barre latérale	사이드바 접기
 Agrandir la barre latérale	사이드바 펼치기
 Chat à gauche de la vidéo	동영상 왼쪽에 채팅
