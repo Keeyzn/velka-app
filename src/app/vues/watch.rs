@@ -676,6 +676,10 @@ impl VelkaApp {
             .sleep_deadline
             .map(|d| d.saturating_duration_since(Instant::now()));
         let mut mute_toggled = false;
+        // VOD terminée : mpv s'est mis en pause sur la dernière image, le bouton passe sur « Lecture ».
+        if vod.is_some() && self.vod_finie() {
+            self.paused = true;
+        }
         // VOD : position et durée lues dans mpv (la durée de Twitch sert tant que mpv ne la connaît pas).
         let temps_vod = vod.as_ref().map(|v| {
             let lire = |nom: &str| {

@@ -272,8 +272,11 @@ pub struct VelkaApp {
     vod_chaine: Option<String>,
     vod_clips: bool,
     vods: HashMap<(String, bool), Option<Option<Vec<twitch::Vod>>>>,
-    /// Texte du champ de recherche de la page VOD.
+    /// Heure de la dernière demande de chaque liste de `vods` (rechargée après `vod::RECHARGE`).
+    vods_at: HashMap<(String, bool), Instant>,
+    /// Texte du champ de recherche de la page VOD, et heure de la dernière frappe.
     vod_recherche: String,
+    vod_recherche_at: Instant,
     /// Jeu choisi dans la barre de l'accueil : ses lives passent en premier.
     home_game: Option<String>,
     /// Recommandations quand un live est hors ligne ou terminé : chaîne, jeu, lives du même jeu, lives les plus regardés.
@@ -373,6 +376,8 @@ pub struct VelkaApp {
     get_proc: Option<GetProc>,
     player: Option<Player>,
     stream: Option<Stream>,
+    /// Recherche de l'adresse d'une VOD en cours : mis à `true`, son Streamlink est arrêté.
+    vod_resolve_stop: Option<std::sync::Arc<std::sync::atomic::AtomicBool>>,
     watch: Option<Watch>,
     paused: bool,
     muted: bool,
@@ -660,7 +665,9 @@ impl VelkaApp {
             followed: Vec::new(),
             vod_chaine: None,
             vods: HashMap::new(),
+            vods_at: HashMap::new(),
             vod_recherche: String::new(),
+            vod_recherche_at: Instant::now(),
             vod_clips: false,
             home_game: home_game0,
             recs: None,
@@ -719,6 +726,7 @@ impl VelkaApp {
             get_proc: cc.get_proc_address.clone(),
             player: None,
             stream: None,
+            vod_resolve_stop: None,
             watch: None,
             paused: false,
             muted: start_muted,
@@ -993,7 +1001,12 @@ impl VelkaApp {
         }
         let mut vives = None;
         if active {
-            if let Some(login) = self.watch.as_ref().map(|w| w.login.clone()) {
+            // VOD : couleurs de sa vignette, pas de l'aperçu du direct (ou de l'image « hors ligne ») de la chaîne.
+            let cle = self.watch.as_ref().map(|w| match &w.vod {
+                Some(v) if !v.thumb_url.is_empty() => v.thumb_url.clone(),
+                _ => w.login.clone(),
+            });
+            if let Some(login) = cle {
                 self.thumbs.get(&login); // garde l'aperçu (et ses couleurs) à jour tant que le live est affiché
                                          // Vidéo : couleurs de l'image ; en attendant la première mesure, celles de l'aperçu.
                 vives = self

@@ -9,6 +9,10 @@ use eframe::egui::{self, pos2, vec2, Align2, CornerRadius, RichText, Sense};
 /// Largeur de la colonne des chaînes.
 const COLONNE: f32 = 220.0;
 const ECART: f32 = 16.0;
+/// Pause de frappe avant de proposer la chaîne tapée (photo et VOD demandées seulement ensuite).
+const RECHERCHE_PAUSE: Duration = Duration::from_millis(500);
+/// Âge au-delà duquel la liste des VOD ou des clips d'une chaîne est redemandée.
+const RECHARGE: Duration = Duration::from_secs(600);
 
 /// Chaînes de la page : favoris puis chaînes suivies, sans doublon (casse ignorée).
 pub(in crate::app) fn chaines_vod(favoris: &[String], suivies: &[String]) -> Vec<String> {
@@ -23,14 +27,19 @@ pub(in crate::app) fn chaines_vod(favoris: &[String], suivies: &[String]) -> Vec
 
 /// Chaînes affichées pour une recherche : celles dont le nom contient le texte (casse ignorée), puis la chaîne
 /// tapée elle-même si c'est un nom Twitch valide absent de la liste (pour voir les VOD de n'importe quelle chaîne).
-pub(in crate::app) fn filtrer_chaines(chaines: &[String], recherche: &str) -> Vec<String> {
+/// `avec_tapee` faux pendant la frappe : pas de photo ni de VOD demandées pour « z », « ze », « zer »…
+pub(in crate::app) fn filtrer_chaines(
+    chaines: &[String],
+    recherche: &str,
+    avec_tapee: bool,
+) -> Vec<String> {
     let q = recherche.trim().to_lowercase();
     let mut out: Vec<String> = chaines
         .iter()
         .filter(|l| l.to_lowercase().contains(&q))
         .cloned()
         .collect();
-    if let Some(l) = crate::login::normalize(recherche) {
+    if let Some(l) = crate::login::normalize(recherche).filter(|_| avec_tapee) {
         if !out.iter().any(|x| x.eq_ignore_ascii_case(&l)) {
             out.push(l);
         }
@@ -87,8 +96,11 @@ fn phrase(ui: &mut egui::Ui, texte: &str) {
 
 impl VelkaApp {
     /// Demande les VOD (ou les clips) d'une chaîne en arrière-plan (une seule demande à la fois par chaîne et onglet).
+    /// Une liste déjà affichée le reste pendant son rechargement.
     fn demander_vods(&mut self, ctx: &egui::Context, login: &str, clips: bool) {
-        self.vods.insert((login.to_string(), clips), None);
+        let cle = (login.to_string(), clips);
+        self.vods_at.insert(cle.clone(), Instant::now());
+        self.vods.entry(cle).or_insert(None);
         let (tx, ctx, login) = (self.tx.clone(), ctx.clone(), login.to_string());
         std::thread::spawn(move || {
             let r = if clips {
@@ -119,7 +131,8 @@ impl VelkaApp {
         ui.add_space(style::espace(4));
         let clips = self.vod_clips;
         let toutes = chaines_vod(&self.settings.favorites, &self.followed);
-        let chaines = filtrer_chaines(&toutes, &self.vod_recherche);
+        let tapee = self.vod_recherche_at.elapsed() >= RECHERCHE_PAUSE;
+        let chaines = filtrer_chaines(&toutes, &self.vod_recherche, tapee);
         let choisie = match &self.vod_chaine {
             Some(l) if chaines.contains(l) => l.clone(),
             _ => chaines.first().cloned().unwrap_or_default(),
@@ -127,7 +140,12 @@ impl VelkaApp {
         let cle = (choisie.clone(), clips);
         if !chaines.is_empty() {
             self.vod_chaine = Some(choisie.clone());
-            if !self.vods.contains_key(&cle) {
+            // Nouvelle VOD pendant la session : la liste est redemandée au plus toutes les 10 min.
+            if self
+                .vods_at
+                .get(&cle)
+                .is_none_or(|t| t.elapsed() >= RECHARGE)
+            {
                 self.demander_vods(ctx, &choisie, clips);
             }
         }
@@ -151,6 +169,10 @@ impl VelkaApp {
                 );
                 // Entrée dans le champ : première chaîne trouvée.
                 entree = champ.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+                if champ.changed() {
+                    self.vod_recherche_at = Instant::now();
+                    ctx.request_repaint_after(RECHERCHE_PAUSE);
+                }
                 ui.add_space(style::espace(3));
                 egui::ScrollArea::vertical()
                     .id_salt("vod_chaines")
@@ -263,8 +285,14 @@ impl VelkaApp {
         });
         if entree {
             self.vod_chaine = chaines.first().cloned();
+            // Entrée : la chaîne tapée compte tout de suite, sans attendre la fin de la pause.
+            self.vod_recherche_at = Instant::now()
+                .checked_sub(RECHERCHE_PAUSE)
+                .unwrap_or(self.vod_recherche_at);
+            ctx.request_repaint();
         }
         if reessayer {
+            self.vods.insert(cle.clone(), None);
             self.demander_vods(ctx, &choisie, clips);
         }
         if let Some(v) = ouvrir {
@@ -334,11 +362,14 @@ mod tests {
     #[test]
     fn recherche_de_chaines() {
         let c = vec!["kameto".to_string(), "xqc".to_string()];
-        assert_eq!(filtrer_chaines(&c, ""), ["kameto", "xqc"]);
-        assert_eq!(filtrer_chaines(&c, "KAM"), ["kameto", "kam"]);
-        assert_eq!(filtrer_chaines(&c, "xqc"), ["xqc"]);
-        assert_eq!(filtrer_chaines(&c, "twitch.tv/Gotaga"), ["gotaga"]);
-        assert!(filtrer_chaines(&c, "é?").is_empty());
+        assert_eq!(filtrer_chaines(&c, "", true), ["kameto", "xqc"]);
+        assert_eq!(filtrer_chaines(&c, "KAM", true), ["kameto", "kam"]);
+        assert_eq!(filtrer_chaines(&c, "xqc", true), ["xqc"]);
+        assert_eq!(filtrer_chaines(&c, "twitch.tv/Gotaga", true), ["gotaga"]);
+        assert!(filtrer_chaines(&c, "é?", true).is_empty());
+        // Pendant la frappe : seulement les chaînes de la liste.
+        assert_eq!(filtrer_chaines(&c, "KAM", false), ["kameto"]);
+        assert!(filtrer_chaines(&c, "gotaga", false).is_empty());
     }
 
     #[test]

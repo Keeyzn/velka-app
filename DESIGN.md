@@ -72,8 +72,9 @@ texte et leur position) ; texte des contrôles désactivés (exempté par WCAG 1
 - Page (`vues/vod.rs`) : titre « VOD » suivi du choix « Vidéos | Clips » (`segmented_outil`). Vidéos = 30 derniers
   lives archivés ; Clips = 30 clips les plus vus des 30 derniers jours.
 - Champ « Rechercher une chaîne » (`champ_recherche`) en haut de la colonne, à la hauteur de la première ligne de
-  cartes : il filtre la colonne et ajoute la chaîne tapée si c'est un nom Twitch valide hors liste ; Entrée choisit
-  la première.
+  cartes : il filtre la colonne et ajoute la chaîne tapée si c'est un nom Twitch valide hors liste (après 500 ms sans
+  frappe, ou tout de suite avec Entrée) ; Entrée choisit la première. Liste d'une chaîne redemandée après 10 min
+  (l'ancienne reste affichée pendant le rechargement).
 - Colonne de 220 à gauche (favoris puis chaînes suivies, `ligne_chaine`, chaîne choisie sur fond gris), grille de
   `carte` à droite, comme l'accueil (au moins 260 de large, `horizontal_wrapped`, les cartes suivent la largeur pendant
   le glissement de la barre) ; 3 par ligne au plus une fois la barre ouverte à mi-chemin. Vignettes en 640×360
@@ -84,7 +85,9 @@ texte et leur position) ; texte des contrôles désactivés (exempté par WCAG 1
 - Lecteur d'une VOD ou d'un clip = lecteur du direct, avec : barre de progression (`composants::barre_progression`, piste 4 px,
   6 px et poignée au survol, temps visé en bulle, flèches gauche / droite ±10 s au focus) juste au-dessus de la barre
   du bas ; « temps écoulé / durée » à la place de « ● En direct » ; ni bouton ni panneau de chat (carte d'infos sur
-  une ligne : nom, puis « date · titre ») ; « Retour » ramène à la page VOD.
+  une ligne : nom, puis « date · titre ») ; « Retour » ramène à la page VOD. Fin de la vidéo : dernière image en
+  pause, « Lecture » repart du début. Coupure Internet : la VOD reprend à la même position au retour de la connexion.
+  Lueur autour du lecteur : couleurs de la vignette de la VOD.
 
 ## Clavier et focus
 - Tab / Maj+Tab parcourt tout ; Espace ou Entrée active. Un clic place aussi le focus (`t::focus_follows_click`,

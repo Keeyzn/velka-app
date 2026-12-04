@@ -181,8 +181,9 @@ impl VelkaApp {
         self.relaunch_stream(ctx, WatchState::Refreshing);
     }
 
-    fn relaunch_stream(&mut self, ctx: &egui::Context, shown: WatchState) {
-        // VOD : la relance repart de la position courante, pas du début.
+    /// VOD : retient la position courante dans `reprise` (relance au même instant). Sans position lisible, l'ancienne
+    /// reprise est gardée.
+    pub(in crate::app) fn save_vod_position(&mut self) {
         let pos = self
             .player
             .as_ref()
@@ -191,6 +192,11 @@ impl VelkaApp {
         if let Some(w) = self.watch.as_mut().filter(|w| w.vod.is_some()) {
             w.reprise = pos.or(w.reprise);
         }
+    }
+
+    pub(in crate::app) fn relaunch_stream(&mut self, ctx: &egui::Context, shown: WatchState) {
+        // VOD : la relance repart de la position courante, pas du début.
+        self.save_vod_position();
         self.stop_stream();
         self.generation += 1;
         self.paused = false;
@@ -247,9 +253,15 @@ impl VelkaApp {
         };
         let args = stream::build_vod_args(&target, self.settings.quality);
         let (tx, ctx, gen) = (self.tx.clone(), ctx.clone(), self.generation);
+        let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+        self.vod_resolve_stop = Some(stop.clone());
         std::thread::spawn(move || {
-            let _ = tx.send(Msg::VodUrl(gen, stream::resolve_vod(&exe, &args)));
-            ctx.request_repaint();
+            let r = stream::resolve_vod(&exe, &args, &stop);
+            // Recherche abandonnée (autre VOD, arrêt) : aucun message.
+            if !stop.load(std::sync::atomic::Ordering::Relaxed) {
+                let _ = tx.send(Msg::VodUrl(gen, r));
+                ctx.request_repaint();
+            }
         });
         self.set_state(WatchState::Starting);
     }
@@ -285,6 +297,9 @@ impl VelkaApp {
 
     pub(in crate::app) fn stop_stream(&mut self) {
         self.stream = None; // `Drop` tue Streamlink
+        if let Some(stop) = self.vod_resolve_stop.take() {
+            stop.store(true, std::sync::atomic::Ordering::Relaxed);
+        }
         if let Some(p) = &self.player {
             p.stop();
         }
@@ -296,7 +311,13 @@ impl VelkaApp {
         if !(emotes || badges) {
             return;
         }
-        let Some(login) = self.watch.as_ref().map(|w| w.login.clone()) else {
+        // VOD : pas de chat, donc pas d'emotes à télécharger.
+        let Some(login) = self
+            .watch
+            .as_ref()
+            .filter(|w| w.vod.is_none())
+            .map(|w| w.login.clone())
+        else {
             return;
         };
         let req = (self.chat_epoch, emotes, badges);
@@ -790,7 +811,22 @@ impl VelkaApp {
         self.volume_toast = Some(Instant::now());
     }
 
+    /// VOD ou clip lu jusqu'au bout (`keep-open=yes` : la dernière image reste affichée).
+    pub(in crate::app) fn vod_finie(&self) -> bool {
+        self.player
+            .as_ref()
+            .and_then(|p| p.get_property("eof-reached"))
+            .as_deref()
+            == Some("yes")
+    }
+
     pub(in crate::app) fn toggle_pause(&mut self) {
+        // « Lecture » à la fin d'une VOD : elle repart du début.
+        if self.paused && self.vod_finie() {
+            if let Some(p) = &self.player {
+                let _ = p.command(&["seek", "0", "absolute"]);
+            }
+        }
         self.paused = !self.paused;
         if let Some(p) = &self.player {
             p.set_pause(self.paused);

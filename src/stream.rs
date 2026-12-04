@@ -91,8 +91,20 @@ pub fn build_vod_args(target: &str, quality: u8) -> Vec<String> {
         "--loglevel=info".into(),
         "--stream-url".into(),
         target.to_string(),
-        quality_spec(quality).into(),
+        vod_quality_spec(quality).into(),
     ]
+}
+
+/// Qualité Streamlink pour une VOD ou un clip : leurs flux portent toujours la cadence (`480p30`, `720p60`), et un
+/// clip n'a pas de flux audio seul (repli sur la plus petite vidéo plutôt qu'un faux « vidéo indisponible »).
+pub fn vod_quality_spec(q: u8) -> &'static str {
+    match q {
+        1 => "720p60,720p30,720p,best",
+        2 => "480p30,480p,best",
+        3 => "audio_only,audio,worst",
+        4 => "1080p60,1080p30,1080p,best",
+        _ => "best",
+    }
 }
 
 /// Adresse HLS écrite par `--stream-url` : dernière ligne en `https://`, sans espace.
@@ -118,7 +130,12 @@ pub fn vod_failure(lines: &[String]) -> StreamError {
 }
 
 /// Lance Streamlink et attend l'adresse HLS de la VOD (bloquant : à appeler depuis un thread ; 20 s au plus).
-pub fn resolve_vod(exe: &Path, args: &[String]) -> Result<String, StreamError> {
+/// `stop` passé à `true` : Streamlink est arrêté tout de suite.
+pub fn resolve_vod(
+    exe: &Path,
+    args: &[String],
+    stop: &std::sync::atomic::AtomicBool,
+) -> Result<String, StreamError> {
     let mut cmd = Command::new(exe);
     cmd.args(args)
         .stdin(Stdio::null())
@@ -152,7 +169,10 @@ pub fn resolve_vod(exe: &Path, args: &[String]) -> Result<String, StreamError> {
     loop {
         match child.try_wait() {
             Ok(Some(_)) => break,
-            Ok(None) if debut.elapsed() < Duration::from_secs(20) => {
+            Ok(None)
+                if debut.elapsed() < Duration::from_secs(20)
+                    && !stop.load(std::sync::atomic::Ordering::Relaxed) =>
+            {
                 std::thread::sleep(Duration::from_millis(50));
             }
             _ => {
@@ -372,7 +392,17 @@ mod tests {
         let a = build_vod_args("twitch.tv/videos/2948350880", 1);
         assert!(a.contains(&"--stream-url".to_string()));
         assert!(a.contains(&"twitch.tv/videos/2948350880".to_string()));
-        assert_eq!(a.last().map(String::as_str), Some("720p60,720p,best"));
+        assert_eq!(
+            a.last().map(String::as_str),
+            Some("720p60,720p30,720p,best")
+        );
+        // Noms réels des flux d'une VOD : `480p30`, pas `480p` (sinon Streamlink prend la meilleure qualité).
+        assert!(build_vod_args("x", 2)
+            .last()
+            .unwrap()
+            .starts_with("480p30,"));
+        // Clip en « Audio seulement » : repli sur une vidéo au lieu d'un échec.
+        assert!(build_vod_args("x", 3).last().unwrap().ends_with(",worst"));
         assert!(!a.iter().any(|x| x.starts_with("--player-external-http")));
         assert!(!a
             .iter()

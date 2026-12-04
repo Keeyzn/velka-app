@@ -210,6 +210,11 @@ impl VelkaApp {
                                 "default"
                             };
                             let _ = p.set_property("profile", profile);
+                            // Options globales qu'une VOD a pu changer avant : un live part toujours du bord et
+                            // libère le lecteur à la fin du flux.
+                            let _ = p.set_property("start", "none");
+                            let _ = p.set_property("keep-open", "no");
+                            let _ = p.set_property("demuxer-lavf-o", "");
                             match p.load(&format!("http://127.0.0.1:{port}/")) {
                                 Ok(()) => self.set_state(WatchState::Playing),
                                 Err(e) => self.set_state(WatchState::Error(e)),
@@ -245,7 +250,11 @@ impl VelkaApp {
                     if g == self.generation && lost && up {
                         // Connexion revenue : le live se relance seul, comme avec « Réessayer ».
                         self.net_probe_fails = 0;
-                        if let Some(login) = self.watch.as_ref().map(|w| w.login.clone()) {
+                        if self.watch.as_ref().is_some_and(|w| w.vod.is_some()) {
+                            // VOD : relancée à la position enregistrée à la coupure, pas le direct de la chaîne.
+                            crate::logging::log("Connexion Internet revenue : la VOD est relancée");
+                            self.relaunch_stream(ctx, WatchState::Starting);
+                        } else if let Some(login) = self.watch.as_ref().map(|w| w.login.clone()) {
                             crate::logging::log("Connexion Internet revenue : le live est relancé");
                             self.start_watch(ctx, login);
                         }
@@ -256,6 +265,7 @@ impl VelkaApp {
                         if self.net_probe_fails >= NET_PROBE_MAX_FAILS {
                             self.net_probe_fails = 0;
                             crate::logging::log("Connexion Internet coupée pendant le live");
+                            self.save_vod_position();
                             self.stop_stream();
                             self.set_state(WatchState::Error(
                                 crate::i18n::tr("La connexion Internet s'est coupée.").into(),
@@ -319,7 +329,11 @@ impl VelkaApp {
                 Msg::MultiStatus(id, st) => self.on_multi_status(ctx, id, st),
                 Msg::MultiStream(id, launch, ev) => self.on_multi_stream(id, launch, ev),
                 Msg::Vods(login, clips, r) => {
-                    self.vods.insert((login, clips), Some(r));
+                    // Rechargement en échec : la liste déjà affichée reste.
+                    let e = self.vods.entry((login, clips)).or_insert(None);
+                    if r.is_some() || !matches!(e, Some(Some(_))) {
+                        *e = Some(r);
+                    }
                 }
                 Msg::VodUrl(g, r) if g == self.generation => match r {
                     Ok(url) => {
@@ -336,6 +350,10 @@ impl VelkaApp {
                             // Reprise au même instant après un changement de qualité ou une actualisation.
                             let debut = reprise.map_or("none".to_string(), |s| format!("{s:.1}"));
                             let _ = p.set_property("start", &debut);
+                            // Fin de la vidéo : la dernière image reste, en pause (retour en arrière possible).
+                            let _ = p.set_property("keep-open", "yes");
+                            // VOD d'un live encore en cours (liste HLS sans fin) : départ au début, pas au bord.
+                            let _ = p.set_property("demuxer-lavf-o", "live_start_index=0");
                             match p.load(&url) {
                                 Ok(()) => self.set_state(WatchState::Playing),
                                 Err(e) => self.set_state(WatchState::Error(e)),
