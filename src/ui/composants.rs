@@ -841,7 +841,8 @@ pub fn carte(
         Rect::from_min_size(zt.left_top(), vec2(AVATAR_CARTE, AVATAR_CARTE)),
         avatar_chaine,
         nom.chars().next().unwrap_or('?'),
-        true,
+        // Point rouge seulement pour un live (spectateurs connus), pas pour une VOD ou un clip.
+        spectateurs.is_some(),
         false,
     );
     let t = Rect::from_min_max(
@@ -993,13 +994,14 @@ pub fn titre_section(ui: &mut Ui, texte: &str) {
     ui.add_space(style::espace(1));
 }
 
-/// Ligne d'une chaîne en direct dans la barre : avatar avec point rouge, nom (14/500) et jeu (12, discret).
+/// Ligne d'une chaîne dans la barre : avatar (point rouge si `live`), nom (14/500) et jeu (12, discret).
 /// Survol : pilule grise. `sense` permet une seule ligne arrêt de Tab (les flèches passent aux autres).
 pub fn ligne_chaine(
     ui: &mut Ui,
     image: Option<TextureId>,
     nom: &str,
     jeu: &str,
+    live: bool,
     en_cours: bool,
     sense: Sense,
 ) -> Response {
@@ -1020,7 +1022,7 @@ pub fn ligne_chaine(
         a,
         image,
         nom.chars().next().unwrap_or('?'),
-        true,
+        live,
         false,
     );
     let x = a.right() + style::espace(3);
@@ -1039,7 +1041,9 @@ pub fn ligne_chaine(
         p.discret,
         largeur,
     );
-    let haut = r.center().y - (nom_g.size().y + jeu_g.size().y) / 2.0;
+    // Sans jeu, le nom seul est centré (la ligne vide garde sinon sa hauteur).
+    let h_jeu = if jeu.is_empty() { 0.0 } else { jeu_g.size().y };
+    let haut = r.center().y - (nom_g.size().y + h_jeu) / 2.0;
     let h_nom = nom_g.size().y;
     ui.painter()
         .with_clip_rect(r)

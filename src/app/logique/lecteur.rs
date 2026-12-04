@@ -207,12 +207,12 @@ impl VelkaApp {
         let Some(login) = self.watch.as_ref().map(|w| w.login.clone()) else {
             return;
         };
-        if let Some(id) = self
+        if let Some(target) = self
             .watch
             .as_ref()
-            .and_then(|w| w.vod.as_ref().map(|v| v.id.clone()))
+            .and_then(|w| w.vod.as_ref().map(twitch::Vod::target))
         {
-            return self.begin_vod(ctx, id);
+            return self.begin_vod(ctx, target);
         }
         let result: Result<Stream, String> = (|| {
             let exe = tools::detect(Tool::Streamlink, &self.settings.streamlink_path).ok_or(
@@ -237,15 +237,15 @@ impl VelkaApp {
         }
     }
 
-    /// VOD : Streamlink donne l'adresse HLS en arrière-plan, mpv la lit ensuite directement (`Msg::VodUrl`).
-    fn begin_vod(&mut self, ctx: &egui::Context, id: String) {
+    /// VOD ou clip : Streamlink donne l'adresse en arrière-plan, mpv la lit ensuite directement (`Msg::VodUrl`).
+    fn begin_vod(&mut self, ctx: &egui::Context, target: String) {
         let Some(exe) = tools::detect(Tool::Streamlink, &self.settings.streamlink_path) else {
             let e = crate::i18n::tr(
                 "Streamlink est introuvable. Réinstallez les outils depuis les réglages.",
             );
             return self.set_state(WatchState::Error(e.into()));
         };
-        let args = stream::build_vod_args(&id, self.settings.quality);
+        let args = stream::build_vod_args(&target, self.settings.quality);
         let (tx, ctx, gen) = (self.tx.clone(), ctx.clone(), self.generation);
         std::thread::spawn(move || {
             let _ = tx.send(Msg::VodUrl(gen, stream::resolve_vod(&exe, &args)));

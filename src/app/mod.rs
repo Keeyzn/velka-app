@@ -132,8 +132,8 @@ enum Msg {
         Vec<twitch::StreamRec>,
     ),
     Stream(u64, StreamEvent),
-    /// VOD d'une chaîne pour la page « VOD » (`None` : erreur réseau).
-    Vods(String, Option<Vec<twitch::Vod>>),
+    /// VOD (ou clips si `true`) d'une chaîne pour la page « VOD » (`None` : erreur réseau).
+    Vods(String, bool, Option<Vec<twitch::Vod>>),
     /// Adresse HLS d'une VOD obtenue par Streamlink (génération du lecteur).
     VodUrl(u64, Result<String, crate::stream::StreamError>),
     /// Résultat de la sonde de connexion Internet pendant un live (génération du live, Internet joignable).
@@ -267,9 +267,13 @@ pub struct VelkaApp {
     status_inflight: bool,
     /// Chaînes suivies sur le compte Twitch connecté.
     followed: Vec<String>,
-    /// Page « VOD » : chaîne choisie et VOD par chaîne (`None` : chargement ; `Some(None)` : erreur réseau).
+    /// Page « VOD » : chaîne choisie, onglet Clips, et VOD ou clips par (chaîne, clips) (`None` : chargement ;
+    /// `Some(None)` : erreur réseau).
     vod_chaine: Option<String>,
-    vods: HashMap<String, Option<Option<Vec<twitch::Vod>>>>,
+    vod_clips: bool,
+    vods: HashMap<(String, bool), Option<Option<Vec<twitch::Vod>>>>,
+    /// Texte du champ de recherche de la page VOD.
+    vod_recherche: String,
     /// Jeu choisi dans la barre de l'accueil : ses lives passent en premier.
     home_game: Option<String>,
     /// Recommandations quand un live est hors ligne ou terminé : chaîne, jeu, lives du même jeu, lives les plus regardés.
@@ -286,6 +290,8 @@ pub struct VelkaApp {
     side_focus_to: Option<usize>,
     /// Barre latérale complète ouverte sur la page du lecteur (sinon la fine colonne), le temps de la session.
     barre_lecteur: bool,
+    /// Barre latérale complète ouverte sur la page VOD (repliée à chaque arrivée par la navigation).
+    barre_vod: bool,
     /// Largeur actuelle de la barre latérale (animée vers sa largeur ou celle de la colonne).
     sidebar_w: f32,
     /// Placer le curseur dans la recherche dès que le champ existe (la barre réduite s'agrandit en animation).
@@ -654,11 +660,14 @@ impl VelkaApp {
             followed: Vec::new(),
             vod_chaine: None,
             vods: HashMap::new(),
+            vod_recherche: String::new(),
+            vod_clips: false,
             home_game: home_game0,
             recs: None,
             recs_inflight: false,
             side_rove: 0,
             barre_lecteur: false,
+            barre_vod: false,
             side_auto: false,
             side_force: false,
             side_focus_to: None,
@@ -1375,12 +1384,12 @@ impl eframe::App for VelkaApp {
                     }
                     // Lecteur : fine colonne, sauf si la barre y a été rouverte. Ailleurs : barre complète, sauf
                     // réglage « réduite » ou manque de place.
-                    let replie = if base == View::Vod {
-                        true
-                    } else if base == View::Watch {
+                    let replie = if base == View::Watch {
                         !self.barre_lecteur
+                    } else if base == View::Vod {
+                        !self.barre_vod
                     } else {
-                        self.settings.sidebar_collapsed || (self.side_auto && !self.side_force)
+                        self.barre_reduite()
                     };
                     let target_w = if replie {
                         vues::barre::LARGEUR_COLONNE
@@ -1513,6 +1522,11 @@ impl eframe::App for VelkaApp {
 }
 
 impl VelkaApp {
+    /// Barre latérale réduite hors lecteur : réglage « réduite », ou manque de place sans réouverture à la main.
+    pub(in crate::app) fn barre_reduite(&self) -> bool {
+        self.settings.sidebar_collapsed || (self.side_auto && !self.side_force)
+    }
+
     /// Fermeture après un live (seul ou multistream) : une fois les réglages enregistrés, les Streamlink sont arrêtés
     /// puis le processus se termine aussitôt, sans attendre la destruction des lecteurs libmpv (plusieurs centaines de
     /// millisecondes chacun, fenêtre figée pendant ce temps ; et sortie parfois bloquée sous Windows). Rien d'autre n'attend la fin normale : réglages, historique et journal sont déjà

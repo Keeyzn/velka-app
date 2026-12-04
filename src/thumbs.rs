@@ -1,5 +1,7 @@
-//! Aperçus des lives (image du direct) : téléchargés en arrière-plan, gardés en mémoire seulement
-//! et renouvelés toutes les 5 minutes tant qu'ils sont affichés.
+//! Aperçus des lives (image du direct) et vignettes des VOD et clips : téléchargés en arrière-plan (plusieurs à la
+//! fois), gardés en mémoire seulement. Les aperçus des lives sont renouvelés toutes les 5 minutes tant qu'ils sont
+//! affichés ; une vignette (image fixe) n'est jamais retéléchargée et quitte la mémoire 2 minutes après son dernier
+//! affichage.
 use eframe::egui;
 use std::collections::HashMap;
 use std::sync::mpsc::{channel, Receiver, Sender};
@@ -8,6 +10,12 @@ use std::time::{Duration, Instant};
 const MAX_BYTES: u64 = 2 * 1024 * 1024;
 const TIMEOUT: Duration = Duration::from_secs(8);
 const REFRESH: Duration = Duration::from_secs(300);
+/// Vignette de VOD ou de clip plus affichée depuis ce délai : texture libérée.
+const OUBLI_VIGNETTE: Duration = Duration::from_secs(120);
+/// Téléchargements simultanés : une page de 30 vignettes arrive d'un coup au lieu d'une par une.
+const TELECHARGEURS: usize = 6;
+/// Largeur maximale gardée en mémoire pour une vignette (une carte n'en affiche pas plus).
+const LARGEUR_VIGNETTE: u32 = 640;
 
 /// Aperçu réduit à quelques pixels : étiré, il donne un fond flou aux couleurs du live.
 const AMBIANCE: [u32; 2] = [8, 4];
@@ -28,6 +36,8 @@ pub struct Thumbs {
     textures: HashMap<String, egui::TextureHandle>,
     ambiances: HashMap<String, (egui::TextureHandle, egui::Color32, [egui::Color32; 2])>,
     requested: HashMap<String, Instant>,
+    /// Dernier affichage de chaque vignette (clé en `https://`).
+    vu: HashMap<String, Instant>,
     request: Sender<String>,
     done: Receiver<Recu>,
     ctx: egui::Context,
@@ -56,6 +66,11 @@ fn url_of(key: &str) -> Option<String> {
     }
 }
 
+/// Clé d'une vignette de VOD ou de clip (adresse complète), par opposition au nom d'une chaîne en direct.
+fn est_vignette(key: &str) -> bool {
+    key.starts_with("https://")
+}
+
 fn download(agent: &ureq::Agent, login: &str) -> Option<(egui::ColorImage, egui::ColorImage)> {
     let url = url_of(login)?;
     let mut resp = agent.get(&url).call().ok()?;
@@ -74,7 +89,17 @@ fn download(agent: &ureq::Agent, login: &str) -> Option<(egui::ColorImage, egui:
     limits.max_image_height = Some(4096);
     limits.max_alloc = Some(64 * 1024 * 1024);
     reader.limits(limits);
-    let img = reader.decode().ok()?.to_rgba8();
+    let mut img = reader.decode().ok()?.to_rgba8();
+    // Vignette trop grande : réduite avant d'aller en mémoire (4 fois moins de RAM pour un 1280 → 640).
+    if est_vignette(login) && img.width() > LARGEUR_VIGNETTE {
+        let h = (img.height() * LARGEUR_VIGNETTE / img.width()).max(1);
+        img = image::imageops::resize(
+            &img,
+            LARGEUR_VIGNETTE,
+            h,
+            image::imageops::FilterType::Triangle,
+        );
+    }
     let apercu = recadrer(&img);
     Some((ambiance(&apercu), apercu))
 }
@@ -209,22 +234,32 @@ impl Thumbs {
     pub fn new(ctx: &egui::Context) -> Self {
         let (request, req_rx) = channel::<String>();
         let (done_tx, done) = channel();
-        let thread_ctx = ctx.clone();
-        std::thread::spawn(move || {
-            let agent = crate::net::agent_https(TIMEOUT);
-            while let Ok(login) = req_rx.recv() {
-                if let Some((petit, img)) = download(&agent, &login) {
-                    if done_tx.send((login, img, petit)).is_err() {
-                        break;
+        let req_rx = std::sync::Arc::new(std::sync::Mutex::new(req_rx));
+        for _ in 0..TELECHARGEURS {
+            let (req_rx, done_tx, thread_ctx) = (req_rx.clone(), done_tx.clone(), ctx.clone());
+            std::thread::spawn(move || {
+                let agent = crate::net::agent_https(TIMEOUT);
+                // Verrou relâché dès la demande reçue (consommé dans `and_then`) : les autres fils prennent les
+                // suivantes pendant ce téléchargement.
+                while let Ok(login) = req_rx
+                    .lock()
+                    .map_err(drop)
+                    .and_then(|r| r.recv().map_err(drop))
+                {
+                    if let Some((petit, img)) = download(&agent, &login) {
+                        if done_tx.send((login, img, petit)).is_err() {
+                            break;
+                        }
+                        thread_ctx.request_repaint();
                     }
-                    thread_ctx.request_repaint();
                 }
-            }
-        });
+            });
+        }
         Self {
             textures: HashMap::new(),
             ambiances: HashMap::new(),
             requested: HashMap::new(),
+            vu: HashMap::new(),
             request,
             done,
             ctx: ctx.clone(),
@@ -245,8 +280,17 @@ impl Thumbs {
             self.ambiances.insert(login.clone(), (fond, m, v));
             self.textures.insert(login, tex);
         }
-        // Aperçu plus demandé depuis deux renouvellements (chaîne hors ligne ou plus affichée) : texture libérée.
-        self.requested.retain(|_, t| t.elapsed() < 2 * REFRESH);
+        // Aperçu plus demandé depuis deux renouvellements (chaîne hors ligne ou plus affichée), ou vignette plus
+        // affichée depuis `OUBLI_VIGNETTE` : texture libérée (et retéléchargée si elle revient à l'écran).
+        self.vu.retain(|_, t| t.elapsed() < OUBLI_VIGNETTE);
+        let vu = &self.vu;
+        self.requested.retain(|k, t| {
+            if est_vignette(k) {
+                vu.contains_key(k)
+            } else {
+                t.elapsed() < 2 * REFRESH
+            }
+        });
         let requested = &self.requested;
         self.textures.retain(|l, _| requested.contains_key(l));
         self.ambiances.retain(|l, _| requested.contains_key(l));
@@ -263,14 +307,21 @@ impl Thumbs {
 
     /// Texture de l'aperçu s'il est prêt (`login` : nom de chaîne, ou adresse de la vignette d'une VOD ; l'ancien reste affiché pendant le renouvellement).
     pub fn get(&mut self, login: &str) -> Option<egui::TextureId> {
+        // Vignette : image fixe, demandée une seule fois tant qu'elle reste à l'écran.
+        let vignette = est_vignette(login);
+        if vignette {
+            self.vu.insert(login.to_string(), Instant::now());
+        }
         let stale = self
             .requested
             .get(login)
-            .is_none_or(|t| t.elapsed() >= REFRESH);
+            .is_none_or(|t| !vignette && t.elapsed() >= REFRESH);
         if stale && url_of(login).is_some() {
             self.requested.insert(login.to_string(), Instant::now());
             let _ = self.request.send(login.to_string());
-            self.ctx.request_repaint_after(REFRESH);
+            if !vignette {
+                self.ctx.request_repaint_after(REFRESH);
+            }
         }
         self.textures.get(login).map(|t| t.id())
     }
@@ -363,6 +414,37 @@ mod tests {
         t.poll(&ctx);
         assert!(!t.textures.contains_key("ancien") && !t.requested.contains_key("ancien"));
         assert!(t.textures.contains_key("recent"));
+    }
+
+    /// Une vignette n'est jamais redemandée tant qu'elle est affichée, et quitte la mémoire une fois plus affichée.
+    #[test]
+    fn vignettes_fixes_puis_liberees() {
+        let ctx = egui::Context::default();
+        let mut t = Thumbs::new(&ctx);
+        let (vieille, fraiche) = (
+            "https://static-cdn.jtvnw.net/a.jpg",
+            "https://static-cdn.jtvnw.net/b.jpg",
+        );
+        let longtemps = Instant::now().checked_sub(3 * REFRESH).unwrap();
+        for k in [vieille, fraiche] {
+            let tex = ctx.load_texture(
+                k,
+                egui::ColorImage::filled([2, 2], egui::Color32::BLACK),
+                egui::TextureOptions::LINEAR,
+            );
+            t.textures.insert(k.to_string(), tex);
+            t.requested.insert(k.to_string(), longtemps);
+        }
+        t.vu.insert(
+            vieille.into(),
+            Instant::now().checked_sub(OUBLI_VIGNETTE * 2).unwrap(),
+        );
+        // Affichée : pas de nouvelle demande malgré une première demande ancienne.
+        assert!(t.get(fraiche).is_some());
+        assert_eq!(t.requested[fraiche], longtemps);
+        t.poll(&ctx);
+        assert!(t.textures.contains_key(fraiche));
+        assert!(!t.textures.contains_key(vieille) && !t.requested.contains_key(vieille));
     }
 
     /// Le fond d'ambiance garde les couleurs de l'aperçu : une image rouge à gauche et bleue à droite donne un fond

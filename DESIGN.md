@@ -58,14 +58,22 @@ texte et leur position) ; texte des contrôles désactivés (exempté par WCAG 1
 - Mini-lecteur : même écran d'attente, `bouton_video` sur disque sombre.
 
 ## VOD
-- Ligne « VOD » (`Icone::Historique`) sous Multistream dans la barre latérale, et dans la barre repliée entre
-  Multistream et Réglages. Page ouverte : la barre se replie en fine colonne, comme dans le lecteur.
-- Page (`vues/vod.rs`) : colonne de 220 à gauche (favoris puis chaînes suivies, `ligne_chaine`, chaîne choisie sur
-  fond gris), grille de `carte` à droite (au moins 240 de large) : titre de la VOD à la place du nom, date relative
-  (« Aujourd'hui », « Hier », « Il y a 3 jours ») dessous ; pastilles sombres sur l'image : durée en bas à droite,
-  « Abonnés » en haut à gauche pour une VOD réservée aux abonnés (illisible : le jeton du compte n'est jamais donné à
-  Streamlink).
-- Lecteur d'une VOD = lecteur du direct, avec : barre de progression (`composants::barre_progression`, piste 4 px,
+- Ligne « VOD » (`Icone::Historique`) sous Multistream dans la barre latérale, et dans la barre repliée sous
+  Accueil et Multistream, dans le même ordre que la barre ouverte (Réglages seuls en bas). Arriver sur la page
+  replie la barre (`barre_vod`, pour laisser la place aux vidéos) ; elle se rouvre à la main.
+- Page (`vues/vod.rs`) : titre « VOD » suivi du choix « Vidéos | Clips » (`segmented_outil`). Vidéos = 30 derniers
+  lives archivés ; Clips = 30 clips les plus vus des 30 derniers jours.
+- Champ « Rechercher une chaîne » (`champ_recherche`) en haut de la colonne, à la hauteur de la première ligne de
+  cartes : il filtre la colonne et ajoute la chaîne tapée si c'est un nom Twitch valide hors liste ; Entrée choisit
+  la première.
+- Colonne de 220 à gauche (favoris puis chaînes suivies, `ligne_chaine`, chaîne choisie sur fond gris), grille de
+  `carte` à droite, comme l'accueil (au moins 260 de large, `horizontal_wrapped`, les cartes suivent la largeur pendant
+  le glissement de la barre) ; 3 par ligne au plus une fois la barre ouverte à mi-chemin. Vignettes en 640×360
+  au plus, 6 téléchargements à la fois : titre à la
+  place du nom, date relative (« Aujourd'hui », « Hier », « Il y a 3 jours ») dessous ; pastilles sombres sur
+  l'image : durée en bas à droite, « Abonnés » en haut à gauche pour une VOD réservée aux abonnés (illisible : le
+  jeton du compte n'est jamais donné à Streamlink).
+- Lecteur d'une VOD ou d'un clip = lecteur du direct, avec : barre de progression (`composants::barre_progression`, piste 4 px,
   6 px et poignée au survol, temps visé en bulle, flèches gauche / droite ±10 s au focus) juste au-dessus de la barre
   du bas ; « temps écoulé / durée » à la place de « ● En direct » ; ni bouton ni panneau de chat (carte d'infos sur
   une ligne : nom, puis « date · titre ») ; « Retour » ramène à la page VOD.

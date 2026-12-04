@@ -1,4 +1,4 @@
-//! Page « VOD » : chaînes (favoris puis suivies) à gauche, anciens lives de la chaîne choisie à droite.
+//! Page « VOD » : chaînes (favoris puis suivies) à gauche, anciens lives ou clips de la chaîne choisie à droite.
 use crate::app::*;
 use crate::i18n::tr;
 use crate::twitch::Vod;
@@ -16,6 +16,23 @@ pub(in crate::app) fn chaines_vod(favoris: &[String], suivies: &[String]) -> Vec
     for l in favoris.iter().chain(suivies) {
         if !out.iter().any(|x| x.eq_ignore_ascii_case(l)) {
             out.push(l.clone());
+        }
+    }
+    out
+}
+
+/// Chaînes affichées pour une recherche : celles dont le nom contient le texte (casse ignorée), puis la chaîne
+/// tapée elle-même si c'est un nom Twitch valide absent de la liste (pour voir les VOD de n'importe quelle chaîne).
+pub(in crate::app) fn filtrer_chaines(chaines: &[String], recherche: &str) -> Vec<String> {
+    let q = recherche.trim().to_lowercase();
+    let mut out: Vec<String> = chaines
+        .iter()
+        .filter(|l| l.to_lowercase().contains(&q))
+        .cloned()
+        .collect();
+    if let Some(l) = crate::login::normalize(recherche) {
+        if !out.iter().any(|x| x.eq_ignore_ascii_case(&l)) {
+            out.push(l);
         }
     }
     out
@@ -41,10 +58,17 @@ pub(in crate::app) fn format_position(secs: f64) -> String {
     }
 }
 
-/// Grille : autant de colonnes d'au moins 240 points que la largeur en permet.
-fn largeur_carte(dispo: f32) -> f32 {
-    let colonnes = ((dispo + ECART) / (240.0 + ECART)).floor().max(1.0);
-    ((dispo - ECART * (colonnes - 1.0)) / colonnes).floor()
+/// Grille : autant de colonnes d'au moins 260 points (comme l'accueil) que la largeur en permet (`max` au plus). Renvoie le nombre de
+/// colonnes et la largeur d'une carte.
+fn grille(dispo: f32, max: Option<f32>) -> (usize, f32) {
+    let colonnes = ((dispo + ECART) / (260.0 + ECART))
+        .floor()
+        .min(max.unwrap_or(f32::MAX))
+        .max(1.0);
+    (
+        colonnes as usize,
+        ((dispo - ECART * (colonnes - 1.0)) / colonnes).floor(),
+    )
 }
 
 fn maintenant() -> u64 {
@@ -62,123 +86,186 @@ fn phrase(ui: &mut egui::Ui, texte: &str) {
 }
 
 impl VelkaApp {
-    /// Demande les VOD d'une chaîne en arrière-plan (une seule demande à la fois par chaîne).
-    fn demander_vods(&mut self, ctx: &egui::Context, login: &str) {
-        self.vods.insert(login.to_string(), None);
+    /// Demande les VOD (ou les clips) d'une chaîne en arrière-plan (une seule demande à la fois par chaîne et onglet).
+    fn demander_vods(&mut self, ctx: &egui::Context, login: &str, clips: bool) {
+        self.vods.insert((login.to_string(), clips), None);
         let (tx, ctx, login) = (self.tx.clone(), ctx.clone(), login.to_string());
         std::thread::spawn(move || {
-            let r = crate::twitch::fetch_videos(&login);
-            let _ = tx.send(Msg::Vods(login, r));
+            let r = if clips {
+                crate::twitch::fetch_clips(&login)
+            } else {
+                crate::twitch::fetch_videos(&login)
+            };
+            let _ = tx.send(Msg::Vods(login, clips, r));
             ctx.request_repaint();
         });
     }
 
     pub(in crate::app) fn vod_main(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
         let p = style::palette();
-        ui.label(
-            RichText::new(tr("VOD"))
-                .font(style::police(style::T_GRAND, Graisse::Gras))
-                .color(p.texte),
-        );
+        ui.horizontal(|ui| {
+            ui.label(
+                RichText::new(tr("VOD"))
+                    .font(style::police(style::T_GRAND, Graisse::Gras))
+                    .color(p.texte),
+            );
+            ui.add_space(style::espace(4));
+            // Comme sur Twitch : anciens lives ou clips de la chaîne.
+            let mut onglet = u8::from(self.vod_clips);
+            if crate::ui::theme::segmented_outil(ui, &mut onglet, &[tr("Vidéos"), tr("Clips")]) {
+                self.vod_clips = onglet == 1;
+            }
+        });
         ui.add_space(style::espace(4));
-        let chaines = chaines_vod(&self.settings.favorites, &self.followed);
-        if chaines.is_empty() {
-            phrase(ui, tr("Ajoutez des favoris ou connectez votre compte Twitch pour voir les rediffusions de vos chaînes."));
-            return;
-        }
+        let clips = self.vod_clips;
+        let toutes = chaines_vod(&self.settings.favorites, &self.followed);
+        let chaines = filtrer_chaines(&toutes, &self.vod_recherche);
         let choisie = match &self.vod_chaine {
             Some(l) if chaines.contains(l) => l.clone(),
             _ => chaines.first().cloned().unwrap_or_default(),
         };
-        self.vod_chaine = Some(choisie.clone());
-        if !self.vods.contains_key(&choisie) {
-            self.demander_vods(ctx, &choisie);
+        let cle = (choisie.clone(), clips);
+        if !chaines.is_empty() {
+            self.vod_chaine = Some(choisie.clone());
+            if !self.vods.contains_key(&cle) {
+                self.demander_vods(ctx, &choisie, clips);
+            }
         }
+        // Barre latérale ouverte : 3 cartes par ligne au plus, pour qu'elles restent grandes. Décidé sur la largeur
+        // animée de la barre (passé la moitié du glissement), comme le changement de colonnes de l'accueil.
+        let mi_chemin = (super::barre::LARGEUR_COLONNE + super::barre::LARGEUR_MIN_BARRE) / 2.0;
+        let max_colonnes = (self.sidebar_w > mi_chemin).then_some(3.0);
         let mut ouvrir: Option<Vod> = None;
         let mut reessayer = false;
+        let mut entree = false;
         ui.horizontal_top(|ui| {
-            ui.allocate_ui(vec2(COLONNE, ui.available_height()), |ui| {
+            // Disposition verticale explicite : sinon la colonne hérite de `horizontal_top` et range les chaînes en ligne.
+            let haut_bas = egui::Layout::top_down(egui::Align::Min);
+            ui.allocate_ui_with_layout(vec2(COLONNE, ui.available_height()), haut_bas, |ui| {
+                // Recherche en haut de la colonne : les cartes commencent à sa hauteur.
+                let champ = c::champ_recherche(
+                    ui,
+                    &mut self.vod_recherche,
+                    tr("Rechercher une chaîne"),
+                    egui::Id::unique("vod_recherche"),
+                );
+                // Entrée dans le champ : première chaîne trouvée.
+                entree = champ.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+                ui.add_space(style::espace(3));
                 egui::ScrollArea::vertical()
                     .id_salt("vod_chaines")
                     .auto_shrink([false, false])
                     .show(ui, |ui| {
                         ui.set_width(COLONNE);
-                        for l in &chaines {
-                            let img = self.avatars.get(l);
-                            if c::ligne_chaine(ui, img, l, "", *l == choisie, Sense::click())
-                                .clicked()
-                            {
-                                self.vod_chaine = Some(l.clone());
+                        ui.with_layout(haut_bas, |ui| {
+                            ui.add_space(style::espace(1));
+                            for l in &chaines {
+                                let img = self.avatars.get(l);
+                                if c::ligne_chaine(ui, img, l, "", false, *l == choisie, Sense::click())
+                                    .clicked()
+                                {
+                                    self.vod_chaine = Some(l.clone());
+                                }
                             }
-                        }
+                        });
                     });
             });
             ui.add_space(style::espace(4));
             egui::ScrollArea::vertical()
                 .id_salt("vod_videos")
                 .auto_shrink([false, false])
-                .show(ui, |ui| match self.vods.get(&choisie).cloned() {
-                    None | Some(None) => {
-                        ui.add_space(style::espace(4));
-                        ui.spinner();
-                    }
-                    Some(Some(None)) => {
-                        phrase(ui, tr("Impossible de charger les rediffusions."));
-                        ui.add_space(style::espace(2));
-                        reessayer = crate::ui::theme::icon_text_button(
-                            ui,
-                            crate::ui::theme::BtnKind::Secondary,
-                            crate::ui::theme::NavIcon::Refresh,
-                            tr("Réessayer"),
-                        )
-                        .clicked();
-                    }
-                    Some(Some(Some(liste))) if liste.is_empty() => {
-                        phrase(ui, tr("Cette chaîne n'a aucune rediffusion."));
-                    }
-                    Some(Some(Some(liste))) => {
-                        let w = largeur_carte(ui.available_width());
-                        let (zi, _) = c::zones_carte(w);
-                        let avatar = self.avatars.get(&choisie);
-                        let now = maintenant();
-                        ui.horizontal_wrapped(|ui| {
-                            ui.spacing_mut().item_spacing = vec2(ECART, style::espace(6));
-                            for v in &liste {
-                                let thumb = if v.thumb_url.is_empty() {
-                                    None
+                .show(ui, |ui| {
+                    ui.with_layout(egui::Layout::top_down(egui::Align::Min), |ui| {
+                        // Marge : le contour et le zoom au survol des cartes dépassent de leur rectangle.
+                        ui.add_space(style::espace(1));
+                        if chaines.is_empty() {
+                            phrase(
+                                ui,
+                                if toutes.is_empty() {
+                                    tr("Ajoutez des favoris ou connectez votre compte Twitch pour voir les rediffusions de vos chaînes.")
                                 } else {
-                                    self.thumbs.get(&v.thumb_url)
-                                };
-                                let resp = c::carte(
-                                    ui,
-                                    w,
-                                    thumb,
-                                    avatar,
-                                    &v.title,
-                                    &date_vod(v.created_at, now),
-                                    "",
-                                    None,
-                                );
-                                let img = zi.translate(resp.rect.min.to_vec2());
-                                pastille_image(
-                                    ui,
-                                    img,
-                                    &format_position(v.length_secs as f64),
-                                    false,
-                                );
-                                if v.subs_only {
-                                    pastille_image(ui, img, tr("Abonnés"), true);
-                                }
-                                if resp.clicked() {
-                                    ouvrir = Some(v.clone());
-                                }
+                                    tr("Aucune chaîne trouvée.")
+                                },
+                            );
+                        } else {
+                        match self.vods.get(&cle).cloned() {
+                            None | Some(None) => {
+                                ui.add_space(style::espace(4));
+                                ui.spinner();
                             }
-                        });
-                    }
+                            Some(Some(None)) => {
+                                phrase(
+                                    ui,
+                                    if clips {
+                                        tr("Impossible de charger les clips.")
+                                    } else {
+                                        tr("Impossible de charger les rediffusions.")
+                                    },
+                                );
+                                ui.add_space(style::espace(2));
+                                reessayer = crate::ui::theme::icon_text_button(
+                                    ui,
+                                    crate::ui::theme::BtnKind::Secondary,
+                                    crate::ui::theme::NavIcon::Refresh,
+                                    tr("Réessayer"),
+                                )
+                                .clicked();
+                            }
+                            Some(Some(Some(liste))) if liste.is_empty() => {
+                                phrase(
+                                    ui,
+                                    if clips {
+                                        tr("Aucun clip sur cette chaîne ces 30 derniers jours.")
+                                    } else {
+                                        tr("Cette chaîne n'a aucune rediffusion.")
+                                    },
+                                );
+                            }
+                            Some(Some(Some(liste))) => {
+                                let w = grille(ui.available_width(), max_colonnes).1;
+                                let (zi, _) = c::zones_carte(w);
+                                let avatar = self.avatars.get(&choisie);
+                                let now = maintenant();
+                                // Même grille que l'accueil : les cartes suivent la largeur pendant que la barre glisse.
+                                ui.horizontal_wrapped(|ui| {
+                                    ui.spacing_mut().item_spacing = vec2(ECART, style::espace(6));
+                                    for v in &liste {
+                                        let thumb = if v.thumb_url.is_empty() {
+                                            None
+                                        } else {
+                                            self.thumbs.get(&v.thumb_url)
+                                        };
+                                        let resp = c::carte(
+                                            ui,
+                                            w,
+                                            thumb,
+                                            avatar,
+                                            &v.title,
+                                            &date_vod(v.created_at, now),
+                                            "",
+                                            None,
+                                        );
+                                        let img = zi.translate(resp.rect.min.to_vec2());
+                                        pastille_image(ui, img, &format_position(v.length_secs as f64), false);
+                                        if v.subs_only {
+                                            pastille_image(ui, img, tr("Abonnés"), true);
+                                        }
+                                        if resp.clicked() {
+                                            ouvrir = Some(v.clone());
+                                        }
+                                    }
+                                });
+                            }
+                        }
+                        }
+                    })
                 });
         });
+        if entree {
+            self.vod_chaine = chaines.first().cloned();
+        }
         if reessayer {
-            self.demander_vods(ctx, &choisie);
+            self.demander_vods(ctx, &choisie, clips);
         }
         if let Some(v) = ouvrir {
             self.start_vod(ctx, choisie, v);
@@ -234,6 +321,24 @@ mod tests {
         let s = vec!["XQC".to_string(), "gotaga".to_string()];
         assert_eq!(chaines_vod(&f, &s), ["kameto", "xqc", "gotaga"]);
         assert!(chaines_vod(&[], &[]).is_empty());
+    }
+
+    #[test]
+    fn colonnes_de_la_grille() {
+        // 4 cartes de 268 dans 1120 ; 3 au plus quand la barre est ouverte.
+        assert_eq!(grille(1120.0, None), (4, 268.0));
+        assert_eq!(grille(1120.0, Some(3.0)), (3, 362.0));
+        assert_eq!(grille(100.0, Some(3.0)), (1, 100.0));
+    }
+
+    #[test]
+    fn recherche_de_chaines() {
+        let c = vec!["kameto".to_string(), "xqc".to_string()];
+        assert_eq!(filtrer_chaines(&c, ""), ["kameto", "xqc"]);
+        assert_eq!(filtrer_chaines(&c, "KAM"), ["kameto", "kam"]);
+        assert_eq!(filtrer_chaines(&c, "xqc"), ["xqc"]);
+        assert_eq!(filtrer_chaines(&c, "twitch.tv/Gotaga"), ["gotaga"]);
+        assert!(filtrer_chaines(&c, "é?").is_empty());
     }
 
     #[test]

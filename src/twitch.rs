@@ -445,9 +445,10 @@ pub fn rank_recommendations(
     out
 }
 
-/// Ancien live d'une chaîne (VOD), tel qu'affiché dans l'onglet « VOD ».
+/// Ancien live (VOD) ou clip d'une chaîne, tel qu'affiché dans l'onglet « VOD ».
 #[derive(Debug, Clone, PartialEq)]
 pub struct Vod {
+    /// Numéro de la vidéo, ou nom du clip (`slug`) pour un clip.
     pub id: String,
     pub title: String,
     pub length_secs: u64,
@@ -456,6 +457,26 @@ pub struct Vod {
     pub thumb_url: String,
     /// Réservée aux abonnés : Velka ne peut pas la lire (le jeton du compte n'est jamais donné à Streamlink).
     pub subs_only: bool,
+    pub clip: bool,
+}
+
+impl Vod {
+    /// Adresse donnée à Streamlink.
+    pub fn target(&self) -> String {
+        if self.clip {
+            format!("clips.twitch.tv/{}", self.id)
+        } else {
+            format!("twitch.tv/videos/{}", self.id)
+        }
+    }
+}
+
+/// Adresse d'image en `https://` sans espace, sinon vide.
+fn https_url(v: Option<&Value>) -> String {
+    v.and_then(Value::as_str)
+        .filter(|u| u.starts_with("https://") && !u.chars().any(char::is_whitespace))
+        .unwrap_or_default()
+        .to_string()
 }
 
 /// Les 30 derniers lives archivés d'une chaîne, du plus récent au plus ancien.
@@ -483,21 +504,76 @@ pub fn parse_videos(body: &Value) -> Vec<Vod> {
             if id.is_empty() || !id.chars().all(|c| c.is_ascii_digit()) {
                 return None;
             }
-            let thumb = n
-                .get("previewThumbnailURL")
-                .and_then(Value::as_str)
-                .filter(|u| u.starts_with("https://") && !u.chars().any(char::is_whitespace))
-                .unwrap_or_default();
+            let thumb = https_url(n.get("previewThumbnailURL"));
             Some(Vod {
                 id: id.to_string(),
                 title: strip_emoji(n.get("title").and_then(Value::as_str).unwrap_or_default()),
                 length_secs: n.get("lengthSeconds").and_then(Value::as_u64).unwrap_or(0),
                 created_at: parse_rfc3339(n.get("createdAt")?.as_str()?)?,
-                thumb_url: thumb.to_string(),
+                thumb_url: thumb,
                 subs_only: false,
+                clip: false,
             })
         })
         .collect()
+}
+
+/// Les 30 clips les plus vus de la chaîne sur les 30 derniers jours.
+pub fn build_clips_query(login: &str) -> Option<String> {
+    (crate::login::normalize(login).as_deref() == Some(login)).then(|| {
+        format!(
+            "query{{user(login:\"{login}\"){{clips(first:30,criteria:{{period:LAST_MONTH,sort:VIEWS_DESC}}){{edges{{node{{slug title durationSeconds createdAt thumbnailURL}}}}}}}}}}"
+        )
+    })
+}
+
+/// Clips de la réponse ; un nœud sans nom valide (lettres, chiffres, `-`, `_`) ou sans date est ignoré.
+pub fn parse_clips(body: &Value) -> Vec<Vod> {
+    let Some(edges) = body
+        .pointer("/data/user/clips/edges")
+        .and_then(Value::as_array)
+    else {
+        return Vec::new();
+    };
+    edges
+        .iter()
+        .filter_map(|e| {
+            let n = e.get("node")?;
+            let slug = n.get("slug")?.as_str()?;
+            let valide = !slug.is_empty()
+                && slug.len() <= 100
+                && slug
+                    .chars()
+                    .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
+            if !valide {
+                return None;
+            }
+            Some(Vod {
+                id: slug.to_string(),
+                title: strip_emoji(n.get("title").and_then(Value::as_str).unwrap_or_default()),
+                length_secs: n
+                    .get("durationSeconds")
+                    .and_then(Value::as_u64)
+                    .unwrap_or(0),
+                created_at: parse_rfc3339(n.get("createdAt")?.as_str()?)?,
+                // Twitch donne le 1920×1080 (80 Ko) ; le 640×360 du même dossier suffit à une carte (20 Ko).
+                thumb_url: https_url(n.get("thumbnailURL")).replace("-1920x1080.", "-640x360."),
+                subs_only: false,
+                clip: true,
+            })
+        })
+        .collect()
+}
+
+/// Clips d'une chaîne (bloquant : à appeler depuis un thread). `None` = erreur réseau ; liste vide = aucun clip.
+pub fn fetch_clips(login: &str) -> Option<Vec<Vod>> {
+    match post_query(&build_clips_query(login)?) {
+        Ok(b) => Some(parse_clips(&b)),
+        Err(e) => {
+            crate::logging::log(&format!("Clips indisponibles : {e}"));
+            None
+        }
+    }
 }
 
 /// Jetons de lecture groupés (alias `v0`, `v1`, …) : seule façon de savoir si une VOD est réservée aux abonnés.
@@ -787,6 +863,31 @@ mod tests {
         );
         assert_eq!(v[0].thumb_url, "https://static-cdn.jtvnw.net/x-640x360.jpg");
         assert!(!v[0].subs_only);
+        assert_eq!(v[0].target(), "twitch.tv/videos/2948350880");
+    }
+
+    #[test]
+    fn clips() {
+        let q = build_clips_query("xqc").unwrap();
+        assert!(q.contains("user(login:\"xqc\")") && q.contains("clips(first:30"));
+        assert!(build_clips_query("a\"b").is_none());
+        let body = json!({"data":{"user":{"clips":{"edges":[
+            {"node":{"slug":"VivaciousCallous-tcAg_2","title":"GTA 6","durationSeconds":33,
+                "createdAt":"2026-11-19T05:44:23Z",
+                "thumbnailURL":"https://static-cdn.jtvnw.net/v/thumb-0000000000-1920x1080.jpg"}},
+            {"node":{"slug":"a/../b","title":"x","durationSeconds":3,"createdAt":"2026-11-19T05:44:23Z"}},
+            {"node":{"slug":"sansdate","title":"x","durationSeconds":3}}
+        ]}}}});
+        let c = parse_clips(&body);
+        assert_eq!(c.len(), 1);
+        assert!(c[0].clip);
+        assert_eq!(c[0].length_secs, 33);
+        assert_eq!(c[0].target(), "clips.twitch.tv/VivaciousCallous-tcAg_2");
+        assert_eq!(
+            c[0].thumb_url,
+            "https://static-cdn.jtvnw.net/v/thumb-0000000000-640x360.jpg"
+        );
+        assert!(parse_clips(&json!({"data":{"user":null}})).is_empty());
     }
 
     #[test]

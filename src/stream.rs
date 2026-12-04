@@ -84,13 +84,13 @@ pub fn build_args(login: &str, quality: u8, low_latency: bool) -> Vec<String> {
     a
 }
 
-/// Arguments de Streamlink pour obtenir l'adresse HLS d'une VOD, lue ensuite directement par libmpv (déplacement
-/// libre dans la vidéo). Pas de serveur local ni de jeton du compte.
-pub fn build_vod_args(id: &str, quality: u8) -> Vec<String> {
+/// Arguments de Streamlink pour obtenir l'adresse d'une VOD (HLS) ou d'un clip (mp4), lue ensuite directement par
+/// libmpv (déplacement libre dans la vidéo). Pas de serveur local ni de jeton du compte. `target` : `Vod::target`.
+pub fn build_vod_args(target: &str, quality: u8) -> Vec<String> {
     vec![
         "--loglevel=info".into(),
         "--stream-url".into(),
-        format!("twitch.tv/videos/{id}"),
+        target.to_string(),
         quality_spec(quality).into(),
     ]
 }
@@ -369,7 +369,7 @@ mod tests {
 
     #[test]
     fn arguments_vod() {
-        let a = build_vod_args("2948350880", 1);
+        let a = build_vod_args("twitch.tv/videos/2948350880", 1);
         assert!(a.contains(&"--stream-url".to_string()));
         assert!(a.contains(&"twitch.tv/videos/2948350880".to_string()));
         assert_eq!(a.last().map(String::as_str), Some("720p60,720p,best"));

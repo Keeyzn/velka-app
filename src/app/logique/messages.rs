@@ -318,8 +318,8 @@ impl VelkaApp {
                 // Multistream : un live déjà retiré n'a plus de vignette, son message est ignoré.
                 Msg::MultiStatus(id, st) => self.on_multi_status(ctx, id, st),
                 Msg::MultiStream(id, launch, ev) => self.on_multi_stream(id, launch, ev),
-                Msg::Vods(login, r) => {
-                    self.vods.insert(login, Some(r));
+                Msg::Vods(login, clips, r) => {
+                    self.vods.insert((login, clips), Some(r));
                 }
                 Msg::VodUrl(g, r) if g == self.generation => match r {
                     Ok(url) => {

@@ -33,6 +33,10 @@ impl VelkaApp {
         match a {
             Action::Regarder(l) => self.start_watch(ctx, l),
             Action::Aller(v) => {
+                // La page VOD s'ouvre barre repliée, pour laisser la place aux vidéos.
+                if v == View::Vod {
+                    self.barre_vod = false;
+                }
                 if self.view == View::Watch {
                     self.minimize_watch(ctx, v);
                 } else {
@@ -44,6 +48,8 @@ impl VelkaApp {
             Action::ReduireBarre => {
                 if self.view == View::Watch {
                     self.barre_lecteur = false;
+                } else if self.page_active() == View::Vod {
+                    self.barre_vod = false;
                 } else {
                     self.settings.sidebar_collapsed = true;
                     self.side_force = false;
@@ -52,6 +58,8 @@ impl VelkaApp {
             Action::OuvrirBarre => {
                 if self.view == View::Watch {
                     self.barre_lecteur = true;
+                } else if self.page_active() == View::Vod {
+                    self.barre_vod = true;
                 } else {
                     self.settings.sidebar_collapsed = false;
                     self.side_force = true;
@@ -216,6 +224,7 @@ impl VelkaApp {
                         self.avatars.get(&l.login),
                         &l.login,
                         &l.game,
+                        true,
                         en_cours.as_deref() == Some(l.login.as_str()),
                         sense,
                     );
@@ -528,7 +537,7 @@ impl VelkaApp {
         }
     }
 
-    /// Fine colonne : rouvrir la barre, accueil, lives en direct (anneau sur celui qu'on regarde), multi-stream et
+    /// Fine colonne : rouvrir la barre, accueil, multi-stream, VOD, lives en direct (anneau sur celui qu'on regarde),
     /// réglages en bas.
     pub(in crate::app) fn colonne_ui(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
         let tr = crate::i18n::tr;
@@ -559,20 +568,21 @@ impl VelkaApp {
             if c::bouton_icone(ui, Icone::Maison, tr("Accueil"), true).clicked() {
                 actions.push(Action::Aller(View::Home));
             }
+            // Même ordre que la barre ouverte : Multistream et VOD sous l'Accueil, Réglages seuls en bas.
+            ui.add_space(style::espace(1));
+            if c::bouton_icone(ui, Icone::Grille, tr("Multistream"), true).clicked() {
+                actions.push(Action::Aller(View::Multi));
+            }
+            ui.add_space(style::espace(1));
+            if c::bouton_icone(ui, Icone::Historique, tr("VOD"), true).clicked() {
+                actions.push(Action::Aller(View::Vod));
+            }
         });
         egui::Panel::bottom("colonne_bas")
             .frame(egui::Frame::NONE)
             .show_separator_line(false)
             .show(ui, |ui| {
                 centre(ui, &mut |ui| {
-                    if c::bouton_icone(ui, Icone::Grille, tr("Multistream"), true).clicked() {
-                        actions.push(Action::Aller(View::Multi));
-                    }
-                    ui.add_space(style::espace(1));
-                    if c::bouton_icone(ui, Icone::Historique, tr("VOD"), true).clicked() {
-                        actions.push(Action::Aller(View::Vod));
-                    }
-                    ui.add_space(style::espace(1));
                     if c::bouton_icone(ui, Icone::Reglages, tr("Réglages"), true).clicked() {
                         actions.push(Action::Reglages);
                     }
