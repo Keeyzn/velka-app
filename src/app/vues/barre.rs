@@ -26,6 +26,10 @@ enum Action {
     AjouterFavori(String),
     RetirerFavori(String),
     RetirerHistorique(String),
+    /// Multistream en fond : couper ou rétablir le son de tous les lives.
+    MultiSon,
+    /// Multistream en fond : tout arrêter.
+    MultiArreter,
 }
 
 impl VelkaApp {
@@ -68,7 +72,107 @@ impl VelkaApp {
             Action::AjouterFavori(l) => self.ajouter_favori(ctx, &l),
             Action::RetirerFavori(l) => self.retirer_favori(&l),
             Action::RetirerHistorique(l) => self.retirer_de_l_historique(&l),
+            Action::MultiSon => self.multi_toggle_all_sound(),
+            Action::MultiArreter => self.multi_stop_all(),
         }
+    }
+
+    /// Le multistream joue (au moins le son) pendant qu'on est sur une autre page.
+    fn multi_en_fond(&self) -> bool {
+        !self.multi.is_empty() && self.page_active() != View::Multi
+    }
+
+    /// Multistream qui joue hors de sa page : carte sous la ligne « Multistream » avec les chaînes (clic : retour à la
+    /// page), qui a le son, et deux boutons : couper le son, tout arrêter. Contour rouge discret : quelque chose joue.
+    fn multi_en_fond_ui(&mut self, ui: &mut egui::Ui, actions: &mut Vec<Action>) {
+        let tr = crate::i18n::tr;
+        let p = style::palette();
+        let logins: Vec<String> = self.multi.iter().map(|s| s.login.clone()).collect();
+        let son: Vec<&str> = self
+            .multi
+            .iter()
+            .filter(|s| self.multi_audio.contains(&s.id))
+            .map(|s| s.login.as_str())
+            .collect();
+        let legende = match son.as_slice() {
+            [] => tr("Son coupé").to_string(),
+            [un] => (*un).to_string(),
+            [un, reste @ ..] => format!("{un} +{}", reste.len()),
+        };
+        let muet = son.is_empty();
+        ui.add_space(style::espace(1));
+        egui::Frame::NONE
+            .fill(p.surface)
+            .stroke(Stroke::new(1.0, p.live.gamma_multiply(0.45)))
+            .corner_radius(CornerRadius::same(14))
+            .inner_margin(egui::Margin::same(8))
+            .show(ui, |ui| {
+                // Chaînes et son : un clic ramène sur la page du multistream.
+                let (r, resp) =
+                    ui.allocate_exact_size(vec2(ui.available_width(), 24.0), Sense::click());
+                resp.widget_info(|| {
+                    egui::WidgetInfo::labeled(
+                        egui::Role::Button,
+                        true,
+                        tr("Revenir au Multistream"),
+                    )
+                });
+                if resp.hovered() {
+                    ui.painter().rect_filled(
+                        r.expand(2.0),
+                        CornerRadius::same(style::R_PILULE),
+                        style::survol(true),
+                    );
+                }
+                let mut x = r.left() + 11.0;
+                for l in logins.iter().take(4) {
+                    let a = Rect::from_center_size(pos2(x, r.center().y), vec2(22.0, 22.0));
+                    ui.painter().circle_filled(a.center(), 12.5, p.surface);
+                    c::avatar(
+                        ui.painter(),
+                        a,
+                        self.avatars.get(l),
+                        l.chars().next().unwrap_or('?'),
+                        false,
+                        false,
+                    );
+                    x += 15.0;
+                }
+                let x_texte = x + style::espace(1);
+                let icone =
+                    Rect::from_center_size(pos2(x_texte + 7.0, r.center().y), vec2(14.0, 14.0));
+                crate::ui::icones::dessiner(
+                    ui.painter(),
+                    icone,
+                    if muet { Icone::Muet } else { Icone::Volume },
+                    p.discret,
+                );
+                ui.painter().with_clip_rect(r).text(
+                    pos2(icone.right() + 4.0, r.center().y),
+                    egui::Align2::LEFT_CENTER,
+                    legende,
+                    style::police(style::T_PETIT, Graisse::Normal),
+                    p.discret,
+                );
+                if resp.on_hover_text(tr("Revenir au Multistream")).clicked() {
+                    actions.push(Action::Aller(View::Multi));
+                }
+                ui.add_space(style::espace(1));
+                ui.horizontal(|ui| {
+                    ui.spacing_mut().item_spacing.x = style::espace(1);
+                    let (icone, texte) = if muet {
+                        (Icone::Volume, tr("Réactiver le son"))
+                    } else {
+                        (Icone::Muet, tr("Couper tous les sons"))
+                    };
+                    if c::bouton_icone(ui, icone, texte, true).clicked() {
+                        actions.push(Action::MultiSon);
+                    }
+                    if c::bouton_icone(ui, Icone::Arreter, tr("Tout arrêter"), true).clicked() {
+                        actions.push(Action::MultiArreter);
+                    }
+                });
+            });
     }
 
     /// Page active de la navigation (sous l'overlay des Réglages, la page d'où on vient).
@@ -125,6 +229,9 @@ impl VelkaApp {
         .clicked()
         {
             actions.push(Action::Aller(View::Multi));
+        }
+        if self.multi_en_fond() {
+            self.multi_en_fond_ui(ui, &mut actions);
         }
         if c::ligne_nav(ui, Icone::Historique, tr("VOD"), page == View::Vod, None).clicked() {
             actions.push(Action::Aller(View::Vod));
@@ -550,6 +657,11 @@ impl VelkaApp {
             self.focus_search = true;
             actions.push(Action::Aller(View::Home));
         }
+        let en_fond = if self.multi_en_fond() {
+            self.multi.len()
+        } else {
+            0
+        };
         let centre = |ui: &mut egui::Ui, f: &mut dyn FnMut(&mut egui::Ui)| {
             ui.vertical_centered(|ui| f(ui));
         };
@@ -570,7 +682,23 @@ impl VelkaApp {
             }
             // Même ordre que la barre ouverte : Multistream et VOD sous l'Accueil, Réglages seuls en bas.
             ui.add_space(style::espace(1));
-            if c::bouton_icone(ui, Icone::Grille, tr("Multistream"), true).clicked() {
+            let multi = c::bouton_icone(ui, Icone::Grille, tr("Multistream"), true);
+            // Multistream qui joue ailleurs : anneau rouge et nombre de lives sur l'icône.
+            if en_fond > 0 {
+                let r = multi.rect;
+                ui.painter()
+                    .circle_stroke(r.center(), r.width() / 2.0, Stroke::new(1.5, p.live));
+                let pastille = pos2(r.right() - 4.0, r.top() + 4.0);
+                ui.painter().circle_filled(pastille, 7.0, p.live);
+                ui.painter().text(
+                    pastille,
+                    egui::Align2::CENTER_CENTER,
+                    en_fond.to_string(),
+                    style::chiffres(10.0),
+                    egui::Color32::WHITE,
+                );
+            }
+            if multi.clicked() {
                 actions.push(Action::Aller(View::Multi));
             }
             ui.add_space(style::espace(1));

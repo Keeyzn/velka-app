@@ -57,6 +57,14 @@ texte et leur position) ; texte des contrôles désactivés (exempté par WCAG 1
   jusqu'à la première image (`vo-configured`), en audio seul ou au plus 10 s.
 - Mini-lecteur : même écran d'attente, `bouton_video` sur disque sombre.
 
+## Multistream en fond
+- Lives du multistream qui jouent pendant qu'on est sur une autre page (accueil, VOD) : carte sous la ligne
+  « Multistream » de la barre (`barre::multi_en_fond_ui`) : fond `surface`, contour `live` à 45 %, rayon 14.
+  Ligne 1 : avatars des chaînes (4 au plus, chevauchés de 15) puis icône du son et chaîne qui l'a (« xqc », « xqc +1 »
+  ou « Son coupé ») ; un clic ramène sur la page (« Revenir au Multistream »). Ligne 2 : couper / réactiver le son
+  (`multi_toggle_all_sound`), « Tout arrêter » (`multi_stop_all`). Pas de vidéo.
+- Barre repliée : l'icône Multistream porte un anneau `live` et une pastille rouge avec le nombre de lives.
+
 ## VOD
 - Ligne « VOD » (`Icone::Historique`) sous Multistream dans la barre latérale, et dans la barre repliée sous
   Accueil et Multistream, dans le même ordre que la barre ouverte (Réglages seuls en bas). Arriver sur la page
