@@ -266,8 +266,25 @@ fn session(
     out: &Receiver<String>,
     notify: &dyn Fn(ChatEvent),
 ) -> Result<(), SessionError> {
-    let (mut ws, _) = tungstenite::connect(URL)
+    let (ws, _) = tungstenite::connect(URL)
         .map_err(|e| SessionError::Other(format!("connexion impossible : {e}")))?;
+    session_on(ws, login, auth, stop, out, notify, SILENCE_MAX)
+}
+
+/// Twitch envoie un PING environ toutes les 5 minutes : rien reçu depuis plus longtemps, la connexion est morte sans
+/// avoir été fermée (veille, changement de réseau) et la session se termine pour être reprise.
+const SILENCE_MAX: Duration = Duration::from_secs(6 * 60);
+
+/// Session sur une connexion déjà ouverte ; `silence_max` à part pour les essais.
+fn session_on(
+    mut ws: Ws,
+    login: &str,
+    auth: Option<(&str, &str)>,
+    stop: &AtomicBool,
+    out: &Receiver<String>,
+    notify: &dyn Fn(ChatEvent),
+    silence_max: Duration,
+) -> Result<(), SessionError> {
     set_read_timeout(&mut ws);
     let nano = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -287,6 +304,7 @@ fn session(
     }
     send(&mut ws, format!("JOIN #{login}"))?;
     let my_login = auth.map(|(n, _)| n);
+    let mut last_rx = Instant::now();
 
     while !stop.load(Ordering::Relaxed) {
         while let Ok(text) = out.try_recv() {
@@ -294,7 +312,11 @@ fn session(
                 send(&mut ws, format!("PRIVMSG #{login} :{text}"))?;
             }
         }
-        match ws.read() {
+        let read = ws.read();
+        if read.is_ok() {
+            last_rx = Instant::now();
+        }
+        match read {
             Ok(Message::Text(t)) => {
                 for line in t.lines() {
                     let Some(m) = parse_line(line) else { continue };
@@ -341,7 +363,15 @@ fn session(
                 if matches!(
                     e.kind(),
                     std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut
-                ) => {}
+                ) =>
+            {
+                if last_rx.elapsed() > silence_max {
+                    return Err(SessionError::Other(format!(
+                        "connexion muette depuis {} s, reprise",
+                        silence_max.as_secs()
+                    )));
+                }
+            }
             Err(e) => return Err(SessionError::Other(format!("connexion perdue : {e}"))),
         }
     }
@@ -353,6 +383,91 @@ fn session(
 mod tests {
     use super::*;
     use serde_json::json;
+
+    /// Serveur WebSocket local : lit les commandes d'ouverture, envoie un PING toutes les `ping` (jamais si `None`),
+    /// sans jamais fermer la connexion pendant `duree`.
+    fn serveur(
+        ping: Option<Duration>,
+        duree: Duration,
+    ) -> (std::net::SocketAddr, std::thread::JoinHandle<()>) {
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = l.local_addr().unwrap();
+        let h = std::thread::spawn(move || {
+            let (tcp, _) = l.accept().unwrap();
+            tcp.set_read_timeout(Some(Duration::from_millis(50)))
+                .unwrap();
+            let mut ws = tungstenite::accept(tcp).unwrap();
+            let debut = Instant::now();
+            let mut dernier = Instant::now();
+            while debut.elapsed() < duree {
+                let _ = ws.read();
+                if ping.is_some_and(|p| dernier.elapsed() >= p) {
+                    dernier = Instant::now();
+                    if ws.send(Message::text("PING :tmi.twitch.tv")).is_err() {
+                        return;
+                    }
+                }
+            }
+        });
+        (addr, h)
+    }
+
+    fn client(addr: std::net::SocketAddr) -> Ws {
+        let tcp = TcpStream::connect(addr).unwrap();
+        tungstenite::client(format!("ws://{addr}/"), MaybeTlsStream::Plain(tcp))
+            .unwrap()
+            .0
+    }
+
+    #[test]
+    fn connexion_muette_reprise() {
+        let (addr, h) = serveur(None, Duration::from_secs(4));
+        let (stop, (_tx, rx)) = (AtomicBool::new(false), channel::<String>());
+        let debut = Instant::now();
+        let r = session_on(
+            client(addr),
+            "x",
+            None,
+            &stop,
+            &rx,
+            &|_| {},
+            Duration::from_secs(1),
+        );
+        assert!(
+            matches!(r, Err(SessionError::Other(_))),
+            "session muette terminée"
+        );
+        assert!(
+            debut.elapsed() < Duration::from_secs(3),
+            "{:?}",
+            debut.elapsed()
+        );
+        h.join().unwrap();
+    }
+
+    #[test]
+    fn connexion_vivante_gardee() {
+        // PING plus fréquents que le silence maximal : la session dure jusqu'à l'arrêt demandé.
+        let (addr, h) = serveur(Some(Duration::from_millis(300)), Duration::from_secs(4));
+        let (stop, (_tx, rx)) = (AtomicBool::new(false), channel::<String>());
+        let r = std::thread::scope(|s| {
+            s.spawn(|| {
+                std::thread::sleep(Duration::from_millis(2500));
+                stop.store(true, Ordering::Relaxed);
+            });
+            session_on(
+                client(addr),
+                "x",
+                None,
+                &stop,
+                &rx,
+                &|_| {},
+                Duration::from_secs(1),
+            )
+        });
+        assert!(r.is_ok(), "pas de reprise tant que le serveur parle");
+        h.join().unwrap();
+    }
 
     #[test]
     fn jeton_nettoye() {
