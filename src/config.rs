@@ -754,11 +754,17 @@ pub fn write_atomic(path: &Path, data: &[u8]) -> std::io::Result<()> {
         fs::create_dir_all(dir)?;
     }
     let tmp = path.with_extension("tmp");
-    let mut f = fs::File::create(&tmp)?;
-    f.write_all(data)?;
-    f.sync_all()?;
-    drop(f);
-    fs::rename(&tmp, path)
+    let written = (|| {
+        let mut f = fs::File::create(&tmp)?;
+        f.write_all(data)?;
+        f.sync_all()?;
+        drop(f);
+        fs::rename(&tmp, path)
+    })();
+    if written.is_err() {
+        let _ = fs::remove_file(&tmp); // pas de fichier temporaire laissé derrière un échec
+    }
+    written
 }
 
 #[cfg(test)]
@@ -1208,6 +1214,16 @@ mod tests {
         write_atomic(&p, b"{}").unwrap();
         assert_eq!(fs::read_to_string(&p).unwrap(), "{}");
         assert!(!p.with_extension("tmp").exists());
+    }
+
+    #[test]
+    fn echec_d_ecriture_sans_fichier_temporaire() {
+        // `settings.json` remplacé par un dossier non vide : le renommage final échoue.
+        let p = tmp("atomique-echec");
+        fs::create_dir_all(p.join("x")).unwrap();
+        assert!(write_atomic(&p, b"{}").is_err());
+        assert!(!p.with_extension("tmp").exists(), "settings.tmp supprimé");
+        assert!(p.join("x").is_dir(), "rien d'autre n'est touché");
     }
 
     #[test]

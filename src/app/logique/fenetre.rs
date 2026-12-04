@@ -244,18 +244,54 @@ impl VelkaApp {
         if self.settings.on_top != self.saved_settings.on_top {
             apply_on_top(ctx, self.settings.on_top);
         }
-        if self.settings != self.saved_settings
-            && !ctx.input(|i| i.pointer.any_down())
-            && self.last_save.elapsed() > Duration::from_millis(800)
+        if save_due(
+            self.settings != self.saved_settings,
+            self.save_failed,
+            self.last_save.elapsed(),
+        ) && !ctx.input(|i| i.pointer.any_down())
         {
             self.last_save = Instant::now();
             match self.persistable().save() {
-                Ok(()) => self.saved_settings = self.settings.clone(),
+                Ok(()) => {
+                    self.saved_settings = self.settings.clone();
+                    self.save_failed = false;
+                }
                 Err(e) => {
-                    crate::logging::log(&format!("Réglages non enregistrés : {e}"));
+                    if !self.save_failed {
+                        crate::logging::log(&format!("Réglages non enregistrés : {e}"));
+                    }
+                    self.save_failed = true;
                     self.saved_settings = self.settings.clone(); // inutile de réessayer à chaque image
                 }
             }
         }
+    }
+}
+
+/// Enregistrement des réglages à faire : changement à enregistrer (au plus toutes les 800 ms), ou nouvel essai toutes
+/// les 30 s après un échec (disque momentanément inaccessible), sans quoi le changement attendrait la fermeture.
+fn save_due(changed: bool, failed: bool, since_last: Duration) -> bool {
+    (changed && since_last > Duration::from_millis(800))
+        || (failed && since_last > Duration::from_secs(30))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn enregistrement_reessaye_apres_un_echec() {
+        let ms = Duration::from_millis;
+        assert!(save_due(true, false, ms(900)));
+        assert!(!save_due(true, false, ms(500)), "au plus toutes les 800 ms");
+        assert!(!save_due(false, false, ms(60_000)), "rien à enregistrer");
+        assert!(
+            !save_due(false, true, ms(10_000)),
+            "pas de nouvel essai à chaque image"
+        );
+        assert!(
+            save_due(false, true, ms(31_000)),
+            "nouvel essai après un échec"
+        );
     }
 }

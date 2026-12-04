@@ -469,6 +469,8 @@ pub struct VelkaApp {
     pip_fit_at: Instant,
     geometry_hold: Instant,
     last_save: Instant,
+    /// Le dernier enregistrement des réglages a échoué : nouvel essai plus tard, même sans autre changement.
+    save_failed: bool,
     // Chat
     chat: ChatState,
     chat_client: Option<ChatClient>,
@@ -762,6 +764,7 @@ impl VelkaApp {
             pip_fit_at: now,
             geometry_hold: now,
             last_save: now,
+            save_failed: false,
             chat: ChatState::new(),
             chat_client: None,
             emotes: Emotes::new(&cc.egui_ctx),
