@@ -155,8 +155,8 @@ enum Msg {
     Diagnostic(String),
     /// Multistream : statut d'une chaîne ajoutée (numéro de la vignette).
     MultiStatus(u64, LiveStatus),
-    /// Multistream : événement du Streamlink d'une vignette.
-    MultiStream(u64, StreamEvent),
+    /// Multistream : événement du Streamlink d'une vignette (numéro de la vignette, numéro de son lancement).
+    MultiStream(u64, u64, StreamEvent),
 }
 
 /// Action destructive qui attend la confirmation de l'utilisateur.

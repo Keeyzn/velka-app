@@ -317,7 +317,7 @@ impl VelkaApp {
                 }
                 // Multistream : un live déjà retiré n'a plus de vignette, son message est ignoré.
                 Msg::MultiStatus(id, st) => self.on_multi_status(ctx, id, st),
-                Msg::MultiStream(id, ev) => self.on_multi_stream(id, ev),
+                Msg::MultiStream(id, launch, ev) => self.on_multi_stream(id, launch, ev),
                 // Messages d'une session précédente : ignorés.
                 Msg::Status(..) | Msg::Stream(..) | Msg::Chat(..) | Msg::ChatExtras(..) => {}
             }

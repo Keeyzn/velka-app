@@ -34,6 +34,15 @@ pub(in crate::app) struct Slot {
     pub(in crate::app) ratio_at: Option<Instant>,
     /// Flux confié à mpv, première image pas encore prête : état d'avant (son écran d'attente reste affiché) et heure.
     pub(in crate::app) image_attendue: Option<(SlotState, Instant)>,
+    /// Numéro du lancement de Streamlink en cours (0 : aucun encore) : les événements d'un lancement remplacé (qualité
+    /// changée) sont ignorés.
+    pub(in crate::app) launch: u64,
+}
+
+/// Vignette concernée par un événement de Streamlink. Événement d'un lancement remplacé depuis (qualité changée) : il
+/// ne concerne plus le live affiché, aucune vignette.
+fn slot_of_launch(slots: &mut [Slot], id: u64, launch: u64) -> Option<&mut Slot> {
+    slots.iter_mut().find(|s| s.id == id && s.launch == launch)
 }
 
 /// Lives qui ont le son après un clic sur `id` : `id` seul, ou ajouté à ceux qui l'ont déjà (réglage « Cumuler le son
@@ -129,6 +138,7 @@ impl VelkaApp {
             ratio: 16.0 / 9.0,
             ratio_at: None,
             image_attendue: None,
+            launch: 0,
         };
         match self.multi_player(ctx) {
             Ok(p) => {
@@ -141,6 +151,7 @@ impl VelkaApp {
                     if st == LiveStatus::Unknown && !crate::net::internet_up() {
                         let _ = tx.send(Msg::MultiStream(
                             id,
+                            0, // avant tout lancement
                             StreamEvent::Failed(StreamError::NoInternet),
                         ));
                     } else {
@@ -208,12 +219,10 @@ impl VelkaApp {
         id: u64,
         shown: SlotState,
     ) {
-        let Some(login) = self
-            .multi
-            .iter()
-            .find(|s| s.id == id)
-            .map(|s| s.login.clone())
-        else {
+        let Some((login, launch)) = self.multi.iter_mut().find(|s| s.id == id).map(|s| {
+            s.launch += 1;
+            (s.login.clone(), s.launch)
+        }) else {
             return;
         };
         let result: Result<Stream, String> = (|| {
@@ -226,7 +235,7 @@ impl VelkaApp {
             let args = stream::build_args(&login, s.multi_quality, s.low_latency);
             let (tx, ctx) = (self.tx.clone(), ctx.clone());
             Stream::start(&exe, &args, move |ev| {
-                let _ = tx.send(Msg::MultiStream(id, ev));
+                let _ = tx.send(Msg::MultiStream(id, launch, ev));
                 ctx.request_repaint();
             })
         })();
@@ -272,10 +281,10 @@ impl VelkaApp {
 
     /// Événement du Streamlink d'une vignette : flux prêt (lecture), pub (ignorée ici), fin du live (vignette fermée),
     /// arrêt (message).
-    pub(in crate::app) fn on_multi_stream(&mut self, id: u64, ev: StreamEvent) {
+    pub(in crate::app) fn on_multi_stream(&mut self, id: u64, launch: u64, ev: StreamEvent) {
         let audible = self.multi_audio.contains(&id);
         let (low_latency, hw) = (self.settings.low_latency, self.settings.hw_decode.min(2));
-        let Some(s) = self.multi.iter_mut().find(|s| s.id == id) else {
+        let Some(s) = slot_of_launch(&mut self.multi, id, launch) else {
             return;
         };
         match ev {
@@ -532,6 +541,32 @@ impl VelkaApp {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn evenement_d_un_lancement_remplace_ignore() {
+        let slot = |id, launch| Slot {
+            id,
+            login: "x".into(),
+            state: SlotState::Switching,
+            player: None,
+            stream: None,
+            volume: 30,
+            ratio: 16.0 / 9.0,
+            ratio_at: None,
+            image_attendue: None,
+            launch,
+        };
+        // Vignette 1 relancée (qualité changée) : lancement 2 en cours.
+        let mut v = vec![slot(1, 2), slot(2, 0)];
+        assert!(
+            slot_of_launch(&mut v, 1, 1).is_none(),
+            "ancien Streamlink ignoré"
+        );
+        assert_eq!(slot_of_launch(&mut v, 1, 2).map(|s| s.id), Some(1));
+        // Pas encore lancée : l'événement « pas d'Internet » du statut (lancement 0) la concerne.
+        assert_eq!(slot_of_launch(&mut v, 2, 0).map(|s| s.id), Some(2));
+        assert!(slot_of_launch(&mut v, 3, 0).is_none(), "vignette retirée");
+    }
 
     /// Lecteur retiré : pas détruit avant une seconde (sinon l'interface se fige), puis le premier prêt l'est.
     #[test]
