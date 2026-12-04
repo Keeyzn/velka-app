@@ -208,10 +208,30 @@ pub fn bouton_bascule(ui: &mut Ui, icone: Icone, texte: &str, actif: bool, aide:
         );
     }
     let encre = melange(p.texte, p.sur_accent, k);
+    // Au clic, l'icône grossit puis revient (0,35 s) : le changement d'état se voit tout de suite.
+    let pop_id = resp.id.with("pop");
+    let maintenant = ui.input(|i| i.time);
+    if resp.clicked() && crate::ui::theme::moves(ui.ctx()) {
+        ui.ctx().data_mut(|d| d.insert_temp(pop_id, maintenant));
+    }
+    let pop = ui
+        .ctx()
+        .data(|d| d.get_temp::<f64>(pop_id))
+        .map_or(0.0, |t0| ((maintenant - t0) / 0.35) as f32);
+    let grossi = if (0.0..1.0).contains(&pop) {
+        ui.ctx().request_repaint();
+        1.0 + 0.35 * (pop * std::f32::consts::PI).sin()
+    } else {
+        1.0
+    };
     let zone_icone = Rect::from_center_size(
         pos2(r.left() + style::espace(4) + 8.0, r.center().y),
-        vec2(16.0, 16.0),
+        vec2(16.0, 16.0) * grossi,
     );
+    // Actif : icône pleine (étoile remplie) ; repos : contour seul.
+    if k > 0.0 {
+        icones::remplir(ui.painter(), zone_icone, icone, encre.gamma_multiply(k));
+    }
     icones::dessiner(ui.painter(), zone_icone, icone, encre);
     ui.painter().text(
         pos2(zone_icone.right() + style::espace(2), r.center().y),

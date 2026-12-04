@@ -46,16 +46,28 @@ texte et leur position) ; texte des contrôles désactivés (exempté par WCAG 1
   (mini-lecteur), Actualiser ; en bas à gauche pause, son, volume, %, « ● En direct » ; à droite qualité, options,
   PiP (« Fenêtre flottante (PiP) »), chat, plein écran.
 - Sous la vidéo, carte grise rayon 16 (`MARGE_INFO` 16) : nom 20 gras, titre, « jeu ● spectateurs · depuis … » sur la
-  ligne de base du nom (`composants::ligne_de_base`) ; à droite, pilule « ★ Favori » (`composants::bouton_bascule`).
+  ligne de base du nom (`composants::ligne_de_base`) ; à droite, pilule « ★ Favori » (`composants::bouton_bascule`) :
+  étoile en contour au repos, pleine sur fond d'accent quand la chaîne est en favori ; au clic l'étoile grossit puis
+  revient (0,35 s, sauf mouvements réduits) et un message bref dit « Ajouté aux favoris » ou « Retiré des favoris ».
   Chat fermé : la carte tient sur une ligne (`INFO_HEIGHT_COMPACTE`), nom puis « jeu ● spectateurs », et la vidéo
   prend la hauteur gagnée.
 - Chat dans une carte grise rayon 16 : en-tête « Chat du live » (14 gras), puis « Changer le côté du chat » et
-  « Replier le chat » (`composants::bouton_icone`) ; champ « Envoyer un message » en pilule.
+  « Replier le chat » (`composants::bouton_icone`) ; champ « Envoyer un message » en pilule. Connecté, un clic sur
+  un pseudo (main au survol, infobulle « Répondre ») prépare une réponse : « Réponse à @pseudo » au-dessus du champ,
+  ✕ ou Échap pour l'annuler ; le message part avec `reply-parent-msg-id` et commence par « @pseudo ».
+- Overlays (Réglages, présentation, redémarrage) : couche modale ; ni clic, ni molette, ni raccourci n'atteint le
+  lecteur dessous. La molette ne règle le volume que si la vidéo ou ses barres de contrôles sont sous le pointeur
+  (pas un menu, ni le chat du plein écran). Aucun sous-titre (`sid=no`).
 - Un seul écran d'attente partout (`watch::paint_chargement`) : aperçu du live flou et assombri, photo de la chaîne
   avec un anneau de couleur qui tourne, nom et état (connexion, qualité, actualisation). État durable (audio seul,
   erreur du mini-lecteur ou du multistream) : sans anneau ni délai (`Chargement::attente` faux). L'écran reste
   jusqu'à la première image (`vo-configured`), en audio seul ou au plus 10 s.
 - Mini-lecteur : même écran d'attente, `bouton_video` sur disque sombre.
+- Chaîne hors ligne (`watch::hors_ligne_ui`, pas en PiP) : état neutre, pas une erreur en rouge. Aperçu flou assombri,
+  photo de la chaîne en gris (`Avatars::get_gris`) dans un anneau en pointillés à l'arrêt, pastille « Hors ligne » à
+  cheval sur l'anneau, nom 20 gras, « Revenez plus tard, ou regardez une autre chaîne en direct. », Retour / Réessayer
+  centrés, puis « Chaînes recommandées » en vignettes (aperçu 16:9, pastille « En direct », nom, « jeu ● spectateurs »),
+  3 par ligne (2 si étroit), autant de lignes que la hauteur le permet. Autres erreurs : carte d'erreur inchangée.
 
 ## Multistream en fond
 - Lives du multistream qui jouent pendant qu'on est sur une autre page (accueil, VOD) : carte sous la ligne

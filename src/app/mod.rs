@@ -504,6 +504,8 @@ pub struct VelkaApp {
     thumbs: crate::thumbs::Thumbs,
     chat_jump: bool,
     chat_input: String,
+    /// Message auquel la saisie du chat répond (clic sur un pseudo).
+    chat_reply: Option<crate::ui::chat::Reponse>,
     chat_epoch: u64,
     generation: u64,
     /// Sonde de connexion pendant un live : dernier envoi, sonde en cours, échecs de suite.
@@ -805,6 +807,7 @@ impl VelkaApp {
             thumbs: crate::thumbs::Thumbs::new(&cc.egui_ctx),
             chat_jump: false,
             chat_input: String::new(),
+            chat_reply: None,
             chat_epoch: 0,
             generation: 0,
             net_probe_at: None,

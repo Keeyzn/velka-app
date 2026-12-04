@@ -778,6 +778,12 @@ pub(crate) fn english(fr: &str) -> Option<&'static str> {
         "Afficher le chat" => "Show chat",
         "Qualité maximale proposée par la chaîne, sans réduction." => "Highest quality the channel offers, with no downscaling.",
         "Ajouter aux favoris" => "Add to favorites",
+        "Revenez plus tard, ou regardez une autre chaîne en direct." => "Come back later, or watch another live channel.",
+        "Répondre" => "Reply",
+        "Réponse à" => "Replying to",
+        "Annuler la réponse" => "Cancel reply",
+        "Ajouté aux favoris" => "Added to favorites",
+        "Retiré des favoris" => "Removed from favorites",
         "Se déconnecter" => "Sign out",
         "Se connecter" => "Sign in",
         "Une page Twitch s'est ouverte. Vérifiez ce code, puis cliquez sur « Autoriser » :" => {

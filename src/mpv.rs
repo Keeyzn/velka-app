@@ -271,6 +271,10 @@ pub const MPV_OPTIONS: &[(&str, &str)] = &[
     // Aucun script (Lua/JavaScript) et pas de yt-dlp : la libmpv Windows embarque LuaJIT et le hook ytdl, qui
     // lancerait un `yt-dlp` trouvé dans le PATH si l'ouverture du flux local échouait. Velka n'utilise ni l'un ni
     // l'autre (le flux vient de Streamlink).
+    // Aucun sous-titre : certains lives portent des sous-titres automatiques (CEA-608) que Twitch n'affiche pas ;
+    // mpv les montrait en haut à gauche.
+    ("sid", "no"),
+    ("sub-create-cc-track", "no"),
     ("load-scripts", "no"),
     ("ytdl", "no"),
 ];

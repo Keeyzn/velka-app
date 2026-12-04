@@ -28,6 +28,13 @@ fn fallback_color(name: &str) -> Color32 {
     Color32::from_rgb(r, g, b)
 }
 
+/// Message auquel on répond : son identifiant Twitch et son auteur.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Reponse {
+    pub id: String,
+    pub user: String,
+}
+
 /// Options d'affichage du chat (réglages).
 pub struct ChatOpts {
     /// Échelle du texte et des emotes (1,0 = taille d'origine).
@@ -49,7 +56,15 @@ fn image(ui: &mut egui::Ui, tex: egui::TextureId, animated: bool, size: f32) -> 
     resp
 }
 
-fn message_ui(ui: &mut egui::Ui, m: &ChatMessage, emotes: &mut Emotes, opts: &ChatOpts) {
+/// Un message. `peut_repondre` : le pseudo se clique pour lui répondre ; renvoie `true` à ce clic.
+fn message_ui(
+    ui: &mut egui::Ui,
+    m: &ChatMessage,
+    emotes: &mut Emotes,
+    opts: &ChatOpts,
+    peut_repondre: bool,
+) -> bool {
+    let mut repondre = false;
     let fill = if m.is_mention {
         Color32::from_rgba_unmultiplied(220, 60, 60, 50)
     } else if m.is_reply {
@@ -91,7 +106,20 @@ fn message_ui(ui: &mut egui::Ui, m: &ChatMessage, emotes: &mut Emotes, opts: &Ch
                     .map(|(r, g, b)| Color32::from_rgb(r, g, b))
                     .unwrap_or_else(|| fallback_color(&m.user));
                 let color = crate::ui::theme::readable_on(color, style::palette().surface);
-                ui.label(RichText::new(&m.user).color(color).strong());
+                let nom = RichText::new(&m.user).color(color).strong();
+                if peut_repondre && !m.id.is_empty() {
+                    let r = ui.add(
+                        egui::Label::new(nom)
+                            .sense(egui::Sense::click())
+                            .selectable(false),
+                    );
+                    if r.hovered() {
+                        ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+                    }
+                    repondre = crate::ui::theme::show_tip(r, crate::i18n::tr("Répondre")).clicked();
+                } else {
+                    ui.label(nom);
+                }
                 ui.label(":");
                 for seg in &m.segments {
                     match seg {
@@ -118,6 +146,7 @@ fn message_ui(ui: &mut egui::Ui, m: &ChatMessage, emotes: &mut Emotes, opts: &Ch
                 }
             });
         });
+    repondre
 }
 
 /// Dessine le chat. `jump_to_bottom` force le retour en bas (puis repasse à `false`).
@@ -128,8 +157,10 @@ pub fn show(
     emotes: &mut Emotes,
     jump_to_bottom: &mut bool,
     input: &mut String,
+    reponse: &mut Option<Reponse>,
     opts: &ChatOpts,
 ) -> Option<String> {
+    let input_id = egui::Id::unique("chat_input");
     let mut to_send = None;
     // État affiché seulement tant que le chat n'est pas connecté.
     let status = match &chat.conn {
@@ -161,6 +192,31 @@ pub fn show(
         .show(ui, |ui| {
             let can_send =
                 matches!(chat.auth, AuthState::Authenticated(_)) && !opts.followers_locked;
+            if !can_send {
+                *reponse = None;
+            }
+            // Réponse en cours : « Réponse à @pseudo » au-dessus du champ, avec un bouton pour l'annuler.
+            if let Some(r) = reponse.clone() {
+                ui.horizontal(|ui| {
+                    ui.label(
+                        RichText::new(format!("{} @{}", crate::i18n::tr("Réponse à"), r.user))
+                            .font(style::police(style::T_PETIT, Graisse::Moyen))
+                            .color(style::palette().discret),
+                    );
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        if crate::ui::composants::bouton_icone(
+                            ui,
+                            crate::ui::icones::Icone::Fermer,
+                            crate::i18n::tr("Annuler la réponse"),
+                            true,
+                        )
+                        .clicked()
+                        {
+                            *reponse = None;
+                        }
+                    });
+                });
+            }
             let hint = match &chat.auth {
                 AuthState::Authenticated(_) if opts.followers_locked => {
                     crate::i18n::tr("Chat réservé aux followers")
@@ -182,6 +238,7 @@ pub fn show(
                 ui.add_enabled(
                     can_send,
                     egui::TextEdit::singleline(input)
+                        .id(input_id)
                         .frame(egui::Frame::NONE)
                         .font(police.clone())
                         .text_color(p.texte)
@@ -215,6 +272,10 @@ pub fn show(
                     p.discret,
                 );
             }
+            // Échap dans le champ annule la réponse en cours.
+            if edit.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Escape)) {
+                *reponse = None;
+            }
             if can_send && edit.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
                 if !input.trim().is_empty() {
                     to_send = Some(std::mem::take(input));
@@ -244,8 +305,16 @@ pub fn show(
                     .color(style::palette().discret),
             );
         }
+        let peut_repondre =
+            matches!(chat.auth, AuthState::Authenticated(_)) && !opts.followers_locked;
         for m in &chat.messages {
-            message_ui(ui, m, emotes, opts);
+            if message_ui(ui, m, emotes, opts, peut_repondre) {
+                *reponse = Some(Reponse {
+                    id: m.id.clone(),
+                    user: m.user.clone(),
+                });
+                ui.memory_mut(|mem| mem.request_focus(input_id));
+            }
         }
     });
     let at_bottom =

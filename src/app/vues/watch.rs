@@ -380,6 +380,7 @@ impl VelkaApp {
                                 &mut self.emotes,
                                 &mut self.chat_jump,
                                 &mut self.chat_input,
+                                &mut self.chat_reply,
                                 &chat_opts,
                             );
                         });
@@ -518,7 +519,13 @@ impl VelkaApp {
             Color32::BLACK
         };
         ui.painter().rect_filled(rect, CornerRadius::ZERO, bg);
-        if let Some(p) = &self.player {
+        // Live terminé ou en erreur : mpv est arrêté mais sa texture garde la dernière image ; elle n'est plus
+        // dessinée (sinon un morceau du live reste visible autour du message).
+        let arrete = self
+            .watch
+            .as_ref()
+            .is_some_and(|w| matches!(w.state, WatchState::Error(_)));
+        if let (Some(p), false) = (&self.player, arrete) {
             p.paint(ui, crate::app::logique::lecteur::fit_ratio(rect, ratio));
         }
         let w = self.watch.as_ref()?;
@@ -595,8 +602,25 @@ impl VelkaApp {
             .input(|i| i.pointer.hover_pos())
             .is_some_and(|p| rect.contains(p));
 
-        // Molette = volume (une cran de molette = 5 %).
-        if hovered && self.settings.wheel_volume {
+        // Molette = volume (une cran de molette = 5 %), seulement si rien n'est ouvert par-dessus la vidéo sous le
+        // pointeur : Réglages et autres overlays (voile modal), menus, chat du plein écran. Les barres de contrôles
+        // du lecteur, elles, laissent passer la molette.
+        let molette_libre = ctx.input(|i| i.pointer.hover_pos()).is_some_and(|p| {
+            rect.contains(p)
+                && ctx.layer_id_at(p).is_none_or(|l| {
+                    l == ui.layer_id()
+                        || [
+                            "watch_top",
+                            "watch_progress",
+                            "watch_bottom",
+                            "volume_toast",
+                            "info_toast",
+                        ]
+                        .iter()
+                        .any(|id| l.id == egui::Id::unique(*id))
+                })
+        });
+        if molette_libre && self.settings.wheel_volume {
             let d = ctx.input(|i| i.smooth_scroll_delta.y);
             let speed = ctx.options(|o| o.input_options.line_scroll_speed);
             if d != 0.0 && speed > 0.0 {
@@ -951,6 +975,7 @@ impl VelkaApp {
                                 &mut self.emotes,
                                 &mut self.chat_jump,
                                 &mut self.chat_input,
+                                &mut self.chat_reply,
                                 &chat_opts,
                             );
                         });
@@ -1139,7 +1164,24 @@ impl VelkaApp {
             0.0
         };
         let mut rec_pick: Option<String> = None;
-        if let Some((text, is_error)) = message {
+        // Chaîne hors ligne (pas en PiP, trop petit) : écran dédié, sans ton d'erreur.
+        let hors_ligne = vod.is_none()
+            && mode != Mode::Pip
+            && matches!(&state, WatchState::Error(m) if m.as_str() == tr("La chaîne est hors ligne."));
+        if hors_ligne {
+            let (r, re, pick) = self.hors_ligne_ui(
+                ui,
+                ctx,
+                rect,
+                &login,
+                &rec_rows,
+                rec_placeholders,
+                rec_reveal,
+            );
+            stop |= r;
+            retry |= re;
+            rec_pick = pick;
+        } else if let Some((text, is_error)) = message {
             egui::Area::new(egui::Id::unique("watch_state"))
                 .pivot(egui::Align2::CENTER_CENTER)
                 .fixed_pos(rect.center())
@@ -1534,7 +1576,14 @@ impl VelkaApp {
         }
         if toggle_follow {
             crate::history::toggle_favorite(&mut self.settings.favorites, &login);
-            if self.settings.favorites.contains(&login) {
+            let ajoute = self.settings.favorites.contains(&login);
+            let texte = if ajoute {
+                tr("Ajouté aux favoris")
+            } else {
+                tr("Retiré des favoris")
+            };
+            self.info_toast = Some((Instant::now(), texte.to_string()));
+            if ajoute {
                 self.refresh_after_follow(ctx, &login);
             }
         }
@@ -1593,6 +1642,297 @@ impl VelkaApp {
             self.refresh_stream(ctx);
         }
         to_send
+    }
+    /// Chaîne hors ligne : aperçu flou et assombri, photo de la chaîne éteinte (gris) dans un anneau en pointillés,
+    /// pastille « Hors ligne », nom, Retour / Réessayer, puis les chaînes en direct en vignettes. Renvoie (retour,
+    /// réessayer, chaîne choisie).
+    #[allow(clippy::too_many_arguments)]
+    fn hors_ligne_ui(
+        &mut self,
+        ui: &egui::Ui,
+        ctx: &egui::Context,
+        rect: Rect,
+        login: &str,
+        recs: &[(crate::twitch::StreamRec, Option<egui::TextureId>)],
+        attente: usize,
+        reveal: f32,
+    ) -> (bool, bool, Option<String>) {
+        let fond = ui.painter_at(rect);
+        fond.rect_filled(rect, CornerRadius::ZERO, Color32::BLACK);
+        if let Some(a) = self.thumbs.ambiance(login) {
+            let uv = Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0));
+            fond.image(a.texture, rect, uv, Color32::WHITE);
+            fond.rect_filled(rect, CornerRadius::ZERO, Color32::from_black_alpha(170));
+        }
+        let gris = self.avatars.get_gris(login);
+        let couleur = if gris.is_none() {
+            self.avatars.get(login)
+        } else {
+            None
+        };
+        let vignettes: Vec<Option<egui::TextureId>> = recs
+            .iter()
+            .map(|(r, _)| self.thumbs.get(&r.login))
+            .collect();
+        let largeur = (rect.width() - 48.0).clamp(200.0, 520.0);
+        let (mut retour, mut reessayer, mut choix) = (false, false, None);
+        egui::Area::new(egui::Id::unique("watch_state"))
+            .pivot(egui::Align2::CENTER_CENTER)
+            .fixed_pos(rect.center())
+            .order(egui::Order::Foreground)
+            .show(ctx, |ui| {
+                let _dark = t::DarkScope::enter(ui);
+                ui.set_width(largeur);
+                ui.vertical_centered(|ui| {
+                    // Photo éteinte : en gris (assombrie tant que la version grise n'est pas prête).
+                    let cote = 88.0;
+                    let (zone, _) =
+                        ui.allocate_exact_size(Vec2::splat(cote + 28.0), Sense::hover());
+                    let p = ui.painter();
+                    let centre = zone.center();
+                    let initiale = login.chars().next().unwrap_or('?');
+                    let photo = Rect::from_center_size(centre, Vec2::splat(cote));
+                    c::avatar(p, photo, gris.or(couleur), initiale, false, false);
+                    if couleur.is_some() {
+                        p.circle_filled(centre, cote / 2.0, Color32::from_black_alpha(130));
+                    }
+                    // Anneau en pointillés : celui de l'écran de connexion, à l'arrêt.
+                    let r = cote / 2.0 + 9.0;
+                    let cercle: Vec<Pos2> = (0..=96)
+                        .map(|i| {
+                            let a = i as f32 / 96.0 * std::f32::consts::TAU;
+                            centre + vec2(a.cos(), a.sin()) * r
+                        })
+                        .collect();
+                    p.extend(egui::Shape::dashed_line(
+                        &cercle,
+                        egui::Stroke::new(2.5, Color32::from_gray(110)),
+                        6.0,
+                        7.0,
+                    ));
+                    // Pastille « Hors ligne », à cheval sur le bas de l'anneau.
+                    let encre = Color32::from_gray(215);
+                    let g = p.layout_no_wrap(
+                        tr("Hors ligne").to_owned(),
+                        style::police(style::T_PETIT, Graisse::Gras),
+                        encre,
+                    );
+                    let pastille = Rect::from_center_size(
+                        pos2(centre.x, centre.y + r),
+                        g.size() + vec2(20.0, 6.0),
+                    );
+                    p.rect(
+                        pastille,
+                        CornerRadius::same(style::R_PILULE),
+                        Color32::from_gray(38),
+                        egui::Stroke::new(1.0, Color32::from_gray(64)),
+                        egui::StrokeKind::Inside,
+                    );
+                    p.galley(pastille.center() - g.size() / 2.0, g, encre);
+                    ui.add_space(style::espace(3));
+                    ui.label(
+                        RichText::new(login)
+                            .font(style::police(style::T_TITRE, Graisse::Gras))
+                            .color(Color32::WHITE),
+                    );
+                    ui.add_space(2.0);
+                    ui.label(
+                        RichText::new(tr(
+                            "Revenez plus tard, ou regardez une autre chaîne en direct.",
+                        ))
+                        .font(style::police(style::T_PETIT, Graisse::Moyen))
+                        .color(Color32::from_white_alpha(170)),
+                    );
+                    ui.add_space(style::espace(4));
+                    // Retour / Réessayer, même largeur, centrés.
+                    let (retour_l, reessayer_l) = (tr("Retour"), tr("Réessayer"));
+                    let w = t::icon_text_button_width(ui, retour_l)
+                        .max(t::icon_text_button_width(ui, reessayer_l));
+                    ui.horizontal(|ui| {
+                        let gap = ui.spacing().item_spacing.x;
+                        ui.add_space(((ui.available_width() - 2.0 * w - gap) / 2.0).max(0.0));
+                        retour = t::icon_text_button_min(
+                            ui,
+                            t::BtnKind::Secondary,
+                            t::NavIcon::Back,
+                            retour_l,
+                            w,
+                        )
+                        .clicked();
+                        reessayer = t::icon_text_button_min(
+                            ui,
+                            t::BtnKind::Primary,
+                            t::NavIcon::Refresh,
+                            reessayer_l,
+                            w,
+                        )
+                        .clicked();
+                    });
+                    let n = recs.len().max(attente);
+                    if n == 0 {
+                        return;
+                    }
+                    // Vignettes : 3 par ligne (2 si c'est étroit), autant de lignes que la hauteur le permet.
+                    let cols = if largeur >= 380.0 { 3 } else { 2 };
+                    let gap = style::espace(2);
+                    let cw = (largeur - gap * (cols - 1) as f32) / cols as f32;
+                    let img_h = (cw * 9.0 / 16.0).round();
+                    let ch = img_h + 44.0;
+                    let deja = ui.min_rect().height() + style::espace(6) + 20.0;
+                    let lignes = (((rect.height() - 48.0 - deja) + gap) / (ch + gap))
+                        .floor()
+                        .max(0.0) as usize;
+                    let n = n.min(lignes * cols);
+                    if n == 0 {
+                        return;
+                    }
+                    ui.add_space(style::espace(6));
+                    ui.allocate_ui_with_layout(
+                        vec2(largeur, 18.0),
+                        egui::Layout::left_to_right(egui::Align::Center),
+                        |ui| {
+                            ui.label(
+                                RichText::new(tr("Chaînes recommandées"))
+                                    .font(style::police(style::T_PETIT, Graisse::Moyen))
+                                    .color(Color32::from_white_alpha(170)),
+                            );
+                        },
+                    );
+                    ui.add_space(style::espace(2));
+                    let time = ctx.input(|i| i.time);
+                    let rayon = CornerRadius::same(12);
+                    let haut = CornerRadius {
+                        nw: 12,
+                        ne: 12,
+                        sw: 0,
+                        se: 0,
+                    };
+                    for debut in (0..n).step_by(cols) {
+                        ui.horizontal(|ui| {
+                            ui.spacing_mut().item_spacing.x = gap;
+                            for i in debut..(debut + cols).min(n) {
+                                let rec = recs.get(i);
+                                let k = if rec.is_some() {
+                                    t::motion::stagger_in(ctx, time - f64::from(reveal), i)
+                                } else {
+                                    1.0
+                                };
+                                ui.scope(|ui| {
+                                    ui.set_opacity(k);
+                                    let sens = if rec.is_some() {
+                                        Sense::click()
+                                    } else {
+                                        Sense::hover()
+                                    };
+                                    let (cr, resp) = ui.allocate_exact_size(vec2(cw, ch), sens);
+                                    let p = ui.painter();
+                                    let survol = rec.is_some() && resp.hovered();
+                                    p.rect(
+                                        cr,
+                                        rayon,
+                                        Color32::from_rgba_unmultiplied(26, 26, 26, 235),
+                                        egui::Stroke::new(
+                                            1.0,
+                                            Color32::from_gray(if survol { 96 } else { 48 }),
+                                        ),
+                                        egui::StrokeKind::Inside,
+                                    );
+                                    let img = Rect::from_min_size(cr.min, vec2(cw, img_h));
+                                    let Some((r, _)) = rec else {
+                                        // Recherche en cours : vignette et lignes grises qui pulsent.
+                                        p.rect_filled(img, haut, t::SURFACE_3());
+                                        let x = cr.left() + 8.0;
+                                        for (y, f) in
+                                            [(img.bottom() + 9.0, 0.6), (img.bottom() + 27.0, 0.4)]
+                                        {
+                                            p.rect_filled(
+                                                Rect::from_min_size(
+                                                    pos2(x, y),
+                                                    vec2((cw - 16.0) * f, 8.0),
+                                                ),
+                                                CornerRadius::same(4),
+                                                t::SURFACE_3(),
+                                            );
+                                        }
+                                        if t::moves(ctx) {
+                                            let phase =
+                                                ((time * 0.9 - i as f64 * 0.08) % 1.0) as f32;
+                                            let a =
+                                                (1.0 - (phase * 2.0 - 1.0).abs()).max(0.0) * 14.0;
+                                            p.rect_filled(
+                                                cr,
+                                                rayon,
+                                                Color32::from_white_alpha(a as u8),
+                                            );
+                                            ctx.request_repaint();
+                                        }
+                                        return;
+                                    };
+                                    match vignettes.get(i).copied().flatten() {
+                                        Some(tex) => {
+                                            egui::Image::new((tex, img.size()))
+                                                .corner_radius(haut)
+                                                .paint_at(ui, img);
+                                        }
+                                        None => {
+                                            p.rect_filled(img, haut, t::SURFACE_3());
+                                        }
+                                    }
+                                    if survol {
+                                        p.rect_filled(img, haut, Color32::from_white_alpha(18));
+                                        ctx.set_cursor_icon(CursorIcon::PointingHand);
+                                    }
+                                    // Pastille « En direct » sur l'aperçu.
+                                    let g = p.layout_no_wrap(
+                                        tr("En direct").to_owned(),
+                                        style::police(11.0, Graisse::Gras),
+                                        Color32::WHITE,
+                                    );
+                                    let badge = Rect::from_min_size(
+                                        img.min + vec2(6.0, 6.0),
+                                        g.size() + vec2(10.0, 2.0),
+                                    );
+                                    p.rect_filled(
+                                        badge,
+                                        CornerRadius::same(4),
+                                        style::palette().live,
+                                    );
+                                    p.galley(badge.min + vec2(5.0, 1.0), g, Color32::WHITE);
+                                    let x = cr.left() + 8.0;
+                                    let nom = c::une_ligne(
+                                        p,
+                                        &r.login,
+                                        style::police(style::T_TEXTE, Graisse::Moyen),
+                                        Color32::WHITE,
+                                        cw - 16.0,
+                                    );
+                                    p.galley(pos2(x, img.bottom() + 5.0), nom, Color32::WHITE);
+                                    c::ligne_jeu(
+                                        p,
+                                        pos2(x, cr.bottom() - 12.0),
+                                        cr.right() - 8.0,
+                                        &r.game,
+                                        Some(r.viewers),
+                                        Color32::from_gray(170),
+                                    );
+                                    t::focus_ring(ui, &resp, cr, 12);
+                                    resp.widget_info(|| {
+                                        egui::WidgetInfo::labeled(
+                                            egui::Role::Button,
+                                            true,
+                                            r.login.as_str(),
+                                        )
+                                    });
+                                    if resp.clicked() {
+                                        choix = Some(r.login.clone());
+                                    }
+                                });
+                            }
+                        });
+                    }
+                });
+            });
+        (retour, reessayer, choix)
     }
 }
 

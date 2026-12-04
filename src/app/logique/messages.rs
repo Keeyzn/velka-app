@@ -401,18 +401,27 @@ impl VelkaApp {
         if self.followers_locked() {
             return;
         }
-        let Some(clean) = crate::chat::client::sanitize_outgoing(text) else {
+        // Réponse : le message commence par « @pseudo », comme sur Twitch (visible aussi des autres applications).
+        let reponse = self.chat_reply.take();
+        let text = match &reponse {
+            Some(r) if !text.trim_start().starts_with(&format!("@{}", r.user)) => {
+                format!("@{} {}", r.user, text.trim_start())
+            }
+            _ => text.to_string(),
+        };
+        let Some(clean) = crate::chat::client::sanitize_outgoing(&text) else {
             return;
         };
         if let Some(c) = &self.chat_client {
-            c.send(&clean);
+            c.send(&clean, reponse.as_ref().map(|r| r.id.as_str()));
             // Twitch ne renvoie pas nos propres messages : on les ajoute localement.
             self.chat.push(ChatMessage {
+                id: String::new(),
                 user: me,
                 color: None,
                 segments: vec![Segment::Text(clean)],
                 is_action: false,
-                is_reply: false,
+                is_reply: reponse.is_some(),
                 is_mention: false,
                 highlight: false,
                 time: crate::procs::local_hhmm(),

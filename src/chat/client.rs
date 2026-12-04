@@ -69,7 +69,8 @@ pub fn exempt_from_badges(badges: &str) -> bool {
 
 pub struct ChatClient {
     stop: Arc<AtomicBool>,
-    out: Sender<String>,
+    /// Messages à envoyer : (tags IRC, vides sauf pour une réponse ; texte).
+    out: Sender<(String, String)>,
 }
 
 impl ChatClient {
@@ -86,10 +87,11 @@ impl ChatClient {
         ChatClient { stop, out }
     }
 
-    /// Envoie un message (ignoré si le texte est vide ; sans effet en lecture anonyme).
-    pub fn send(&self, text: &str) {
+    /// Envoie un message (ignoré si le texte est vide ; sans effet en lecture anonyme). `reponse` : identifiant du
+    /// message auquel il répond.
+    pub fn send(&self, text: &str, reponse: Option<&str>) {
         if let Some(t) = sanitize_outgoing(text) {
-            let _ = self.out.send(t);
+            let _ = self.out.send((reply_tags(reponse), t));
         }
     }
 }
@@ -104,6 +106,21 @@ impl Drop for ChatClient {
 pub fn clean_token(t: &str) -> String {
     let t = t.trim();
     t.strip_prefix("oauth:").unwrap_or(t).trim().to_string()
+}
+
+/// Tags IRC d'une réponse (`@reply-parent-msg-id=<id> `), vides sinon. L'identifiant vient du réseau : seuls les
+/// caractères d'un UUID Twitch passent (rien qui puisse fermer le tag ou ajouter une commande).
+pub fn reply_tags(reponse: Option<&str>) -> String {
+    match reponse {
+        Some(id)
+            if !id.is_empty()
+                && id.len() <= 64
+                && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') =>
+        {
+            format!("@reply-parent-msg-id={id} ")
+        }
+        _ => String::new(),
+    }
 }
 
 /// Nettoie un message sortant : une seule ligne, 500 caractères au plus, jamais vide.
@@ -174,7 +191,7 @@ fn run(
     login: &str,
     token: &str,
     stop: &AtomicBool,
-    out: &Receiver<String>,
+    out: &Receiver<(String, String)>,
     notify: &dyn Fn(ChatEvent),
 ) {
     let mut delay = 1u64;
@@ -263,7 +280,7 @@ fn session(
     login: &str,
     auth: Option<(&str, &str)>,
     stop: &AtomicBool,
-    out: &Receiver<String>,
+    out: &Receiver<(String, String)>,
     notify: &dyn Fn(ChatEvent),
 ) -> Result<(), SessionError> {
     let (ws, _) = tungstenite::connect(URL)
@@ -281,7 +298,7 @@ fn session_on(
     login: &str,
     auth: Option<(&str, &str)>,
     stop: &AtomicBool,
-    out: &Receiver<String>,
+    out: &Receiver<(String, String)>,
     notify: &dyn Fn(ChatEvent),
     silence_max: Duration,
 ) -> Result<(), SessionError> {
@@ -307,9 +324,9 @@ fn session_on(
     let mut last_rx = Instant::now();
 
     while !stop.load(Ordering::Relaxed) {
-        while let Ok(text) = out.try_recv() {
+        while let Ok((tags, text)) = out.try_recv() {
             if auth.is_some() {
-                send(&mut ws, format!("PRIVMSG #{login} :{text}"))?;
+                send(&mut ws, format!("{tags}PRIVMSG #{login} :{text}"))?;
             }
         }
         let read = ws.read();
@@ -422,7 +439,7 @@ mod tests {
     #[test]
     fn connexion_muette_reprise() {
         let (addr, h) = serveur(None, Duration::from_secs(4));
-        let (stop, (_tx, rx)) = (AtomicBool::new(false), channel::<String>());
+        let (stop, (_tx, rx)) = (AtomicBool::new(false), channel::<(String, String)>());
         let debut = Instant::now();
         let r = session_on(
             client(addr),
@@ -449,7 +466,7 @@ mod tests {
     fn connexion_vivante_gardee() {
         // PING plus fréquents que le silence maximal : la session dure jusqu'à l'arrêt demandé.
         let (addr, h) = serveur(Some(Duration::from_millis(300)), Duration::from_secs(4));
-        let (stop, (_tx, rx)) = (AtomicBool::new(false), channel::<String>());
+        let (stop, (_tx, rx)) = (AtomicBool::new(false), channel::<(String, String)>());
         let r = std::thread::scope(|s| {
             s.spawn(|| {
                 std::thread::sleep(Duration::from_millis(2500));
@@ -487,6 +504,14 @@ mod tests {
             sanitize_outgoing(&"a".repeat(900)).map(|s| s.len()),
             Some(MAX_LEN)
         );
+        assert_eq!(
+            reply_tags(Some("b34ccfc7-4977-403a-8a94-33c6bac34fb8")),
+            "@reply-parent-msg-id=b34ccfc7-4977-403a-8a94-33c6bac34fb8 "
+        );
+        assert_eq!(reply_tags(Some("x y PRIVMSG")), "");
+        assert_eq!(reply_tags(Some("a;b")), "");
+        assert_eq!(reply_tags(Some("")), "");
+        assert_eq!(reply_tags(None), "");
     }
 
     #[test]

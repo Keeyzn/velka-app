@@ -73,6 +73,7 @@ impl VelkaApp {
         self.sleep_deadline = None;
         // L'historique (« Récents ») n'est complété qu'une fois le statut de la chaîne connu (`remember_channel`).
         self.chat = ChatState::new();
+        self.chat_reply = None;
         self.chat_extras = None;
         {
             let (tx, ctx) = (self.tx.clone(), ctx.clone());
@@ -142,6 +143,7 @@ impl VelkaApp {
         self.settings.sleep_timer = 0;
         self.sleep_deadline = None;
         self.chat = ChatState::new();
+        self.chat_reply = None;
         self.chat_extras = None;
         self.chat_client = None;
         let mut watch = Watch {

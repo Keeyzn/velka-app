@@ -50,6 +50,7 @@ mod tests {
         let mut s = ChatState::new();
         for i in 0..(MAX_MESSAGES + 50) {
             s.push(ChatMessage {
+                id: String::new(),
                 user: i.to_string(),
                 color: None,
                 segments: vec![],

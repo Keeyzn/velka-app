@@ -616,6 +616,36 @@ pub(crate) fn lignes(i: Icone) -> &'static [Ligne] {
     &tout[n]
 }
 
+/// Remplit la première forme fermée de `icone` (l'étoile pleine du favori), dans le même repère que `dessiner`.
+/// Éventail de triangles depuis le centre de la forme : juste pour une forme étoilée autour de son centre.
+pub fn remplir(painter: &egui::Painter, rect: Rect, icone: Icone, couleur: Color32) {
+    let Some(ligne) = lignes(icone)
+        .iter()
+        .find(|l| l.fermee || l.points.len() > 2)
+    else {
+        return;
+    };
+    let cote = rect.width().min(rect.height());
+    let k = cote / 24.0;
+    let origine = rect.center() - egui::vec2(cote, cote) / 2.0;
+    let pts: Vec<Pos2> = ligne
+        .points
+        .iter()
+        .map(|p| origine + p.to_vec2() * k)
+        .collect();
+    let centre = pts.iter().fold(egui::Vec2::ZERO, |a, p| a + p.to_vec2()) / pts.len() as f32;
+    let mut mesh = egui::Mesh::default();
+    mesh.colored_vertex(centre.to_pos2(), couleur);
+    for p in &pts {
+        mesh.colored_vertex(*p, couleur);
+    }
+    let n = pts.len() as u32;
+    for i in 0..n {
+        mesh.add_triangle(0, 1 + i, 1 + (i + 1) % n);
+    }
+    painter.add(mesh);
+}
+
 /// Dessine `icone` centrée dans `rect` (carré de côté min(largeur, hauteur)).
 pub fn dessiner(painter: &egui::Painter, rect: Rect, icone: Icone, couleur: Color32) {
     let cote = rect.width().min(rect.height());

@@ -19,6 +19,8 @@ pub enum Segment {
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct ChatMessage {
+    /// Identifiant Twitch du message (tag `id`), pour y répondre ; vide pour nos propres messages.
+    pub id: String,
     pub user: String,
     /// Couleur Twitch `(r, g, b)` ; `None` si l'utilisateur n'en a pas choisi.
     pub color: Option<(u8, u8, u8)>,
@@ -248,6 +250,7 @@ pub fn to_chat_message(m: &IrcMessage, my_login: Option<&str>) -> Option<ChatMes
         .map(|e| parse_emote_ranges(e))
         .unwrap_or_default();
     Some(ChatMessage {
+        id: m.tags.get("id").cloned().unwrap_or_default(),
         user,
         color: m.tags.get("color").and_then(|c| parse_color(c)),
         segments: build_segments(text, &emotes),
@@ -276,6 +279,7 @@ mod tests {
         assert!(is_bot("Nightbot") && is_bot("StreamElements"));
         assert!(!is_bot("jean"));
         let m = ChatMessage {
+            id: String::new(),
             user: "jean".into(),
             color: None,
             segments: vec![Segment::Text("GG le Boss !".into())],

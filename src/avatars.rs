@@ -19,6 +19,8 @@ pub struct Avatars {
     request: Sender<Vec<String>>,
     done: Receiver<(String, egui::ColorImage)>,
     ctx: egui::Context,
+    /// Photo en niveaux de gris de la dernière chaîne hors ligne affichée (une seule gardée).
+    gris: Option<(String, Option<egui::TextureHandle>)>,
 }
 
 fn cache_dir() -> PathBuf {
@@ -57,6 +59,15 @@ fn to_color_image(img: &image::RgbaImage) -> egui::ColorImage {
 fn read_cache(login: &str) -> Option<egui::ColorImage> {
     let bytes = fs::read(cache_path(login)).ok()?;
     decode(&bytes).map(|i| to_color_image(&i))
+}
+
+/// Niveaux de gris (luminance), transparence gardée.
+fn en_gris(img: &mut egui::ColorImage) {
+    for p in &mut img.pixels {
+        let l = (0.299 * f32::from(p.r()) + 0.587 * f32::from(p.g()) + 0.114 * f32::from(p.b()))
+            .round() as u8;
+        *p = egui::Color32::from_rgba_premultiplied(l, l, l, p.a());
+    }
 }
 
 fn cache_is_fresh(login: &str) -> bool {
@@ -133,6 +144,7 @@ impl Avatars {
             request,
             done,
             ctx: ctx.clone(),
+            gris: None,
         }
     }
 
@@ -163,6 +175,25 @@ impl Avatars {
         self.request(login);
         self.textures.get(login).map(|t| t.id())
     }
+
+    /// Photo en niveaux de gris (chaîne hors ligne), tirée du cache disque une fois la photo arrivée.
+    pub fn get_gris(&mut self, login: &str) -> Option<egui::TextureId> {
+        self.get(login)?;
+        if self.gris.as_ref().is_none_or(|(l, _)| l != login) {
+            let tex = read_cache(login).map(|mut img| {
+                en_gris(&mut img);
+                self.ctx.load_texture(
+                    format!("avatar-gris-{login}"),
+                    img,
+                    egui::TextureOptions::LINEAR,
+                )
+            });
+            self.gris = Some((login.to_string(), tex));
+        }
+        self.gris
+            .as_ref()
+            .and_then(|(_, t)| t.as_ref().map(|t| t.id()))
+    }
 }
 
 #[cfg(test)]
@@ -175,6 +206,15 @@ mod tests {
             .write_to(&mut out, image::ImageFormat::Png)
             .unwrap();
         out.into_inner()
+    }
+
+    #[test]
+    fn photo_en_gris() {
+        let mut img = egui::ColorImage::new([2, 1], vec![egui::Color32::from_rgb(200, 40, 10); 2]);
+        en_gris(&mut img);
+        let p = img.pixels[0];
+        assert!(p.r() == p.g() && p.g() == p.b() && p.a() == 255);
+        assert_eq!(p.r(), 84);
     }
 
     /// Une photo ordinaire est décodée ; une image aux dimensions géantes (fichier pourtant petit) est refusée.

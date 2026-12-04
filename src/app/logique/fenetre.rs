@@ -3,6 +3,10 @@ use crate::app::*;
 
 impl VelkaApp {
     pub(in crate::app) fn handle_shortcuts(&mut self, ctx: &egui::Context) {
+        // Un overlay modal (Réglages, présentation, redémarrage) garde le clavier : rien n'atteint le lecteur dessous.
+        if ctx.memory(|m| m.top_modal_layer().is_some()) {
+            return;
+        }
         // Multistream : seulement le plein écran (sa touche, et Échap pour en sortir, sauf pendant un glisser). Échap quitte
         // aussi « Remplir la fenêtre » (après le plein écran, s'il y était entré depuis ce mode).
         if self.view == View::Multi && !self.multi.is_empty() && !ctx.egui_wants_keyboard_input() {
