@@ -25,12 +25,20 @@ pub enum StreamError {
     /// Aucune connexion Internet (sonde `net::internet_up` négative après l'échec du flux).
     NoInternet,
     Timeout,
+    /// VOD réservée aux abonnés (« Manifest is restricted ») : illisible sans jeton du compte.
+    SubsOnly,
+    /// VOD supprimée ou introuvable.
+    VodGone,
     Other(String),
 }
 
 impl StreamError {
     pub fn message(&self) -> String {
         match self {
+            StreamError::SubsOnly => {
+                crate::i18n::tr("Cette vidéo est réservée aux abonnés.").into()
+            }
+            StreamError::VodGone => crate::i18n::tr("Cette vidéo n'est plus disponible.").into(),
             StreamError::Offline => crate::i18n::tr("La chaîne est hors ligne.").into(),
             StreamError::Network => {
                 crate::i18n::tr("Pas de connexion à Twitch. Vérifiez votre réseau.").into()
@@ -74,6 +82,95 @@ pub fn build_args(login: &str, quality: u8, low_latency: bool) -> Vec<String> {
     a.push(format!("twitch.tv/{login}"));
     a.push(quality_spec(quality).into());
     a
+}
+
+/// Arguments de Streamlink pour obtenir l'adresse HLS d'une VOD, lue ensuite directement par libmpv (déplacement
+/// libre dans la vidéo). Pas de serveur local ni de jeton du compte.
+pub fn build_vod_args(id: &str, quality: u8) -> Vec<String> {
+    vec![
+        "--loglevel=info".into(),
+        "--stream-url".into(),
+        format!("twitch.tv/videos/{id}"),
+        quality_spec(quality).into(),
+    ]
+}
+
+/// Adresse HLS écrite par `--stream-url` : dernière ligne en `https://`, sans espace.
+pub fn vod_url(out: &str) -> Option<String> {
+    out.lines()
+        .map(str::trim)
+        .rev()
+        .find(|l| l.starts_with("https://"))
+        .filter(|l| !l.chars().any(char::is_whitespace))
+        .map(str::to_string)
+}
+
+/// Erreur d'une VOD d'après la sortie de Streamlink.
+pub fn vod_failure(lines: &[String]) -> StreamError {
+    let all = lines.join("\n").to_lowercase();
+    if all.contains("restricted") || all.contains("subscriber") {
+        StreamError::SubsOnly
+    } else if all.contains("no playable streams") || all.contains("404") {
+        StreamError::VodGone
+    } else {
+        classify_failure(lines)
+    }
+}
+
+/// Lance Streamlink et attend l'adresse HLS de la VOD (bloquant : à appeler depuis un thread ; 20 s au plus).
+pub fn resolve_vod(exe: &Path, args: &[String]) -> Result<String, StreamError> {
+    let mut cmd = Command::new(exe);
+    cmd.args(args)
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
+    }
+    crate::procs::die_with_parent(&mut cmd);
+    let mut child = cmd.spawn().map_err(|e| {
+        StreamError::Other(format!(
+            "{} {e}",
+            crate::i18n::tr("Impossible de lancer Streamlink :")
+        ))
+    })?;
+    crate::procs::attach(&child);
+    let lire = |r: Option<Box<dyn std::io::Read + Send>>| {
+        std::thread::spawn(move || {
+            let mut s = String::new();
+            if let Some(mut r) = r {
+                let _ = r.read_to_string(&mut s);
+            }
+            s
+        })
+    };
+    let out = lire(child.stdout.take().map(|r| Box::new(r) as _));
+    let err = lire(child.stderr.take().map(|r| Box::new(r) as _));
+    let debut = Instant::now();
+    loop {
+        match child.try_wait() {
+            Ok(Some(_)) => break,
+            Ok(None) if debut.elapsed() < Duration::from_secs(20) => {
+                std::thread::sleep(Duration::from_millis(50));
+            }
+            _ => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err(StreamError::Timeout);
+            }
+        }
+    }
+    let text = format!(
+        "{}\n{}",
+        out.join().unwrap_or_default(),
+        err.join().unwrap_or_default()
+    );
+    vod_url(&text).ok_or_else(|| {
+        let lines: Vec<String> = text.lines().map(str::to_string).collect();
+        vod_failure(&lines)
+    })
 }
 
 /// Port du serveur local annoncé par Streamlink (« [cli][info]  http://127.0.0.1:64050/ »). Seule l'adresse
@@ -268,6 +365,43 @@ mod tests {
         assert_eq!(a[a.len() - 1], "720p60,720p,best");
         let b = build_args("xqc", 0, false);
         assert!(!b.contains(&"--twitch-low-latency".to_string()));
+    }
+
+    #[test]
+    fn arguments_vod() {
+        let a = build_vod_args("2948350880", 1);
+        assert!(a.contains(&"--stream-url".to_string()));
+        assert!(a.contains(&"twitch.tv/videos/2948350880".to_string()));
+        assert_eq!(a.last().map(String::as_str), Some("720p60,720p,best"));
+        assert!(!a.iter().any(|x| x.starts_with("--player-external-http")));
+        assert!(!a
+            .iter()
+            .any(|x| x.contains("Authorization") || x == "--config"));
+    }
+
+    #[test]
+    fn adresse_vod() {
+        let out = "[cli][warning] quelque chose\nhttps://d2vi6trrdongqn.cloudfront.net/x/chunked/index-dvr.m3u8\n";
+        assert_eq!(
+            vod_url(out).as_deref(),
+            Some("https://d2vi6trrdongqn.cloudfront.net/x/chunked/index-dvr.m3u8")
+        );
+        assert_eq!(
+            vod_url("error: No playable streams found on this URL: twitch.tv/videos/1"),
+            None
+        );
+        assert_eq!(vod_url("https://a b"), None);
+        assert_eq!(
+            vod_failure(&[
+                "[plugins.twitch][error] Manifest is restricted".into(),
+                "error: No playable streams found on this URL".into()
+            ]),
+            StreamError::SubsOnly
+        );
+        assert_eq!(
+            vod_failure(&["error: No playable streams found on this URL".into()]),
+            StreamError::VodGone
+        );
     }
 
     #[test]

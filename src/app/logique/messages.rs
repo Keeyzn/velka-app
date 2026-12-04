@@ -318,8 +318,41 @@ impl VelkaApp {
                 // Multistream : un live déjà retiré n'a plus de vignette, son message est ignoré.
                 Msg::MultiStatus(id, st) => self.on_multi_status(ctx, id, st),
                 Msg::MultiStream(id, launch, ev) => self.on_multi_stream(id, launch, ev),
+                Msg::Vods(login, r) => {
+                    self.vods.insert(login, Some(r));
+                }
+                Msg::VodUrl(g, r) if g == self.generation => match r {
+                    Ok(url) => {
+                        self.apply_video_options();
+                        self.apply_hwdec();
+                        self.apply_audio_device();
+                        let reprise = self.watch.as_mut().and_then(|w| w.reprise.take());
+                        if let Some(p) = &self.player {
+                            p.set_volume(self.settings.volume);
+                            let _ = p.set_property("mute", if self.muted { "yes" } else { "no" });
+                            let _ =
+                                p.set_property("af", audio_filter(self.settings.normalize_audio));
+                            let _ = p.set_property("profile", "default");
+                            // Reprise au même instant après un changement de qualité ou une actualisation.
+                            let debut = reprise.map_or("none".to_string(), |s| format!("{s:.1}"));
+                            let _ = p.set_property("start", &debut);
+                            match p.load(&url) {
+                                Ok(()) => self.set_state(WatchState::Playing),
+                                Err(e) => self.set_state(WatchState::Error(e)),
+                            }
+                        }
+                    }
+                    Err(e) => {
+                        self.stop_stream();
+                        self.set_state(WatchState::Error(e.message()));
+                    }
+                },
                 // Messages d'une session précédente : ignorés.
-                Msg::Status(..) | Msg::Stream(..) | Msg::Chat(..) | Msg::ChatExtras(..) => {}
+                Msg::Status(..)
+                | Msg::Stream(..)
+                | Msg::VodUrl(..)
+                | Msg::Chat(..)
+                | Msg::ChatExtras(..) => {}
             }
         }
     }

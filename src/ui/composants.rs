@@ -583,6 +583,83 @@ pub fn ligne_jeu(
 }
 
 /// Bouton rond posé sur la vidéo : icône blanche, voile blanc au survol. Toujours clair, quel que soit le thème.
+/// Position (secondes) visée sur une barre de progression : abscisse `x` ramenée entre le début et la fin de la piste.
+pub fn position_sur_piste(x: f32, gauche: f32, droite: f32, duree: f64) -> f64 {
+    let largeur = (droite - gauche).max(1.0);
+    (((x - gauche) / largeur).clamp(0.0, 1.0) as f64) * duree.max(0.0)
+}
+
+/// Barre de progression d'une VOD, posée sur la vidéo : piste fine blanche, poignée au survol et pendant le glissement,
+/// temps sous le pointeur en bulle (`format`). Renvoie la position visée au clic ou au relâchement du glissement, et
+/// 10 s plus tôt ou plus tard aux flèches gauche / droite quand elle a le focus clavier.
+pub fn barre_progression(
+    ui: &mut Ui,
+    largeur: f32,
+    pos: f64,
+    duree: f64,
+    format: impl Fn(f64) -> String,
+) -> Option<f64> {
+    let (rect, resp) = ui.allocate_exact_size(vec2(largeur, 20.0), Sense::click_and_drag());
+    let nom = crate::i18n::tr("Position dans la vidéo");
+    resp.widget_info(|| {
+        let mut i = egui::WidgetInfo::labeled(egui::Role::Slider, true, nom);
+        i.value = Some(pos);
+        i
+    });
+    let (g, d) = (rect.left(), rect.right());
+    let pointeur = resp.hover_pos().or(resp.interact_pointer_pos());
+    let visee = pointeur.map(|p| position_sur_piste(p.x, g, d, duree));
+    let actif = resp.dragged() || resp.hovered();
+    let montre = if resp.dragged() {
+        visee.unwrap_or(pos)
+    } else {
+        pos
+    };
+    let k = if duree > 0.0 {
+        (montre / duree).clamp(0.0, 1.0) as f32
+    } else {
+        0.0
+    };
+    let epaisseur = if actif { 6.0 } else { 4.0 };
+    let piste = Rect::from_center_size(rect.center(), vec2(largeur, epaisseur));
+    let rayon = CornerRadius::same(style::R_PILULE);
+    let p = ui.painter();
+    p.rect_filled(piste, rayon, Color32::from_white_alpha(80));
+    let lu = Rect::from_min_max(piste.min, pos2(g + largeur * k, piste.bottom()));
+    p.rect_filled(lu, rayon, Color32::WHITE);
+    if actif || resp.has_focus() {
+        p.circle_filled(pos2(lu.right(), piste.center().y), 7.0, Color32::WHITE);
+    }
+    if let (true, Some(v), Some(pt)) = (actif, visee, pointeur) {
+        let texte = format(v);
+        let gal = p.layout_no_wrap(texte, style::chiffres(style::T_PETIT), Color32::WHITE);
+        let taille = gal.size() + vec2(style::espace(4), style::espace(1));
+        let x = (pt.x - taille.x / 2.0).clamp(g, (d - taille.x).max(g));
+        let bulle = Rect::from_min_size(pos2(x, rect.top() - taille.y - style::espace(1)), taille);
+        p.rect_filled(bulle, rayon, Color32::from_black_alpha(200));
+        p.galley(bulle.center() - gal.size() / 2.0, gal, Color32::WHITE);
+    }
+    anneau_focus(ui, &resp, rect, style::R_PILULE);
+    if resp.clicked() || resp.drag_stopped() {
+        return visee;
+    }
+    if resp.has_focus() {
+        let (gauche, droite) = ui.input(|i| {
+            (
+                i.key_pressed(egui::Key::ArrowLeft) && !i.modifiers.alt,
+                i.key_pressed(egui::Key::ArrowRight) && !i.modifiers.alt,
+            )
+        });
+        if gauche {
+            return Some((pos - 10.0).max(0.0));
+        }
+        if droite {
+            return Some((pos + 10.0).min(duree.max(0.0)));
+        }
+    }
+    None
+}
+
 pub fn bouton_video(ui: &mut Ui, icone: Icone, infobulle: &str) -> Response {
     let (rect, resp) =
         ui.allocate_exact_size(vec2(style::espace(9), style::espace(9)), Sense::click());
@@ -1028,6 +1105,14 @@ pub fn choix_couleur(ui: &mut Ui, valeur: &mut u8) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn position_sur_la_barre_de_progression() {
+        assert_eq!(position_sur_piste(150.0, 100.0, 300.0, 3600.0), 900.0);
+        assert_eq!(position_sur_piste(50.0, 100.0, 300.0, 3600.0), 0.0);
+        assert_eq!(position_sur_piste(900.0, 100.0, 300.0, 3600.0), 3600.0);
+        assert_eq!(position_sur_piste(150.0, 100.0, 100.0, 60.0), 60.0);
+    }
 
     #[test]
     fn fraction_du_curseur_bornee() {

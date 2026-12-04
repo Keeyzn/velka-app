@@ -260,7 +260,9 @@ impl VelkaApp {
         // Chat replié : l'ancien bouton « Chat » de la barre est remplacé par une flèche en haut du chat
         // (et une languette sur le bord de la vidéo pour le rouvrir), avec un glissement animé.
         let mut chat_open = self.settings.chat_visible;
-        if mode == Mode::Normal {
+        // VOD : pas de chat (pas de replay), la vidéo prend toute la largeur.
+        let vod = self.watch.as_ref().is_some_and(|w| w.vod.is_some());
+        if mode == Mode::Normal && !vod {
             let left = self.settings.chat_left;
             let panel = if left {
                 egui::Panel::left("chat_panel")
@@ -447,8 +449,9 @@ impl VelkaApp {
         } else {
             avail
         };
-        // Chat fermé : infos sur une seule ligne, la vidéo s'agrandit d'autant.
-        let compacte = !self.settings.chat_visible;
+        let vod = self.watch.as_ref().and_then(|w| w.vod.clone());
+        // Chat fermé (ou VOD, sans chat) : infos sur une seule ligne, la vidéo s'agrandit d'autant.
+        let compacte = !self.settings.chat_visible || vod.is_some();
         let info_h = if compacte {
             INFO_HEIGHT_COMPACTE
         } else {
@@ -673,6 +676,24 @@ impl VelkaApp {
             .sleep_deadline
             .map(|d| d.saturating_duration_since(Instant::now()));
         let mut mute_toggled = false;
+        // VOD : position et durée lues dans mpv (la durée de Twitch sert tant que mpv ne la connaît pas).
+        let temps_vod = vod.as_ref().map(|v| {
+            let lire = |nom: &str| {
+                self.player
+                    .as_ref()
+                    .and_then(|p| p.get_property(nom))
+                    .and_then(|s| s.parse::<f64>().ok())
+            };
+            let duree = lire("duration")
+                .filter(|d| *d > 0.0)
+                .unwrap_or(v.length_secs as f64);
+            (lire("time-pos").unwrap_or(0.0).clamp(0.0, duree), duree)
+        });
+        let mut seek_to: Option<f64> = None;
+        if temps_vod.is_some() {
+            // La vidéo avance : les temps affichés suivent.
+            ctx.request_repaint_after(std::time::Duration::from_millis(250));
+        }
         // Mode normal : les commandes sont posées sur l'image elle-même, pas sur les bandes autour.
         let image = if mode == Mode::Normal {
             crate::app::logique::lecteur::fit_ratio(rect, ratio)
@@ -739,6 +760,25 @@ impl VelkaApp {
                     });
                 });
 
+            // VOD : barre de progression juste au-dessus de la barre du bas.
+            if let (Some((pos, duree)), true) = (temps_vod, mode != Mode::Pip) {
+                egui::Area::new(egui::Id::unique("watch_progress"))
+                    .fixed_pos(Pos2::new(
+                        image.left() + 12.0,
+                        image.bottom() - 12.0 - BAR_H - 24.0,
+                    ))
+                    .order(egui::Order::Foreground)
+                    .show(ctx, |ui| {
+                        ui.set_opacity(alpha);
+                        seek_to = c::barre_progression(
+                            ui,
+                            bar_w,
+                            pos,
+                            duree,
+                            crate::app::vues::vod::format_position,
+                        );
+                    });
+            }
             // Barre du bas : lecture, son, en direct ; à droite qualité, options, chat, PiP, plein écran.
             let largeur = if mode == Mode::Pip {
                 (rect.width() - 24.0).max(120.0)
@@ -799,6 +839,21 @@ impl VelkaApp {
                                 );
                             }
                             // « En direct » seulement s'il reste la place des boutons de droite (environ 300 points).
+                            // VOD : temps écoulé / durée à la place de « En direct ».
+                            if let (Some((pos, duree)), true) =
+                                (temps_vod, ui.available_width() >= 300.0)
+                            {
+                                ui.add_space(style::espace(3));
+                                ui.label(
+                                    RichText::new(format!(
+                                        "{} / {}",
+                                        crate::app::vues::vod::format_position(pos),
+                                        crate::app::vues::vod::format_position(duree)
+                                    ))
+                                    .font(style::chiffres(style::T_PETIT))
+                                    .color(Color32::WHITE),
+                                );
+                            }
                             if live && ui.available_width() >= 400.0 {
                                 ui.add_space(style::espace(3));
                                 let (r, _) = ui.allocate_exact_size(vec2(8.0, 8.0), Sense::hover());
@@ -820,7 +875,7 @@ impl VelkaApp {
                                     };
                                     fs_toggle = c::bouton_video(ui, fi, ftip).clicked();
                                     // Chat juste à gauche du plein écran, PiP ensuite (de droite à gauche).
-                                    if mode == Mode::Normal {
+                                    if mode == Mode::Normal && vod.is_none() {
                                         let tip = if self.settings.chat_visible {
                                             tr("Replier le chat")
                                         } else {
@@ -1039,11 +1094,13 @@ impl VelkaApp {
             _ => None,
         };
         // Live hors ligne ou terminé : on propose d'autres chaînes (même jeu en priorité).
-        let offline_error = matches!(
-            &state,
-            WatchState::Error(m) if m.as_str() == crate::i18n::tr("La chaîne est hors ligne.")
-                || m.starts_with(crate::i18n::tr("Le flux s'est interrompu :"))
-        );
+        // (Pas pour une VOD : son erreur ne dit rien de la chaîne en direct.)
+        let offline_error = vod.is_none()
+            && matches!(
+                &state,
+                WatchState::Error(m) if m.as_str() == crate::i18n::tr("La chaîne est hors ligne.")
+                    || m.starts_with(crate::i18n::tr("Le flux s'est interrompu :"))
+            );
         let known_game = match &status {
             Some(LiveStatus::Live { game, .. }) if !game.is_empty() => Some(game.clone()),
             _ => None,
@@ -1367,7 +1424,25 @@ impl VelkaApp {
                 let cy = haut_nom + c::ligne_de_base(&nom) - c::ligne_de_base(&petit)
                     + petit.size().y / 2.0;
                 painter.galley(pos2(x, haut_nom), nom, p.texte);
-                if offline {
+                if let Some(v) = &vod {
+                    // VOD : titre puis date de la rediffusion, sur la ligne de base du nom.
+                    let date = crate::app::vues::vod::date_vod(
+                        v.created_at,
+                        std::time::SystemTime::now()
+                            .duration_since(std::time::UNIX_EPOCH)
+                            .map_or(v.created_at, |d| d.as_secs()),
+                    );
+                    if x2 + 40.0 < max_x {
+                        let g = c::une_ligne(
+                            &painter,
+                            &format!("{date}  ·  {}", v.title),
+                            style::police(style::T_PETIT, Graisse::Normal),
+                            p.discret,
+                            max_x - x2,
+                        );
+                        painter.galley(pos2(x2, cy - g.size().y / 2.0), g, p.discret);
+                    }
+                } else if offline {
                     painter.text(
                         pos2(x2, cy),
                         egui::Align2::LEFT_CENTER,
@@ -1470,6 +1545,10 @@ impl VelkaApp {
         if pause_toggled {
             self.toggle_pause();
         }
+        if let (Some(s), Some(p)) = (seek_to, &self.player) {
+            let _ = p.command(&["seek", &format!("{s:.1}"), "absolute"]);
+            self.controls_seen = Instant::now();
+        }
         if mute_toggled {
             self.toggle_mute();
         }
@@ -1494,11 +1573,16 @@ impl VelkaApp {
         if stop {
             self.stop_watch(ctx);
         } else if back {
-            self.minimize_watch(ctx, View::Home);
+            // VOD : retour à la page « VOD », d'où elle a été ouverte.
+            let page = if vod.is_some() { View::Vod } else { View::Home };
+            self.minimize_watch(ctx, page);
         } else if let Some(l) = rec_pick {
             self.start_watch(ctx, l);
         } else if retry {
-            self.start_watch(ctx, login);
+            match vod {
+                Some(v) => self.start_vod(ctx, login, v),
+                None => self.start_watch(ctx, login),
+            }
         } else if restart {
             self.restart_stream(ctx);
         } else if refresh {

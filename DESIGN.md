@@ -57,6 +57,19 @@ texte et leur position) ; texte des contrôles désactivés (exempté par WCAG 1
   jusqu'à la première image (`vo-configured`), en audio seul ou au plus 10 s.
 - Mini-lecteur : même écran d'attente, `bouton_video` sur disque sombre.
 
+## VOD
+- Ligne « VOD » (`Icone::Historique`) sous Multistream dans la barre latérale, et dans la barre repliée entre
+  Multistream et Réglages. Page ouverte : la barre se replie en fine colonne, comme dans le lecteur.
+- Page (`vues/vod.rs`) : colonne de 220 à gauche (favoris puis chaînes suivies, `ligne_chaine`, chaîne choisie sur
+  fond gris), grille de `carte` à droite (au moins 240 de large) : titre de la VOD à la place du nom, date relative
+  (« Aujourd'hui », « Hier », « Il y a 3 jours ») dessous ; pastilles sombres sur l'image : durée en bas à droite,
+  « Abonnés » en haut à gauche pour une VOD réservée aux abonnés (illisible : le jeton du compte n'est jamais donné à
+  Streamlink).
+- Lecteur d'une VOD = lecteur du direct, avec : barre de progression (`composants::barre_progression`, piste 4 px,
+  6 px et poignée au survol, temps visé en bulle, flèches gauche / droite ±10 s au focus) juste au-dessus de la barre
+  du bas ; « temps écoulé / durée » à la place de « ● En direct » ; ni bouton ni panneau de chat (carte d'infos sur
+  une ligne : nom, puis « date · titre ») ; « Retour » ramène à la page VOD.
+
 ## Clavier et focus
 - Tab / Maj+Tab parcourt tout ; Espace ou Entrée active. Un clic place aussi le focus (`t::focus_follows_click`,
   sauf sur la page du lecteur où Espace et les flèches sont des raccourcis) : Tab repart de l'élément cliqué.

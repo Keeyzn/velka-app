@@ -88,6 +88,8 @@ impl VelkaApp {
             status: None,
             on_break: false,
             image_attendue: None,
+            vod: None,
+            reprise: None,
         };
         if let Err(e) = self.ensure_player(ctx) {
             watch.state = WatchState::Error(e);
@@ -113,6 +115,54 @@ impl VelkaApp {
         self.view = View::Watch;
     }
 
+    /// Ouvre une VOD (ancien live) dans le lecteur : même lecteur que le direct, sans chat ni requête de statut.
+    pub(in crate::app) fn start_vod(
+        &mut self,
+        ctx: &egui::Context,
+        login: String,
+        vod: twitch::Vod,
+    ) {
+        self.multi_suspend();
+        if let Some(w) = &self.watch {
+            if w.vod.as_ref().is_some_and(|v| v.id == vod.id)
+                && !matches!(w.state, WatchState::Error(_))
+            {
+                if self.view != View::Watch {
+                    self.restore_watch(ctx);
+                }
+                return;
+            }
+        }
+        self.stop_stream();
+        self.recs = None;
+        self.generation += 1;
+        self.chat_epoch += 1;
+        self.paused = false;
+        self.controls_seen = Instant::now();
+        self.settings.sleep_timer = 0;
+        self.sleep_deadline = None;
+        self.chat = ChatState::new();
+        self.chat_extras = None;
+        self.chat_client = None;
+        let mut watch = Watch {
+            login,
+            state: WatchState::Starting,
+            status: None,
+            on_break: false,
+            image_attendue: None,
+            vod: Some(vod),
+            reprise: None,
+        };
+        if let Err(e) = self.ensure_player(ctx) {
+            watch.state = WatchState::Error(e);
+            self.watch = Some(watch);
+        } else {
+            self.watch = Some(watch);
+            self.begin_stream(ctx);
+        }
+        self.view = View::Watch;
+    }
+
     /// Ajoute la chaîne aux récents une fois son statut confirmé (jamais pour une chaîne inexistante).
     pub(in crate::app) fn remember_channel(&mut self, login: &str) {
         self.history.push(login);
@@ -132,6 +182,15 @@ impl VelkaApp {
     }
 
     fn relaunch_stream(&mut self, ctx: &egui::Context, shown: WatchState) {
+        // VOD : la relance repart de la position courante, pas du début.
+        let pos = self
+            .player
+            .as_ref()
+            .and_then(|p| p.get_property("time-pos"))
+            .and_then(|s| s.parse::<f64>().ok());
+        if let Some(w) = self.watch.as_mut().filter(|w| w.vod.is_some()) {
+            w.reprise = pos.or(w.reprise);
+        }
         self.stop_stream();
         self.generation += 1;
         self.paused = false;
@@ -148,6 +207,13 @@ impl VelkaApp {
         let Some(login) = self.watch.as_ref().map(|w| w.login.clone()) else {
             return;
         };
+        if let Some(id) = self
+            .watch
+            .as_ref()
+            .and_then(|w| w.vod.as_ref().map(|v| v.id.clone()))
+        {
+            return self.begin_vod(ctx, id);
+        }
         let result: Result<Stream, String> = (|| {
             let exe = tools::detect(Tool::Streamlink, &self.settings.streamlink_path).ok_or(
                 crate::i18n::tr(
@@ -169,6 +235,23 @@ impl VelkaApp {
             }
             Err(e) => self.set_state(WatchState::Error(e)),
         }
+    }
+
+    /// VOD : Streamlink donne l'adresse HLS en arrière-plan, mpv la lit ensuite directement (`Msg::VodUrl`).
+    fn begin_vod(&mut self, ctx: &egui::Context, id: String) {
+        let Some(exe) = tools::detect(Tool::Streamlink, &self.settings.streamlink_path) else {
+            let e = crate::i18n::tr(
+                "Streamlink est introuvable. Réinstallez les outils depuis les réglages.",
+            );
+            return self.set_state(WatchState::Error(e.into()));
+        };
+        let args = stream::build_vod_args(&id, self.settings.quality);
+        let (tx, ctx, gen) = (self.tx.clone(), ctx.clone(), self.generation);
+        std::thread::spawn(move || {
+            let _ = tx.send(Msg::VodUrl(gen, stream::resolve_vod(&exe, &args)));
+            ctx.request_repaint();
+        });
+        self.set_state(WatchState::Starting);
     }
 
     pub(in crate::app) fn set_state(&mut self, state: WatchState) {

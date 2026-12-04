@@ -46,8 +46,18 @@ pub fn preview_url(login: &str) -> Option<String> {
     })
 }
 
+/// Adresse à télécharger pour une clé : nom de chaîne (aperçu du live) ou adresse complète d'une vignette de VOD,
+/// acceptée seulement sur le CDN public de Twitch.
+fn url_of(key: &str) -> Option<String> {
+    if key.starts_with("https://static-cdn.jtvnw.net/") && !key.chars().any(char::is_whitespace) {
+        Some(key.to_string())
+    } else {
+        preview_url(key)
+    }
+}
+
 fn download(agent: &ureq::Agent, login: &str) -> Option<(egui::ColorImage, egui::ColorImage)> {
-    let url = preview_url(login)?;
+    let url = url_of(login)?;
     let mut resp = agent.get(&url).call().ok()?;
     let bytes = resp
         .body_mut()
@@ -251,13 +261,13 @@ impl Thumbs {
         })
     }
 
-    /// Texture de l'aperçu s'il est prêt (l'ancien reste affiché pendant le renouvellement).
+    /// Texture de l'aperçu s'il est prêt (`login` : nom de chaîne, ou adresse de la vignette d'une VOD ; l'ancien reste affiché pendant le renouvellement).
     pub fn get(&mut self, login: &str) -> Option<egui::TextureId> {
         let stale = self
             .requested
             .get(login)
             .is_none_or(|t| t.elapsed() >= REFRESH);
-        if stale && preview_url(login).is_some() {
+        if stale && url_of(login).is_some() {
             self.requested.insert(login.to_string(), Instant::now());
             let _ = self.request.send(login.to_string());
             self.ctx.request_repaint_after(REFRESH);
@@ -291,6 +301,15 @@ mod tests {
             egui::Color32::from_gray(90),
         ));
         assert!(g.r().abs_diff(g.b()) < 8, "{g:?}");
+    }
+
+    #[test]
+    fn adresse_vignette_vod() {
+        let u = "https://static-cdn.jtvnw.net/cf_vods/d2/x/thumb/thumb0-640x360.jpg";
+        assert_eq!(url_of(u).as_deref(), Some(u));
+        assert_eq!(url_of("https://exemple.com/x.jpg"), None);
+        assert_eq!(url_of("https://static-cdn.jtvnw.net/a b.jpg"), None);
+        assert!(url_of("xqc").is_some());
     }
 
     #[test]

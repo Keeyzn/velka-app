@@ -367,7 +367,7 @@ impl VelkaApp {
     /// Le mini-lecteur est visible quand un live est ouvert mais qu'on est ailleurs.
     pub(in crate::app) fn mini_visible(&self) -> bool {
         // Pas pendant l'overlay des Réglages : il passerait par-dessus.
-        self.watch.is_some() && matches!(self.view, View::Home | View::Multi)
+        self.watch.is_some() && matches!(self.view, View::Home | View::Multi | View::Vod)
     }
 
     /// Quitte la page lecteur sans arrêter le live.

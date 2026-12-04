@@ -7,4 +7,5 @@ pub(in crate::app) mod mini;
 pub(in crate::app) mod multi;
 pub(in crate::app) mod onboarding;
 pub(in crate::app) mod settings;
+pub(in crate::app) mod vod;
 pub(in crate::app) mod watch;

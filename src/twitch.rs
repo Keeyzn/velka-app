@@ -445,6 +445,122 @@ pub fn rank_recommendations(
     out
 }
 
+/// Ancien live d'une chaîne (VOD), tel qu'affiché dans l'onglet « VOD ».
+#[derive(Debug, Clone, PartialEq)]
+pub struct Vod {
+    pub id: String,
+    pub title: String,
+    pub length_secs: u64,
+    /// Début du live (secondes depuis 1970).
+    pub created_at: u64,
+    pub thumb_url: String,
+    /// Réservée aux abonnés : Velka ne peut pas la lire (le jeton du compte n'est jamais donné à Streamlink).
+    pub subs_only: bool,
+}
+
+/// Les 30 derniers lives archivés d'une chaîne, du plus récent au plus ancien.
+pub fn build_videos_query(login: &str) -> Option<String> {
+    (crate::login::normalize(login).as_deref() == Some(login)).then(|| {
+        format!(
+            "query{{user(login:\"{login}\"){{videos(first:30,type:ARCHIVE,sort:TIME){{edges{{node{{id title lengthSeconds createdAt previewThumbnailURL(width:640,height:360)}}}}}}}}}}"
+        )
+    })
+}
+
+/// Vidéos lisibles de la réponse ; un nœud sans identifiant numérique ou sans date est ignoré.
+pub fn parse_videos(body: &Value) -> Vec<Vod> {
+    let Some(edges) = body
+        .pointer("/data/user/videos/edges")
+        .and_then(Value::as_array)
+    else {
+        return Vec::new();
+    };
+    edges
+        .iter()
+        .filter_map(|e| {
+            let n = e.get("node")?;
+            let id = n.get("id")?.as_str()?;
+            if id.is_empty() || !id.chars().all(|c| c.is_ascii_digit()) {
+                return None;
+            }
+            let thumb = n
+                .get("previewThumbnailURL")
+                .and_then(Value::as_str)
+                .filter(|u| u.starts_with("https://") && !u.chars().any(char::is_whitespace))
+                .unwrap_or_default();
+            Some(Vod {
+                id: id.to_string(),
+                title: strip_emoji(n.get("title").and_then(Value::as_str).unwrap_or_default()),
+                length_secs: n.get("lengthSeconds").and_then(Value::as_u64).unwrap_or(0),
+                created_at: parse_rfc3339(n.get("createdAt")?.as_str()?)?,
+                thumb_url: thumb.to_string(),
+                subs_only: false,
+            })
+        })
+        .collect()
+}
+
+/// Jetons de lecture groupés (alias `v0`, `v1`, …) : seule façon de savoir si une VOD est réservée aux abonnés.
+/// Les identifiants non numériques sont ignorés.
+pub fn build_restriction_query(ids: &[String]) -> String {
+    let mut q = String::from("query{");
+    for (i, id) in ids.iter().enumerate() {
+        if !id.is_empty() && id.chars().all(|c| c.is_ascii_digit()) {
+            q.push_str(&format!(
+                "v{i}:videoPlaybackAccessToken(id:\"{id}\",params:{{platform:\"web\",playerBackend:\"mediaplayer\",playerType:\"site\"}}){{value}} "
+            ));
+        }
+    }
+    q.push('}');
+    q
+}
+
+/// Identifiants des VOD réservées aux abonnés : `chansub.restricted_bitrates` non vide dans le jeton.
+pub fn parse_restrictions(ids: &[String], body: &Value) -> std::collections::HashSet<String> {
+    let mut out = std::collections::HashSet::new();
+    for (i, id) in ids.iter().enumerate() {
+        let value = body
+            .pointer(&format!("/data/v{i}/value"))
+            .and_then(Value::as_str)
+            .and_then(|s| serde_json::from_str::<Value>(s).ok());
+        let restricted = value
+            .as_ref()
+            .and_then(|v| v.pointer("/chansub/restricted_bitrates"))
+            .and_then(Value::as_array)
+            .is_some_and(|a| !a.is_empty());
+        if restricted {
+            out.insert(id.clone());
+        }
+    }
+    out
+}
+
+/// VOD d'une chaîne (bloquant : à appeler depuis un thread). `None` = erreur réseau ; liste vide = aucune VOD.
+/// Une vérification d'abonnement qui échoue laisse la VOD lisible (la lecture dira alors pourquoi elle échoue).
+pub fn fetch_videos(login: &str) -> Option<Vec<Vod>> {
+    let body = match post_query(&build_videos_query(login)?) {
+        Ok(b) => b,
+        Err(e) => {
+            crate::logging::log(&format!("VOD indisponibles : {e}"));
+            return None;
+        }
+    };
+    let mut vods = parse_videos(&body);
+    let ids: Vec<String> = vods.iter().map(|v| v.id.clone()).collect();
+    for chunk in ids.chunks(MAX_ALIASES) {
+        match post_query(&build_restriction_query(chunk)) {
+            Ok(b) => {
+                let r = parse_restrictions(chunk, &b);
+                for v in vods.iter_mut().filter(|v| r.contains(&v.id)) {
+                    v.subs_only = true;
+                }
+            }
+            Err(e) => crate::logging::log(&format!("Restrictions des VOD inconnues : {e}")),
+        }
+    }
+    Some(vods)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -641,5 +757,57 @@ mod tests {
         let r = rank_recommendations(None, &followed, &[], &top, "suivi_gta", 2);
         assert_eq!(r.len(), 2);
         assert!(r.iter().all(|x| x.login != "suivi_gta"));
+    }
+
+    #[test]
+    fn requete_des_videos() {
+        let q = build_videos_query("xqc").unwrap();
+        assert!(q.contains("user(login:\"xqc\")"));
+        assert!(q.contains("type:ARCHIVE"));
+        assert!(build_videos_query("Mauvais Nom").is_none());
+        assert!(build_videos_query("a\"b").is_none());
+    }
+
+    #[test]
+    fn lecture_des_videos() {
+        let body = json!({"data":{"user":{"videos":{"edges":[
+            {"node":{"id":"2948350880","title":"Soirée 🎉 ranked","lengthSeconds":11655,
+                "createdAt":"2026-12-02T18:00:00Z",
+                "previewThumbnailURL":"https://static-cdn.jtvnw.net/x-640x360.jpg"}},
+            {"node":{"title":"sans id","lengthSeconds":10,"createdAt":"2026-12-02T18:00:00Z"}}
+        ]}}}});
+        let v = parse_videos(&body);
+        assert_eq!(v.len(), 1);
+        assert_eq!(v[0].id, "2948350880");
+        assert_eq!(v[0].title, "Soirée  ranked");
+        assert_eq!(v[0].length_secs, 11655);
+        assert_eq!(
+            v[0].created_at,
+            parse_rfc3339("2026-12-02T18:00:00Z").unwrap()
+        );
+        assert_eq!(v[0].thumb_url, "https://static-cdn.jtvnw.net/x-640x360.jpg");
+        assert!(!v[0].subs_only);
+    }
+
+    #[test]
+    fn chaine_sans_video() {
+        assert!(parse_videos(&json!({"data":{"user":{"videos":{"edges":[]}}}})).is_empty());
+        assert!(parse_videos(&json!({"data":{"user":null}})).is_empty());
+    }
+
+    #[test]
+    fn videos_reservees_aux_abonnes() {
+        let ids = vec!["1".to_string(), "2".to_string(), "x\"".to_string()];
+        let q = build_restriction_query(&ids);
+        assert!(q.contains("v0:videoPlaybackAccessToken(id:\"1\""));
+        assert!(q.contains("v1:videoPlaybackAccessToken(id:\"2\""));
+        assert!(!q.contains("x\\\""), "identifiant non numérique ignoré");
+        let body = json!({"data":{
+            "v0":{"value":"{\"chansub\":{\"restricted_bitrates\":[\"1080p60\",\"chunked\"]}}"},
+            "v1":{"value":"{\"chansub\":{\"restricted_bitrates\":[]}}"}
+        }});
+        let r = parse_restrictions(&ids, &body);
+        assert!(r.contains("1"));
+        assert!(!r.contains("2"));
     }
 }

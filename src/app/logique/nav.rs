@@ -7,11 +7,16 @@ impl VelkaApp {
             View::FirstRun => None,
             View::Home => Some(NavPoint::Home),
             View::Multi => Some(NavPoint::Multi),
+            View::Vod => Some(NavPoint::Vod),
             View::Settings => Some(NavPoint::Settings),
-            View::Watch => self
-                .watch
-                .as_ref()
-                .map(|w| NavPoint::Watch(w.login.clone())),
+            // Une VOD ne se rouvre pas par l'historique de navigation : on revient à la page « VOD ».
+            View::Watch => self.watch.as_ref().map(|w| {
+                if w.vod.is_some() {
+                    NavPoint::Vod
+                } else {
+                    NavPoint::Watch(w.login.clone())
+                }
+            }),
         }
     }
 
@@ -20,6 +25,7 @@ impl VelkaApp {
         let view = match target {
             NavPoint::Home => View::Home,
             NavPoint::Multi => View::Multi,
+            NavPoint::Vod => View::Vod,
             NavPoint::Settings => View::Settings,
             NavPoint::Watch(login) => return self.start_watch(ctx, login),
         };

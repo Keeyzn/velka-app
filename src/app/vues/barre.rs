@@ -118,6 +118,9 @@ impl VelkaApp {
         {
             actions.push(Action::Aller(View::Multi));
         }
+        if c::ligne_nav(ui, Icone::Historique, tr("VOD"), page == View::Vod, None).clicked() {
+            actions.push(Action::Aller(View::Vod));
+        }
 
         egui::Panel::bottom("barre_bas")
             .frame(egui::Frame::NONE.inner_margin(egui::Margin {
@@ -564,6 +567,10 @@ impl VelkaApp {
                 centre(ui, &mut |ui| {
                     if c::bouton_icone(ui, Icone::Grille, tr("Multistream"), true).clicked() {
                         actions.push(Action::Aller(View::Multi));
+                    }
+                    ui.add_space(style::espace(1));
+                    if c::bouton_icone(ui, Icone::Historique, tr("VOD"), true).clicked() {
+                        actions.push(Action::Aller(View::Vod));
                     }
                     ui.add_space(style::espace(1));
                     if c::bouton_icone(ui, Icone::Reglages, tr("Réglages"), true).clicked() {

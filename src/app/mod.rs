@@ -107,6 +107,7 @@ pub(crate) const SHORTCUTS: [(&str, &str, egui::Key); 9] = [
 enum NavPoint {
     Home,
     Multi,
+    Vod,
     Settings,
     Watch(String),
 }
@@ -131,6 +132,10 @@ enum Msg {
         Vec<twitch::StreamRec>,
     ),
     Stream(u64, StreamEvent),
+    /// VOD d'une chaîne pour la page « VOD » (`None` : erreur réseau).
+    Vods(String, Option<Vec<twitch::Vod>>),
+    /// Adresse HLS d'une VOD obtenue par Streamlink (génération du lecteur).
+    VodUrl(u64, Result<String, crate::stream::StreamError>),
     /// Résultat de la sonde de connexion Internet pendant un live (génération du live, Internet joignable).
     NetProbe(u64, bool),
     Chat(u64, ChatEvent),
@@ -172,6 +177,8 @@ enum View {
     Home,
     /// Page « Multistream » : jusqu'à 4 lives ensemble (`multi.rs`).
     Multi,
+    /// Page « VOD » : anciens lives des chaînes (`vod.rs`).
+    Vod,
     Watch,
     Settings,
 }
@@ -197,6 +204,10 @@ struct Watch {
     /// Flux confié à mpv mais première image pas encore prête : état d'avant (son écran d'attente reste affiché, sans
     /// écran vide entre les deux) et heure du lancement.
     image_attendue: Option<(WatchState, Instant)>,
+    /// Ancien live (VOD) lu à la place du direct : pas de chat, barre de progression.
+    vod: Option<twitch::Vod>,
+    /// Position à reprendre (secondes) au prochain chargement de la VOD (qualité changée, actualisation).
+    reprise: Option<f64>,
 }
 
 impl Watch {
@@ -256,6 +267,9 @@ pub struct VelkaApp {
     status_inflight: bool,
     /// Chaînes suivies sur le compte Twitch connecté.
     followed: Vec<String>,
+    /// Page « VOD » : chaîne choisie et VOD par chaîne (`None` : chargement ; `Some(None)` : erreur réseau).
+    vod_chaine: Option<String>,
+    vods: HashMap<String, Option<Option<Vec<twitch::Vod>>>>,
     /// Jeu choisi dans la barre de l'accueil : ses lives passent en premier.
     home_game: Option<String>,
     /// Recommandations quand un live est hors ligne ou terminé : chaîne, jeu, lives du même jeu, lives les plus regardés.
@@ -638,6 +652,8 @@ impl VelkaApp {
             viewer_stamp: HashMap::new(),
             status_inflight: false,
             followed: Vec::new(),
+            vod_chaine: None,
+            vods: HashMap::new(),
             home_game: home_game0,
             recs: None,
             recs_inflight: false,
@@ -1359,7 +1375,9 @@ impl eframe::App for VelkaApp {
                     }
                     // Lecteur : fine colonne, sauf si la barre y a été rouverte. Ailleurs : barre complète, sauf
                     // réglage « réduite » ou manque de place.
-                    let replie = if base == View::Watch {
+                    let replie = if base == View::Vod {
+                        true
+                    } else if base == View::Watch {
                         !self.barre_lecteur
                     } else {
                         self.settings.sidebar_collapsed || (self.side_auto && !self.side_force)
@@ -1433,6 +1451,8 @@ impl eframe::App for VelkaApp {
                                 self.support_banner(ui, &ctx);
                                 if base == View::Multi {
                                     self.multi_main(ui, &ctx);
+                                } else if base == View::Vod {
+                                    self.vod_main(ui, &ctx);
                                 } else {
                                     self.home_main(ui, &ctx);
                                 }
