@@ -92,6 +92,11 @@ fn set_x11_scale() {
 }
 
 fn main() -> eframe::Result<()> {
+    // Sert aussi d'essai à la mise à jour Linux : la nouvelle AppImage doit pouvoir démarrer sur ce PC.
+    if std::env::args().nth(1).as_deref() == Some("--version") {
+        println!("Velka {}", update::current());
+        return Ok(());
+    }
     #[cfg(target_os = "linux")]
     set_x11_scale();
     logging::init();

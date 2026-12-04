@@ -401,6 +401,21 @@ pub fn apply(new: &Path) -> Result<(), String> {
         .ok_or_else(|| fail("Velka n'est pas lancée depuis son fichier AppImage.".into()))?;
     let script = linux_script(std::process::id(), new, &target, true)
         .ok_or_else(|| fail("chemin non pris en charge.".into()))?;
+    if let Err(e) = starts_here(new) {
+        crate::logging::log(&format!(
+            "Mise à jour : la nouvelle AppImage ne démarre pas sur ce PC, ancienne gardée : {e}"
+        ));
+        // Plus proposée ensuite (comme après un retour arrière sous Windows) ; la version suivante le sera.
+        if let Some(v) = new
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .and_then(|s| s.strip_prefix("velka-"))
+        {
+            let _ = std::fs::write(refused_file(), format!("{v}\n"));
+        }
+        let _ = std::fs::remove_file(new);
+        return Err(fail(e));
+    }
     confirm();
     std::process::Command::new("/bin/sh")
         .arg("-c")
@@ -408,6 +423,66 @@ pub fn apply(new: &Path) -> Result<(), String> {
         .spawn()
         .map(|_| ())
         .map_err(|e| fail(e.to_string()))
+}
+
+/// Linux : lance `appimage --version` (30 s au plus) avant de remplacer l'ancienne. Une AppImage compilée pour une glibc
+/// plus récente que celle du PC échoue ici (« GLIBC_x.y not found ») au lieu de laisser une appli qui ne s'ouvre plus.
+#[cfg(target_os = "linux")]
+fn starts_here(appimage: &Path) -> Result<(), String> {
+    use std::os::unix::fs::PermissionsExt;
+    use std::process::{Command, Stdio};
+    std::fs::set_permissions(appimage, std::fs::Permissions::from_mode(0o755))
+        .map_err(|e| e.to_string())?;
+    // ETXTBSY : un autre fil a lancé un processus pendant l'écriture du fichier ; ce descripteur se ferme vite.
+    let mut tries = 0;
+    let mut child = loop {
+        match Command::new(appimage)
+            .arg("--version")
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+        {
+            Err(e) if e.raw_os_error() == Some(libc::ETXTBSY) && tries < 20 => {
+                tries += 1;
+                std::thread::sleep(Duration::from_millis(50));
+            }
+            r => break r.map_err(|e| e.to_string())?,
+        }
+    };
+    let start = Instant::now();
+    let status = loop {
+        if let Some(s) = child.try_wait().map_err(|e| e.to_string())? {
+            break s;
+        }
+        if start.elapsed() > Duration::from_secs(30) {
+            let _ = child.kill();
+            let _ = child.wait();
+            return Err("--version : délai dépassé".into());
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    };
+    let read = |r: Option<&mut dyn Read>| {
+        let mut s = String::new();
+        if let Some(r) = r {
+            let _ = r.read_to_string(&mut s);
+        }
+        s
+    };
+    let out = read(child.stdout.as_mut().map(|r| r as &mut dyn Read));
+    let err = read(child.stderr.as_mut().map(|r| r as &mut dyn Read));
+    if status.success() && out.starts_with("Velka ") {
+        return Ok(());
+    }
+    let last = err
+        .lines()
+        .rev()
+        .find(|l| !l.trim().is_empty())
+        .unwrap_or("");
+    Err(format!(
+        "{status} {}",
+        last.chars().take(300).collect::<String>()
+    ))
 }
 
 /// Script de remplacement de l'AppImage (Linux). `reopen` : rouvre `target` à la fin (faux seulement dans les essais).
@@ -1182,6 +1257,27 @@ mod tests {
         )
         .unwrap();
         assert!(s.contains("kill -0 42") && s.contains("/usr/bin/open '/Applications/Velka.app'"));
+    }
+
+    /// Linux : la nouvelle AppImage n'est acceptée que si `--version` répond « Velka … » ; sinon l'erreur affichée
+    /// reprend la dernière ligne d'erreur (ex. « GLIBC_2.43 not found »).
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn essai_de_la_nouvelle_appimage() {
+        let dir = crate::testutil::TempDir::new("maj-appimage");
+        let f = |nom: &str, corps: &str| {
+            let p = dir.path().join(nom);
+            std::fs::write(&p, format!("#!/bin/sh\n{corps}\n")).unwrap();
+            p
+        };
+        starts_here(&f("bon", "echo \"Velka 9.9.9\"")).unwrap();
+        let e = starts_here(&f(
+            "glibc",
+            "echo \"version 'GLIBC_2.43' not found\" >&2; exit 1",
+        ))
+        .unwrap_err();
+        assert!(e.contains("GLIBC_2.43"), "{e}");
+        assert!(starts_here(&f("muet", "exit 0")).is_err());
     }
 
     /// Linux : le script remplace vraiment l'AppImage (droits d'exécution compris) et garde l'ancienne si le fichier

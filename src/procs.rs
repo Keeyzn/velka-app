@@ -90,6 +90,29 @@ pub fn attach(child: &Child) {
 #[cfg(not(windows))]
 pub fn attach(_child: &Child) {}
 
+/// Linux : le processus lancé par `cmd` reçoit SIGKILL quand Velka meurt (plantage, `kill`), comme le Job Object de
+/// Windows. Le signal part à la fin du FIL qui a lancé le processus : n'appeler que depuis le fil de l'interface, qui
+/// vit autant que l'application. Mac : pas d'équivalent, rien n'est fait.
+#[cfg(target_os = "linux")]
+pub fn die_with_parent(cmd: &mut std::process::Command) {
+    use std::os::unix::process::CommandExt;
+    // SAFETY : `getpid` lu avant le lancement ; dans l'enfant, `prctl`, `getppid` et `_exit` sont sûrs entre fork et exec.
+    let parent = unsafe { libc::getpid() };
+    unsafe {
+        cmd.pre_exec(move || {
+            libc::prctl(libc::PR_SET_PDEATHSIG, libc::SIGKILL);
+            // Velka déjà mort avant `prctl` : le signal ne viendrait jamais.
+            if libc::getppid() != parent {
+                libc::_exit(0);
+            }
+            Ok(())
+        });
+    }
+}
+
+#[cfg(not(target_os = "linux"))]
+pub fn die_with_parent(_cmd: &mut std::process::Command) {}
+
 /// Vrai si Windows est en mode « contraste élevé » (thème de contraste activé dans Paramètres > Accessibilité).
 #[cfg(windows)]
 pub fn system_high_contrast() -> bool {

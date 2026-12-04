@@ -200,8 +200,9 @@ jobs:
           retention-days: 7
 
   linux:
-    # Machine standard ubuntu-latest : l'AppImage demande au moins la glibc de cette version d'Ubuntu.
-    runs-on: ubuntu-latest
+    # L'AppImage demande au moins la glibc de la machine de compilation : Ubuntu 22.04 (glibc 2.35), comme ci.yml et
+    # tools/linux/wsl.sh. Pas ubuntu-latest : passé à 26.04 (glibc 2.43), l'appli ne démarrait plus sur Mint 22 / Ubuntu 24.04.
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
       - name: Bibliothèques et outils
@@ -224,6 +225,14 @@ jobs:
           cargo test --workspace
       - name: Compilation (release)
         run: cargo build --release -p velka
+      # Garde-fou : la sortie est refusée si l'exécutable demande une glibc plus récente que 2.35.
+      - name: Version de glibc demandée
+        run: |
+          max=$(objdump -T target/release/velka | grep -o 'GLIBC_[0-9.]*' | sed 's/GLIBC_//' | sort -V | tail -1)
+          echo "glibc demandée : $max"
+          if [ -z "$max" ] || [ "$(printf '%s\n' "$max" 2.35 | sort -V | tail -1)" != "2.35" ]; then
+            echo "::error::L'exécutable demande la glibc $max (au plus 2.35)"; exit 1
+          fi
       - name: AppImage
         run: bash tools/linux/paquet.sh target/release/velka "$RUNNER_TEMP/paquet"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
