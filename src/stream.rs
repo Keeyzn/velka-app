@@ -127,6 +127,8 @@ pub fn classify_failure(lines: &[String]) -> StreamError {
 pub struct Stream {
     child: Child,
     stopped: Arc<AtomicBool>,
+    /// Mac : processus de garde qui tue Streamlink si Velka est arrêté de force (`procs::guard`).
+    guard: Option<Child>,
 }
 
 impl Stream {
@@ -158,6 +160,7 @@ impl Stream {
             }
         };
         crate::procs::attach(&child);
+        let guard = crate::procs::guard(&child);
 
         let notify = Arc::new(notify);
         let stopped = Arc::new(AtomicBool::new(false));
@@ -228,11 +231,20 @@ impl Stream {
             }
         });
 
-        Ok(Stream { child, stopped })
+        Ok(Stream {
+            child,
+            stopped,
+            guard,
+        })
     }
 
     pub fn stop(&mut self) {
         self.stopped.store(true, Ordering::Relaxed);
+        // La garde d'abord : une fois Streamlink attendu, son numéro peut resservir à un autre processus.
+        if let Some(mut g) = self.guard.take() {
+            let _ = g.kill();
+            let _ = g.wait();
+        }
         crate::procs::detach(&self.child);
         let _ = self.child.kill();
         let _ = self.child.wait();
