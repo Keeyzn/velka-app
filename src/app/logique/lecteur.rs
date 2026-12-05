@@ -662,10 +662,11 @@ impl VelkaApp {
         self.chat_epoch += 1;
         self.stop_stream();
         self.chat_client = None;
-        self.watch = None;
+        // VOD arrêtée : retour à la page « VOD », sur la chaîne et à la hauteur où elle a été ouverte.
+        let vod = self.watch.take().is_some_and(|w| w.vod.is_some());
         self.anim = None;
         if self.view == View::Watch {
-            self.view = View::Home;
+            self.view = if vod { View::Vod } else { View::Home };
         }
     }
 
