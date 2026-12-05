@@ -620,6 +620,9 @@ impl VelkaApp {
                             "watch_bottom",
                             "volume_toast",
                             "info_toast",
+                            "sleep_toast",
+                            "tech_info",
+                            "watch_state",
                         ]
                         .iter()
                         .any(|id| l.id == egui::Id::unique(*id))

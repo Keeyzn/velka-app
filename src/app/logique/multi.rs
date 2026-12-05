@@ -419,7 +419,12 @@ impl VelkaApp {
             .map(|s| s.login.clone())
             .collect();
         let mut all = std::mem::take(&mut self.multi);
+        // Reprise seulement si le flux de la vignette est celui que le lecteur principal aurait lancé (même qualité,
+        // sans codecs avancés) : sinon le live repart normalement dans la qualité principale.
+        let meme_flux =
+            self.settings.multi_quality == self.settings.quality && !self.settings.codecs_avances;
         let gardee = garder
+            .filter(|_| meme_flux)
             .and_then(|l| all.iter().position(|s| s.login == l && reprenable(s)))
             .map(|i| all.remove(i));
         self.multi_release(all);

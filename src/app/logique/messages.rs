@@ -216,12 +216,13 @@ impl VelkaApp {
                             } else {
                                 "default"
                             };
-                            let _ = p.set_property("profile", profile);
                             // Options globales qu'une VOD a pu changer avant : un live part toujours du bord et
-                            // libère le lecteur à la fin du flux.
+                            // libère le lecteur à la fin du flux. Avant le profil : `low-latency` ajoute
+                            // `fflags=+nobuffer` à `demuxer-lavf-o`, que la remise à zéro effacerait.
                             let _ = p.set_property("start", "none");
                             let _ = p.set_property("keep-open", "no");
                             let _ = p.set_property("demuxer-lavf-o", "");
+                            let _ = p.set_property("profile", profile);
                             match p.load(&format!("http://127.0.0.1:{port}/")) {
                                 Ok(()) => self.set_state(WatchState::Playing),
                                 Err(e) => self.set_state(WatchState::Error(e)),
