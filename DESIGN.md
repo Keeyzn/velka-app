@@ -88,7 +88,8 @@ texte et leur position) ; texte des contrôles désactivés (exempté par WCAG 1
   état (ouverte ou repliée) en arrivant sur la page.
 - Barre repliée : l'icône de la page courante (Accueil, Multistream, VOD, Réglages) est sur un disque d'accent
   (`composants::bouton_icone_actif`), comme la ligne active de la barre ouverte.
-- Chargement de la liste : indicateur au centre de la zone des vidéos visible. Ouverture : écran d'attente du lecteur
+- Chargement de la liste : cartes grises comme l'accueil (`home::carte_attente`), même grille, autant de lignes
+  que la zone visible en contient. Ouverture : écran d'attente du lecteur
   avec « Chargement de la VOD en cours » ou « Chargement du clip en cours » au lieu de « Connexion en cours ».
 - Page (`vues/vod.rs`) : titre « VOD » suivi du choix « Vidéos | Clips » (`segmented_outil`). Vidéos = 30 derniers
   lives archivés ; Clips = 30 clips les plus vus des 30 derniers jours.

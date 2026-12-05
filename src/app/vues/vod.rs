@@ -212,11 +212,16 @@ impl VelkaApp {
                         } else {
                         match self.vods.get(&cle).cloned() {
                             None | Some(None) => {
-                                // Au centre de la zone des vidéos visible.
+                                // Cartes grises comme l'accueil, assez de lignes pour remplir la zone visible.
+                                let (colonnes, w) = grille(ui.available_width(), max_colonnes);
                                 let h = ui.clip_rect().bottom() - ui.cursor().top();
-                                ui.vertical_centered(|ui| {
-                                    ui.add_space(((h - ui.spacing().interact_size.y) / 2.0).max(0.0));
-                                    ui.spinner();
+                                let rangee = c::zones_carte(w).1.bottom() + style::espace(6);
+                                let n = colonnes * (h / rangee).ceil().max(1.0) as usize;
+                                ui.horizontal_wrapped(|ui| {
+                                    ui.spacing_mut().item_spacing = vec2(ECART, style::espace(6));
+                                    for _ in 0..n {
+                                        super::home::carte_attente(ui, w);
+                                    }
                                 });
                             }
                             Some(Some(None)) => {

@@ -312,35 +312,42 @@ fn attente_vedette(ui: &mut egui::Ui, vue: f32) {
     );
 }
 
-/// Une ligne de cartes grises : image au format des vraies, puis nom, titre et jeu à leur future place.
+/// Une ligne de cartes grises (voir `carte_attente`).
 fn attente_cartes(ui: &mut egui::Ui) {
-    let p = style::palette();
     let largeur = ui.available_width();
     let w = largeur_carte(largeur);
-    let (zi, zt) = c::zones_carte(w);
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing = vec2(ECART, style::espace(6));
         let colonnes = ((largeur + ECART) / (w + ECART)).floor().max(1.0) as usize;
         for _ in 0..colonnes {
-            let (r, _) = ui.allocate_exact_size(vec2(w, zt.bottom()), Sense::hover());
-            let img = zi.translate(r.min.to_vec2());
-            ui.painter()
-                .rect_filled(img, CornerRadius::same(style::R_CARTE), p.surface);
-            let t = zt.translate(r.min.to_vec2());
-            barre(
-                ui,
-                Rect::from_min_size(t.left_top() + vec2(0.0, 4.0), vec2(w * 0.4, 12.0)),
-            );
-            barre(
-                ui,
-                Rect::from_min_size(t.left_top() + vec2(0.0, 26.0), vec2(w * 0.75, 10.0)),
-            );
-            barre(
-                ui,
-                Rect::from_min_size(t.left_top() + vec2(0.0, 45.0), vec2(w * 0.35, 10.0)),
-            );
+            carte_attente(ui, w);
         }
     });
+}
+
+/// Une carte grise de largeur `w` : image au format des vraies, puis nom, titre et jeu à leur future place.
+pub(super) fn carte_attente(ui: &mut egui::Ui, w: f32) {
+    let (zi, zt) = c::zones_carte(w);
+    let (r, _) = ui.allocate_exact_size(vec2(w, zt.bottom()), Sense::hover());
+    let img = zi.translate(r.min.to_vec2());
+    ui.painter().rect_filled(
+        img,
+        CornerRadius::same(style::R_CARTE),
+        style::palette().surface,
+    );
+    let t = zt.translate(r.min.to_vec2());
+    barre(
+        ui,
+        Rect::from_min_size(t.left_top() + vec2(0.0, 4.0), vec2(w * 0.4, 12.0)),
+    );
+    barre(
+        ui,
+        Rect::from_min_size(t.left_top() + vec2(0.0, 26.0), vec2(w * 0.75, 10.0)),
+    );
+    barre(
+        ui,
+        Rect::from_min_size(t.left_top() + vec2(0.0, 45.0), vec2(w * 0.35, 10.0)),
+    );
 }
 
 /// Ligne discrète quand rien n'est en direct.
