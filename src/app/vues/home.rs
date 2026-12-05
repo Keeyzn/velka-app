@@ -202,14 +202,16 @@ fn vedette(
         max_x - x,
     );
     let h_nom = nom.size().y;
-    // Titre du live sous le nom (une ligne, coupé avec « … »).
-    let titre = c::une_ligne(
-        ui.painter(),
-        &info.title,
+    // Titre du live sous le nom : deux lignes au plus, coupées entre les mots, « … » seulement au-delà.
+    let mut job = egui::text::LayoutJob::simple(
+        info.title.clone(),
         style::police(style::T_TEXTE, Graisse::Normal),
         texte,
-        max_x - x,
+        (max_x - x).max(1.0),
     );
+    job.wrap.max_rows = 2;
+    job.wrap.overflow_character = Some('…');
+    let titre = ui.painter().layout_job(job);
     let h_titre = if info.title.is_empty() {
         0.0
     } else {

@@ -27,7 +27,8 @@ Interface **native egui** : WCAG 2.2 AA appliqué via WCAG2ICT, sans CSS ni ARIA
   160 / 210) ; icônes de `bouton_video` et curseur de volume avec une ombre portée légère (noir 110 / 70, 1 px).
 - Bandeau vedette de l'accueil (fond aux couleurs du live) : texte **blanc plein** (nom, titre, jeu, spectateurs) le
   plus souvent possible. Le fond est assombri d'un voile noir juste assez pour 4,5:1 (au plus 50 %, `ASSOMBRI_MAX`) ; si
-  le blanc reste sous 3:1 même ainsi, texte noir sans voile (`home::assombrir`).
+  le blanc reste sous 3:1 même ainsi, texte noir sans voile (`home::assombrir`). Titre du live sur deux lignes au plus,
+  coupé entre les mots ; « … » seulement s'il dépasse deux lignes.
 
 | Élément (thème) | Avant | Après | Ratio avant → après (sur bg / s1 / s2) | Seuil |
 |---|---|---|---|---|
