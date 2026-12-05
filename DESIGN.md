@@ -98,17 +98,19 @@ texte et leur position) ; texte des contrôles désactivés (exempté par WCAG 1
   cartes : il filtre la colonne et ajoute la chaîne tapée si c'est un nom Twitch valide hors liste (après 250 ms sans
   frappe, ou tout de suite avec Entrée) ; Entrée choisit la première. Liste d'une chaîne redemandée après 10 min
   (l'ancienne reste affichée pendant le rechargement).
-- Colonne de 220 à gauche (favoris puis chaînes suivies, `ligne_chaine`, chaîne choisie sur fond gris), grille de
+- Colonne de 220 à gauche (favoris puis chaînes suivies, `ligne_chaine`, nom en 16, chaîne choisie sur fond gris), grille de
   `carte` à droite, comme l'accueil (au moins 260 de large, `horizontal_wrapped`, les cartes suivent la largeur pendant
   le glissement de la barre) ; 3 par ligne au plus une fois la barre ouverte à mi-chemin. Vignettes en 640×360
   au plus, 6 téléchargements à la fois : titre à la
-  place du nom, date relative (« Aujourd'hui », « Hier », « Il y a 3 jours ») dessous ; pastilles sombres sur
+  place du nom, sur deux lignes au plus (coupé entre les mots, « … »), date relative (« Aujourd'hui », « Hier », « Il y a 3 jours ») dessous ; pastilles sombres sur
   l'image : durée en bas à droite, « Abonnés » en haut à gauche pour une VOD réservée aux abonnés (illisible : le
-  jeton du compte n'est jamais donné à Streamlink).
+  jeton du compte n'est jamais donné à Streamlink). Carte de la VOD en cours de lecture (lecteur réduit par
+  « Retour ») : contour vert 2 px (`theme::POSITIVE`) à 2 px de l'image.
 - Lecteur d'une VOD ou d'un clip = lecteur du direct, avec : barre de progression (`composants::barre_progression`, piste 4 px,
   6 px et poignée au survol, temps visé en bulle, flèches gauche / droite ±10 s au focus) juste au-dessus de la barre
   du bas ; « temps écoulé / durée » à la place de « ● En direct » ; ni bouton ni panneau de chat (carte d'infos sur
-  une ligne : nom, puis « date · titre ») ; « Retour » ramène à la page VOD. Fin de la vidéo : dernière image en
+  une ligne : nom, puis « date · titre ») ; « Retour » et « Arrêter » ramènent à la page VOD (bouton Précédent de la souris = « Retour » ; Suivant
+  rouvre la VOD réduite). Fin de la vidéo : dernière image en
   pause, « Lecture » repart du début. Coupure Internet : la VOD reprend à la même position au retour de la connexion.
   Lueur autour du lecteur : couleurs de la vignette de la VOD.
 

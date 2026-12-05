@@ -346,6 +346,7 @@ impl VelkaApp {
                         true,
                         en_cours.as_deref() == Some(l.login.as_str()),
                         sense,
+                        style::T_TEXTE,
                     );
                     if self.side_focus_to == Some(i) {
                         self.side_focus_to = None;

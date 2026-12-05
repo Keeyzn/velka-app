@@ -115,12 +115,23 @@ impl VelkaApp {
 
     pub(in crate::app) fn vod_main(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
         let p = style::palette();
-        ui.horizontal(|ui| {
-            ui.label(
-                RichText::new(tr("VOD"))
-                    .font(style::police(style::T_GRAND, Graisse::Gras))
-                    .color(p.texte),
-            );
+        // En-tête de la hauteur du titre seul, puis `SP_M`, comme le Multistream : la recherche reste à la même
+        // hauteur d'une page à l'autre (le choix Vidéos / Clips, plus haut que le titre, est centré dessus).
+        let police = style::police(style::T_GRAND, Graisse::Gras);
+        let h_titre = ui
+            .painter()
+            .layout_no_wrap(tr("VOD").to_owned(), police.clone(), p.texte)
+            .size()
+            .y;
+        let (ligne, _) =
+            ui.allocate_exact_size(vec2(ui.available_width(), h_titre), Sense::hover());
+        ui.new_child(
+            egui::UiBuilder::new()
+                .max_rect(ligne)
+                .layout(egui::Layout::left_to_right(egui::Align::Center)),
+        )
+        .scope(|ui| {
+            ui.label(RichText::new(tr("VOD")).font(police).color(p.texte));
             ui.add_space(style::espace(4));
             // Comme sur Twitch : anciens lives ou clips de la chaîne.
             let mut onglet = u8::from(self.vod_clips);
@@ -128,7 +139,7 @@ impl VelkaApp {
                 self.vod_clips = onglet == 1;
             }
         });
-        ui.add_space(style::espace(4));
+        ui.add_space(crate::ui::theme::SP_M);
         let clips = self.vod_clips;
         let toutes = chaines_vod(&self.settings.favorites, &self.followed);
         let tapee = self.vod_recherche_at.elapsed() >= RECHERCHE_PAUSE;
@@ -183,7 +194,8 @@ impl VelkaApp {
                             ui.add_space(style::espace(1));
                             for l in &chaines {
                                 let img = self.avatars.get(l);
-                                if c::ligne_chaine(ui, img, l, "", false, *l == choisie, Sense::click())
+                                // Nom en 16 (14 dans la barre latérale) : la colonne ne montre que des noms.
+                                if c::ligne_chaine(ui, img, l, "", false, *l == choisie, Sense::click(), 16.0)
                                     .clicked()
                                 {
                                     self.vod_chaine = Some(l.clone());
@@ -260,6 +272,7 @@ impl VelkaApp {
                                 let (zi, _) = c::zones_carte(w);
                                 let avatar = self.avatars.get(&choisie);
                                 let now = maintenant();
+                                let en_lecture = self.watch.as_ref().and_then(|w| w.vod.as_ref()).map(|v| v.id.clone());
                                 // Même grille que l'accueil : les cartes suivent la largeur pendant que la barre glisse.
                                 ui.horizontal_wrapped(|ui| {
                                     ui.spacing_mut().item_spacing = vec2(ECART, style::espace(6));
@@ -280,6 +293,16 @@ impl VelkaApp {
                                             None,
                                         );
                                         let img = zi.translate(resp.rect.min.to_vec2());
+                                        // VOD en cours de lecture (lecteur réduit par « Retour ») : contour vert.
+                                        // 2 + 2 px = la marge du haut (`espace(1)`) : pas coupé sur la première ligne.
+                                        if en_lecture.as_ref() == Some(&v.id) {
+                                            ui.painter().rect_stroke(
+                                                img.expand(2.0),
+                                                egui::CornerRadius::same(style::R_CARTE + 2),
+                                                egui::Stroke::new(2.0, crate::ui::theme::POSITIVE()),
+                                                egui::StrokeKind::Outside,
+                                            );
+                                        }
                                         pastille_image(ui, img, &format_position(v.length_secs as f64), false);
                                         if v.subs_only {
                                             pastille_image(ui, img, tr("Abonnés"), true);

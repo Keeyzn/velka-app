@@ -70,6 +70,21 @@ pub fn une_ligne(
     painter.layout_job(job)
 }
 
+/// Texte sur deux lignes au plus, coupé entre les mots, avec « … » à la fin de la seconde.
+fn deux_lignes(
+    painter: &egui::Painter,
+    texte: &str,
+    police: egui::FontId,
+    couleur: Color32,
+    largeur: f32,
+) -> std::sync::Arc<egui::Galley> {
+    let mut job =
+        egui::text::LayoutJob::simple(texte.to_owned(), police, couleur, largeur.max(1.0));
+    job.wrap.max_rows = 2;
+    job.wrap.overflow_character = Some('…');
+    painter.layout_job(job)
+}
+
 /// Bouton principal : pilule noire, texte blanc.
 pub fn bouton_principal(ui: &mut Ui, texte: &str) -> Response {
     let p = style::palette();
@@ -902,7 +917,14 @@ pub fn carte(
         pos2(zt.left() + AVATAR_CARTE + style::espace(3), zt.top()),
         zt.right_bottom(),
     );
-    let nom_g = une_ligne(
+    // VOD et clip (ni jeu ni spectateurs) : le titre de la vidéo, à la place du nom, prend deux lignes, dans la place
+    // laissée par la ligne du jeu.
+    let ecrire = if jeu.is_empty() && spectateurs.is_none() {
+        deux_lignes
+    } else {
+        une_ligne
+    };
+    let nom_g = ecrire(
         ui.painter(),
         nom,
         style::police(16.0, Graisse::DemiGras),
@@ -1047,8 +1069,9 @@ pub fn titre_section(ui: &mut Ui, texte: &str) {
     ui.add_space(style::espace(1));
 }
 
-/// Ligne d'une chaîne dans la barre : avatar (point rouge si `live`), nom (14/500) et jeu (12, discret).
+/// Ligne d'une chaîne dans la barre : avatar (point rouge si `live`), nom (`taille_nom`/500) et jeu (12, discret).
 /// Survol : pilule grise. `sense` permet une seule ligne arrêt de Tab (les flèches passent aux autres).
+#[allow(clippy::too_many_arguments)]
 pub fn ligne_chaine(
     ui: &mut Ui,
     image: Option<TextureId>,
@@ -1057,6 +1080,7 @@ pub fn ligne_chaine(
     live: bool,
     en_cours: bool,
     sense: Sense,
+    taille_nom: f32,
 ) -> Response {
     let p = style::palette();
     let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), style::espace(11)), sense);
@@ -1083,7 +1107,7 @@ pub fn ligne_chaine(
     let nom_g = une_ligne(
         ui.painter(),
         nom,
-        style::police(style::T_TEXTE, Graisse::Moyen),
+        style::police(taille_nom, Graisse::Moyen),
         p.texte,
         largeur,
     );

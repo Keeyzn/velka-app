@@ -668,6 +668,9 @@ impl VelkaApp {
         if self.view == View::Watch {
             self.view = if vod { View::Vod } else { View::Home };
         }
+        if vod {
+            self.oublier_vod_lecture();
+        }
     }
 
     pub(in crate::app) fn apply_volume(&self) {
