@@ -2,7 +2,8 @@
 //! « Revenir en bas » dans la même image qu'un changement de taille, clavier (Tab, Entrée, flèches, focus gardé
 //! pendant un défilement), et un essai par partie de la clé de `ui::chat::Memoire` que rien ne vérifiait (chaîne,
 //! polices, heure seule, badges remplacés). Comme `comparer` : mêmes entrées pour l'ancien code (3.1.0) et le
-//! nouveau ; le rendu ET l'élément qui a le focus clavier doivent être identiques à chaque image.
+//! nouveau ; le rendu ET l'élément qui a le focus clavier doivent être identiques à chaque image. Seule exception,
+//! après « Revenir en bas », dont le défaut de la 3.1.0 est corrigé (voir `retour_en_bas` et `saut`).
 use super::*;
 use eframe::egui::{Event, Key, Modifiers};
 
@@ -110,35 +111,108 @@ fn les_deux(bancs: &mut [Banc; 2], f: impl Fn(&mut Banc)) {
     bancs.iter_mut().for_each(f);
 }
 
-/// Remonté, puis « Revenir en bas » à l'image 10, avec `au_saut` dans la même image (emote qui arrive, largeur qui
-/// change : les places gardées sont oubliées), puis la molette vers le haut pendant 5 s. Pendant le saut, le contenu
-/// est posé à 1e9 points : des places mesurées là seraient fausses. Comme en 3.1.0, egui garde ensuite une vitesse de
-/// défilement énorme : la molette reste sans effet environ 220 images, puis le chat part tout en haut et défile ;
-/// c'est là que de fausses places se verraient.
+/// Entrée d'une image : taille de `e`, événements donnés.
+fn brut(e: &Entree, n: u32, evenements: Vec<Event>) -> egui::RawInput {
+    egui::RawInput {
+        screen_rect: Some(egui::Rect::from_min_size(
+            egui::Pos2::ZERO,
+            egui::vec2(e.largeur, HAUTEUR),
+        )),
+        time: Some(f64::from(n) / 60.0),
+        events: evenements,
+        ..Default::default()
+    }
+}
+
+/// Remonté (image 3), puis « Revenir en bas » à l'image `SAUT`, avec `au_saut` dans la même image (emote qui arrive,
+/// largeur qui change : les places gardées sont oubliées), puis la molette vers le haut pendant 5 s. Le saut de la
+/// 3.1.0 (contenu posé à 1e9 points : chat vide, molette sans effet, puis chat projeté en haut) est le défaut corrigé :
+/// la référence est la 3.1.0 remontée de la même façon, puis redescendue à la molette avant le saut, avec le même
+/// `au_saut` et la même molette ensuite. Jusqu'à sa descente, rendu et focus identiques ; le saut doit poser le chat en
+/// bas, collé, sans vitesse ; puis, à partir de la deuxième image après le saut (la première est redemandée par egui
+/// après tout défilement imposé), rendu et focus identiques à ceux de la référence : c'est là que de fausses places
+/// gardées se verraient. Seule la place des lettres dans la réserve de caractères d'egui n'est plus comparée : l'image
+/// du saut, qui n'existe pas en 3.1.0, en prépare certaines dans un autre ordre (mêmes lettres, mêmes pixels).
 fn retour_en_bas(nom: &str, au_saut: impl Fn(&mut Entree, &mut Banc)) {
-    let r = derouler(
-        nom,
-        330,
-        chat_de(MAXI, message_scenario, true),
-        |n, e, _, bancs| {
-            if n == 3 {
-                e.evenements.extend(molette(2000.0));
+    const DESCENTE: u32 = 25;
+    const SAUT: u32 = 60;
+    let r = derouler_saut(nom, SAUT + 320, DESCENTE, SAUT, |n, e, bancs| {
+        if n == 3 {
+            e.evenements.extend(molette(2000.0));
+        }
+        if n == SAUT {
+            for b in bancs.iter_mut() {
+                au_saut(e, b);
             }
-            if n == 10 {
-                for b in bancs.iter_mut() {
-                    b.bas = true;
-                    au_saut(e, b);
-                }
-            }
-            if n >= 20 {
-                e.evenements.extend(molette(150.0));
-            }
-        },
-    );
+        }
+        if n >= SAUT + 10 {
+            e.evenements.extend(molette(150.0));
+        }
+    });
     assert_ne!(
-        r[15].0.empreinte, r[329].0.empreinte,
+        r[SAUT as usize + 5].empreinte,
+        r.last().unwrap().empreinte,
         "le chat n'a pas défilé après le saut"
     );
+}
+
+/// Comme `derouler`, mais l'ancien code (3.1.0) redescend à la molette à l'image `descente` et le nouveau revient en
+/// bas par « Revenir en bas » à l'image `saut` (voir `retour_en_bas`). Renvoie les rendus du nouveau code.
+fn derouler_saut(
+    nom: &str,
+    images: u32,
+    descente: u32,
+    saut: u32,
+    mut etape: impl FnMut(u32, &mut Entree, &mut [Banc; 2]),
+) -> Vec<Rendu> {
+    let chat = chat_de(MAXI, message_scenario, true);
+    let mut bancs = [
+        Banc::new(true, PRETES, false),
+        Banc::new(false, PRETES, false),
+    ];
+    let mut e = Entree {
+        evenements: Vec::new(),
+        largeur: 340.0,
+        opts: options(0),
+    };
+    let mut rendus = Vec::new();
+    for n in 0..images {
+        e.evenements.clear();
+        etape(n, &mut e, &mut bancs);
+        let mut ev_ancien = e.evenements.clone();
+        if n == descente {
+            ev_ancien.extend(molette(-20_000.0));
+        }
+        if n == saut {
+            bancs[1].bas = true;
+            les_deux(&mut bancs, |b| b.uv = false);
+        }
+        let [ancien, actuel] = &mut bancs;
+        let a = ancien.image(brut(&e, n, ev_ancien), &chat, &e.opts);
+        let b = actuel.image(brut(&e, n, e.evenements.clone()), &chat, &e.opts);
+        let fa = ancien.ctx.memory(|m| m.focused());
+        let fb = actuel.ctx.memory(|m| m.focused());
+        if n == saut {
+            let d = super::saut::defilement(&actuel.ctx);
+            assert!(
+                d.en_bas() && d.colle && d.vitesse == 0.0,
+                "{nom} : saut pas posé en bas (position {}, bas {}, collé {}, vitesse {})",
+                d.offset,
+                d.max_offset,
+                d.colle,
+                d.vitesse
+            );
+        }
+        if n < descente || n > saut + 1 {
+            assert_eq!(
+                (&a, fa),
+                (&b, fb),
+                "{nom}, image {n} : rendu ou focus différent de la version 3.1.0"
+            );
+        }
+        rendus.push(b);
+    }
+    rendus
 }
 
 #[test]
@@ -177,27 +251,66 @@ fn clavier_tab_puis_entree() {
 }
 
 /// Maj+Tab depuis la saisie (dernier pseudo, visible), remontée d'un écran à la molette, retour en bas, puis Entrée et
-/// Tab : le pseudo garde le focus pendant qu'il est hors de la vue.
+/// Tab : le pseudo garde le focus pendant qu'il est hors de la vue. Jusqu'au retour en bas, rendu et focus identiques à
+/// ceux de la 3.1.0. Ensuite, le défilement diffère (le saut de la 3.1.0 est le défaut corrigé) : focus, réponse et
+/// envoi doivent rester ceux de la 3.1.0, et le chat rester dans sa zone, sans vitesse de défilement.
 #[test]
 fn clavier_focus_garde_pendant_le_defilement() {
-    let r = derouler(
-        "focus et molette",
-        45,
-        chat_de(MAXI, message_scenario, true),
-        |n, e, _, bancs| {
-            clic(e, n, 5, SAISIE);
-            appui(e, n, 9, Key::Tab, Modifiers::SHIFT);
-            if (15..18).contains(&n) {
-                e.evenements.extend(molette(600.0));
-            }
-            if n == 25 {
-                les_deux(bancs, |b| b.bas = true);
-            }
-            appui(e, n, 32, Key::Enter, Modifiers::NONE);
-            appui(e, n, 38, Key::Tab, Modifiers::NONE);
-        },
+    const SAUT: u32 = 25;
+    let chat = chat_de(MAXI, message_scenario, true);
+    let mut bancs = [
+        Banc::new(true, PRETES, false),
+        Banc::new(false, PRETES, false),
+    ];
+    let mut focus = Vec::new();
+    for n in 0..45 {
+        let mut e = Entree {
+            evenements: Vec::new(),
+            largeur: 340.0,
+            opts: options(0),
+        };
+        clic(&mut e, n, 5, SAISIE);
+        appui(&mut e, n, 9, Key::Tab, Modifiers::SHIFT);
+        if (15..18).contains(&n) {
+            e.evenements.extend(molette(600.0));
+        }
+        if n == SAUT {
+            les_deux(&mut bancs, |b| b.bas = true);
+        }
+        appui(&mut e, n, 32, Key::Enter, Modifiers::NONE);
+        appui(&mut e, n, 38, Key::Tab, Modifiers::NONE);
+        let [ancien, actuel] = &mut bancs;
+        let a = ancien.image(brut(&e, n, e.evenements.clone()), &chat, &e.opts);
+        let b = actuel.image(brut(&e, n, e.evenements.clone()), &chat, &e.opts);
+        let fa = ancien.ctx.memory(|m| m.focused());
+        let fb = actuel.ctx.memory(|m| m.focused());
+        if n < SAUT {
+            assert_eq!(
+                (&a, fa),
+                (&b, fb),
+                "focus et molette, image {n} : rendu ou focus différent de la version 3.1.0"
+            );
+        } else {
+            assert_eq!(
+                (fa, &a.reponse, &a.envoye),
+                (fb, &b.reponse, &b.envoye),
+                "focus et molette, image {n} : focus, réponse ou envoi différent de la version 3.1.0"
+            );
+            let d = super::saut::defilement(&actuel.ctx);
+            assert!(
+                d.vitesse == 0.0 && (0.0..=d.max_offset).contains(&d.offset),
+                "focus et molette, image {n} : chat hors de sa zone (position {}, bas {}, vitesse {})",
+                d.offset,
+                d.max_offset,
+                d.vitesse
+            );
+        }
+        focus.push(fa);
+    }
+    assert!(
+        focus[20].is_some(),
+        "le pseudo a perdu le focus en défilant"
     );
-    assert!(r[20].1.is_some(), "le pseudo a perdu le focus en défilant");
 }
 
 /// Flèche haut répétée (navigation par direction) depuis le dernier pseudo.

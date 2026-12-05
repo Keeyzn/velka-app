@@ -132,8 +132,9 @@ impl Empreinte {
     }
 }
 
-/// Empreinte des triangles réellement envoyés à la carte graphique.
-fn empreinte_image(ctx: &egui::Context, sortie: egui::FullOutput) -> (u64, usize) {
+/// Empreinte des triangles réellement envoyés à la carte graphique. `uv` : avec la place de chaque lettre dans la
+/// réserve de caractères d'egui (elle dépend de l'ordre dans lequel les lettres ont été préparées, pas de l'image).
+fn empreinte_image(ctx: &egui::Context, sortie: egui::FullOutput, uv: bool) -> (u64, usize) {
     let prims = ctx.tessellate(sortie.shapes, sortie.pixels_per_point);
     let mut h = Empreinte::new();
     let mut sommets = 0;
@@ -151,8 +152,10 @@ fn empreinte_image(ctx: &egui::Context, sortie: egui::FullOutput) -> (u64, usize
             for v in &m.vertices {
                 h.f(v.pos.x);
                 h.f(v.pos.y);
-                h.f(v.uv.x);
-                h.f(v.uv.y);
+                if uv {
+                    h.f(v.uv.x);
+                    h.f(v.uv.y);
+                }
                 h.octets(&v.color.to_array());
             }
             for i in &m.indices {
@@ -186,7 +189,7 @@ fn empreinte_chat(variante: u8, connecte: bool) -> (u64, usize) {
         let _ = image_du_chat(&ctx, n, &chat, &mut emotes, &opts);
     }
     let sortie = image_du_chat(&ctx, 3, &chat, &mut emotes, &opts);
-    empreinte_image(&ctx, sortie)
+    empreinte_image(&ctx, sortie, true)
 }
 
 /// Valeurs relevées sur `main` (3.1.0, `475deff`), avant toute optimisation.
@@ -234,6 +237,8 @@ struct Banc {
     saisie: String,
     rep: Option<Reponse>,
     ancien: bool,
+    /// L'empreinte compte la place des lettres dans la réserve de caractères (voir `empreinte_image`).
+    uv: bool,
 }
 
 /// Tout ce qu'une image produit et que l'utilisateur peut voir ou recevoir.
@@ -269,6 +274,7 @@ impl Banc {
             saisie: String::new(),
             rep: None,
             ancien,
+            uv: true,
         }
     }
 
@@ -280,6 +286,7 @@ impl Banc {
             saisie,
             rep,
             ancien,
+            uv,
         } = self;
         // Comme l'application (`tick_all`) : les emotes arrivées sont prises en compte avant chaque image.
         emotes.poll(ctx);
@@ -320,7 +327,7 @@ impl Banc {
                 h.octets(format!("{arbre:?}").as_bytes());
                 h.0
             });
-        let (empreinte, sommets) = empreinte_image(ctx, sortie);
+        let (empreinte, sommets) = empreinte_image(ctx, sortie, *uv);
         Rendu {
             selection,
             accessibilite,
@@ -836,3 +843,4 @@ fn mesure_analyse() {
 }
 
 mod relecture;
+mod saut;
