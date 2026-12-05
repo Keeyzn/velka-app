@@ -45,6 +45,9 @@ pub struct Emotes {
     clock: u64,
     /// Valeur de `clock` au début de l'image précédente : ce qui a servi depuis est protégé de l'éviction.
     floor: u64,
+    /// Change dès qu'une emote est prête, échoue ou est libérée : la taille des messages qui la montrent peut changer
+    /// (voir `ui::chat`).
+    generation: u64,
 }
 
 fn cache_dir() -> PathBuf {
@@ -246,6 +249,7 @@ impl Emotes {
             animate: false,
             clock: 0,
             floor: 0,
+            generation: 0,
         }
     }
 
@@ -265,9 +269,20 @@ impl Emotes {
             animate: false,
             clock: 0,
             floor: 0,
+            generation: 0,
         };
         e.poll(ctx);
         e
+    }
+
+    /// Essais : l'emote `id` finit de se charger maintenant (comme à l'arrivée d'un téléchargement).
+    #[cfg(test)]
+    pub(crate) fn charger_plus_tard(&mut self, ctx: &egui::Context, id: &str) {
+        let (done_tx, done) = channel();
+        self.done = done;
+        let image = egui::ColorImage::filled([2, 2], egui::Color32::WHITE);
+        let _ = done_tx.send((id.to_string(), false, Some(vec![(image, 0)])));
+        self.poll(ctx);
     }
 
     /// Active ou coupe l'animation (option « Emotes animées ») ; les images sont alors rechargées.
@@ -275,7 +290,13 @@ impl Emotes {
         if on != self.animate {
             self.animate = on;
             self.slots.clear();
+            self.generation += 1;
         }
+    }
+
+    /// Voir le champ `generation`.
+    pub fn generation(&self) -> u64 {
+        self.generation
     }
 
     /// À appeler à chaque image : transforme les téléchargements terminés en textures.
@@ -284,6 +305,7 @@ impl Emotes {
         let floor = std::mem::replace(&mut self.floor, self.clock);
         let mut added = false;
         while let Ok((id, animate, img)) = self.done.try_recv() {
+            self.generation += 1; // les libérations (`evict`) n'ont lieu qu'après une arrivée
             if animate != self.animate {
                 self.slots.remove(&id); // demandé avant un changement d'option : redemandé au besoin
                 continue;
@@ -454,6 +476,7 @@ mod tests {
             animate: false,
             clock: 0,
             floor: 0,
+            generation: 0,
         };
         let ready = |e: &Emotes| {
             e.slots

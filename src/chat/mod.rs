@@ -20,16 +20,24 @@ pub struct ChatState {
     pub followers_only: bool,
     /// Notre compte est modérateur, VIP, diffuseur ou abonné (dispensé du mode followers-only).
     pub exempt: bool,
+    /// Numéro propre à ce chat (un nouveau à chaque chaîne ouverte) : l'affichage garde la taille des messages d'un
+    /// chat à l'autre sans les confondre (voir `ui::chat`).
+    pub numero: u64,
+    /// Messages reçus depuis l'ouverture : le plus ancien gardé est le numéro `recus - messages.len()`.
+    pub recus: u64,
 }
 
 impl ChatState {
     pub fn new() -> Self {
+        static NUMERO: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
         Self {
             messages: VecDeque::new(),
             conn: ConnState::Connecting,
             auth: AuthState::Anonymous,
             followers_only: false,
             exempt: false,
+            numero: NUMERO.fetch_add(1, std::sync::atomic::Ordering::Relaxed),
+            recus: 0,
         }
     }
 
@@ -38,6 +46,7 @@ impl ChatState {
             self.messages.pop_front();
         }
         self.messages.push_back(m);
+        self.recus += 1;
     }
 }
 

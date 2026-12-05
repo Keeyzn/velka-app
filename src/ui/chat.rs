@@ -56,14 +56,14 @@ fn image(ui: &mut egui::Ui, tex: egui::TextureId, animated: bool, size: f32) -> 
     resp
 }
 
-/// Un message. `peut_repondre` : le pseudo se clique pour lui répondre ; renvoie `true` à ce clic.
+/// Un message. `peut_repondre` : le pseudo se clique pour lui répondre ; renvoie `true` à ce clic, et la place occupée.
 fn message_ui(
     ui: &mut egui::Ui,
     m: &ChatMessage,
     emotes: &mut Emotes,
     opts: &ChatOpts,
     peut_repondre: bool,
-) -> bool {
+) -> (bool, egui::Rect) {
     let mut repondre = false;
     let fill = if m.is_mention {
         Color32::from_rgba_unmultiplied(220, 60, 60, 50)
@@ -74,7 +74,7 @@ fn message_ui(
     } else {
         Color32::TRANSPARENT
     };
-    egui::Frame::new()
+    let cadre = egui::Frame::new()
         .fill(fill)
         .inner_margin(egui::Margin::symmetric(2, 1))
         .show(ui, |ui| {
@@ -146,7 +146,122 @@ fn message_ui(
                 }
             });
         });
-    repondre
+    (repondre, cadre.response.rect)
+}
+
+/// Ce que `message_ui` demande aux emotes (badges puis emotes du texte, dans le même ordre), sans rien dessiner : les
+/// emotes d'un message hors de la vue restent « en usage » et sont libérées dans le même ordre qu'avant.
+fn toucher_emotes(m: &ChatMessage, emotes: &mut Emotes, opts: &ChatOpts, time: f64) {
+    if let Some(x) = &opts.badges {
+        for b in &m.badges {
+            if let Some(key) = x.badges.get(b) {
+                emotes.get(key, time);
+            }
+        }
+    }
+    for seg in &m.segments {
+        if let Segment::Emote { id, .. } = seg {
+            emotes.get(id, time);
+        }
+    }
+}
+
+/// Place de chaque message lors de son dernier dessin, gardée d'une image à l'autre : un message hors de la vue n'est
+/// pas refait (rien n'y serait dessiné), sa place est réservée telle quelle. egui arrondit toutes les positions au
+/// 1/32 de point : la place recopiée est exactement celle que le dessin aurait prise. Tout ce qui peut changer la
+/// taille d'un message vide la mémoire (`Cle`). Essais `nonreg::chat_identique_*` : rendu comparé image par image à
+/// celui de la version 3.1.0, qui refaisait tous les messages à chaque image.
+#[derive(Default)]
+struct Memoire {
+    cle: Option<Cle>,
+    /// Numéro du message (`ChatState::recus`) : sa place, relative au coin où son dessin commençait.
+    places: std::collections::HashMap<u64, egui::Rect>,
+}
+
+/// Ce dont dépend la taille d'un message, en plus de son texte (qui ne change plus après réception).
+struct Cle {
+    chat: u64,
+    largeur: f32,
+    pixels_par_point: f32,
+    echelle: f32,
+    heure: bool,
+    repondre: bool,
+    badges: Option<std::sync::Arc<crate::chat::extra::ChatExtras>>,
+    emotes: u64,
+    style: std::sync::Arc<egui::Style>,
+    polices: egui::FontDefinitions,
+    options_texte: egui::epaint::text::TextOptions,
+}
+
+thread_local! {
+    static MEMOIRE: std::cell::RefCell<Memoire> = std::cell::RefCell::new(Memoire::default());
+}
+
+/// Mêmes polices : mêmes familles, mêmes noms et mêmes données (comparées par adresse : la clé garde les données
+/// en vie, une adresse ne peut pas être réutilisée par d'autres).
+fn memes_polices(a: &egui::FontDefinitions, b: &egui::FontDefinitions) -> bool {
+    a.families == b.families
+        && a.font_data.len() == b.font_data.len()
+        && a.font_data
+            .iter()
+            .zip(&b.font_data)
+            .all(|((na, da), (nb, db))| na == nb && std::sync::Arc::ptr_eq(da, db))
+}
+
+impl Memoire {
+    /// Vide la mémoire si quelque chose qui compte a changé depuis l'image précédente.
+    fn valider(
+        &mut self,
+        ui: &egui::Ui,
+        chat: &ChatState,
+        emotes: &Emotes,
+        opts: &ChatOpts,
+        repondre: bool,
+    ) {
+        let largeur = ui.available_rect_before_wrap().width();
+        let ppp = ui.ctx().pixels_per_point();
+        let meme = self.cle.as_ref().is_some_and(|c| {
+            c.chat == chat.numero
+                && c.largeur.to_bits() == largeur.to_bits()
+                && c.pixels_par_point.to_bits() == ppp.to_bits()
+                && c.echelle.to_bits() == opts.scale.to_bits()
+                && c.heure == opts.timestamps
+                && c.repondre == repondre
+                && c.emotes == emotes.generation()
+                && match (&c.badges, &opts.badges) {
+                    (None, None) => true,
+                    (Some(a), Some(b)) => std::sync::Arc::ptr_eq(a, b),
+                    _ => false,
+                }
+                && (std::sync::Arc::ptr_eq(&c.style, ui.style()) || *c.style == **ui.style())
+                && ui.ctx().fonts(|f| {
+                    *f.options() == c.options_texte && memes_polices(&c.polices, f.definitions())
+                })
+        });
+        if !meme {
+            let (polices, options_texte) =
+                ui.ctx().fonts(|f| (f.definitions().clone(), *f.options()));
+            self.places.clear();
+            self.cle = Some(Cle {
+                chat: chat.numero,
+                largeur,
+                pixels_par_point: ppp,
+                echelle: opts.scale,
+                heure: opts.timestamps,
+                repondre,
+                badges: opts.badges.clone(),
+                emotes: emotes.generation(),
+                style: ui.style().clone(),
+                polices,
+                options_texte,
+            });
+        }
+        // Messages sortis du chat : oubliés.
+        if self.places.len() > chat.messages.len() {
+            let premier = chat.recus.saturating_sub(chat.messages.len() as u64);
+            self.places.retain(|n, _| *n >= premier);
+        }
+    }
 }
 
 /// Dessine le chat. `jump_to_bottom` force le retour en bas (puis repasse à `false`).
@@ -307,15 +422,45 @@ pub fn show(
         }
         let peut_repondre =
             matches!(chat.auth, AuthState::Authenticated(_)) && !opts.followers_locked;
-        for m in &chat.messages {
-            if message_ui(ui, m, emotes, opts, peut_repondre) {
-                *reponse = Some(Reponse {
-                    id: m.id.clone(),
-                    user: m.user.clone(),
-                });
-                ui.memory_mut(|mem| mem.request_focus(input_id));
+        let time = ui.input(|i| i.time);
+        // Sélection de texte en cours ou lecteur d'écran actif : tous les messages sont refaits, comme avant (la
+        // sélection et l'arbre d'accessibilité suivent chaque texte).
+        let complet = ui
+            .ctx()
+            .plugin::<egui::text_selection::LabelSelectionState>()
+            .lock()
+            .has_selection()
+            || ui
+                .ctx()
+                .accesskit_node_builder(ui.unique_id(), |_| ())
+                .is_some();
+        MEMOIRE.with_borrow_mut(|memoire| {
+            memoire.valider(ui, chat, emotes, opts, peut_repondre);
+            let premier = chat.recus.saturating_sub(chat.messages.len() as u64);
+            for (n, m) in (premier..).zip(&chat.messages) {
+                let coin = ui.available_rect_before_wrap().min.to_vec2();
+                if let Some(place) = memoire.places.get(&n).filter(|_| !complet) {
+                    let rect = place.translate(coin);
+                    if !ui.is_rect_visible(rect) {
+                        // Hors de la vue : même place et mêmes numéros d'éléments que le cadre du message
+                        // (`Frame::show` crée un Ui enfant puis réserve sa place).
+                        toucher_emotes(m, emotes, opts, time);
+                        ui.skip_ahead_auto_ids(1);
+                        ui.allocate_rect(rect, egui::Sense::hover());
+                        continue;
+                    }
+                }
+                let (clic, rect) = message_ui(ui, m, emotes, opts, peut_repondre);
+                memoire.places.insert(n, rect.translate(-coin));
+                if clic {
+                    *reponse = Some(Reponse {
+                        id: m.id.clone(),
+                        user: m.user.clone(),
+                    });
+                    ui.memory_mut(|mem| mem.request_focus(input_id));
+                }
             }
-        }
+        });
     });
     let at_bottom =
         out.state.clamped_offset().y + out.inner_rect.height() >= out.content_size.y - 8.0;

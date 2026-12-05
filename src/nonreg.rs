@@ -63,16 +63,21 @@ const LIGNES: &[&str] = &[
     "@color=#1E90FF;display-name=Moi;id=m13 :moi!moi@moi.tmi.twitch.tv PRIVMSG #chaine :ok",
 ];
 
+/// Message numéro `i` : les lignes de `LIGNES` à tour de rôle, heure et surlignage fixes.
+fn message(i: usize) -> parse::ChatMessage {
+    let brut = LIGNES[i % LIGNES.len()];
+    let m = parse::parse_line(brut).unwrap();
+    let mut c = parse::to_chat_message(&m, Some("moi")).unwrap();
+    c.time = format!("{:02}:{:02}", (i / 60) % 24, i % 60);
+    c.highlight = i.is_multiple_of(17);
+    c
+}
+
 fn chat_fixe(n: usize) -> ChatState {
     let mut s = ChatState::new();
     s.conn = ConnState::Connected;
     for i in 0..n {
-        let brut = LIGNES[i % LIGNES.len()];
-        let m = parse::parse_line(brut).unwrap();
-        let mut c = parse::to_chat_message(&m, Some("moi")).unwrap();
-        c.time = format!("{:02}:{:02}", (i / 60) % 24, i % 60);
-        c.highlight = i % 17 == 0;
-        s.push(c);
+        s.push(message(i));
     }
     s
 }
@@ -217,6 +222,523 @@ fn chat_analyse_identique() {
         h.0, 5_877_593_298_399_514_220,
         "l'analyse des messages a changé"
     );
+}
+
+// ---------- Comparaison image par image avec la version 3.1.0 (`ui::chat_ancien`) ----------
+
+/// Un chat dessiné par une version du code : son contexte egui, ses emotes et ce qu'il garde d'une image à l'autre.
+struct Banc {
+    ctx: egui::Context,
+    emotes: Emotes,
+    bas: bool,
+    saisie: String,
+    rep: Option<Reponse>,
+    ancien: bool,
+}
+
+/// Tout ce qu'une image produit et que l'utilisateur peut voir ou recevoir.
+#[derive(Debug, PartialEq)]
+struct Rendu {
+    empreinte: u64,
+    sommets: usize,
+    /// Commandes envoyées au système (texte copié, lien ouvert…).
+    commandes: Vec<String>,
+    curseur: String,
+    /// Délai avant la prochaine image demandée (emotes animées, défilement en cours).
+    prochaine_image: String,
+    envoye: Option<String>,
+    reponse: Option<Reponse>,
+    retour_en_bas: bool,
+    /// Une sélection de texte existe après cette image.
+    selection: bool,
+    /// Empreinte de l'arbre d'accessibilité envoyé au lecteur d'écran (0 s'il n'est pas actif).
+    accessibilite: u64,
+}
+
+impl Banc {
+    fn new(ancien: bool, pretes: &[&str], lecteur_d_ecran: bool) -> Self {
+        let ctx = contexte();
+        if lecteur_d_ecran {
+            ctx.enable_accesskit();
+        }
+        let emotes = Emotes::hors_ligne(&ctx, pretes);
+        Self {
+            ctx,
+            emotes,
+            bas: false,
+            saisie: String::new(),
+            rep: None,
+            ancien,
+        }
+    }
+
+    fn image(&mut self, entree: egui::RawInput, chat: &ChatState, opts: &ChatOpts) -> Rendu {
+        let Self {
+            ctx,
+            emotes,
+            bas,
+            saisie,
+            rep,
+            ancien,
+        } = self;
+        // Comme l'application (`tick_all`) : les emotes arrivées sont prises en compte avant chaque image.
+        emotes.poll(ctx);
+        let mut envoye = None;
+        let mut sortie = ctx.run_ui(entree, |ui| {
+            envoye = if *ancien {
+                crate::ui::chat_ancien::show(ui, chat, emotes, bas, saisie, rep, opts)
+            } else {
+                crate::ui::chat::show(ui, chat, emotes, bas, saisie, rep, opts)
+            };
+        });
+        sortie.textures_delta.clear();
+        let commandes = sortie
+            .platform_output
+            .commands
+            .iter()
+            .map(|c| format!("{c:?}"))
+            .collect();
+        let curseur = format!("{:?}", sortie.platform_output.cursor_icon);
+        let prochaine_image = format!(
+            "{:?}",
+            sortie
+                .viewport_output
+                .values()
+                .map(|v| v.repaint_delay)
+                .collect::<Vec<_>>()
+        );
+        let selection = ctx
+            .plugin::<egui::text_selection::LabelSelectionState>()
+            .lock()
+            .has_selection();
+        let accessibilite = sortie
+            .platform_output
+            .accesskit_update
+            .as_ref()
+            .map_or(0, |arbre| {
+                let mut h = Empreinte::new();
+                h.octets(format!("{arbre:?}").as_bytes());
+                h.0
+            });
+        let (empreinte, sommets) = empreinte_image(ctx, sortie);
+        Rendu {
+            selection,
+            accessibilite,
+            empreinte,
+            sommets,
+            commandes,
+            curseur,
+            prochaine_image,
+            envoye,
+            reponse: rep.clone(),
+            retour_en_bas: *bas,
+        }
+    }
+}
+
+/// Ce qui arrive avant une image : souris, molette, copie, taille de la fenêtre, options, messages reçus, emotes
+/// qui finissent de se charger.
+struct Etape {
+    evenements: Vec<egui::Event>,
+    largeur: f32,
+    variante: u8,
+    nouveaux: usize,
+    charger: Vec<&'static str>,
+    /// Mise à l'échelle de l'écran (Windows : 100 %, 125 %, 150 %…), gardée d'une image à l'autre.
+    zoom: f32,
+}
+
+const POINTEUR: egui::Pos2 = egui::pos2(150.0, 300.0);
+
+fn molette(dy: f32) -> [egui::Event; 2] {
+    [
+        egui::Event::PointerMoved(POINTEUR),
+        egui::Event::MouseWheel {
+            unit: egui::MouseWheelUnit::Point,
+            delta: egui::vec2(0.0, dy),
+            phase: egui::TouchPhase::Move,
+            source: egui::MouseWheelSource::Unknown,
+            modifiers: egui::Modifiers::NONE,
+        },
+    ]
+}
+
+fn bouton(pos: egui::Pos2, appuye: bool) -> egui::Event {
+    egui::Event::PointerButton {
+        pos,
+        button: egui::PointerButton::Primary,
+        pressed: appuye,
+        modifiers: egui::Modifiers::NONE,
+    }
+}
+
+/// Nina : un message fait d'une seule emote, prête plus tard (« 354 ») ; sa hauteur change quand l'image arrive.
+const LIGNE_EMOTE_SEULE: &str = "@badges=subscriber/12;color=#9ACD32;display-name=Nina;emotes=354:0-4;id=n14 :nina!nina@nina.tmi.twitch.tv PRIVMSG #chaine :4Head";
+
+/// Messages des scénarios : ceux de `message`, et un message « emote seule » tous les 7.
+fn message_scenario(i: usize) -> parse::ChatMessage {
+    if i % 7 != 3 {
+        return message(i);
+    }
+    let m = parse::parse_line(LIGNE_EMOTE_SEULE).unwrap();
+    let mut c = parse::to_chat_message(&m, Some("moi")).unwrap();
+    c.time = format!("{:02}:{:02}", (i / 60) % 24, i % 60);
+    c
+}
+
+/// Badges du chat (variante 3) : abonné (image chargée plus tard : « b-sub »), modérateur (prête : « b-mod »).
+fn badges() -> std::sync::Arc<crate::chat::extra::ChatExtras> {
+    let mut x = crate::chat::extra::ChatExtras::default();
+    x.badges.insert("subscriber/12".into(), "b-sub".into());
+    x.badges.insert("moderator/1".into(), "b-mod".into());
+    x.badges.insert("premium/1".into(), "b-prime".into());
+    std::sync::Arc::new(x)
+}
+
+/// Déroule `images` images avec l'ancien et le nouveau code, sur les mêmes entrées, et exige un rendu identique à
+/// chacune. Renvoie les rendus (de l'ancien code) pour des vérifications propres au scénario.
+fn comparer(nom: &str, images: u32, etape: impl FnMut(u32, &mut Etape)) -> Vec<Rendu> {
+    comparer_avec(
+        nom,
+        images,
+        message_scenario,
+        &["25", "b-mod"],
+        false,
+        etape,
+    )
+}
+
+/// `comparer` avec ses propres messages (`fabrique`), ses emotes prêtes au départ et, au choix, un lecteur d'écran
+/// actif.
+fn comparer_avec(
+    nom: &str,
+    images: u32,
+    fabrique: fn(usize) -> parse::ChatMessage,
+    pretes: &[&str],
+    lecteur_d_ecran: bool,
+    mut etape: impl FnMut(u32, &mut Etape),
+) -> Vec<Rendu> {
+    let mut ancien = Banc::new(true, pretes, lecteur_d_ecran);
+    let mut actuel = Banc::new(false, pretes, lecteur_d_ecran);
+    let badges = badges();
+    let mut suivant = crate::chat::MAX_MESSAGES + 7;
+    let mut chat = ChatState::new();
+    chat.conn = ConnState::Connected;
+    for i in 0..suivant {
+        chat.push(fabrique(i));
+    }
+    chat.auth = AuthState::Authenticated("moi".into());
+    let mut e = Etape {
+        evenements: Vec::new(),
+        largeur: 340.0,
+        variante: 0,
+        nouveaux: 0,
+        charger: Vec::new(),
+        zoom: 1.0,
+    };
+    let mut rendus = Vec::new();
+    for n in 0..images {
+        e.evenements.clear();
+        e.nouveaux = 0;
+        e.charger.clear();
+        etape(n, &mut e);
+        for _ in 0..e.nouveaux {
+            chat.push(fabrique(suivant));
+            suivant += 1;
+        }
+        for id in &e.charger {
+            ancien.emotes.charger_plus_tard(&ancien.ctx, id);
+            actuel.emotes.charger_plus_tard(&actuel.ctx, id);
+        }
+        let mut opts = options(e.variante % 3);
+        if e.variante == 3 {
+            opts.badges = Some(badges.clone());
+        }
+        let entree = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(e.largeur, 720.0),
+            )),
+            time: Some(f64::from(n) / 60.0),
+            events: e.evenements.clone(),
+            viewports: std::iter::once((
+                egui::ViewportId::ROOT,
+                egui::ViewportInfo {
+                    native_pixels_per_point: Some(e.zoom),
+                    ..Default::default()
+                },
+            ))
+            .collect(),
+            ..Default::default()
+        };
+        let a = ancien.image(entree.clone(), &chat, &opts);
+        let b = actuel.image(entree, &chat, &opts);
+        assert_eq!(
+            a, b,
+            "{nom}, image {n} : rendu différent de la version 3.1.0"
+        );
+        rendus.push(a);
+    }
+    rendus
+}
+
+/// Défilement collé en bas : messages qui arrivent, souris sur le chat, emote « 4Head » chargée en cours de route.
+#[test]
+fn chat_identique_en_bas() {
+    comparer("en bas", 60, |n, e| {
+        e.nouveaux = usize::from(n % 2 == 0);
+        e.evenements
+            .push(egui::Event::PointerMoved(egui::pos2(60.0, 640.0)));
+        if n == 30 {
+            e.charger.push("354");
+        }
+    });
+}
+
+/// Défilement tout en haut (puis messages qui arrivent hors de la vue, emote chargée hors de la vue).
+#[test]
+fn chat_identique_en_haut() {
+    let r = comparer("en haut", 70, |n, e| {
+        if n == 3 {
+            e.evenements.extend(molette(100_000.0));
+        }
+        e.nouveaux = usize::from(n % 3 == 0);
+        if n == 40 {
+            e.charger.push("354");
+        }
+    });
+    assert_ne!(r[2].empreinte, r[69].empreinte, "le chat n'a pas défilé");
+}
+
+/// Défilement au milieu, par petits coups de molette (animation), avec une emote qui finit de se charger pendant
+/// qu'on remonte, puis redescente partielle.
+#[test]
+fn chat_identique_au_milieu_emote_en_defilant() {
+    let r = comparer("au milieu", 90, |n, e| {
+        if (3..13).contains(&n) {
+            e.evenements.extend(molette(450.0));
+        }
+        if (30..36).contains(&n) {
+            e.evenements.extend(molette(120.0));
+        }
+        if n == 33 {
+            e.charger.push("354");
+        }
+        if (60..64).contains(&n) {
+            e.evenements.extend(molette(-200.0));
+        }
+        e.nouveaux = usize::from(n % 4 == 0);
+    });
+    assert_ne!(r[2].empreinte, r[89].empreinte, "le chat n'a pas défilé");
+}
+
+/// Points survolés pour trouver du texte sélectionnable : une grille sur la zone des messages, du bas vers le haut.
+fn grille() -> Vec<egui::Pos2> {
+    (0..29)
+        .flat_map(|j| [100.0, 150.0, 200.0, 250.0].map(|x| egui::pos2(x, 620.0 - 20.0 * j as f32)))
+        .collect()
+}
+
+/// Rejoue `avant` pendant `depuis` images puis survole `points` un par un (survol lui aussi comparé : curseurs,
+/// infobulles) ; renvoie le premier point où la souris est sur du texte sélectionnable.
+fn texte_sous_la_souris(
+    nom: &str,
+    depuis: u32,
+    points: &[egui::Pos2],
+    avant: impl Fn(u32, &mut Etape),
+) -> egui::Pos2 {
+    let r = comparer(nom, depuis + points.len() as u32, |n, e| {
+        avant(n, e);
+        if let Some(p) = n.checked_sub(depuis).and_then(|i| points.get(i as usize)) {
+            e.evenements.push(egui::Event::PointerMoved(*p));
+        }
+    });
+    (depuis as usize..r.len())
+        .find(|&i| r[i].curseur == "Text" && r[i - 1].curseur != "Text")
+        .map(|i| points[i - depuis as usize])
+        .expect("aucun texte sous la souris")
+}
+
+/// Sélection la plus longue possible, du bas au haut de l'écran en glissant, puis copie : le texte copié doit être le
+/// même au caractère près. Puis défilement de plus d'un écran, nouvelle copie, messages qui arrivent, deuxième
+/// sélection. Dans la version 3.1.0, egui annule une sélection dès qu'une de ses extrémités sort de l'écran : une
+/// sélection plus longue que l'écran n'existe pas ; ce comportement doit rester le même.
+#[test]
+fn chat_identique_selection_longue_et_copie() {
+    let debut = |n: u32, e: &mut Etape| {
+        if n == 1 {
+            e.evenements.extend(molette(2_000.0));
+        }
+    };
+    let mut points = grille();
+    let bas = texte_sous_la_souris("survol du bas", 30, &points, debut);
+    points.reverse();
+    let haut = texte_sous_la_souris("survol du haut", 30, &points, debut);
+    let r = comparer("sélection", 100, |n, e| {
+        debut(n, e);
+        match n {
+            29 | 79 => e.evenements.push(egui::Event::PointerMoved(bas)),
+            30 | 80 => e.evenements.push(bouton(bas, true)),
+            31..=45 | 81..=95 => {
+                let k = (n % 50 - 30) as f32 / 15.0;
+                e.evenements
+                    .push(egui::Event::PointerMoved(bas + (haut - bas) * k));
+            }
+            46 | 96 => e.evenements.push(bouton(haut, false)),
+            50 | 70 | 98 => e.evenements.push(egui::Event::Copy),
+            60..=63 => e.evenements.extend(molette(-350.0)),
+            _ => {}
+        }
+        e.nouveaux = usize::from(n > 75 && n % 3 == 0);
+    });
+    let copies: Vec<(usize, &String)> = r
+        .iter()
+        .enumerate()
+        .flat_map(|(i, x)| x.commandes.iter().map(move |c| (i, c)))
+        .filter(|(_, c)| c.starts_with("CopyText"))
+        .collect();
+    let premiere = copies
+        .iter()
+        .find(|(i, _)| *i == 50)
+        .map(|(_, c)| *c)
+        .unwrap_or_else(|| panic!("aucun texte copié à l'image 50 : {copies:?}"));
+    // Une ligne par message (`\n` dans le texte affiché ici) : au moins 10 = la sélection couvre l'écran.
+    let lignes = premiere.matches("\\n").count();
+    assert!(
+        lignes >= 10,
+        "sélection trop courte ({lignes}) : {premiere}"
+    );
+    assert!(r[45].selection, "pas de sélection en glissant");
+    assert!(
+        !r[66].selection,
+        "3.1.0 : la sélection sortie de l'écran est annulée"
+    );
+}
+
+/// Fenêtre redimensionnée et options changées (heure, taille du texte, chat réservé, badges seuls) pendant qu'on est
+/// au milieu. Toutes les images de badges sont prêtes : les afficher fait passer des messages sur deux lignes.
+#[test]
+fn chat_identique_largeur_et_options() {
+    let pretes = ["25", "b-mod", "b-sub", "b-prime"];
+    comparer_avec(
+        "largeur et options",
+        70,
+        message_scenario,
+        &pretes,
+        false,
+        |n, e| {
+            if n == 3 {
+                e.evenements.extend(molette(3_000.0));
+            }
+            // Chat étroit avant l'arrivée des badges : les messages d'Alice (deux badges) passent alors à la ligne.
+            e.largeur = match n {
+                0..15 => 340.0,
+                15..50 => 300.0,
+                _ => 240.0,
+            };
+            e.variante = match n {
+                0..25 => 0,
+                25..40 => 1,
+                40..50 => 2,
+                50..55 => 0,
+                _ => 3, // seuls les badges changent
+            };
+            e.nouveaux = usize::from(n % 3 == 0);
+        },
+    );
+}
+
+/// Badges affichés, puis l'image d'un badge et celle d'une emote seule qui arrivent pendant qu'on est remonté (la
+/// hauteur des messages concernés change, au-dessus et en dessous de la vue).
+#[test]
+fn chat_identique_badges_et_images_tardives() {
+    comparer("badges", 70, |n, e| {
+        e.variante = 3;
+        if (3..8).contains(&n) {
+            e.evenements.extend(molette(500.0));
+        }
+        match n {
+            20 => e.charger.push("b-sub"),
+            30 => e.charger.push("354"),
+            40..=43 => e.evenements.extend(molette(-150.0)),
+            45 => e.charger.push("b-prime"),
+            _ => {}
+        }
+        e.nouveaux = usize::from(n % 4 == 1);
+    });
+}
+
+/// Écran à 125 % puis 150 % (réglage courant sous Windows ; changement comme en passant la fenêtre d'un écran à
+/// l'autre, largeur en points inchangée), en défilant, avec une emote qui arrive.
+#[test]
+fn chat_identique_zoom() {
+    comparer("zoom", 60, |n, e| {
+        e.zoom = if n < 30 { 1.25 } else { 1.5 };
+        if (3..8).contains(&n) || (33..36).contains(&n) {
+            e.evenements.extend(molette(400.0));
+        }
+        if n == 40 {
+            e.charger.push("354");
+        }
+        e.nouveaux = usize::from(n % 3 == 1);
+    });
+}
+
+/// Lecteur d'écran actif : l'arbre d'accessibilité (tous les messages, même hors de la vue) doit rester le même.
+#[test]
+fn chat_identique_lecteur_d_ecran() {
+    comparer_avec(
+        "lecteur d'écran",
+        40,
+        message_scenario,
+        &["25", "b-mod"],
+        true,
+        |n, e| {
+            if n == 3 {
+                e.evenements.extend(molette(2_500.0));
+            }
+            if n == 20 {
+                e.charger.push("354");
+            }
+            e.nouveaux = usize::from(n % 5 == 0);
+        },
+    );
+}
+
+/// Message `i` avec sa propre emote « e`i` » (toutes prêtes au départ).
+fn message_emote_unique(i: usize) -> parse::ChatMessage {
+    let brut = format!(
+        "@display-name=U{i};emotes=e{i}:0-4;id=u{i} :u{i}!u{i}@u.tmi.twitch.tv PRIVMSG #chaine :Emote numéro {i}"
+    );
+    let m = parse::parse_line(&brut).unwrap();
+    parse::to_chat_message(&m, None).unwrap()
+}
+
+/// Plus de 400 emotes différentes (au-delà du plafond de mémoire) : les emotes libérées doivent être les mêmes
+/// qu'avant. Celles des messages hors de la vue restent « en usage » : en remontant, leurs images sont toujours là.
+#[test]
+fn chat_identique_emotes_au_dela_du_plafond() {
+    let ids: Vec<String> = (0..crate::chat::MAX_MESSAGES + 7)
+        .map(|i| format!("e{i}"))
+        .collect();
+    let pretes: Vec<&str> = ids.iter().map(String::as_str).collect();
+    let r = comparer_avec(
+        "plafond d'emotes",
+        50,
+        message_emote_unique,
+        &pretes,
+        false,
+        |n, e| {
+            match n {
+                10 => e.charger.push("x1"),
+                12 => e.evenements.extend(molette(100_000.0)),
+                30 => e.charger.push("x2"),
+                _ => {}
+            }
+            e.nouveaux = usize::from(n == 20);
+        },
+    );
+    assert_ne!(r[5].empreinte, r[45].empreinte, "le chat n'a pas défilé");
 }
 
 /// Temps et allocations par image du chat avec `messages` messages, après mise en page.
