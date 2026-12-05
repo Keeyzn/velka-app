@@ -385,13 +385,20 @@ pub fn FOCUS() -> Color32 {
 
 // ---------- Contraste (WCAG 2.x) ----------
 
-fn channel(c: u8) -> f32 {
+fn channel_calcul(c: u8) -> f32 {
     let c = c as f32 / 255.0;
     if c <= 0.04045 {
         c / 12.92
     } else {
         ((c + 0.055) / 1.055).powf(2.4)
     }
+}
+
+/// `channel_calcul`, lu dans une table de 256 valeurs calculée une fois : la couleur lisible des pseudos est refaite
+/// pour chaque message du chat à chaque image (test `table_de_luminance_exacte`).
+fn channel(c: u8) -> f32 {
+    static TABLE: std::sync::OnceLock<[f32; 256]> = std::sync::OnceLock::new();
+    TABLE.get_or_init(|| std::array::from_fn(|i| channel_calcul(i as u8)))[usize::from(c)]
 }
 
 fn luminance(c: Color32) -> f32 {
@@ -2806,6 +2813,14 @@ mod tests {
         assert!(contrast(readable_on(jaune, CLAIR.s1), CLAIR.s1) >= 4.5);
         let deja_lisible = Color32::from_rgb(50, 205, 50);
         assert_eq!(readable_on(deja_lisible, SOMBRE.s1), deja_lisible);
+    }
+
+    /// La table donne exactement, au bit près, le calcul d'origine pour chacune des 256 valeurs.
+    #[test]
+    fn table_de_luminance_exacte() {
+        for c in 0..=255u8 {
+            assert_eq!(channel(c).to_bits(), channel_calcul(c).to_bits(), "{c}");
+        }
     }
 
     #[test]
