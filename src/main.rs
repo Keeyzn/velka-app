@@ -19,6 +19,8 @@ mod logging;
 mod login;
 mod mpv;
 mod net;
+#[cfg(test)]
+mod nonreg;
 mod procs;
 mod publication;
 mod smoke;

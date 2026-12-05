@@ -249,6 +249,27 @@ impl Emotes {
         }
     }
 
+    /// Essais sans réseau ni fil : rien n'est téléchargé ; les emotes `pretes` ont une petite image blanche.
+    #[cfg(test)]
+    pub(crate) fn hors_ligne(ctx: &egui::Context, pretes: &[&str]) -> Self {
+        let (request, _) = channel::<(String, bool)>();
+        let (done_tx, done) = channel();
+        for id in pretes {
+            let image = egui::ColorImage::filled([2, 2], egui::Color32::WHITE);
+            let _ = done_tx.send((id.to_string(), false, Some(vec![(image, 0)])));
+        }
+        let mut e = Self {
+            slots: HashMap::new(),
+            request,
+            done,
+            animate: false,
+            clock: 0,
+            floor: 0,
+        };
+        e.poll(ctx);
+        e
+    }
+
     /// Active ou coupe l'animation (option « Emotes animées ») ; les images sont alors rechargées.
     pub fn set_animate(&mut self, on: bool) {
         if on != self.animate {
