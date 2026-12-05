@@ -176,6 +176,8 @@ struct Memoire {
     cle: Option<Cle>,
     /// Numéro du message (`ChatState::recus`) : sa place, relative au coin où son dessin commençait.
     places: std::collections::HashMap<u64, egui::Rect>,
+    /// Numéro de la dernière passe egui où Tab ou une flèche a été pressée.
+    touche: Option<u64>,
 }
 
 /// Ce dont dépend la taille d'un message, en plus de son texte (qui ne change plus après réception).
@@ -399,6 +401,7 @@ pub fn show(
             }
         });
 
+    let saut = *jump_to_bottom;
     let mut area = egui::ScrollArea::vertical()
         .stick_to_bottom(true)
         .auto_shrink([false, false]);
@@ -423,18 +426,49 @@ pub fn show(
         let peut_repondre =
             matches!(chat.auth, AuthState::Authenticated(_)) && !opts.followers_locked;
         let time = ui.input(|i| i.time);
-        // Sélection de texte en cours ou lecteur d'écran actif : tous les messages sont refaits, comme avant (la
-        // sélection et l'arbre d'accessibilité suivent chaque texte).
-        let complet = ui
+        let selection = ui
             .ctx()
             .plugin::<egui::text_selection::LabelSelectionState>()
             .lock()
-            .has_selection()
-            || ui
-                .ctx()
-                .accesskit_node_builder(ui.unique_id(), |_| ())
-                .is_some();
+            .has_selection();
+        let lecteur_d_ecran = ui
+            .ctx()
+            .accesskit_node_builder(ui.unique_id(), |_| ())
+            .is_some();
+        let touche = ui.input(|i| {
+            i.events.iter().any(|e| {
+                matches!(
+                    e,
+                    egui::Event::Key {
+                        key: egui::Key::Tab
+                            | egui::Key::ArrowUp
+                            | egui::Key::ArrowDown
+                            | egui::Key::ArrowLeft
+                            | egui::Key::ArrowRight,
+                        pressed: true,
+                        ..
+                    }
+                )
+            })
+        });
+        let autre_focus = ui.memory(|m| m.focused().is_some_and(|f| f != input_id));
+        let passe = ui.ctx().cumulative_pass_nr();
         MEMOIRE.with_borrow_mut(|memoire| {
+            if touche {
+                memoire.touche = Some(passe);
+            }
+            // Tous les messages sont refaits, comme en 3.1.0, quand ceux hors de la vue comptent :
+            // - sélection de texte ou lecteur d'écran : ils suivent chaque texte ;
+            // - « Revenir en bas » : le contenu est posé un instant à 1e9 points, où les places mesurées seraient
+            //   arrondies (nombres trop grands pour un f32) ; elles ne sont pas gardées ;
+            // - Tab ou flèche à cette passe ou à la précédente : egui choisit l'élément suivant parmi tous ceux de la
+            //   page, et Tab peut finir ce choix à la passe suivante ;
+            // - focus clavier ailleurs que dans le champ de saisie : un élément focalisé qui n'est pas refait le perd.
+            let complet = selection
+                || lecteur_d_ecran
+                || saut
+                || autre_focus
+                || memoire.touche.is_some_and(|t| passe <= t + 1);
             memoire.valider(ui, chat, emotes, opts, peut_repondre);
             let premier = chat.recus.saturating_sub(chat.messages.len() as u64);
             for (n, m) in (premier..).zip(&chat.messages) {
@@ -451,7 +485,9 @@ pub fn show(
                     }
                 }
                 let (clic, rect) = message_ui(ui, m, emotes, opts, peut_repondre);
-                memoire.places.insert(n, rect.translate(-coin));
+                if !saut {
+                    memoire.places.insert(n, rect.translate(-coin));
+                }
                 if clic {
                     *reponse = Some(Reponse {
                         id: m.id.clone(),
