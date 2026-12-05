@@ -113,6 +113,38 @@ pub fn detach(child: &Child) {
 #[cfg(not(target_os = "macos"))]
 pub fn detach(_child: &Child) {}
 
+/// Mac : processus de garde qui tue `child` dès que Velka disparaît, même arrêté de force (« Forcer à quitter »,
+/// SIGKILL), cas que le crochet de panique ne voit pas. Il vérifie chaque seconde ; il n'agit que si Velka est parti.
+/// À arrêter (`kill` + `wait`) avant `child` lors d'un arrêt normal.
+#[cfg(target_os = "macos")]
+pub fn guard(child: &Child) -> Option<Child> {
+    guard_for(std::process::id(), child.id())
+}
+
+#[cfg(not(target_os = "macos"))]
+pub fn guard(_child: &Child) -> Option<Child> {
+    None
+}
+
+/// `child` n'est attendu (`wait`) par Velka qu'à son arrêt, après celui de la garde : tant que la garde tourne, son
+/// numéro ne peut pas avoir été réutilisé par un autre processus.
+#[cfg(target_os = "macos")]
+fn guard_for(parent: u32, child: u32) -> Option<Child> {
+    use std::process::{Command, Stdio};
+    Command::new("/bin/sh")
+        .arg("-c")
+        .arg(
+            "while kill -0 \"$1\" 2>/dev/null && kill -0 \"$2\" 2>/dev/null; do sleep 1; done; \
+             kill -0 \"$1\" 2>/dev/null || kill -9 \"$2\" 2>/dev/null",
+        )
+        .args(["velka-garde", &parent.to_string(), &child.to_string()])
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .ok()
+}
+
 /// Plantage (crochet de panique) : SIGKILL aux processus notés par `attach`. `try_lock` : jamais de blocage ici.
 #[cfg(target_os = "macos")]
 pub fn kill_attached() {
@@ -1368,5 +1400,55 @@ mod tests_enfants_mac {
         let _ = libre.kill();
         let _ = libre.wait();
         super::detach(&garde);
+    }
+
+    fn dormeur() -> std::process::Child {
+        std::process::Command::new("/bin/sleep")
+            .arg("30")
+            .spawn()
+            .unwrap()
+    }
+
+    /// Fin de `c` attendue au plus `max`.
+    fn fin(
+        c: &mut std::process::Child,
+        max: std::time::Duration,
+    ) -> Option<std::process::ExitStatus> {
+        let debut = std::time::Instant::now();
+        while debut.elapsed() < max {
+            if let Some(s) = c.try_wait().unwrap() {
+                return Some(s);
+            }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+        None
+    }
+
+    #[test]
+    fn garde_tue_l_enfant_quand_velka_disparait() {
+        // « Velka » factice tué de force : la garde tue son enfant dans la seconde.
+        let (mut velka, mut enfant) = (dormeur(), dormeur());
+        let mut garde = super::guard_for(velka.id(), enfant.id()).unwrap();
+        velka.kill().unwrap();
+        velka.wait().unwrap();
+        let s = fin(&mut enfant, std::time::Duration::from_secs(4));
+        assert_eq!(s.and_then(|s| s.signal()), Some(libc::SIGKILL));
+        assert!(
+            fin(&mut garde, std::time::Duration::from_secs(4)).is_some(),
+            "la garde s'arrête ensuite"
+        );
+    }
+
+    #[test]
+    fn garde_arretee_laisse_l_enfant() {
+        // Arrêt normal : la garde est arrêtée d'abord, l'enfant n'est pas touché par elle.
+        let mut enfant = dormeur();
+        let mut garde = super::guard_for(std::process::id(), enfant.id()).unwrap();
+        garde.kill().unwrap();
+        garde.wait().unwrap();
+        std::thread::sleep(std::time::Duration::from_millis(1500));
+        assert!(enfant.try_wait().unwrap().is_none());
+        let _ = enfant.kill();
+        let _ = enfant.wait();
     }
 }

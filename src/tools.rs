@@ -171,42 +171,84 @@ fn fetch_release(tool: Tool, pinned: &commun::outils::Pinned) -> Result<Asset, S
 /// Taille maximale d'une archive de composant téléchargée.
 const MAX_TOOL_DOWNLOAD: u64 = 500_000_000;
 
+/// Téléchargement d'un composant abandonné après ce délai sans aucune donnée reçue. Pas de durée totale : une
+/// connexion lente mais vivante va jusqu'au bout.
+const DOWNLOAD_IDLE: Duration = Duration::from_secs(60);
+
+fn download_agent() -> ureq::Agent {
+    crate::net::builder(Duration::from_secs(600))
+        .timeout_global(None)
+        .timeout_connect(Some(Duration::from_secs(10)))
+        .timeout_recv_response(Some(DOWNLOAD_IDLE))
+        .build()
+        .into()
+}
+
+/// Lit `reader` dans un fil à part et passe chaque morceau reçu à `sink`. Échec si rien n'arrive pendant `idle` : le
+/// fil de lecture bloqué est alors abandonné (il s'arrête avec la connexion). Renvoie le nombre d'octets reçus.
+fn copy_idle(
+    mut reader: impl Read + Send + 'static,
+    idle: Duration,
+    sink: &mut dyn FnMut(&[u8]) -> Result<(), String>,
+) -> Result<u64, String> {
+    let (tx, rx) = std::sync::mpsc::sync_channel::<std::io::Result<Vec<u8>>>(4);
+    std::thread::spawn(move || {
+        let mut buf = vec![0u8; 64 * 1024];
+        loop {
+            let r = reader
+                .read(&mut buf)
+                .map(|n| buf.get(..n).unwrap_or_default().to_vec());
+            let end = !matches!(&r, Ok(c) if !c.is_empty());
+            if tx.send(r).is_err() || end {
+                return;
+            }
+        }
+    });
+    let interrupted =
+        |e: std::io::Error| format!("{} {e}", crate::i18n::tr("Téléchargement interrompu :"));
+    let mut done: u64 = 0;
+    loop {
+        match rx.recv_timeout(idle) {
+            Ok(Ok(chunk)) if chunk.is_empty() => return Ok(done),
+            Ok(Ok(chunk)) => {
+                sink(&chunk)?;
+                done += chunk.len() as u64;
+            }
+            Ok(Err(e)) => return Err(interrupted(e)),
+            Err(_) => return Err(interrupted(std::io::ErrorKind::TimedOut.into())),
+        }
+    }
+}
+
 /// Télécharge vers `dest` et renvoie l'empreinte SHA-256 (hexadécimal minuscule) du fichier reçu.
 fn download(url: &str, dest: &Path, progress: &dyn Fn(f32)) -> Result<String, String> {
     use sha2::{Digest, Sha256};
-    let mut resp = agent()
+    let resp = download_agent()
         .get(url)
         .call()
         .map_err(|e| format!("{} {e}", crate::i18n::tr("Téléchargement impossible :")))?;
     let total = resp.body().content_length().unwrap_or(0);
     // Plafond : une archive remplacée chez le tiers qui l'héberge ne peut pas remplir le disque avant l'échec de
     // l'empreinte (`MAX_TOOL_DOWNLOAD`, bien au-dessus des archives validées).
-    let mut reader = resp
-        .body_mut()
-        .with_config()
+    let reader = resp
+        .into_body()
+        .into_with_config()
         .limit(MAX_TOOL_DOWNLOAD)
         .reader();
     let mut file = File::create(dest)
         .map_err(|e| format!("{} {e}", crate::i18n::tr("Écriture impossible :")))?;
-    let mut buf = [0u8; 64 * 1024];
-    let mut done: u64 = 0;
     let mut hasher = Sha256::new();
-    loop {
-        let n = reader
-            .read(&mut buf)
-            .map_err(|e| format!("{} {e}", crate::i18n::tr("Téléchargement interrompu :")))?;
-        if n == 0 {
-            break;
-        }
-        let chunk = buf.get(..n).unwrap_or_default();
+    let mut written: u64 = 0;
+    let done = copy_idle(reader, DOWNLOAD_IDLE, &mut |chunk| {
         hasher.update(chunk);
         file.write_all(chunk)
             .map_err(|e| format!("{} {e}", crate::i18n::tr("Écriture impossible :")))?;
-        done += n as u64;
+        written += chunk.len() as u64;
         if total > 0 {
-            progress(done as f32 / total as f32);
+            progress(written as f32 / total as f32);
         }
-    }
+        Ok(())
+    })?;
     if done == 0 {
         return Err(crate::i18n::tr("Le fichier téléchargé est vide.").into());
     }
@@ -881,6 +923,75 @@ fn lien_interne(root: &Path, dans: &Path, cible: &Path) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Lecteur qui rend `chunks` morceaux de 1 000 octets, chacun après `pause`, puis bloque (`stall`) ou finit.
+    struct Lent {
+        chunks: u32,
+        pause: Duration,
+        stall: bool,
+    }
+
+    impl Read for Lent {
+        fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+            if self.chunks == 0 {
+                if self.stall {
+                    std::thread::sleep(Duration::from_secs(30));
+                }
+                return Ok(0);
+            }
+            std::thread::sleep(self.pause);
+            self.chunks -= 1;
+            let n = buf.len().min(1000);
+            buf[..n].fill(7);
+            Ok(n)
+        }
+    }
+
+    #[test]
+    fn telechargement_lent_mais_vivant_va_au_bout() {
+        // 10 morceaux espacés de 100 ms : 1 s au total, bien plus que le délai sans données (300 ms).
+        let lent = Lent {
+            chunks: 10,
+            pause: Duration::from_millis(100),
+            stall: false,
+        };
+        let mut recu = 0;
+        let r = copy_idle(lent, Duration::from_millis(300), &mut |c| {
+            recu += c.len();
+            Ok(())
+        });
+        assert_eq!(r, Ok(10_000));
+        assert_eq!(recu, 10_000);
+    }
+
+    #[test]
+    fn telechargement_sans_donnees_abandonne() {
+        let bloque = Lent {
+            chunks: 2,
+            pause: Duration::ZERO,
+            stall: true,
+        };
+        let debut = std::time::Instant::now();
+        let r = copy_idle(bloque, Duration::from_millis(300), &mut |_| Ok(()));
+        assert!(r.is_err(), "{r:?}");
+        assert!(
+            debut.elapsed() < Duration::from_secs(5),
+            "abandon sans attendre la fin"
+        );
+    }
+
+    #[test]
+    fn erreur_d_ecriture_remontee() {
+        let lent = Lent {
+            chunks: 3,
+            pause: Duration::ZERO,
+            stall: false,
+        };
+        let r = copy_idle(lent, Duration::from_secs(5), &mut |_| {
+            Err("disque plein".into())
+        });
+        assert_eq!(r, Err("disque plein".into()));
+    }
 
     /// Liens de l'archive : gardés s'ils restent dans le dossier, jamais vers l'extérieur.
     #[test]
