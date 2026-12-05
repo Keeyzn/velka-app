@@ -868,24 +868,30 @@ impl VelkaApp {
                 );
             });
             ui.add_space(t::SP_XS);
-            if t::setting_link(ui, tr("Code source sur GitHub")).clicked() {
-                ui.ctx().open_url(egui::OpenUrl::new_tab(format!(
-                    "https://github.com/{}",
-                    crate::update::GITHUB_REPO
-                )));
-            }
-            ui.add_space(t::SP_XS);
-            t::card_body(ui, |ui| {
-                ui.label(
-                    RichText::new(tr("Signaler un bug"))
-                        .size(12.0)
-                        .color(t::MUTED()),
-                );
+            ui.horizontal(|ui| {
+                if t::setting_link(ui, tr("Code source sur GitHub")).clicked() {
+                    ui.ctx().open_url(egui::OpenUrl::new_tab(format!(
+                        "https://github.com/{}",
+                        crate::update::GITHUB_REPO
+                    )));
+                }
+                // Copie plutôt que `mailto:` : sans messagerie associée, Windows ouvre une page vide.
+                let copiee = egui::Id::unique("bug_mail_copiee");
+                if t::setting_link(ui, tr("Signaler un bug"))
+                    .on_hover_text("app.velka@gmail.com")
+                    .clicked()
+                {
+                    ui.ctx().copy_text("app.velka@gmail.com".to_owned());
+                    ui.data_mut(|d| d.insert_temp(copiee, true));
+                }
+                if ui.data(|d| d.get_temp::<bool>(copiee).unwrap_or(false)) {
+                    ui.label(
+                        RichText::new(tr("Adresse copiée."))
+                            .size(12.0)
+                            .color(t::MUTED()),
+                    );
+                }
             });
-            if t::setting_link(ui, "app.velka@gmail.com").clicked() {
-                ui.ctx()
-                    .open_url(egui::OpenUrl::new_tab("mailto:app.velka@gmail.com"));
-            }
             ui.add_space(t::SP_S);
             let label = tr("Soutenir le projet");
             let resp = t::icon_text_button(ui, t::BtnKind::Secondary, t::NavIcon::Star, label);

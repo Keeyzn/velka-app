@@ -845,6 +845,7 @@ pub(crate) fn english(fr: &str) -> Option<&'static str> {
         "Rapport copié." => "Report copied.",
         "Copier le diagnostic" => "Copy diagnostics",
         "Diagnostic copié." => "Diagnostics copied.",
+        "Adresse copiée." => "Address copied.",
         "Velka n'a pas pu ouvrir sa fenêtre : la carte graphique ou son pilote ne prend pas en charge OpenGL 3.0. Mettez à jour le pilote de la carte graphique, puis relancez Velka. Sur un bureau à distance ou une machine virtuelle, l'affichage peut ne pas être pris en charge." => "Velka could not open its window: the graphics card or its driver does not support OpenGL 3.0. Update the graphics card driver, then restart Velka. On a remote desktop or a virtual machine, display may not be supported.",
         "La carte graphique n'annonce pas OpenGL 3.0 : la vidéo peut rester noire. Mettez à jour le pilote de la carte graphique. Sur un bureau à distance ou une machine virtuelle, l'affichage peut ne pas être pris en charge." => "The graphics card does not report OpenGL 3.0: video may stay black. Update the graphics card driver. On a remote desktop or a virtual machine, display may not be supported.",
         // Chat
