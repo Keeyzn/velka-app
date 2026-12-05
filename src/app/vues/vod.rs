@@ -193,6 +193,9 @@ impl VelkaApp {
                     });
             });
             ui.add_space(style::espace(4));
+            // Largeur fixe, place de la barre de défilement toujours retirée : sinon les cartes changent de taille
+            // selon que la liste déborde ou non.
+            let dispo = ui.available_width() - ui.spacing().scroll.floating_allocated_width;
             egui::ScrollArea::vertical()
                 .id_salt("vod_videos")
                 .auto_shrink([false, false])
@@ -213,7 +216,7 @@ impl VelkaApp {
                         match self.vods.get(&cle).cloned() {
                             None | Some(None) => {
                                 // Cartes grises comme l'accueil, assez de lignes pour remplir la zone visible.
-                                let (colonnes, w) = grille(ui.available_width(), max_colonnes);
+                                let (colonnes, w) = grille(dispo, max_colonnes);
                                 let h = ui.clip_rect().bottom() - ui.cursor().top();
                                 let rangee = c::zones_carte(w).1.bottom() + style::espace(6);
                                 let n = colonnes * (h / rangee).ceil().max(1.0) as usize;
@@ -253,7 +256,7 @@ impl VelkaApp {
                                 );
                             }
                             Some(Some(Some(liste))) => {
-                                let w = grille(ui.available_width(), max_colonnes).1;
+                                let w = grille(dispo, max_colonnes).1;
                                 let (zi, _) = c::zones_carte(w);
                                 let avatar = self.avatars.get(&choisie);
                                 let now = maintenant();
