@@ -401,14 +401,18 @@ pub fn show(
             }
         });
 
-    let saut = *jump_to_bottom;
-    let mut area = egui::ScrollArea::vertical()
+    let saut = std::mem::take(jump_to_bottom);
+    let bouton_id = egui::Id::unique("chat_jump_button");
+    // Appui sur « Revenir en bas » (bouton de l'image précédente, posé par-dessus les derniers messages).
+    let appui_bouton = ui
+        .ctx()
+        .read_response(bouton_id)
+        .is_some_and(|r| r.is_pointer_button_down_on());
+    // Saut sans animation : egui pose le chat sur le bas réel dès la fin de cette image (voir `scroll_to_cursor`).
+    let area = egui::ScrollArea::vertical()
         .stick_to_bottom(true)
-        .auto_shrink([false, false]);
-    if *jump_to_bottom {
-        area = area.vertical_scroll_offset(1.0e9);
-        *jump_to_bottom = false;
-    }
+        .auto_shrink([false, false])
+        .animated(!saut);
     let out = area.show(ui, |ui| {
         if (opts.scale - 1.0).abs() > f32::EPSILON {
             ui.style_mut().override_font_id = Some(egui::FontId::proportional(14.0 * opts.scale));
@@ -459,8 +463,8 @@ pub fn show(
             }
             // Tous les messages sont refaits, comme en 3.1.0, quand ceux hors de la vue comptent :
             // - sélection de texte ou lecteur d'écran : ils suivent chaque texte ;
-            // - « Revenir en bas » : le contenu est posé un instant à 1e9 points, où les places mesurées seraient
-            //   arrondies (nombres trop grands pour un f32) ; elles ne sont pas gardées ;
+            // - « Revenir en bas » (une image par clic) : refaite en entier et non mesurée, comme avant la correction du
+            //   saut (la 3.1.0 posait alors le contenu à 1e9 points, où les places mesurées étaient arrondies) ;
             // - Tab ou flèche à cette passe ou à la précédente : egui choisit l'élément suivant parmi tous ceux de la
             //   page, et Tab peut finir ce choix à la passe suivante ;
             // - focus clavier ailleurs que dans le champ de saisie : un élément focalisé qui n'est pas refait le perd.
@@ -497,6 +501,17 @@ pub fn show(
                 }
             }
         });
+        if saut {
+            // « Revenir en bas » : défilement jusqu'après le dernier message de cette image ; egui borne la position
+            // au bas exact et se remet à suivre les nouveaux messages. La 3.1.0 posait le contenu à 1e9 points :
+            // egui gardait une vitesse de plusieurs milliards de points par seconde (chat vide, molette sans effet).
+            ui.scroll_to_cursor(Some(egui::Align::BOTTOM));
+        } else if appui_bouton {
+            // Le texte sous le bouton commence aussi une sélection, qui ferait défiler le chat avec une animation de
+            // 0,1 à 0,3 s : elle reprendrait la main juste après le saut. Sa cible est remplacée par la zone visible
+            // elle-même (aucun défilement).
+            ui.scroll_to_rect(ui.clip_rect(), None);
+        }
     });
     let at_bottom =
         out.state.clamped_offset().y + out.inner_rect.height() >= out.content_size.y - 8.0;
@@ -508,11 +523,7 @@ pub fn show(
         // Bouton dessiné et sensible sur toute sa surface (posé après la liste : il est prioritaire sur les messages
         // dessous, dont les textes sélectionnables donneraient le curseur « texte »).
         let label = crate::i18n::tr("Revenir en bas");
-        let resp = ui.interact(
-            rect,
-            egui::Id::unique("chat_jump_button"),
-            egui::Sense::click(),
-        );
+        let resp = ui.interact(rect, bouton_id, egui::Sense::click());
         // Pilule noire (accent), comme les boutons principaux ; un peu plus claire au survol.
         let p = style::palette();
         let k = crate::ui::theme::hover_k(ui, resp.id, resp.hovered());
