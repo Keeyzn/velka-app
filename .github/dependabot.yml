@@ -1,0 +1,20 @@
+# Mises à jour proposées par pull request, une fois par mois, regroupées pour limiter le bruit.
+# Les actions restent épinglées par empreinte de commit : Dependabot met à jour l'empreinte et le commentaire « # vX ».
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # Tout le workspace (velka, crates/commun, tools/sign-release). Les versions majeures arrivent une par une.
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      mineures:
+        update-types: [minor, patch]

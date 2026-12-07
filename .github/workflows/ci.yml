@@ -1,11 +1,14 @@
 name: CI
 
-# Vérifications de chaque pull request et de chaque envoi sur main : clippy et tests (Windows et Linux).
-# Aucun secret, droits en lecture seule.
+# Vérifications de chaque pull request et de chaque envoi sur main : format, clippy et tests (Windows, Linux, macOS),
+# failles et licences des dépendances. Relancé chaque lundi : une faille RustSec publiée entre deux versions est vue
+# tout de suite, pas au moment de publier. Aucun secret, droits en lecture seule.
 on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    - cron: "0 6 * * 1"
 
 permissions:
   contents: read
@@ -30,6 +33,55 @@ jobs:
       - name: Tests
         run: cargo test --workspace
 
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # branche stable
+        with:
+          toolchain: stable
+          components: clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Tests
+        run: cargo test --workspace
+
+  # cargo-audit et cargo-deny : mêmes binaires, versions et empreintes SHA-256 que release.yml.
+  dependances:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - name: Outils de vérification des dépendances
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $outils = @(
+            @{ Repo = "rustsec/rustsec"; Tag = "cargo-audit/v0.23.0"; File = "cargo-audit-x86_64-pc-windows-msvc-v0.23.0.zip"; Sha = "aafeb61206730029601a72e669a12231f8674427e6248d02f6cb382cb36d56b4" },
+            @{ Repo = "EmbarkStudios/cargo-deny"; Tag = "0.22.0"; File = "cargo-deny-0.22.0-x86_64-pc-windows-msvc.tar.gz"; Sha = "a85b270b4aa28633d2cb2be97fccd4518ccb783014914e99463e75468cb3183c" }
+          )
+          $bin = "$env:RUNNER_TEMP\outils\bin"
+          New-Item -ItemType Directory -Force $bin | Out-Null
+          foreach ($o in $outils) {
+            $dir = "$env:RUNNER_TEMP\outils\$($o.Repo.Replace('/', '_'))"
+            gh release download $o.Tag --repo $o.Repo --pattern $o.File --dir $dir
+            if ($LASTEXITCODE -ne 0) { Write-Error "Téléchargement de $($o.File) impossible"; exit 1 }
+            $hash = (Get-FileHash -Algorithm SHA256 "$dir\$($o.File)").Hash
+            if ($hash -ne $o.Sha.ToUpper()) { Write-Error "Empreinte de $($o.File) inattendue ($hash)"; exit 1 }
+            # tar de Windows (bsdtar, lit aussi le zip), pas celui de Git s'il passe avant dans le PATH.
+            & "$env:SystemRoot\System32\tar.exe" -xf "$dir\$($o.File)" -C $dir
+            if ($LASTEXITCODE -ne 0) { Write-Error "Extraction de $($o.File) impossible"; exit 1 }
+            Get-ChildItem $dir -Recurse -Filter "cargo-*.exe" | Copy-Item -Destination $bin
+          }
+          $bin | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+      # Failles connues (base RustSec) : exceptions acceptées dans .cargo/audit.toml, avec leur raison.
+      - name: Audit des dépendances
+        run: cargo audit
+      # Licences, failles, sources et doublons des dépendances : règles dans deny.toml (Windows, Linux, macOS).
+      - name: Licences et sources des dépendances
+        run: cargo deny check
+
   linux:
     runs-on: ubuntu-22.04
     steps:
@@ -42,8 +94,11 @@ jobs:
       - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # branche stable
         with:
           toolchain: stable
-          components: clippy
+          components: clippy, rustfmt
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      # Le format ne dépend pas du système : vérifié ici seulement.
+      - name: Format
+        run: cargo fmt --all --check
       - name: Clippy
         run: cargo clippy --workspace --all-targets -- -D warnings
       # Le trousseau du bureau n'existe pas sur la machine de CI : les essais utilisent un fichier de clé à part.
