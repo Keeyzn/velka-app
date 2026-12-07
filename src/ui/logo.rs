@@ -45,7 +45,7 @@ fn texture(ctx: &egui::Context) -> Option<TextureHandle> {
 
 /// Rectangle agrandi pour que le logo garde sa taille malgré la bordure transparente de la texture.
 fn padded(tex: &TextureHandle, rect: Rect) -> Rect {
-    let w = tex.size()[0] as f32;
+    let w = tex.resolution()[0] as f32;
     let k = w / (w - 2.0 * PAD as f32);
     Rect::from_center_size(rect.center(), rect.size() * k)
 }

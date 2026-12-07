@@ -63,7 +63,7 @@ fn read_cache(login: &str) -> Option<egui::ColorImage> {
 
 /// Niveaux de gris (luminance), transparence gardée.
 fn en_gris(img: &mut egui::ColorImage) {
-    for p in &mut img.pixels {
+    for p in img.pixels_mut() {
         let l = (0.299 * f32::from(p.r()) + 0.587 * f32::from(p.g()) + 0.114 * f32::from(p.b()))
             .round() as u8;
         *p = egui::Color32::from_rgba_premultiplied(l, l, l, p.a());
@@ -212,7 +212,7 @@ mod tests {
     fn photo_en_gris() {
         let mut img = egui::ColorImage::new([2, 1], vec![egui::Color32::from_rgb(200, 40, 10); 2]);
         en_gris(&mut img);
-        let p = img.pixels[0];
+        let p = img.pixels()[0];
         assert!(p.r() == p.g() && p.g() == p.b() && p.a() == 255);
         assert_eq!(p.r(), 84);
     }
