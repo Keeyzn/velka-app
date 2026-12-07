@@ -112,6 +112,8 @@ enum NavPoint {
     Vod,
     Settings,
     Watch(String),
+    /// VOD ou clip en lecture (numéro) : rouverte en grand tant qu'elle n'est pas arrêtée.
+    VodLecture(String),
 }
 
 /// Au plus cette longueur d'historique est gardée.

@@ -9,14 +9,26 @@ impl VelkaApp {
             View::Multi => Some(NavPoint::Multi),
             View::Vod => Some(NavPoint::Vod),
             View::Settings => Some(NavPoint::Settings),
-            // Une VOD ne se rouvre pas par l'historique de navigation : on revient à la page « VOD ».
-            View::Watch => self.watch.as_ref().map(|w| {
-                if w.vod.is_some() {
-                    NavPoint::Vod
-                } else {
-                    NavPoint::Watch(w.login.clone())
-                }
+            View::Watch => self.watch.as_ref().map(|w| match &w.vod {
+                Some(v) => NavPoint::VodLecture(v.id.clone()),
+                None => NavPoint::Watch(w.login.clone()),
             }),
+        }
+    }
+
+    /// VOD arrêtée : elle ne se rouvre pas par l'historique, ses étapes sont retirées (sans laisser deux fois la
+    /// même page d'affilée), et la page actuelle devient « VOD » si c'était elle.
+    pub(in crate::app) fn oublier_vod_lecture(&mut self) {
+        let lecture = |p: &NavPoint| matches!(p, NavPoint::VodLecture(_));
+        if lecture(&self.nav_cur) {
+            self.nav_cur = NavPoint::Vod;
+        }
+        for pile in [&mut self.nav_back, &mut self.nav_fwd] {
+            pile.retain(|p| !lecture(p));
+            pile.dedup();
+            if pile.last() == Some(&self.nav_cur) {
+                pile.pop();
+            }
         }
     }
 
@@ -28,6 +40,22 @@ impl VelkaApp {
             NavPoint::Vod => View::Vod,
             NavPoint::Settings => View::Settings,
             NavPoint::Watch(login) => return self.start_watch(ctx, login),
+            // Suivant depuis la page VOD : la VOD réduite reprend en grand, comme un clic sur sa carte.
+            NavPoint::VodLecture(id) => {
+                if self
+                    .watch
+                    .as_ref()
+                    .and_then(|w| w.vod.as_ref())
+                    .is_some_and(|v| v.id == id)
+                {
+                    if self.view != View::Watch {
+                        self.restore_watch(ctx);
+                    }
+                    return;
+                }
+                self.nav_cur = NavPoint::Vod;
+                View::Vod
+            }
         };
         if self.view == View::Watch && self.watch.is_some() {
             self.minimize_watch(ctx, view);
