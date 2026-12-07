@@ -1,0 +1,48 @@
+name: Bug
+description: Quelque chose ne marche pas comme prévu (something does not work as expected).
+labels: ["bug"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Version de Velka
+      description: Réglages > À propos.
+      placeholder: "3.1.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: systeme
+    attributes:
+      label: Système
+      options:
+        - Windows 10 / 11
+        - macOS (Apple Silicon)
+        - Linux (AppImage)
+    validations:
+      required: true
+  - type: input
+    id: detail-systeme
+    attributes:
+      label: Version du système
+      description: Par exemple Windows 11 24H2, macOS 15.2, Ubuntu 24.04 (Wayland ou X11).
+  - type: textarea
+    id: etapes
+    attributes:
+      label: Ce qui se passe
+      description: Les étapes pour reproduire, ce que vous attendiez et ce qui s'est passé.
+      placeholder: |
+        1. Ouvrir un live
+        2. …
+        Attendu : …
+        Obtenu : …
+    validations:
+      required: true
+  - type: textarea
+    id: journal
+    attributes:
+      label: Journal
+      description: |
+        Contenu de `log.txt` (et `crash.txt` après un plantage), dans le dossier de données :
+        `%LOCALAPPDATA%\Velka\` (Windows), `~/Library/Application Support/Velka` (macOS), `~/.local/share/Velka` (Linux).
+        Relisez-le avant de le coller : retirez ce que vous ne voulez pas rendre public.
+      render: text

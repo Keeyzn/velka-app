@@ -209,7 +209,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends pkg-config libxkbcommon-dev libwayland-dev libx11-dev \
-            libxcursor-dev libxrandr-dev libxi-dev libgl1-mesa-dev libdbus-1-dev squashfs-tools zip file desktop-file-utils
+            libxcursor-dev libxrandr-dev libxi-dev libgl1-mesa-dev libdbus-1-dev squashfs-tools zip file desktop-file-utils \
+            xvfb xauth libgl1-mesa-dri libxkbcommon-x11-0
       - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # branche stable
         with:
           toolchain: stable
@@ -235,6 +236,23 @@ jobs:
           fi
       - name: AppImage
         run: bash tools/linux/paquet.sh target/release/velka "$RUNNER_TEMP/paquet"
+      # Ouvre l'AppImage quelques secondes sur un écran virtuel (Xvfb, rendu logiciel Mesa), comme l'essai Windows et Mac.
+      # L'image est extraite au lieu d'être montée : FUSE n'est pas disponible sur la machine GitHub. Le dossier de
+      # l'essai suit XDG_RUNTIME_DIR (src/smoke.rs), fixé ici pour savoir où lire le marqueur.
+      - name: Essai de démarrage de l'AppImage
+        run: |
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/xdg"
+          mkdir -p -m 700 "$XDG_RUNTIME_DIR"
+          dir="$XDG_RUNTIME_DIR/velka-essai/Velka"
+          rm -f "$dir/essai.txt"
+          code=0
+          VELKA_SMOKE_TEST=1 APPIMAGE_EXTRACT_AND_RUN=1 LIBGL_ALWAYS_SOFTWARE=1 \
+            timeout 120 xvfb-run -a "$RUNNER_TEMP/paquet/Velka-x86_64.AppImage" || code=$?
+          if [ -f "$dir/log.txt" ]; then cat "$dir/log.txt"; fi
+          if [ "$code" -ne 0 ]; then echo "::error::Code de sortie $code"; exit 1; fi
+          if [ ! -f "$dir/essai.txt" ]; then echo "::error::La fenêtre ne s'est pas affichée"; exit 1; fi
+          cat "$dir/essai.txt"
+          grep -Eq "^ok [0-9]+$" "$dir/essai.txt"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: linux

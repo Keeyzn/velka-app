@@ -3,7 +3,7 @@
 0. Une seule fois : `cargo run -p sign-release -- keygen <chemin hors du dépôt>`, puis commiter `assets/publication.pub`
    et sauvegarder la clé privée à 2 endroits hors de GitHub. La perdre empêche toute mise à jour future.
 1. Relire `.cargo/audit.toml` : retirer les exceptions marquées « à retirer » pour cette version (en corrigeant leur
-   cause). Changer `version` dans `Cargo.toml`, puis commiter.
+   cause). Changer `version` dans `Cargo.toml`, ajouter la version en tête de `CHANGELOG.md`, puis commiter.
 2. `git tag vX.Y.Z` puis `git push origin vX.Y.Z` (cette étiquette seule : `--tags` enverrait aussi les étiquettes
    locales).
 3. Attendre la fin du workflow « Compilation » (onglet Actions) : il crée une Release brouillon avec les fichiers et
