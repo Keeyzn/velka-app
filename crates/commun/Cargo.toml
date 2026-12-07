@@ -15,4 +15,4 @@ windows = { version = "0.62.2", features = ["Win32_Foundation", "Win32_Security"
 
 # Mac et Linux : chiffrement des secrets avec une clé rangée dans le trousseau (voir src/dpapi.rs).
 [target.'cfg(any(target_os = "macos", target_os = "linux"))'.dependencies]
-chacha20poly1305 = "0.10"
+chacha20poly1305 = "0.11"
