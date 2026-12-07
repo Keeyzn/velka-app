@@ -1,6 +1,6 @@
 [package]
 name = "velka"
-version = "3.1.0"
+version = "3.1.1"
 edition = "2021"
 description = "Lecteur Twitch léger avec multistream, chat et notifications"
 license = "GPL-3.0-or-later"

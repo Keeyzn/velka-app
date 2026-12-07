@@ -3554,7 +3554,7 @@ dependencies = [
 
 [[package]]
 name = "velka"
-version = "3.1.0"
+version = "3.1.1"
 dependencies = [
  "commun",
  "directories",
