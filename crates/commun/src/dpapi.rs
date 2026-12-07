@@ -111,7 +111,7 @@ pub fn protect(plain: &[u8]) -> Option<Vec<u8>> {
     let cipher = ChaCha20Poly1305::new((&key).into());
     let ct = cipher
         .encrypt(
-            Nonce::from_slice(&nonce),
+            &Nonce::from(nonce),
             Payload {
                 msg: plain,
                 aad: ENTROPY,
@@ -133,7 +133,7 @@ pub fn unprotect(sealed: &[u8]) -> Option<Vec<u8>> {
     let cipher = ChaCha20Poly1305::new((&key).into());
     cipher
         .decrypt(
-            Nonce::from_slice(nonce),
+            &Nonce::try_from(nonce).ok()?,
             Payload {
                 msg: ct,
                 aad: ENTROPY,
