@@ -106,8 +106,8 @@ fn download(agent: &ureq::Agent, login: &str) -> Option<(egui::ColorImage, egui:
 
 /// Aperçu réduit à `AMBIANCE` pixels (moyenne de chaque zone).
 fn ambiance(apercu: &egui::ColorImage) -> egui::ColorImage {
-    let [w, h] = apercu.size;
-    let brut: Vec<u8> = apercu.pixels.iter().flat_map(|c| c.to_array()).collect();
+    let [w, h] = apercu.resolution();
+    let brut: Vec<u8> = apercu.pixels().iter().flat_map(|c| c.to_array()).collect();
     match image::RgbaImage::from_raw(w as u32, h as u32, brut) {
         Some(img) => {
             let petit = image::imageops::resize(
@@ -127,9 +127,9 @@ fn ambiance(apercu: &egui::ColorImage) -> egui::ColorImage {
 
 /// Couleur moyenne d'une image.
 fn moyenne(img: &egui::ColorImage) -> egui::Color32 {
-    let n = img.pixels.len().max(1) as u32;
+    let n = img.pixels().len().max(1) as u32;
     let mut s = [0u32; 3];
-    for p in &img.pixels {
+    for p in img.pixels() {
         s[0] += p.r() as u32;
         s[1] += p.g() as u32;
         s[2] += p.b() as u32;
@@ -147,9 +147,9 @@ fn vives(img: &egui::ColorImage) -> [egui::Color32; 2] {
 /// Couleurs de la lueur qui suit la vidéo (`img` : image du live réduite) : comme `vives`, mais leur luminosité suit
 /// celle de l'image (scène sombre, lueur sombre ; 0,2 à 0,95), comme l'éclairage d'ambiance d'un téléviseur.
 pub fn vives_video(img: &egui::ColorImage) -> [egui::Color32; 2] {
-    let n = img.pixels.len().max(1) as f32;
+    let n = img.pixels().len().max(1) as f32;
     let moyenne: f32 = img
-        .pixels
+        .pixels()
         .iter()
         .map(|&c| egui::ecolor::HsvaGamma::from(c).v)
         .sum::<f32>()
@@ -160,7 +160,7 @@ pub fn vives_video(img: &egui::ColorImage) -> [egui::Color32; 2] {
 /// `lumiere` : luminosité imposée aux deux couleurs (0,95 sans).
 fn vives_de(img: &egui::ColorImage, lumiere: Option<f32>) -> [egui::Color32; 2] {
     use egui::ecolor::HsvaGamma;
-    let hsv: Vec<HsvaGamma> = img.pixels.iter().map(|&c| HsvaGamma::from(c)).collect();
+    let hsv: Vec<HsvaGamma> = img.pixels().iter().map(|&c| HsvaGamma::from(c)).collect();
     let score = |h: &HsvaGamma| h.s * h.v;
     let Some(a) = hsv
         .iter()
@@ -335,7 +335,7 @@ mod tests {
     fn couleurs_de_la_lueur() {
         // Moitié rouge, moitié bleue : les deux teintes ressortent, ravivées.
         let mut img = egui::ColorImage::filled([8, 4], egui::Color32::from_rgb(150, 40, 40));
-        for (i, p) in img.pixels.iter_mut().enumerate() {
+        for (i, p) in img.pixels_mut().iter_mut().enumerate() {
             if i % 8 >= 4 {
                 *p = egui::Color32::from_rgb(30, 50, 140);
             }
@@ -387,10 +387,10 @@ mod tests {
         }
         assert_eq!(colonnes_utiles(&img), (20, 140));
         let c = recadrer(&img);
-        assert_eq!(c.size, [120, 68]);
+        assert_eq!(c.resolution(), [120, 68]);
         // Aucune colonne grise de bord ne reste.
-        assert_ne!(c.pixels[0], egui::Color32::from_rgb(35, 35, 35));
-        assert_ne!(c.pixels[119], egui::Color32::from_rgb(35, 35, 35));
+        assert_ne!(c.pixels()[0], egui::Color32::from_rgb(35, 35, 35));
+        assert_ne!(c.pixels()[119], egui::Color32::from_rgb(35, 35, 35));
         // Image sans bandes : inchangée ; image entièrement unie : inchangée.
         let plein = image::RgbaImage::from_fn(w, h, |x, y| image::Rgba([x as u8, y as u8, 0, 255]));
         assert_eq!(colonnes_utiles(&plein), (0, w));
@@ -454,13 +454,13 @@ mod tests {
         let mut img = egui::ColorImage::filled([160, 90], egui::Color32::from_rgb(200, 0, 0));
         for y in 0..90 {
             for x in 80..160 {
-                img.pixels[y * 160 + x] = egui::Color32::from_rgb(0, 0, 200);
+                img.pixels_mut()[y * 160 + x] = egui::Color32::from_rgb(0, 0, 200);
             }
         }
         let a = ambiance(&img);
-        assert_eq!(a.size, [8, 4]);
-        assert!(a.pixels[0].r() > 150 && a.pixels[0].b() < 50);
-        assert!(a.pixels[7].b() > 150 && a.pixels[7].r() < 50);
+        assert_eq!(a.resolution(), [8, 4]);
+        assert!(a.pixels()[0].r() > 150 && a.pixels()[0].b() < 50);
+        assert!(a.pixels()[7].b() > 150 && a.pixels()[7].r() < 50);
         let m = moyenne(&a);
         assert!((90..=110).contains(&m.r()) && (90..=110).contains(&m.b()) && m.g() == 0);
     }

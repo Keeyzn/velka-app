@@ -318,7 +318,7 @@ impl Emotes {
                         .enumerate()
                         .map(|(i, (img, ms))| {
                             end += ms;
-                            bytes += (img.size[0] * img.size[1] * 4) as u64;
+                            bytes += (img.resolution()[0] * img.resolution()[1] * 4) as u64;
                             (
                                 ctx.load_texture(
                                     format!("emote-{id}-{i}"),

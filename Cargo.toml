@@ -12,7 +12,7 @@ members = ["crates/commun", "tools/sign-release"]
 
 [dependencies]
 directories = "6"
-eframe = { version = "0.37", default-features = false, features = ["glow", "default_fonts", "clipboard", "links", "accesskit"] }
+eframe = { version = "0.38", default-features = false, features = ["glow", "default_fonts", "clipboard", "links", "accesskit"] }
 commun = { path = "crates/commun" }
 image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "gif"] }
 libloading = "0.9.1"

@@ -793,7 +793,7 @@ fn visuals_of(p: &Palette, light: bool) -> egui::Visuals {
     v.window_fill = p.s1;
     v.extreme_bg_color = p.s2;
     v.faint_bg_color = p.s1;
-    v.code_bg_color = p.s2;
+    v.code.bg_color = p.s2;
     v.window_stroke = hair;
     v.window_corner_radius = CornerRadius::same(RADIUS_CARD);
     v.menu_corner_radius = CornerRadius::same(RADIUS_INNER);

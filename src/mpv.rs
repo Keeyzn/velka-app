@@ -914,11 +914,11 @@ mod tests {
             }
         }
         let img = reduire(&octets, w, h);
-        assert_eq!(img.size, [8, 6]);
-        assert_eq!(img.pixels[0], egui::Color32::from_rgb(200, 0, 0));
-        assert_eq!(img.pixels[7], egui::Color32::from_rgb(0, 0, 200));
+        assert_eq!(img.resolution(), [8, 6]);
+        assert_eq!(img.pixels()[0], egui::Color32::from_rgb(200, 0, 0));
+        assert_eq!(img.pixels()[7], egui::Color32::from_rgb(0, 0, 200));
         // Tampon trop court (jamais attendu) : pas de panique, blocs noirs.
-        assert_eq!(reduire(&[], w, h).pixels[0], egui::Color32::BLACK);
+        assert_eq!(reduire(&[], w, h).pixels()[0], egui::Color32::BLACK);
     }
 
     #[test]
