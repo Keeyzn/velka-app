@@ -3,6 +3,12 @@
 Changements visibles de chaque version publiée. Notes complètes (français et anglais) et fichiers à télécharger :
 [Releases](https://github.com/Keeyzn/velka-app/releases).
 
+## 3.1.2 (11/12/2026)
+
+**Sécurité**
+- serde_json 1.0.157 : corrige RUSTSEC-2026-0649 et RUSTSEC-2026-0650.
+- Dépendances à jour (eframe 0.38, chacha20poly1305 0.11, sha2 0.11, serde 1.0.230), sans changement visible.
+
 ## 3.1.1 (07/12/2026)
 
 **Améliorations**
