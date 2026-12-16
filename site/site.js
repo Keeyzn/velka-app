@@ -134,10 +134,12 @@
   $$('[data-drop]').forEach((d) => {
     const btn = d.querySelector('button');
     let t;
+    // Ouvert par le survol : le clic qui suit (souris déjà dessus) le garde ouvert au lieu de le refermer.
+    let byHover = false;
     const set = (open) => { d.classList.toggle('is-open', open); btn.setAttribute('aria-expanded', String(open)); };
-    btn.addEventListener('click', () => set(!d.classList.contains('is-open')));
-    d.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { clearTimeout(t); set(true); } });
-    d.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') t = setTimeout(() => set(false), 150); });
+    btn.addEventListener('click', () => { set(byHover || !d.classList.contains('is-open')); byHover = false; });
+    d.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { clearTimeout(t); if (!d.classList.contains('is-open')) byHover = true; set(true); } });
+    d.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { byHover = false; t = setTimeout(() => set(false), 150); } });
     d.addEventListener('focusout', (e) => { if (!d.contains(e.relatedTarget)) set(false); });
     d.addEventListener('click', (e) => { if (e.target.closest('a')) set(false); });
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && d.classList.contains('is-open')) { set(false); btn.focus(); } });
@@ -159,22 +161,36 @@
   menuBtn.addEventListener('click', () => setMenu(menu.hidden));
   menu.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { setMenu(false); menuBtn.focus(); } });
-  matchMedia('(min-width: 961px)').addEventListener('change', (e) => { if (e.matches) setMenu(false); });
+  matchMedia('(min-width: 992px)').addEventListener('change', (e) => { if (e.matches) setMenu(false); });
 
-  // Questions : une réponse ouverte à la fois.
+  // Questions : une réponse ouverte à la fois. Une réponse fermée est inerte : ses liens ne prennent pas le focus.
+  const faqSet = (item, open) => {
+    item.classList.toggle('is-open', open);
+    item.querySelector('button').setAttribute('aria-expanded', String(open));
+    item.querySelector('.faq__a').inert = !open;
+  };
   $$('[data-faq] .faq__item').forEach((item) => {
-    const btn = item.querySelector('button');
-    btn.addEventListener('click', () => {
+    faqSet(item, false);
+    item.querySelector('button').addEventListener('click', () => {
       const open = !item.classList.contains('is-open');
-      $$('[data-faq] .faq__item.is-open').forEach((o) => { o.classList.remove('is-open'); o.querySelector('button').setAttribute('aria-expanded', 'false'); });
-      item.classList.toggle('is-open', open);
-      btn.setAttribute('aria-expanded', String(open));
+      $$('[data-faq] .faq__item.is-open').forEach((o) => faqSet(o, false));
+      faqSet(item, open);
     });
   });
-  // Liens vers une question (#q3) : la réponse s'ouvre à l'arrivée. Un clic, car un même lien ne relance pas hashchange.
-  $$('a[href^="#q"]').forEach((a) => a.addEventListener('click', () => {
+  // Liens vers une question (#q3) : la réponse s'ouvre et la question s'arrête sous la barre. Défilement fait ici,
+  // car l'entrée en cascade décale encore la question pendant le défilement natif (offsetTop ignore ce décalage).
+  $$('a[href^="#q"]').forEach((a) => a.addEventListener('click', (e) => {
     const b = document.getElementById(a.hash.slice(1));
-    if (b && b.getAttribute('aria-expanded') === 'false') b.click();
+    if (!b) return;
+    e.preventDefault();
+    // Réponse ouverte au-dessus : elle se replie pendant le défilement, la question remonte d'autant.
+    let y = b.getAttribute('aria-expanded') === 'true' ? 0 : -$$('[data-faq] .faq__item.is-open .faq__a')
+      .filter((x) => x.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING).reduce((s, x) => s + x.offsetHeight, 0);
+    if (b.getAttribute('aria-expanded') === 'false') b.click();
+    for (let el = b; el; el = el.offsetParent) y += el.offsetTop;
+    scrollTo({ top: y - parseFloat(getComputedStyle(root).scrollPaddingTop), behavior: reduce ? 'auto' : 'smooth' });
+    history.pushState(null, '', a.hash);
+    b.focus({ preventScroll: true });
   }));
 
   // Film de présentation en grand.
@@ -189,7 +205,7 @@
   const REL = 'https://github.com/Keeyzn/velka-app/releases/latest/download/';
   const OS = {
     windows: { name: 'Windows', req: t('Windows 10 or 11, 64-bit', 'Windows 10 ou 11, 64 bits'), file: 'velka-setup.exe', alt: '<a class="link" href="' + REL + 'velka.exe">' + t('Portable version', 'Version portable') + '</a>' },
-    mac: { name: 'macOS', req: t('macOS 11 or later, Apple Silicon', 'macOS 11 ou plus récent, Apple Silicon'), file: 'Velka-mac.dmg', alt: t('Right-click Velka, then Open, the first time', 'La première fois : clic droit sur Velka, puis Ouvrir') },
+    mac: { name: 'macOS', req: t('macOS 11 or later, Apple Silicon', 'macOS 11 ou plus récent, Apple Silicon'), file: 'Velka-mac.dmg', alt: t('The first time, try to open Velka, then click Open Anyway in System Settings, Privacy &amp; Security', 'La première fois, essayez d’ouvrir Velka, puis cliquez sur « Ouvrir quand même » dans Réglages Système, Confidentialité et sécurité') },
     linux: { name: 'Linux', req: t('x86_64, X11 or Wayland', 'x86_64, X11 ou Wayland'), file: 'Velka-x86_64.AppImage', alt: t('Then allow it to run as a program: right-click it, then Properties, then Permissions (the menu names vary). Or type <code>chmod +x Velka-x86_64.AppImage</code> in a terminal.', 'Ensuite, autorisez-le à s’exécuter comme un programme : clic droit, Propriétés, puis Permissions (les noms des menus varient). Ou tapez <code>chmod +x Velka-x86_64.AppImage</code> dans un terminal.') },
   };
   const form = document.querySelector('[data-dl]');
@@ -206,4 +222,9 @@
   const guess = /mac/i.test(ua) ? 'mac' : /linux|x11/i.test(ua) && !/android/i.test(ua) ? 'linux' : 'windows';
   form.querySelector(`input[value="${guess}"]`).checked = true;
   set(guess);
+  // Téléphone ou tablette (iPad compris, qui se présente comme un Mac tactile) : l'appli ne s'y installe pas.
+  const plat = (navigator.userAgentData && navigator.userAgentData.platform) || '';
+  const handheld = /android|ios/i.test(plat) || /android|iphone|ipad|ipod/i.test(navigator.userAgent) || (/mac/i.test(navigator.platform) && navigator.maxTouchPoints > 1);
+  const note = form.querySelector('[data-dl-mobile]');
+  if (note) note.hidden = !handheld;
 })();
