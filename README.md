@@ -42,7 +42,9 @@ Téléchargez la dernière version dans les [Releases](https://github.com/Keeyzn
 
 - **Windows** : si « Windows a protégé votre ordinateur » s'affiche, cliquez sur « Informations complémentaires »,
   puis « Exécuter quand même ».
-- **macOS** : glissez Velka dans Applications. Au premier lancement, faites un clic droit sur Velka, puis « Ouvrir ».
+- **macOS** : glissez Velka dans Applications. Au premier lancement, essayez de l'ouvrir une fois, puis allez dans
+  Réglages Système > Confidentialité et sécurité et cliquez sur « Ouvrir quand même » (jusqu'à macOS 14, un clic
+  droit sur Velka, puis « Ouvrir », suffit aussi).
 - **Linux** : rendez le fichier exécutable (`chmod +x Velka-x86_64.AppImage`), puis ouvrez-le. Sans FUSE :
   `./Velka-x86_64.AppImage --appimage-extract-and-run`. Installez aussi `libsecret-tools` (`sudo apt install
   libsecret-tools` sur Ubuntu, Debian ou Mint) : la connexion Twitch est alors rangée dans le trousseau du bureau.

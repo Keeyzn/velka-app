@@ -23,8 +23,9 @@ Sur un PC où le « Contrôle intelligent des applications » est activé, un pr
 cette option.
 
 ## macOS : avertissement Gatekeeper
-Faites un **clic droit** (ou Ctrl-clic) sur Velka dans Applications, choisissez **Ouvrir**, puis confirmez. Si macOS
-refuse encore : Réglages Système > Confidentialité et sécurité > « Ouvrir quand même ».
+Essayez d'ouvrir Velka une fois (macOS le bloque), puis allez dans Réglages Système > Confidentialité et sécurité et
+cliquez sur **Ouvrir quand même**. Depuis macOS 15, le clic droit > **Ouvrir** ne contourne plus l'avertissement ;
+jusqu'à macOS 14, il suffit encore.
 
 ## Faux positif d'un antivirus
 Un programme récent et non signé est parfois signalé à tort. Vérifiez d'abord l'empreinte (ci-dessus), puis signalez le
