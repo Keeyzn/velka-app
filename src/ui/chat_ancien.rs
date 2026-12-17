@@ -1,6 +1,7 @@
 //! RÉFÉRENCE DE TEST, jamais compilée dans l'application : copie exacte du dessin du chat de la version 3.1.0
 //! (`src/ui/chat.rs` au commit 475deff, mise en page complète de tous les messages à chaque image). Les essais de
-//! `nonreg` comparent image par image son rendu à celui de `ui::chat`. Ne pas modifier.
+//! `nonreg` comparent image par image son rendu à celui de `ui::chat`. Ne pas modifier. Seul ajout depuis : le nom du
+//! champ pour le lecteur d'écran (audit du 17/12/2026), repris tel quel de `ui::chat`.
 use crate::chat::client::{AuthState, ConnState};
 use crate::chat::emotes::Emotes;
 use crate::chat::parse::{ChatMessage, Segment};
@@ -232,6 +233,8 @@ pub fn show(
                         .desired_width(zone.width()),
                 )
             });
+            ui.ctx()
+                .accesskit_node_builder(edit.id, |n| n.set_label(hint));
             let bord = if edit.has_focus() {
                 egui::Stroke::new(1.5, p.texte)
             } else {

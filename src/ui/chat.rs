@@ -364,6 +364,9 @@ pub fn show(
                         .desired_width(zone.width()),
                 )
             });
+            // Nom pour le lecteur d'écran : l'indication est dessinée à la main, egui ne la connaît pas.
+            ui.ctx()
+                .accesskit_node_builder(edit.id, |n| n.set_label(hint));
             let bord = if edit.has_focus() {
                 egui::Stroke::new(1.5, p.texte)
             } else {

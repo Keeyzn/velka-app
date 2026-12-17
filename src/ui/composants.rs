@@ -352,6 +352,9 @@ pub fn champ_recherche(
             .align(egui::Align2::LEFT_CENTER)
             .desired_width(zone.width()),
     );
+    // Nom pour le lecteur d'écran : l'indication est dessinée à la main (plus bas), egui ne la connaît pas.
+    ui.ctx()
+        .accesskit_node_builder(resp.id, |n| n.set_label(indication));
     let bord = if resp.has_focus() {
         Stroke::new(1.5, p.texte)
     } else {
@@ -1254,5 +1257,28 @@ mod tests {
             delai = sortie.viewport_output[&egui::ViewportId::ROOT].repaint_delay;
         }
         assert!(!delai.is_zero(), "redessin demandé sans clic : {delai:?}");
+    }
+
+    #[test]
+    fn champ_recherche_nomme_pour_le_lecteur_d_ecran() {
+        // Audit du 17/12 : NVDA et Narrateur annonçaient « modification » sans nom.
+        let ctx = egui::Context::default();
+        crate::ui::theme::install_fonts(&ctx);
+        ctx.enable_accesskit();
+        let mut texte = String::new();
+        let mut sortie = ctx.run_ui(egui::RawInput::default(), |ui| {
+            champ_recherche(ui, &mut texte, "Rechercher", egui::Id::unique("essai"));
+        });
+        sortie.textures_delta.clear();
+        let arbre = sortie
+            .platform_output
+            .accesskit_update
+            .expect("arbre AccessKit");
+        let (_, champ) = arbre
+            .nodes
+            .iter()
+            .find(|(_, n)| n.role() == egui::accesskit::Role::TextInput)
+            .expect("champ de saisie dans l'arbre");
+        assert_eq!(champ.label(), Some("Rechercher"));
     }
 }

@@ -218,6 +218,8 @@ texte et leur position) ; texte des contrôles désactivés (exempté par WCAG 1
 
 ## Lecteur d'écran
 - Fonction `accesskit` d'eframe activée (Narrateur, NVDA via UI Automation ; environ +0,3 Mo sur l'exe).
-- Composants maison nommés avec `resp.widget_info(...)`.
+- Composants maison nommés avec `resp.widget_info(...)`. Champs dont l'indication est dessinée à la main (recherche
+  `composants::champ_recherche`, champ du chat) : l'indication devient leur nom (`accesskit_node_builder` +
+  `set_label`, test `champ_recherche_nomme_pour_le_lecteur_d_ecran`).
 - Dans `control_row`, segments et curseurs prennent le libellé de la ligne (« Qualité par défaut : 720p », boutons radio).
 - Vérifié par UI Automation (liste des éléments exposés) ; pas encore essayé à l'oreille avec Narrateur.
