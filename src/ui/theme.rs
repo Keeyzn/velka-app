@@ -413,7 +413,12 @@ pub fn contrast(a: Color32, b: Color32) -> f32 {
 
 /// Rapproche `c` du blanc (fond sombre) ou du noir (fond clair) jusqu'à 4,5:1 sur `bg` (pseudos du chat).
 pub fn readable_on(c: Color32, bg: Color32) -> Color32 {
-    if contrast(c, bg) >= 4.5 {
+    readable_on_ratio(c, bg, 4.5)
+}
+
+/// Comme `readable_on`, avec le contraste minimal `ratio`.
+pub fn readable_on_ratio(c: Color32, bg: Color32, ratio: f32) -> Color32 {
+    if contrast(c, bg) >= ratio {
         return c;
     }
     let target = if luminance(bg) < 0.18 {
@@ -431,7 +436,7 @@ pub fn readable_on(c: Color32, bg: Color32) -> Color32 {
     };
     (1..=20)
         .map(|i| mix(i as f32 * 0.05))
-        .find(|m| contrast(*m, bg) >= 4.5)
+        .find(|m| contrast(*m, bg) >= ratio)
         .unwrap_or(target)
 }
 
@@ -2816,6 +2821,9 @@ mod tests {
         assert!(contrast(readable_on(jaune, CLAIR.s1), CLAIR.s1) >= 4.5);
         let deja_lisible = Color32::from_rgb(50, 205, 50);
         assert_eq!(readable_on(deja_lisible, SOMBRE.s1), deja_lisible);
+        // Marge du chat sous la lueur : 5,7:1 atteint.
+        assert!(contrast(readable_on_ratio(bleu, SOMBRE.s1, 5.7), SOMBRE.s1) >= 5.7);
+        assert!(contrast(readable_on_ratio(jaune, CLAIR.s1, 5.7), CLAIR.s1) >= 5.7);
     }
 
     /// La table donne exactement, au bit près, le calcul d'origine pour chacune des 256 valeurs.

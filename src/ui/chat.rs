@@ -105,7 +105,11 @@ fn message_ui(
                     .color
                     .map(|(r, g, b)| Color32::from_rgb(r, g, b))
                     .unwrap_or_else(|| fallback_color(&m.user));
-                let color = crate::ui::theme::readable_on(color, style::palette().surface);
+                // Lueur affichée : la carte du chat est translucide, son fond réel suit la vidéo (jusqu'à 19 % de
+                // contraste en moins relevé à l'audit du 17/12/2026) ; d'où une marge.
+                let ratio = if style::lueur_affichee() { 5.7 } else { 4.5 };
+                let color =
+                    crate::ui::theme::readable_on_ratio(color, style::palette().surface, ratio);
                 let nom = RichText::new(&m.user).color(color).strong();
                 if peut_repondre && !m.id.is_empty() {
                     let r = ui.add(

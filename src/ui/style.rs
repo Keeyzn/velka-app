@@ -240,6 +240,11 @@ pub fn choisir_lueur(k: f32) {
     );
 }
 
+/// Lueur affichée à cette image : les surfaces sont translucides, leur couleur réelle dépend de la vidéo.
+pub fn lueur_affichee() -> bool {
+    LUEUR.load(std::sync::atomic::Ordering::Relaxed) != 0
+}
+
 /// Remplissage d'une surface (barre latérale, chat, carte, intérieur d'un bouton ou d'un champ) : un peu transparent
 /// quand la lueur est affichée, pour qu'elle passe derrière comme un film ; inchangé sinon. Texte, icônes et photos
 /// restent opaques par-dessus.
