@@ -1942,7 +1942,8 @@ impl VelkaApp {
                                         p.rect_filled(img, haut, Color32::from_white_alpha(18));
                                         ctx.set_cursor_icon(CursorIcon::PointingHand);
                                     }
-                                    // Pastille « En direct » sur l'aperçu.
+                                    // Pastille « En direct » sur l'aperçu : fond sombre (comme les pastilles des
+                                    // vignettes de VOD), point rouge, texte blanc. Blanc sur rouge plein : 3,91:1.
                                     let g = p.layout_no_wrap(
                                         tr("En direct").to_owned(),
                                         style::police(11.0, Graisse::Gras),
@@ -1950,14 +1951,19 @@ impl VelkaApp {
                                     );
                                     let badge = Rect::from_min_size(
                                         img.min + vec2(6.0, 6.0),
-                                        g.size() + vec2(10.0, 2.0),
+                                        g.size() + vec2(20.0, 2.0),
                                     );
                                     p.rect_filled(
                                         badge,
                                         CornerRadius::same(4),
+                                        Color32::from_black_alpha(190),
+                                    );
+                                    p.circle_filled(
+                                        pos2(badge.left() + 8.0, badge.center().y),
+                                        3.0,
                                         style::palette().live,
                                     );
-                                    p.galley(badge.min + vec2(5.0, 1.0), g, Color32::WHITE);
+                                    p.galley(badge.min + vec2(15.0, 1.0), g, Color32::WHITE);
                                     let x = cr.left() + 8.0;
                                     let nom = c::une_ligne(
                                         p,
