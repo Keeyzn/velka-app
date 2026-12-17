@@ -26,14 +26,15 @@ pub struct Language {
     /// Virgule comme séparateur décimal (sinon point).
     pub comma: bool,
     pub cjk: Option<Cjk>,
-    table: Option<&'static str>,
+    /// Table compressée (deflate, voir `build.rs`).
+    table: Option<&'static [u8]>,
 }
 
 impl Language {
     /// Table de traduction brute (« français<TAB>traduction » par ligne) ; `None` pour le français et l'anglais.
     #[cfg(test)]
     pub fn table_text(&self) -> Option<&'static str> {
-        self.table
+        self.table.map(texte)
     }
 }
 
@@ -42,7 +43,7 @@ const fn lang(
     native: &'static str,
     name: &'static str,
     comma: bool,
-    table: &'static str,
+    table: &'static [u8],
 ) -> Language {
     Language {
         code,
@@ -59,7 +60,7 @@ const fn cjk(
     native: &'static str,
     name: &'static str,
     cjk: Cjk,
-    table: &'static str,
+    table: &'static [u8],
 ) -> Language {
     Language {
         code,
@@ -95,126 +96,162 @@ pub static LANGUAGES: [Language; 25] = [
         "Español",
         "Espagnol",
         true,
-        include_str!("lang/es.tsv"),
+        include_bytes!(concat!(env!("OUT_DIR"), "/lang/es.tsv")),
     ),
     lang(
         "pt-BR",
         "Português",
         "Portugais",
         true,
-        include_str!("lang/pt.tsv"),
+        include_bytes!(concat!(env!("OUT_DIR"), "/lang/pt.tsv")),
     ),
     lang(
         "de",
         "Deutsch",
         "Allemand",
         true,
-        include_str!("lang/de.tsv"),
+        include_bytes!(concat!(env!("OUT_DIR"), "/lang/de.tsv")),
     ),
     lang(
         "it",
         "Italiano",
         "Italien",
         true,
-        include_str!("lang/it.tsv"),
+        include_bytes!(concat!(env!("OUT_DIR"), "/lang/it.tsv")),
     ),
     lang(
         "nl",
         "Nederlands",
         "Néerlandais",
         true,
-        include_str!("lang/nl.tsv"),
+        include_bytes!(concat!(env!("OUT_DIR"), "/lang/nl.tsv")),
     ),
     lang(
         "pl",
         "Polski",
         "Polonais",
         true,
-        include_str!("lang/pl.tsv"),
+        include_bytes!(concat!(env!("OUT_DIR"), "/lang/pl.tsv")),
     ),
-    lang("ru", "Русский", "Russe", true, include_str!("lang/ru.tsv")),
+    lang(
+        "ru",
+        "Русский",
+        "Russe",
+        true,
+        include_bytes!(concat!(env!("OUT_DIR"), "/lang/ru.tsv")),
+    ),
     lang(
         "uk",
         "Українська",
         "Ukrainien",
         true,
-        include_str!("lang/uk.tsv"),
+        include_bytes!(concat!(env!("OUT_DIR"), "/lang/uk.tsv")),
     ),
-    lang("tr", "Türkçe", "Turc", true, include_str!("lang/tr.tsv")),
+    lang(
+        "tr",
+        "Türkçe",
+        "Turc",
+        true,
+        include_bytes!(concat!(env!("OUT_DIR"), "/lang/tr.tsv")),
+    ),
     lang(
         "vi",
         "Tiếng Việt",
         "Vietnamien",
         true,
-        include_str!("lang/vi.tsv"),
+        include_bytes!(concat!(env!("OUT_DIR"), "/lang/vi.tsv")),
     ),
     lang(
         "id",
         "Bahasa Indonesia",
         "Indonésien",
         true,
-        include_str!("lang/id.tsv"),
+        include_bytes!(concat!(env!("OUT_DIR"), "/lang/id.tsv")),
     ),
     cjk(
         "zh-CN",
         "简体中文",
         "Chinois simplifié",
         Cjk::ChineseSimplified,
-        include_str!("lang/zh-CN.tsv"),
+        include_bytes!(concat!(env!("OUT_DIR"), "/lang/zh-CN.tsv")),
     ),
     cjk(
         "zh-TW",
         "繁體中文",
         "Chinois traditionnel",
         Cjk::ChineseTraditional,
-        include_str!("lang/zh-TW.tsv"),
+        include_bytes!(concat!(env!("OUT_DIR"), "/lang/zh-TW.tsv")),
     ),
     cjk(
         "ja",
         "日本語",
         "Japonais",
         Cjk::Japanese,
-        include_str!("lang/ja.tsv"),
+        include_bytes!(concat!(env!("OUT_DIR"), "/lang/ja.tsv")),
     ),
     cjk(
         "ko",
         "한국어",
         "Coréen",
         Cjk::Korean,
-        include_str!("lang/ko.tsv"),
+        include_bytes!(concat!(env!("OUT_DIR"), "/lang/ko.tsv")),
     ),
     lang(
         "cs",
         "Čeština",
         "Tchèque",
         true,
-        include_str!("lang/cs.tsv"),
+        include_bytes!(concat!(env!("OUT_DIR"), "/lang/cs.tsv")),
     ),
-    lang("ro", "Română", "Roumain", true, include_str!("lang/ro.tsv")),
+    lang(
+        "ro",
+        "Română",
+        "Roumain",
+        true,
+        include_bytes!(concat!(env!("OUT_DIR"), "/lang/ro.tsv")),
+    ),
     lang(
         "hu",
         "Magyar",
         "Hongrois",
         true,
-        include_str!("lang/hu.tsv"),
+        include_bytes!(concat!(env!("OUT_DIR"), "/lang/hu.tsv")),
     ),
     lang(
         "sv",
         "Svenska",
         "Suédois",
         true,
-        include_str!("lang/sv.tsv"),
+        include_bytes!(concat!(env!("OUT_DIR"), "/lang/sv.tsv")),
     ),
-    lang("da", "Dansk", "Danois", true, include_str!("lang/da.tsv")),
+    lang(
+        "da",
+        "Dansk",
+        "Danois",
+        true,
+        include_bytes!(concat!(env!("OUT_DIR"), "/lang/da.tsv")),
+    ),
     lang(
         "nb",
         "Norsk",
         "Norvégien",
         true,
-        include_str!("lang/nb.tsv"),
+        include_bytes!(concat!(env!("OUT_DIR"), "/lang/nb.tsv")),
     ),
-    lang("fi", "Suomi", "Finnois", true, include_str!("lang/fi.tsv")),
-    lang("el", "Ελληνικά", "Grec", true, include_str!("lang/el.tsv")),
+    lang(
+        "fi",
+        "Suomi",
+        "Finnois",
+        true,
+        include_bytes!(concat!(env!("OUT_DIR"), "/lang/fi.tsv")),
+    ),
+    lang(
+        "el",
+        "Ελληνικά",
+        "Grec",
+        true,
+        include_bytes!(concat!(env!("OUT_DIR"), "/lang/el.tsv")),
+    ),
 ];
 
 /// Indice de la langue courante dans `LANGUAGES`.
@@ -322,7 +359,13 @@ fn table(index: usize) -> Option<&'static HashMap<&'static str, &'static str>> {
     static TABLES: OnceLock<Vec<OnceLock<HashMap<&'static str, &'static str>>>> = OnceLock::new();
     let tables = TABLES.get_or_init(|| LANGUAGES.iter().map(|_| OnceLock::new()).collect());
     let data = LANGUAGES.get(index)?.table?;
-    Some(tables.get(index)?.get_or_init(|| parse_table(data)))
+    Some(tables.get(index)?.get_or_init(|| parse_table(texte(data))))
+}
+
+/// Table d'une langue décompressée, gardée jusqu'à la fin du programme (une fois par langue, voir `table`).
+fn texte(z: &'static [u8]) -> &'static str {
+    let brut = miniz_oxide::inflate::decompress_to_vec(z).unwrap_or_default();
+    Box::leak(String::from_utf8(brut).unwrap_or_default().into_boxed_str())
 }
 
 /// Traduit un texte de l'interface dans la langue courante.
@@ -1069,7 +1112,12 @@ mod tests {
                     errors.push(format!("{} : clé inconnue « {k} »", l.code));
                 }
             }
-            let lines = l.table.unwrap().lines().filter(|x| !x.is_empty()).count();
+            let lines = l
+                .table_text()
+                .unwrap()
+                .lines()
+                .filter(|x| !x.is_empty())
+                .count();
             if lines != t.len() {
                 errors.push(format!(
                     "{} : {} lignes pour {} traductions (doublon ou ligne vide)",

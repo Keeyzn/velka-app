@@ -16,6 +16,8 @@ eframe = { version = "0.38", default-features = false, features = ["glow", "defa
 commun = { path = "crates/commun" }
 image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "gif"] }
 libloading = "0.9.1"
+# Langues compressées dans l'exe (déjà présent par flate2 et png).
+miniz_oxide = "0.8"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
 sha2 = "0.11"
@@ -28,6 +30,9 @@ zip = { version = "9.7.3", default-features = false, features = ["deflate"] }
 ed25519-dalek = "3"
 # Écriture d'archives 7z pour les tests (la lecture, seule utilisée par l'application, n'en a pas besoin).
 sevenz-rust2 = { version = "0.27.0", default-features = false, features = ["compress"] }
+
+[build-dependencies]
+miniz_oxide = "0.8"
 
 [target.'cfg(windows)'.build-dependencies]
 winresource = "0.1"
