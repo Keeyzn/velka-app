@@ -613,11 +613,11 @@ impl Settings {
     }
 }
 
-/// Le dernier enregistrement n'a pas pu chiffrer les jetons : ils n'ont pas été écrits sur le disque.
 /// Empreinte (SHA-256) des jetons du dernier `secrets.dat` écrit, par fichier (voir `save_to`).
 static DERNIERS_SECRETS: std::sync::Mutex<BTreeMap<PathBuf, [u8; 32]>> =
     std::sync::Mutex::new(BTreeMap::new());
 
+/// Le dernier enregistrement n'a pas pu chiffrer les jetons : ils n'ont pas été écrits sur le disque.
 static SECRETS_UNSAVED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 /// `true` si les jetons de la connexion Twitch n'ont pas pu être enregistrés de façon chiffrée.
@@ -1009,7 +1009,11 @@ mod tests {
             (s.account_login.as_str(), s.oauth_token.as_str()),
             ("moi", "tok")
         );
-        // Persistance : l'aller-retour ne perd rien.
+        // Persistance : l'aller-retour ne perd rien (jetons compris : il faut le Trousseau sur Mac).
+        if commun::dpapi::session_without_keychain() {
+            eprintln!("session SSH sur Mac : Trousseau inaccessible, aller-retour sauté");
+            return;
+        }
         let p = tmp("reorg");
         s.save_to(&p).unwrap();
         // Seul le numéro de format change : fichier ancien (0) enregistré au format courant.
