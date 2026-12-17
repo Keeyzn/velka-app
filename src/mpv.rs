@@ -9,7 +9,7 @@ use eframe::glow::{self, HasContext};
 use std::ffi::{c_char, c_int, c_void, CStr, CString};
 use std::path::Path;
 use std::ptr;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -241,9 +241,16 @@ pub struct Player {
     track: Mutex<((i32, i32), Instant)>,
     /// Numéro de la dernière image d'interface où la vidéo a été dessinée (voir `keep_live`).
     last_paint: AtomicU64,
+    /// Moment où la vidéo a été dessinée pour la dernière fois, et vidéo coupée depuis (voir `couper_si_cachee`).
+    vue_a: Mutex<Instant>,
+    video_coupee: AtomicBool,
     /// Fin de la destruction (arrêt du cœur de mpv) dans un fil à part : voir `destroy_in_background`.
     destroy_async: bool,
 }
+
+/// Vidéo non dessinée depuis ce délai (multistream en fond, mini-lecteur masqué, fenêtre réduite) : mpv cesse de la
+/// décoder, le son continue. Mesuré à l'audit du 17/12/2026 : multistream ×4 en fond, 5,3 % de processeur et GPU à 92 %.
+const COUPER_VIDEO_APRES: Duration = Duration::from_secs(3);
 
 extern "C" fn on_update(ctx: *mut c_void) {
     // SAFETY : `ctx` est le Box<egui::Context> créé dans `Player::new`, libéré après rc_free.
@@ -322,6 +329,8 @@ impl Player {
                 update_ctx: ptr::null_mut(),
                 track: Mutex::new(((0, 0), Instant::now())),
                 last_paint: AtomicU64::new(0),
+                vue_a: Mutex::new(Instant::now()),
+                video_coupee: AtomicBool::new(false),
                 destroy_async: false,
             };
             for (k, v) in opts {
@@ -532,6 +541,11 @@ impl Player {
     pub fn paint(&self, ui: &egui::Ui, rect: egui::Rect) {
         self.last_paint
             .store(ui.ctx().cumulative_pass_nr(), Ordering::Relaxed);
+        *self.vue_a.lock().unwrap_or_else(|e| e.into_inner()) = Instant::now();
+        // De nouveau affichée : la vidéo reprend (l'image d'avant reste dans le FBO jusqu'à la suivante).
+        if self.video_coupee.swap(false, Ordering::Relaxed) {
+            let _ = self.set_property("vid", "auto");
+        }
         let shared = self.shared.clone();
         // Redimensionnement en cours (chat tiré à la souris, fenêtre) : mpv garde la taille de rendu d'avant et l'image
         // est étirée à la volée, ce qui évite de recalculer les filtres à chaque pixel (saccade puis rattrapage).
@@ -574,7 +588,9 @@ impl Player {
     /// masqué), mpv est quand même rendu, dans une toute petite zone et sans rien afficher. Sans cela mpv n'avance
     /// plus ses images, prend du retard sur le son et les rattrape en accéléré au retour.
     pub fn keep_live(&self, ctx: &egui::Context) {
-        if self.last_paint.load(Ordering::Relaxed) == ctx.cumulative_pass_nr() {
+        if self.last_paint.load(Ordering::Relaxed) == ctx.cumulative_pass_nr()
+            || self.couper_si_cachee()
+        {
             return;
         }
         let shared = self.shared.clone();
@@ -601,6 +617,26 @@ impl Player {
             rect,
             callback: Arc::new(cb),
         });
+    }
+
+    /// Vidéo plus dessinée depuis `COUPER_VIDEO_APRES` : mpv cesse de la décoder et de la rendre (`vid=no`), le son
+    /// continue ; `paint` la rétablit. Vrai si la vidéo est coupée.
+    pub fn couper_si_cachee(&self) -> bool {
+        if self.video_coupee.load(Ordering::Relaxed) {
+            return true;
+        }
+        if self
+            .vue_a
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .elapsed()
+            < COUPER_VIDEO_APRES
+        {
+            return false;
+        }
+        let _ = self.set_property("vid", "no");
+        self.video_coupee.store(true, Ordering::Relaxed);
+        true
     }
 }
 
