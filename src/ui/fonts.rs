@@ -187,13 +187,68 @@ pub fn note_char(c: char) {
 
 fn read(name: &str, files: &[(PathBuf, u32)]) -> Option<(String, egui::FontData)> {
     for (f, index) in files {
-        if let Ok(bytes) = std::fs::read(f) {
-            let mut data = egui::FontData::from_owned(bytes);
+        #[cfg(windows)]
+        let data = projeter(f).map(egui::FontData::from_static);
+        #[cfg(not(windows))]
+        let data = std::fs::read(f).ok().map(egui::FontData::from_owned);
+        if let Some(mut data) = data {
             data.index = *index;
             return Some((name.to_owned(), data));
         }
     }
     None
+}
+
+/// Fichier de police projeté en mémoire : ses pages restent celles du fichier (partagées, rendues au système à la
+/// demande) au lieu d'une copie privée. Mesuré le 17/12/2026 : japonais +11,6 Mo de mémoire privée lu en entier ;
+/// un titre chinois ou coréen faisait lire 33 Mo. Une seule projection par fichier, gardée jusqu'à la fin.
+#[cfg(windows)]
+fn projeter(f: &std::path::Path) -> Option<&'static [u8]> {
+    use std::collections::BTreeMap;
+    use std::os::windows::ffi::OsStrExt;
+    use windows::core::PCWSTR;
+    use windows::Win32::Foundation::{CloseHandle, GENERIC_READ};
+    use windows::Win32::Storage::FileSystem::{
+        CreateFileW, FILE_ATTRIBUTE_NORMAL, FILE_SHARE_READ, OPEN_EXISTING,
+    };
+    use windows::Win32::System::Memory::{
+        CreateFileMappingW, MapViewOfFile, FILE_MAP_READ, PAGE_READONLY,
+    };
+    static VUES: Mutex<BTreeMap<PathBuf, &'static [u8]>> = Mutex::new(BTreeMap::new());
+    let mut vues = VUES.lock().ok()?;
+    if let Some(v) = vues.get(f) {
+        return Some(v);
+    }
+    let taille = usize::try_from(std::fs::metadata(f).ok()?.len()).ok()?;
+    if taille == 0 {
+        return None;
+    }
+    let nom: Vec<u16> = f.as_os_str().encode_wide().chain(Some(0)).collect();
+    // SAFETY : chemin terminé par 0 ; les poignées sont fermées une fois la vue créée (la vue garde le fichier
+    // ouvert) ; la vue, en lecture seule, n'est jamais libérée : les octets restent valides jusqu'à la fin.
+    let vue = unsafe {
+        let fichier = CreateFileW(
+            PCWSTR(nom.as_ptr()),
+            GENERIC_READ.0,
+            FILE_SHARE_READ,
+            None,
+            OPEN_EXISTING,
+            FILE_ATTRIBUTE_NORMAL,
+            None,
+        )
+        .ok()?;
+        let projection = CreateFileMappingW(fichier, None, PAGE_READONLY, 0, 0, PCWSTR::null());
+        let _ = CloseHandle(fichier);
+        let projection = projection.ok()?;
+        let vue = MapViewOfFile(projection, FILE_MAP_READ, 0, 0, 0);
+        let _ = CloseHandle(projection);
+        if vue.Value.is_null() {
+            return None;
+        }
+        std::slice::from_raw_parts(vue.Value as *const u8, taille)
+    };
+    vues.insert(f.to_path_buf(), vue);
+    Some(vue)
 }
 
 fn load(c: Cjk) -> Option<(String, egui::FontData)> {
