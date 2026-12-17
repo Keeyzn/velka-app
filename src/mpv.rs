@@ -125,6 +125,8 @@ struct GlRes {
     size: (i32, i32),
     /// Dernière taille rendue à l'exacte dimension de la zone (référence pendant un redimensionnement).
     rendered: Option<(i32, i32)>,
+    /// Taille de la dernière image que mpv a rendue dans le FBO (à refaire si elle change).
+    rendu_mpv: Option<(i32, i32)>,
     /// Vrai une fois le lecteur détruit : un rendu déjà programmé par egui ne doit plus toucher au contexte libéré.
     closed: bool,
     /// Lueur qui suit la vidéo : petite copie de l'image lue en différé.
@@ -681,29 +683,13 @@ unsafe fn render(
     }
     let Some(fbo) = res.fbo else { return };
 
-    (sh.lib.rc_update)(sh.rc);
-    let mut target = OpenGlFbo {
-        fbo: fbo.0.get() as c_int,
-        w: rw,
-        h: rh,
-        internal_format: 0,
-    };
-    let mut flip: c_int = 1;
-    let mut params = [
-        RenderParam {
-            kind: PARAM_OPENGL_FBO,
-            data: &mut target as *mut _ as *mut c_void,
-        },
-        RenderParam {
-            kind: PARAM_FLIP_Y,
-            data: &mut flip as *mut _ as *mut c_void,
-        },
-        RenderParam {
-            kind: 0,
-            data: ptr::null_mut(),
-        },
-    ];
-    (sh.lib.rc_render)(sh.rc, params.as_mut_ptr());
+    // mpv ne rend que s'il a une nouvelle image (MPV_RENDER_UPDATE_FRAME), ou si le FBO est neuf ou la taille changée :
+    // sinon l'image déjà dans le FBO est recopiée (pause : 75 rendus par seconde pour aucune image nouvelle).
+    let nouvelle = (sh.lib.rc_update)(sh.rc) & 1 != 0;
+    if nouvelle || !fits || res.rendu_mpv != Some((rw, rh)) {
+        rendre_mpv(sh, fbo, (rw, rh));
+        res.rendu_mpv = Some((rw, rh));
+    }
 
     if show && res.lueur.voulue && res.lueur.derniere.is_none_or(|t| t.elapsed() >= LUEUR_PAS) {
         echantillonner(gl, &mut res.lueur, fbo, (rw, rh));
@@ -744,6 +730,33 @@ unsafe fn render(
         );
     }
     gl.bind_framebuffer(glow::FRAMEBUFFER, dst);
+}
+
+/// # Safety
+/// Contexte OpenGL courant, `fbo` vivant.
+unsafe fn rendre_mpv(sh: &Shared, fbo: glow::Framebuffer, (rw, rh): (i32, i32)) {
+    let mut target = OpenGlFbo {
+        fbo: fbo.0.get() as c_int,
+        w: rw,
+        h: rh,
+        internal_format: 0,
+    };
+    let mut flip: c_int = 1;
+    let mut params = [
+        RenderParam {
+            kind: PARAM_OPENGL_FBO,
+            data: &mut target as *mut _ as *mut c_void,
+        },
+        RenderParam {
+            kind: PARAM_FLIP_Y,
+            data: &mut flip as *mut _ as *mut c_void,
+        },
+        RenderParam {
+            kind: 0,
+            data: ptr::null_mut(),
+        },
+    ];
+    (sh.lib.rc_render)(sh.rc, params.as_mut_ptr());
 }
 
 /// Une mesure de la lueur (voir `Lueur`) : lit la copie précédente, puis lance la suivante.
