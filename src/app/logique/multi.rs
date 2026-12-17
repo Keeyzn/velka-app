@@ -70,6 +70,12 @@ pub(in crate::app) fn sounds_after_listen(current: &[u64], id: u64, mix: bool) -
 pub(in crate::app) fn multi_options() -> Vec<(String, String)> {
     let mut o = crate::mpv::default_options();
     o.push(("video-timing-offset".into(), "0".into()));
+    // Lives seulement : petit cache (`CACHE_LIVE`).
+    o.push(("demuxer-max-bytes".into(), crate::mpv::CACHE_LIVE.0.into()));
+    o.push((
+        "demuxer-max-back-bytes".into(),
+        crate::mpv::CACHE_LIVE.1.into(),
+    ));
     o
 }
 

@@ -223,6 +223,7 @@ impl VelkaApp {
                             let _ = p.set_property("keep-open", "no");
                             let _ = p.set_property("demuxer-lavf-o", "");
                             let _ = p.set_property("profile", profile);
+                            p.set_cache(crate::mpv::CACHE_LIVE);
                             match p.load(&format!("http://127.0.0.1:{port}/")) {
                                 Ok(()) => self.set_state(WatchState::Playing),
                                 Err(e) => self.set_state(WatchState::Error(e)),
@@ -362,6 +363,7 @@ impl VelkaApp {
                             let _ = p.set_property("keep-open", "yes");
                             // VOD d'un live encore en cours (liste HLS sans fin) : départ au début, pas au bord.
                             let _ = p.set_property("demuxer-lavf-o", "live_start_index=0");
+                            p.set_cache(crate::mpv::CACHE_VOD);
                             match p.load(&url) {
                                 Ok(()) => self.set_state(WatchState::Playing),
                                 Err(e) => self.set_state(WatchState::Error(e)),

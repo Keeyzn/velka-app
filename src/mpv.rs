@@ -279,6 +279,12 @@ pub const MPV_OPTIONS: &[(&str, &str)] = &[
     ("ytdl", "no"),
 ];
 
+/// Cache du démultiplexeur (avance, retour). Par défaut, mpv garde jusqu'à 150 Mio d'avance et 50 Mio de retour par
+/// lecteur, alors qu'un live ne se rembobine pas dans Velka. Mesuré le 17/12/2026 : −186 Mo par live, toujours 60 i/s.
+pub const CACHE_LIVE: (&str, &str) = ("16MiB", "4MiB");
+/// VOD : plus d'avance, pour passer une coupure du réseau, et de quoi revenir un peu en arrière sans recharger.
+pub const CACHE_VOD: (&str, &str) = ("64MiB", "16MiB");
+
 /// `MPV_OPTIONS` sous la forme attendue par `Player::new`.
 pub fn default_options() -> Vec<(String, String)> {
     MPV_OPTIONS
@@ -487,6 +493,18 @@ impl Player {
 
     pub fn load(&self, url: &str) -> Result<(), String> {
         self.command(&["loadfile", url])
+    }
+
+    /// Taille du cache (`CACHE_LIVE`, `CACHE_VOD`) : prise en compte au prochain `load`.
+    pub fn set_cache(&self, (avance, retour): (&str, &str)) {
+        for (k, v) in [
+            ("demuxer-max-bytes", avance),
+            ("demuxer-max-back-bytes", retour),
+        ] {
+            if let Err(e) = self.set_property(k, v) {
+                crate::logging::log(&e);
+            }
+        }
     }
 
     /// Lueur qui suit la vidéo : lit (ou cesse de lire) l'image rendue, au plus 4 fois par seconde.
