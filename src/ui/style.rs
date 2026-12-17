@@ -475,20 +475,22 @@ fn definitions(
         }
         defaut.push(nom);
     }
-    let liste = |geist: &str, inter: &str| -> Vec<String> {
-        let mut v = if inter_d_abord {
-            vec![inter.to_owned(), geist.to_owned()]
+    let liste = |geist: &str, inter: &[&str]| -> Vec<String> {
+        let inter = inter.iter().map(|s| (*s).to_owned());
+        let mut v: Vec<String> = if inter_d_abord {
+            inter.chain([geist.to_owned()]).collect()
         } else {
-            vec![geist.to_owned(), inter.to_owned()]
+            [geist.to_owned()].into_iter().chain(inter).collect()
         };
         v.extend(repli.iter().cloned());
         v.extend(defaut.iter().cloned());
         v
     };
-    let normal = liste("Geist400", "Inter");
-    let moyen = liste("Geist500", "Inter");
-    let demi = liste("Geist600", "InterSemiBold");
-    let gras = liste("Geist700", "InterSemiBold");
+    let normal = liste("Geist400", &["Inter"]);
+    let moyen = liste("Geist500", &["Inter"]);
+    // Inter SemiBold est allégé (langues de l'interface) : Inter Regular derrière lui pour le reste (♪, ⅓, marques…).
+    let demi = liste("Geist600", &["InterSemiBold", "Inter"]);
+    let gras = liste("Geist700", &["InterSemiBold", "Inter"]);
     let mut chiffres = vec!["SpaceGrotesk500".to_owned()];
     chiffres.extend(moyen.iter().cloned());
     f.families.insert(FontFamily::Proportional, normal.clone());
@@ -735,6 +737,11 @@ mod tests {
         assert_eq!(
             f.families[&FontFamily::Name("chiffres".into())][0],
             "SpaceGrotesk500"
+        );
+        // Gras : Inter SemiBold (allégé) puis Inter Regular, qui couvre tout ce qu'il a perdu.
+        assert_eq!(
+            f.families[&FontFamily::Name("geist-700".into())][..3],
+            ["Geist700", "InterSemiBold", "Inter"]
         );
         assert_eq!(f.families[&FontFamily::Proportional][0], "Geist400");
         assert_eq!(

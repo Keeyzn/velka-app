@@ -107,8 +107,9 @@ fn symbol_candidates() -> Vec<(PathBuf, u32)> {
     #[cfg(target_os = "linux")]
     {
         let mut v: Vec<(PathBuf, u32)> = Vec::new();
-        // U+2744 (❄, Dingbats) : DejaVu Sans en général ; U+0F04 : une police tibétaine (Noto).
-        for c in ["2744", "0f04"] {
+        // U+2744 (❄, Dingbats) : DejaVu Sans en général ; U+0F04 : une police tibétaine (Noto) ; U+2B50 (⭐, fréquent
+        // dans les titres des lives) : Noto Sans Symbols2 en général.
+        for c in ["2744", "0f04", "2b50"] {
             if let Some(f) = fc_match(&format!("sans-serif:charset={c}")) {
                 if !v.contains(&f) {
                     v.push(f);
