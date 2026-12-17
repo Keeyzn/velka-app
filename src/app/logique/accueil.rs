@@ -53,7 +53,7 @@ impl VelkaApp {
     pub(in crate::app) fn live_followed_infos(&mut self) -> Vec<LiveInfo> {
         // Une chaîne suivie sur Twitch y reste même si elle est aussi en favori (comme dans la barre latérale).
         let logins = self.live_followed_with(self.settings.home_limit(), true);
-        let mut v = self.live_infos(logins);
+        let mut v = self.live_infos(logins, true);
         sort_infos(&mut v, self.settings.home_sort, self.home_game.as_deref());
         v
     }
@@ -67,13 +67,19 @@ impl VelkaApp {
             .filter(|f| !twitch.contains(f))
             .cloned()
             .collect();
-        let mut v = self.live_infos(logins);
+        let mut v = self.live_infos(logins, true);
         sort_infos(&mut v, self.settings.home_sort, self.home_game.as_deref());
         v
     }
 
-    pub(in crate::app) fn live_infos(&mut self, logins: Vec<String>) -> Vec<LiveInfo> {
-        let show_thumbs = self.settings.show_thumbnails;
+    /// `apercu` : demande aussi l'aperçu de chaque live (téléchargé, puis renouvelé toutes les 5 min) ; faux pour la
+    /// barre latérale, qui n'affiche que des photos.
+    pub(in crate::app) fn live_infos(
+        &mut self,
+        logins: Vec<String>,
+        apercu: bool,
+    ) -> Vec<LiveInfo> {
+        let show_thumbs = apercu && self.settings.show_thumbnails;
         let (avatars, thumbs) = (&mut self.avatars, &mut self.thumbs);
         logins
             .iter()
@@ -131,7 +137,7 @@ impl VelkaApp {
                 logins.push(f.clone());
             }
         }
-        let mut v = self.live_infos(logins);
+        let mut v = self.live_infos(logins, false);
         v.sort_by_key(|l| std::cmp::Reverse(l.viewers));
         v
     }

@@ -22,7 +22,7 @@ impl VelkaApp {
         // Deux vraies vignettes si des chaînes suivies ou favorites sont en direct.
         let mut logins = self.live_followed(4);
         logins.extend(self.settings.favorites.iter().cloned());
-        let lives = self.live_infos(logins);
+        let lives = self.live_infos(logins, true);
         egui::ScrollArea::vertical()
             .auto_shrink(false)
             .show(ui, |ui| {
