@@ -1453,6 +1453,13 @@ impl VelkaApp {
         let mut toggle_follow = false;
         if let Some(carte) = info_rect {
             let p = style::palette();
+            // Lueur affichée : la carte est translucide, son fond réel suit la vidéo ; le texte discret garde une marge
+            // (« Hors ligne » relevé à 4,47:1 en Clair).
+            let discret = if style::lueur_affichee() {
+                crate::ui::theme::readable_on_ratio(p.discret, p.surface, 5.7)
+            } else {
+                p.discret
+            };
             ui.painter().rect_filled(
                 carte,
                 CornerRadius::same(style::R_CARTE),
@@ -1509,7 +1516,7 @@ impl VelkaApp {
                 let petit = painter.layout_no_wrap(
                     "Ag".to_owned(),
                     style::police(style::T_PETIT, Graisse::Normal),
-                    p.discret,
+                    discret,
                 );
                 let cy = haut_nom + c::ligne_de_base(&nom) - c::ligne_de_base(&petit)
                     + petit.size().y / 2.0;
@@ -1527,20 +1534,20 @@ impl VelkaApp {
                             &painter,
                             &format!("{date}  ·  {}", v.title),
                             style::police(style::T_PETIT, Graisse::Normal),
-                            p.discret,
+                            discret,
                             max_x - x2,
                         );
-                        painter.galley(pos2(x2, cy - g.size().y / 2.0), g, p.discret);
+                        painter.galley(pos2(x2, cy - g.size().y / 2.0), g, discret);
                     }
                 } else if offline {
                     // Seulement s'il tient avant « Favori » (carte étroite : il passait sous le bouton).
                     let g = painter.layout_no_wrap(
                         tr("Hors ligne").to_owned(),
                         style::police(style::T_PETIT, Graisse::Moyen),
-                        p.discret,
+                        discret,
                     );
                     if x2 + g.size().x <= max_x {
-                        painter.galley(pos2(x2, cy - g.size().y / 2.0), g, p.discret);
+                        painter.galley(pos2(x2, cy - g.size().y / 2.0), g, discret);
                     }
                 } else if let Some((_, spectateurs, jeu, _)) = &infos {
                     if x2 + 40.0 < max_x {
@@ -1550,7 +1557,7 @@ impl VelkaApp {
                             max_x,
                             jeu,
                             Some(*spectateurs),
-                            p.discret,
+                            discret,
                         );
                     }
                 }
@@ -1568,12 +1575,12 @@ impl VelkaApp {
                     let g = painter.layout_no_wrap(
                         tr("Hors ligne").to_owned(),
                         style::police(style::T_PETIT, Graisse::Moyen),
-                        p.discret,
+                        discret,
                     );
                     let x2 = fin_nom + style::espace(3);
                     if x2 + g.size().x <= max_x {
                         let y = info_rect.top() + (h_nom - g.size().y) / 2.0;
-                        painter.galley(pos2(x2, y), g, p.discret);
+                        painter.galley(pos2(x2, y), g, discret);
                     }
                 }
                 if let Some((titre, spectateurs, jeu, debut)) = infos {
@@ -1596,7 +1603,7 @@ impl VelkaApp {
                         max_x,
                         &jeu,
                         Some(spectateurs),
-                        p.discret,
+                        discret,
                     );
                     // Durée du live, si elle tient sur la ligne.
                     if let Some(s) = debut {
@@ -1615,7 +1622,7 @@ impl VelkaApp {
                                 egui::Align2::LEFT_CENTER,
                                 duree,
                                 style::police(style::T_PETIT, Graisse::Normal),
-                                p.discret,
+                                discret,
                             );
                         }
                         ctx.request_repaint_after(Duration::from_secs(30));
