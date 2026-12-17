@@ -1757,6 +1757,9 @@ pub fn value_slider(
 
 /// Fin du libellé → centre de la pastille « ? » (rayon 8) : 12 points de marge entre le texte et le cercle.
 const AIDE_ECART: f32 = 20.0;
+/// Zone cliquable de la pastille « ? » (cercle de 16 dessiné au centre) : 24 points, la taille minimale d'une cible
+/// (WCAG 2.5.8) au zoom par défaut ; avant 20, soit 22 points Windows à 110 %.
+const AIDE_CIBLE: f32 = 24.0;
 
 /// Pastille « ? » : l'explication du réglage s'affiche au survol.
 fn paint_help(ui: &egui::Ui, c: Pos2, resp: &Response, label: &str) {
@@ -1891,8 +1894,8 @@ pub fn help_label(ui: &mut egui::Ui, label: &str) {
     ui.horizontal(|ui| {
         ui.label(RichText::new(label).size(14.0).color(TEXT()));
         if let Some(help) = crate::help::lookup(label) {
-            ui.add_space((AIDE_ECART - 10.0 - ui.spacing().item_spacing.x).max(0.0));
-            let (r, resp) = ui.allocate_exact_size(Vec2::splat(20.0), Sense::click());
+            ui.add_space((AIDE_ECART - AIDE_CIBLE / 2.0 - ui.spacing().item_spacing.x).max(0.0));
+            let (r, resp) = ui.allocate_exact_size(Vec2::splat(AIDE_CIBLE), Sense::click());
             paint_help(ui, r.center(), &resp, label);
             show_tip(resp, help);
         }
@@ -2098,7 +2101,7 @@ fn control_row_impl(
             .min(text_w);
         let c = Pos2::new(rect.left() + 12.0 + w + AIDE_ECART, ty + 9.0);
         let hr = ui.interact(
-            Rect::from_center_size(c, Vec2::splat(20.0)),
+            Rect::from_center_size(c, Vec2::splat(AIDE_CIBLE)),
             need_id.with(("help", label)),
             Sense::click(),
         );
@@ -2417,7 +2420,7 @@ pub fn switch_row(ui: &mut egui::Ui, label: &str, hint: Option<&str>, on: &mut b
             .min(text_w);
         let c = Pos2::new(rect.left() + 12.0 + w + AIDE_ECART, ty + 9.0);
         let hr = ui.interact(
-            Rect::from_center_size(c, Vec2::splat(20.0)),
+            Rect::from_center_size(c, Vec2::splat(AIDE_CIBLE)),
             resp.id.with("help"),
             Sense::click(),
         );
