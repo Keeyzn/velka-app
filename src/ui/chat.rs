@@ -412,7 +412,11 @@ pub fn show(
                     );
                     let y = zone.center().y - g.size().y / 2.0;
                     peintre.galley(egui::pos2(zone.left(), y), g, p.discret);
-                    let _ = edit.clone().on_hover_text(hint);
+                    // Sans compte, le champ est désactivé : egui n'y montre que l'infobulle « désactivée ».
+                    let _ = edit
+                        .clone()
+                        .on_hover_text(hint)
+                        .on_disabled_hover_text(hint);
                 }
             }
             // Échap dans le champ annule la réponse en cours.

@@ -199,6 +199,82 @@ const ATTENDU: [(u8, bool, u64, usize); 3] = [
     (2, true, 16_469_146_776_801_407_326, 4056),
 ];
 
+/// Chat étroit : l'indication du champ (« Jeton requis pour écrire (Réglages) ») est coupée par « … » ; au survol du
+/// champ, une infobulle donne le texte entier (audit du 17/12/2026).
+#[test]
+fn indication_coupee_donnee_en_infobulle() {
+    let ctx = contexte();
+    ctx.enable_accesskit();
+    let mut emotes = Emotes::hors_ligne(&ctx, &["25"]);
+    let chat = chat_fixe(3);
+    let opts = options(0);
+    let indication = crate::i18n::tr("Jeton requis pour écrire (Réglages)");
+    let (mut bas, mut saisie, mut rep) = (false, String::new(), None::<Reponse>);
+    let mut image = |t: f64, souris: Option<egui::Pos2>| {
+        let entree = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(200.0, 400.0),
+            )),
+            time: Some(t),
+            events: souris
+                .map(|p| vec![egui::Event::PointerMoved(p)])
+                .unwrap_or_default(),
+            ..Default::default()
+        };
+        let mut sortie = ctx.run_ui(entree, |ui| {
+            crate::ui::chat::show(
+                ui,
+                &chat,
+                &mut emotes,
+                &mut bas,
+                &mut saisie,
+                &mut rep,
+                &opts,
+            );
+        });
+        sortie.textures_delta.clear();
+        sortie
+    };
+    let compte = |sortie: &egui::FullOutput| {
+        sortie
+            .shapes
+            .iter()
+            .filter(|c| matches!(&c.shape, egui::Shape::Text(t) if t.galley.job.text == indication))
+            .count()
+    };
+    let premiere = image(0.0, None);
+    let champ = premiere
+        .platform_output
+        .accesskit_update
+        .as_ref()
+        .and_then(|a| {
+            a.nodes
+                .iter()
+                .find(|(_, n)| n.role() == egui::accesskit::Role::TextInput)
+        })
+        .and_then(|(_, n)| n.bounds())
+        .expect("champ du chat dans l'arbre AccessKit");
+    assert_eq!(
+        compte(&premiere),
+        1,
+        "indication dessinée une fois, sans infobulle"
+    );
+    let centre = egui::pos2(
+        ((champ.x0 + champ.x1) / 2.0) as f32,
+        ((champ.y0 + champ.y1) / 2.0) as f32,
+    );
+    let mut derniere = image(0.1, Some(centre));
+    for i in 2..20 {
+        derniere = image(f64::from(i) * 0.1, None);
+    }
+    assert_eq!(
+        compte(&derniere),
+        2,
+        "infobulle avec le texte entier au survol"
+    );
+}
+
 #[test]
 fn chat_dessin_identique() {
     let obtenu = ATTENDU.map(|(v, c, _, _)| {
