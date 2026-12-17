@@ -1115,8 +1115,9 @@ pub fn ligne_chaine(
     let x = a.right() + style::espace(3);
     let largeur = (r.right() - style::espace(3) - x).max(10.0);
     // Ligne survolée ou en cours (fond gris) : le jeu garde 4,5:1 (le discret y tombait à 3,25:1 en contraste élevé).
+    // Visé 4,6 : rendu, le fond peut sortir un niveau plus sombre (4,49:1 relevé en Clair contraste élevé).
     let secondaire = if resp.hovered() || en_cours {
-        crate::ui::theme::readable_on(p.discret, style::survol(true))
+        crate::ui::theme::readable_on_ratio(p.discret, style::survol(true), 4.6)
     } else {
         p.discret
     };
@@ -1269,6 +1270,28 @@ mod tests {
             delai = sortie.viewport_output[&egui::ViewportId::ROOT].repaint_delay;
         }
         assert!(!delai.is_zero(), "redessin demandé sans clic : {delai:?}");
+    }
+
+    #[test]
+    fn jeu_lisible_sur_la_ligne_survolee() {
+        use crate::ui::style::*;
+        use crate::ui::theme::{contrast, readable_on_ratio};
+        for p in [
+            &CLAIR,
+            &SOMBRE_NOIR,
+            &SOMBRE_BLEU,
+            &CLAIR_CONTRASTE,
+            &SOMBRE_NOIR_CONTRASTE,
+            &SOMBRE_BLEU_CONTRASTE,
+        ] {
+            let jeu = readable_on_ratio(p.discret, p.trait_, 4.6);
+            // Fond rendu un niveau plus sombre ou plus clair : toujours 4,5:1.
+            for d in [-1i16, 1] {
+                let c = |v: u8| (i16::from(v) + d).clamp(0, 255) as u8;
+                let fond = Color32::from_rgb(c(p.trait_.r()), c(p.trait_.g()), c(p.trait_.b()));
+                assert!(contrast(jeu, fond) >= 4.5, "{:?} sur {fond:?}", jeu);
+            }
+        }
     }
 
     #[test]
