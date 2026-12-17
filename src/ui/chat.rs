@@ -383,14 +383,33 @@ pub fn show(
                 ),
             );
             // Indication dessinée ici : celle d'egui est pâlie et passerait sous 4,5:1.
+            // Chat étroit ou langue longue : coupée par « … », texte entier en infobulle.
             if input.is_empty() {
-                ui.painter().with_clip_rect(zone).text(
-                    zone.left_center(),
-                    egui::Align2::LEFT_CENTER,
-                    hint,
-                    police,
-                    p.discret,
-                );
+                let peintre = ui.painter().with_clip_rect(zone);
+                let largeur = peintre
+                    .layout_no_wrap(hint.to_owned(), police.clone(), p.discret)
+                    .size()
+                    .x;
+                if largeur <= zone.width() {
+                    peintre.text(
+                        zone.left_center(),
+                        egui::Align2::LEFT_CENTER,
+                        hint,
+                        police,
+                        p.discret,
+                    );
+                } else {
+                    let g = crate::ui::composants::une_ligne(
+                        &peintre,
+                        hint,
+                        police,
+                        p.discret,
+                        zone.width(),
+                    );
+                    let y = zone.center().y - g.size().y / 2.0;
+                    peintre.galley(egui::pos2(zone.left(), y), g, p.discret);
+                    let _ = edit.clone().on_hover_text(hint);
+                }
             }
             // Échap dans le champ annule la réponse en cours.
             if edit.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Escape)) {
