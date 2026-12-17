@@ -166,20 +166,39 @@ fn post_query(query: &str) -> Result<Value, ureq::Error> {
 /// déjà connus sont gardés (carte vide).
 /// Par paquets de `MAX_ALIASES` chaînes (au-delà, Twitch répond 400) ; un paquet qui échoue n'empêche pas les autres.
 pub fn fetch_status(logins: &[String]) -> HashMap<String, LiveStatus> {
-    let mut out = HashMap::new();
-    for chunk in logins.chunks(MAX_ALIASES) {
-        if !crate::net::allowed(crate::net::Service::Gql) {
-            break;
-        }
-        match post_query(&build_query(chunk)) {
-            Ok(body) => out.extend(parse_response(chunk, &body)),
-            Err(e) => {
-                crate::logging::log(&format!("Statut live indisponible : {e}"));
-                out.extend(chunk.iter().map(|l| (l.clone(), LiveStatus::Unknown)));
-            }
+    by_chunks(logins, fetch_status_chunk)
+        .into_iter()
+        .flatten()
+        .collect()
+}
+
+/// Un appel de `f` par paquet de `MAX_ALIASES`, tous en même temps ; résultats dans l'ordre des paquets. Les paquets
+/// partaient l'un après l'autre : 35 favoris = 4 requêtes, l'accueil attendait leur somme (mesuré le 18/12/2026).
+fn by_chunks<T: Sync, R: Send>(items: &[T], f: impl Fn(&[T]) -> R + Sync) -> Vec<R> {
+    let f = &f;
+    std::thread::scope(|s| {
+        let fils: Vec<_> = items
+            .chunks(MAX_ALIASES)
+            .map(|c| s.spawn(move || f(c)))
+            .collect();
+        fils.into_iter().filter_map(|h| h.join().ok()).collect()
+    })
+}
+
+fn fetch_status_chunk(chunk: &[String]) -> HashMap<String, LiveStatus> {
+    if !crate::net::allowed(crate::net::Service::Gql) {
+        return HashMap::new();
+    }
+    match post_query(&build_query(chunk)) {
+        Ok(body) => parse_response(chunk, &body),
+        Err(e) => {
+            crate::logging::log(&format!("Statut live indisponible : {e}"));
+            chunk
+                .iter()
+                .map(|l| (l.clone(), LiveStatus::Unknown))
+                .collect()
         }
     }
-    out
 }
 
 /// Requête groupée des photos de profil (alias `u0`, `u1`, …). Les noms invalides sont ignorés.
@@ -222,14 +241,18 @@ pub const MAX_ALIASES: usize = 10;
 /// Interroge Twitch pour les photos de profil, par paquets de `MAX_ALIASES` chaînes (bloquant : à appeler depuis un
 /// thread). Un paquet qui échoue n'empêche pas les autres.
 pub fn fetch_avatar_urls(logins: &[String]) -> HashMap<String, String> {
-    let mut out = HashMap::new();
-    for chunk in logins.chunks(MAX_ALIASES) {
+    by_chunks(logins, |chunk| {
         match post_query(&build_avatar_query(chunk)) {
-            Ok(body) => out.extend(parse_avatar_response(chunk, &body)),
-            Err(e) => crate::logging::log(&format!("Photos de profil indisponibles : {e}")),
+            Ok(body) => parse_avatar_response(chunk, &body),
+            Err(e) => {
+                crate::logging::log(&format!("Photos de profil indisponibles : {e}"));
+                HashMap::new()
+            }
         }
-    }
-    out
+    })
+    .into_iter()
+    .flatten()
+    .collect()
 }
 
 /// Chaîne proposée par l'autocomplétion de la recherche.
@@ -623,15 +646,18 @@ pub fn fetch_videos(login: &str) -> Option<Vec<Vod>> {
     };
     let mut vods = parse_videos(&body);
     let ids: Vec<String> = vods.iter().map(|v| v.id.clone()).collect();
-    for chunk in ids.chunks(MAX_ALIASES) {
+    let restreintes = by_chunks(&ids, |chunk| {
         match post_query(&build_restriction_query(chunk)) {
-            Ok(b) => {
-                let r = parse_restrictions(chunk, &b);
-                for v in vods.iter_mut().filter(|v| r.contains(&v.id)) {
-                    v.subs_only = true;
-                }
+            Ok(b) => parse_restrictions(chunk, &b),
+            Err(e) => {
+                crate::logging::log(&format!("Restrictions des VOD inconnues : {e}"));
+                Default::default()
             }
-            Err(e) => crate::logging::log(&format!("Restrictions des VOD inconnues : {e}")),
+        }
+    });
+    for r in restreintes {
+        for v in vods.iter_mut().filter(|v| r.contains(&v.id)) {
+            v.subs_only = true;
         }
     }
     Some(vods)
@@ -641,6 +667,14 @@ pub fn fetch_videos(login: &str) -> Option<Vec<Vod>> {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn paquets_tous_appeles_dans_l_ordre() {
+        let items: Vec<u32> = (0..25).collect();
+        let r = by_chunks(&items, |c| (c.len(), c[0]));
+        assert_eq!(r, vec![(10, 0), (10, 10), (5, 20)]);
+        assert!(by_chunks(&[] as &[u32], |c| c.len()).is_empty());
+    }
 
     #[test]
     fn dates_et_durees() {
