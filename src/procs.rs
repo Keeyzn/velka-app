@@ -577,19 +577,29 @@ unsafe extern "system" fn window_search_cb(
     lparam: windows::Win32::Foundation::LPARAM,
 ) -> windows::core::BOOL {
     use windows::Win32::System::Threading::GetCurrentProcessId;
-    use windows::Win32::UI::WindowsAndMessaging::{GetWindowTextW, GetWindowThreadProcessId};
+    use windows::Win32::UI::WindowsAndMessaging::{
+        GetWindowTextW, GetWindowThreadProcessId, InternalGetWindowText,
+    };
     // SAFETY : `lparam` est le pointeur vers le `WindowSearch` de `find_window`, vivant pendant toute l'énumération.
     let st = unsafe { &mut *(lparam.0 as *mut WindowSearch) };
-    let mut title = [0u16; 32];
-    // SAFETY : tampon valide pour la durée de l'appel.
-    let n = unsafe { GetWindowTextW(hwnd, &mut title) };
-    if n <= 0 || String::from_utf16_lossy(&title[..n as usize]) != WINDOW_TITLE {
-        return true.into();
-    }
     let mut pid = 0u32;
     // SAFETY : `pid` est valide pour la durée de l'appel.
     unsafe { GetWindowThreadProcessId(hwnd, Some(&mut pid)) };
     let mine = pid == unsafe { GetCurrentProcessId() };
+    let mut title = [0u16; 32];
+    // Fenêtre de notre processus : `GetWindowTextW` lui enverrait WM_GETTEXT et attendrait sans fin si son fil ne
+    // traite pas ses messages (fenêtre d'une surcouche injectée…) ; `InternalGetWindowText` lit le titre sans message.
+    // SAFETY : tampon valide pour la durée de l'appel.
+    let n = unsafe {
+        if mine {
+            InternalGetWindowText(hwnd, &mut title)
+        } else {
+            GetWindowTextW(hwnd, &mut title)
+        }
+    };
+    if n <= 0 || String::from_utf16_lossy(&title[..n as usize]) != WINDOW_TITLE {
+        return true.into();
+    }
     if (st.own && mine) || (!st.own && !mine && is_same_program(pid)) {
         st.found = Some(hwnd);
         return false.into(); // trouvée : on arrête l'énumération
