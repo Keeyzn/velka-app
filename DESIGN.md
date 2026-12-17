@@ -198,6 +198,8 @@ texte et leur position) ; texte des contrôles désactivés (exempté par WCAG 1
 - Fenêtre sans bordure Windows : barre de titre de 36 px dessinée par l'app (boutons 46 × 36, survol gris, Fermer rouge
   `#C42B1C` comme Windows 11), bords redimensionnables, coins arrondis par Windows 11.
 - Thème « Système » : suit Windows (clair → Clair, sombre → Dark), choisi par défaut à la première installation.
+- Premier lancement : logo, texte et cartes des composants dans une zone qui défile ; « Tout installer » reste visible
+  juste en dessous, même sur un portable 1366 × 768 à 125 % ou au zoom de 150 % (`first_run::ZONE_BOUTON`).
 - Réglages : panneau centré sur un voile noir, menu gris de 236 px à gauche (« Réglages », recherche en pilule
   `composants::champ_recherche`, sections en `composants::ligne_nav` avec icônes Lucide), contenu à droite, croix
   (`composants::bouton_icone`) ; Échap ferme. Fenêtre étroite : barre d'icônes (`composants::bouton_icone_actif`).
