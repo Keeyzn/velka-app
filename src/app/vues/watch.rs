@@ -737,8 +737,13 @@ impl VelkaApp {
             rect
         };
         let bar_w = (image.width() - 24.0).max(120.0);
+        // Chaîne hors ligne (pas en PiP, trop petit) : écran dédié, sans ton d'erreur, avec ses propres « Retour » et
+        // « Réessayer » ; les commandes du lecteur n'y servent à rien et tombaient dessus dans une petite fenêtre.
+        let hors_ligne = vod.is_none()
+            && mode != Mode::Pip
+            && matches!(&state, WatchState::Error(m) if m.as_str() == tr("La chaîne est hors ligne."));
 
-        if alpha > 0.0 {
+        if alpha > 0.0 && !hors_ligne {
             // Dégradés sombres sous les barres : les contrôles restent lisibles sur une image claire.
             let fade = |a: f32| (a * alpha).round() as u8;
             // Ombres plus hautes et plus denses près des bords (commandes lisibles sur une image claire).
@@ -1172,10 +1177,6 @@ impl VelkaApp {
             0.0
         };
         let mut rec_pick: Option<String> = None;
-        // Chaîne hors ligne (pas en PiP, trop petit) : écran dédié, sans ton d'erreur.
-        let hors_ligne = vod.is_none()
-            && mode != Mode::Pip
-            && matches!(&state, WatchState::Error(m) if m.as_str() == tr("La chaîne est hors ligne."));
         if hors_ligne {
             let (r, re, pick) = self.hors_ligne_ui(
                 ui,
@@ -1497,13 +1498,15 @@ impl VelkaApp {
                         painter.galley(pos2(x2, cy - g.size().y / 2.0), g, p.discret);
                     }
                 } else if offline {
-                    painter.text(
-                        pos2(x2, cy),
-                        egui::Align2::LEFT_CENTER,
-                        tr("Hors ligne"),
+                    // Seulement s'il tient avant « Favori » (carte étroite : il passait sous le bouton).
+                    let g = painter.layout_no_wrap(
+                        tr("Hors ligne").to_owned(),
                         style::police(style::T_PETIT, Graisse::Moyen),
                         p.discret,
                     );
+                    if x2 + g.size().x <= max_x {
+                        painter.galley(pos2(x2, cy - g.size().y / 2.0), g, p.discret);
+                    }
                 } else if let Some((_, spectateurs, jeu, _)) = &infos {
                     if x2 + 40.0 < max_x {
                         c::ligne_jeu(
@@ -1527,13 +1530,16 @@ impl VelkaApp {
                 let (h_nom, fin_nom) = (nom.size().y, x + nom.size().x);
                 painter.galley(pos2(x, info_rect.top()), nom, p.texte);
                 if offline {
-                    painter.text(
-                        pos2(fin_nom + style::espace(3), info_rect.top() + h_nom / 2.0),
-                        egui::Align2::LEFT_CENTER,
-                        tr("Hors ligne"),
+                    let g = painter.layout_no_wrap(
+                        tr("Hors ligne").to_owned(),
                         style::police(style::T_PETIT, Graisse::Moyen),
                         p.discret,
                     );
+                    let x2 = fin_nom + style::espace(3);
+                    if x2 + g.size().x <= max_x {
+                        let y = info_rect.top() + (h_nom - g.size().y) / 2.0;
+                        painter.galley(pos2(x2, y), g, p.discret);
+                    }
                 }
                 if let Some((titre, spectateurs, jeu, debut)) = infos {
                     let mut y = info_rect.top() + h_nom + style::espace(1);
@@ -1692,65 +1698,76 @@ impl VelkaApp {
                 let _dark = t::DarkScope::enter(ui);
                 ui.set_width(largeur);
                 ui.vertical_centered(|ui| {
-                    // Photo éteinte : en gris (assombrie tant que la version grise n'est pas prête).
-                    let cote = 88.0;
-                    let (zone, _) =
-                        ui.allocate_exact_size(Vec2::splat(cote + 28.0), Sense::hover());
-                    let p = ui.painter();
-                    let centre = zone.center();
-                    let initiale = login.chars().next().unwrap_or('?');
-                    let photo = Rect::from_center_size(centre, Vec2::splat(cote));
-                    c::avatar(p, photo, gris.or(couleur), initiale, false, false);
-                    if couleur.is_some() {
-                        p.circle_filled(centre, cote / 2.0, Color32::from_black_alpha(130));
-                    }
-                    // Anneau en pointillés : celui de l'écran de connexion, à l'arrêt.
-                    let r = cote / 2.0 + 9.0;
-                    let cercle: Vec<Pos2> = (0..=96)
-                        .map(|i| {
-                            let a = i as f32 / 96.0 * std::f32::consts::TAU;
-                            centre + vec2(a.cos(), a.sin()) * r
-                        })
-                        .collect();
-                    p.extend(egui::Shape::dashed_line(
-                        &cercle,
-                        egui::Stroke::new(2.5, Color32::from_gray(110)),
-                        6.0,
-                        7.0,
-                    ));
-                    // Pastille « Hors ligne », à cheval sur le bas de l'anneau.
                     let encre = Color32::from_gray(215);
-                    let g = p.layout_no_wrap(
-                        tr("Hors ligne").to_owned(),
-                        style::police(style::T_PETIT, Graisse::Gras),
-                        encre,
-                    );
-                    let pastille = Rect::from_center_size(
-                        pos2(centre.x, centre.y + r),
-                        g.size() + vec2(20.0, 6.0),
-                    );
-                    p.rect(
-                        pastille,
-                        CornerRadius::same(style::R_PILULE),
-                        Color32::from_gray(38),
-                        egui::Stroke::new(1.0, Color32::from_gray(64)),
-                        egui::StrokeKind::Inside,
-                    );
-                    p.galley(pastille.center() - g.size() / 2.0, g, encre);
-                    ui.add_space(style::espace(3));
+                    let pastille_hors_ligne = |p: &egui::Painter, centre: Pos2| {
+                        let g = p.layout_no_wrap(
+                            tr("Hors ligne").to_owned(),
+                            style::police(style::T_PETIT, Graisse::Gras),
+                            encre,
+                        );
+                        let pastille = Rect::from_center_size(centre, g.size() + vec2(20.0, 6.0));
+                        p.rect(
+                            pastille,
+                            CornerRadius::same(style::R_PILULE),
+                            Color32::from_gray(38),
+                            egui::Stroke::new(1.0, Color32::from_gray(64)),
+                            egui::StrokeKind::Inside,
+                        );
+                        p.galley(pastille.center() - g.size() / 2.0, g, encre);
+                    };
+                    // Zone vidéo basse (petite fenêtre, grand zoom) : ni photo ni phrase, sinon le bloc débordait sur
+                    // la carte d'infos (le bloc complet fait environ 245 points de haut).
+                    let compact = rect.height() < 260.0;
+                    if compact {
+                        let (zone, _) = ui.allocate_exact_size(vec2(largeur, 22.0), Sense::hover());
+                        pastille_hors_ligne(ui.painter(), zone.center());
+                        ui.add_space(style::espace(1));
+                    } else {
+                        // Photo éteinte : en gris (assombrie tant que la version grise n'est pas prête).
+                        let cote = 88.0;
+                        let (zone, _) =
+                            ui.allocate_exact_size(Vec2::splat(cote + 28.0), Sense::hover());
+                        let p = ui.painter();
+                        let centre = zone.center();
+                        let initiale = login.chars().next().unwrap_or('?');
+                        let photo = Rect::from_center_size(centre, Vec2::splat(cote));
+                        c::avatar(p, photo, gris.or(couleur), initiale, false, false);
+                        if couleur.is_some() {
+                            p.circle_filled(centre, cote / 2.0, Color32::from_black_alpha(130));
+                        }
+                        // Anneau en pointillés : celui de l'écran de connexion, à l'arrêt.
+                        let r = cote / 2.0 + 9.0;
+                        let cercle: Vec<Pos2> = (0..=96)
+                            .map(|i| {
+                                let a = i as f32 / 96.0 * std::f32::consts::TAU;
+                                centre + vec2(a.cos(), a.sin()) * r
+                            })
+                            .collect();
+                        p.extend(egui::Shape::dashed_line(
+                            &cercle,
+                            egui::Stroke::new(2.5, Color32::from_gray(110)),
+                            6.0,
+                            7.0,
+                        ));
+                        // Pastille « Hors ligne », à cheval sur le bas de l'anneau.
+                        pastille_hors_ligne(p, pos2(centre.x, centre.y + r));
+                        ui.add_space(style::espace(3));
+                    }
                     ui.label(
                         RichText::new(login)
                             .font(style::police(style::T_TITRE, Graisse::Gras))
                             .color(Color32::WHITE),
                     );
-                    ui.add_space(2.0);
-                    ui.label(
-                        RichText::new(tr(
-                            "Revenez plus tard, ou regardez une autre chaîne en direct.",
-                        ))
-                        .font(style::police(style::T_PETIT, Graisse::Moyen))
-                        .color(Color32::from_white_alpha(170)),
-                    );
+                    if !compact {
+                        ui.add_space(2.0);
+                        ui.label(
+                            RichText::new(tr(
+                                "Revenez plus tard, ou regardez une autre chaîne en direct.",
+                            ))
+                            .font(style::police(style::T_PETIT, Graisse::Moyen))
+                            .color(Color32::from_white_alpha(170)),
+                        );
+                    }
                     ui.add_space(style::espace(4));
                     // Retour / Réessayer, même largeur, centrés.
                     let (retour_l, reessayer_l) = (tr("Retour"), tr("Réessayer"));

@@ -69,6 +69,9 @@ texte et leur position) ; texte des contrôles désactivés (exempté par WCAG 1
   cheval sur l'anneau, nom 20 gras, « Revenez plus tard, ou regardez une autre chaîne en direct. », Retour / Réessayer
   centrés, puis « Chaînes recommandées » en vignettes (aperçu 16:9, pastille « En direct », nom, « jeu ● spectateurs »),
   3 par ligne (2 si étroit), autant de lignes que la hauteur le permet. Autres erreurs : carte d'erreur inchangée.
+  Pas de barres de commandes du lecteur sur cet écran. Zone vidéo de moins de 260 points de haut (petite fenêtre,
+  grand zoom) : ni photo ni phrase, seulement la pastille, le nom et les boutons. Dans la carte d'infos, « Hors ligne »
+  n'apparaît que s'il tient avant « Favori ».
 
 ## Multistream en fond
 - Lives du multistream qui jouent pendant qu'on est sur une autre page (accueil, VOD) : carte sous la ligne
