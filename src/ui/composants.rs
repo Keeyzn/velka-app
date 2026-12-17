@@ -232,7 +232,8 @@ pub fn bouton_bascule(ui: &mut Ui, icone: Icone, texte: &str, actif: bool, aide:
     let pop = ui
         .ctx()
         .data(|d| d.get_temp::<f64>(pop_id))
-        .map_or(0.0, |t0| ((maintenant - t0) / 0.35) as f32);
+        // Jamais cliqué : hors de l'animation (0.0 la ferait tourner sans fin, avec un redessin à chaque image).
+        .map_or(f32::INFINITY, |t0| ((maintenant - t0) / 0.35) as f32);
     let grossi = if (0.0..1.0).contains(&pop) {
         ui.ctx().request_repaint();
         1.0 + 0.35 * (pop * std::f32::consts::PI).sin()
@@ -1232,5 +1233,26 @@ mod tests {
         let uv = uv_couvrir(vec2(320.0, 90.0), RATIO_VIGNETTE);
         assert_eq!((uv.min.x, uv.max.x), (0.0, 1.0));
         assert!(uv.min.y > 0.0 && (uv.min.y + uv.max.y - 1.0).abs() < 1e-4);
+    }
+
+    #[test]
+    fn bascule_jamais_cliquee_sans_redessin_continu() {
+        // Audit du 17/12 : le bouton « Favori » redemandait une image à chaque image (lecteur en pause à 75 i/s).
+        let ctx = egui::Context::default();
+        crate::ui::theme::install_fonts(&ctx);
+        let mut delai = std::time::Duration::ZERO;
+        for seconde in 0..3 {
+            let entree = egui::RawInput {
+                time: Some(f64::from(seconde)),
+                ..Default::default()
+            };
+            let mut sortie = ctx.run_ui(entree, |ui| {
+                bouton_bascule(ui, Icone::Etoile, "Favori", false, "Aide");
+            });
+            // Pas de carte graphique : les textures des polices ne sont envoyées nulle part.
+            sortie.textures_delta.clear();
+            delai = sortie.viewport_output[&egui::ViewportId::ROOT].repaint_delay;
+        }
+        assert!(!delai.is_zero(), "redessin demandé sans clic : {delai:?}");
     }
 }
