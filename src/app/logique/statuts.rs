@@ -7,6 +7,18 @@ const BACKGROUND_INTERVAL: Duration = Duration::from_secs(120);
 const IDLE_INTERVAL: Duration = Duration::from_secs(60);
 const IDLE_AFTER: Duration = Duration::from_secs(180);
 
+/// Attente avant la première actualisation des statuts. Ouverture par l'utilisateur : aucune (l'accueil se remplit
+/// dès la réponse ; mesuré le 18/12/2026 : 3,5 s en médiane avant, de 1,2 à 4,9 s selon le tirage). Relance
+/// automatique (`--wait-pid` : mise à jour, redémarrage), seul cas où beaucoup de clients peuvent repartir en même
+/// temps : 0 à 4 s au hasard, pour qu'ils ne tapent pas Twitch ensemble.
+pub(in crate::app) fn first_status_delay(relaunched: bool) -> Duration {
+    if relaunched {
+        crate::net::random_delay(Duration::from_secs(4))
+    } else {
+        Duration::ZERO
+    }
+}
+
 /// Intervalle effectif d'actualisation : le réglage choisi quand on utilise l'application, au moins
 /// 60 s au repos, au moins 120 s en arrière-plan ou fenêtre réduite. `None` (actualisation manuelle) reste `None`.
 pub(in crate::app) fn effective_interval(
@@ -257,6 +269,14 @@ mod tests {
     use super::*;
 
     const S20: Option<Duration> = Some(Duration::from_secs(20));
+
+    #[test]
+    fn premiere_actualisation_sans_attente_a_l_ouverture() {
+        assert_eq!(first_status_delay(false), Duration::ZERO);
+        for _ in 0..50 {
+            assert!(first_status_delay(true) <= Duration::from_secs(4));
+        }
+    }
 
     #[test]
     fn intervalle_adaptatif() {

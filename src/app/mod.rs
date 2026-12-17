@@ -366,8 +366,7 @@ pub struct VelkaApp {
     crash_copied: bool,
     /// Diagnostic (version, Windows, carte graphique, composants) copié dans le presse-papiers.
     diag_copied: bool,
-    /// Première actualisation des statuts au démarrage : décalée de 0 à 4 s au hasard, pour que des milliers de
-    /// clients lancés en même temps (après une coupure, au démarrage de Windows) ne tapent pas Twitch ensemble.
+    /// Première actualisation des statuts au démarrage (voir `first_status_delay`).
     status_start: Instant,
     /// Part aléatoire (0 à 10 % de l'intervalle) ajoutée à la prochaine actualisation périodique : les clients ne se
     /// resynchronisent pas.
@@ -728,7 +727,8 @@ impl VelkaApp {
             crash_report: crate::crash::read(),
             crash_copied: false,
             diag_copied: false,
-            status_start: now + crate::net::random_delay(Duration::from_secs(4)),
+            status_start: now
+                + logique::statuts::first_status_delay(crate::cli::current().wait_pid.is_some()),
             poll_jitter: Duration::ZERO,
             last_activity: now,
             identity_at: None,
