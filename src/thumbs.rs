@@ -20,11 +20,12 @@ const LARGEUR_VIGNETTE: u32 = 640;
 /// Aperçu réduit à quelques pixels : étiré, il donne un fond flou aux couleurs du live.
 const AMBIANCE: [u32; 2] = [8, 4];
 
-/// Fond aux couleurs d'un live : texture minuscule (étirée en dégradé doux) et sa couleur moyenne.
+/// Fond aux couleurs d'un live : texture minuscule (étirée en dégradé doux) et sa couleur la plus claire.
 #[derive(Clone, Copy)]
 pub struct Ambiance {
     pub texture: egui::TextureId,
-    pub moyenne: egui::Color32,
+    /// Maximum de chaque canal de la texture : au moins aussi clair que tout point du fond (pire cas du texte blanc).
+    pub claire: egui::Color32,
     /// Deux couleurs vives du live (la plus marquée, puis la plus différente d'elle) : lueur du lecteur.
     pub vives: [egui::Color32; 2],
 }
@@ -125,16 +126,13 @@ fn ambiance(apercu: &egui::ColorImage) -> egui::ColorImage {
     }
 }
 
-/// Couleur moyenne d'une image.
-fn moyenne(img: &egui::ColorImage) -> egui::Color32 {
-    let n = img.pixels().len().max(1) as u32;
-    let mut s = [0u32; 3];
-    for p in img.pixels() {
-        s[0] += p.r() as u32;
-        s[1] += p.g() as u32;
-        s[2] += p.b() as u32;
-    }
-    egui::Color32::from_rgb((s[0] / n) as u8, (s[1] / n) as u8, (s[2] / n) as u8)
+/// Maximum de chaque canal d'une image : plus clair que chacun de ses pixels, et que tout mélange de ses pixels
+/// (texture étirée en filtrage linéaire).
+fn plafond(img: &egui::ColorImage) -> egui::Color32 {
+    let m = img.pixels().iter().fold([0u8; 3], |m, p| {
+        [m[0].max(p.r()), m[1].max(p.g()), m[2].max(p.b())]
+    });
+    egui::Color32::from_rgb(m[0], m[1], m[2])
 }
 
 /// Deux couleurs pour la lueur : le pixel le plus coloré (saturation × luminosité), puis celui dont la teinte s'en
@@ -270,7 +268,7 @@ impl Thumbs {
     pub fn poll(&mut self, ctx: &egui::Context) {
         while let Ok((login, img, petit)) = self.done.try_recv() {
             let tex = ctx.load_texture(format!("thumb-{login}"), img, egui::TextureOptions::LINEAR);
-            let m = moyenne(&petit);
+            let m = plafond(&petit);
             let v = vives(&petit);
             let fond = ctx.load_texture(
                 format!("ambiance-{login}"),
@@ -300,7 +298,7 @@ impl Thumbs {
     pub fn ambiance(&self, login: &str) -> Option<Ambiance> {
         self.ambiances.get(login).map(|(t, m, v)| Ambiance {
             texture: t.id(),
-            moyenne: *m,
+            claire: *m,
             vives: *v,
         })
     }
@@ -448,7 +446,7 @@ mod tests {
     }
 
     /// Le fond d'ambiance garde les couleurs de l'aperçu : une image rouge à gauche et bleue à droite donne un fond
-    /// rouge à gauche, bleu à droite, et une moyenne violette.
+    /// rouge à gauche, bleu à droite, et un plafond violet (rouge et bleu pleins).
     #[test]
     fn ambiance_aux_couleurs_du_live() {
         let mut img = egui::ColorImage::filled([160, 90], egui::Color32::from_rgb(200, 0, 0));
@@ -461,7 +459,7 @@ mod tests {
         assert_eq!(a.resolution(), [8, 4]);
         assert!(a.pixels()[0].r() > 150 && a.pixels()[0].b() < 50);
         assert!(a.pixels()[7].b() > 150 && a.pixels()[7].r() < 50);
-        let m = moyenne(&a);
-        assert!((90..=110).contains(&m.r()) && (90..=110).contains(&m.b()) && m.g() == 0);
+        let m = plafond(&a);
+        assert!(m.r() > 150 && m.b() > 150 && m.g() == 0);
     }
 }
