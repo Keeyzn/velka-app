@@ -57,6 +57,14 @@ fn image(ui: &mut egui::Ui, tex: egui::TextureId, animated: bool, size: f32) -> 
 }
 
 /// Un message. `peut_repondre` : le pseudo se clique pour lui répondre ; renvoie `true` à ce clic, et la place occupée.
+/// Couleur réelle sous un message : la teinte de surlignage (translucide) posée sur la carte.
+fn fond_du_message(teinte: Color32, carte: Color32) -> Color32 {
+    let [r, g, b, a] = teinte.to_srgba_unmultiplied();
+    let k = f32::from(a) / 255.0;
+    let m = |x: u8, y: u8| (f32::from(x) * k + f32::from(y) * (1.0 - k)).round() as u8;
+    Color32::from_rgb(m(r, carte.r()), m(g, carte.g()), m(b, carte.b()))
+}
+
 fn message_ui(
     ui: &mut egui::Ui,
     m: &ChatMessage,
@@ -105,11 +113,13 @@ fn message_ui(
                     .color
                     .map(|(r, g, b)| Color32::from_rgb(r, g, b))
                     .unwrap_or_else(|| fallback_color(&m.user));
-                // Lueur affichée : la carte du chat est translucide, son fond réel suit la vidéo (jusqu'à 19 % de
-                // contraste en moins relevé à l'audit du 17/12/2026) ; d'où une marge.
-                let ratio = if style::lueur_affichee() { 5.7 } else { 4.5 };
-                let color =
-                    crate::ui::theme::readable_on_ratio(color, style::palette().surface, ratio);
+                // Lueur affichée : la carte du chat est translucide, son fond réel suit la vidéo (jusqu'à 27 % de
+                // contraste en moins relevé à l'audit du 17/12/2026) ; d'où une marge. Sans lueur, 4,6 : la carte est
+                // un peu plus sombre que `surface` en Clair (4,47:1 relevé à 4,5).
+                let ratio = if style::lueur_affichee() { 6.2 } else { 4.6 };
+                // Message surligné (mention, réponse, mot suivi) : teinte posée sur la carte, le pseudo se lit dessus.
+                let fond = fond_du_message(fill, style::palette().surface);
+                let color = crate::ui::theme::readable_on_ratio(color, fond, ratio);
                 let nom = RichText::new(&m.user).color(color).strong();
                 if peut_repondre && !m.id.is_empty() {
                     let r = ui.add(

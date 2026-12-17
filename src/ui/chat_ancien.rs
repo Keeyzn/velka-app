@@ -1,7 +1,7 @@
 //! RÉFÉRENCE DE TEST, jamais compilée dans l'application : copie exacte du dessin du chat de la version 3.1.0
 //! (`src/ui/chat.rs` au commit 475deff, mise en page complète de tous les messages à chaque image). Les essais de
-//! `nonreg` comparent image par image son rendu à celui de `ui::chat`. Ne pas modifier. Seul ajout depuis : le nom du
-//! champ pour le lecteur d'écran (audit du 17/12/2026), repris tel quel de `ui::chat`.
+//! `nonreg` comparent image par image son rendu à celui de `ui::chat`. Ne pas modifier. Seuls ajouts depuis : le nom du
+//! champ pour le lecteur d'écran et le contraste des pseudos (audit du 17/12/2026), repris tels quels de `ui::chat`.
 use crate::chat::client::{AuthState, ConnState};
 use crate::chat::emotes::Emotes;
 use crate::chat::parse::{ChatMessage, Segment};
@@ -43,6 +43,14 @@ fn image(ui: &mut egui::Ui, tex: egui::TextureId, animated: bool, size: f32) -> 
 }
 
 /// Un message. `peut_repondre` : le pseudo se clique pour lui répondre ; renvoie `true` à ce clic.
+/// Couleur réelle sous un message : la teinte de surlignage (translucide) posée sur la carte.
+fn fond_du_message(teinte: Color32, carte: Color32) -> Color32 {
+    let [r, g, b, a] = teinte.to_srgba_unmultiplied();
+    let k = f32::from(a) / 255.0;
+    let m = |x: u8, y: u8| (f32::from(x) * k + f32::from(y) * (1.0 - k)).round() as u8;
+    Color32::from_rgb(m(r, carte.r()), m(g, carte.g()), m(b, carte.b()))
+}
+
 fn message_ui(
     ui: &mut egui::Ui,
     m: &ChatMessage,
@@ -91,7 +99,11 @@ fn message_ui(
                     .color
                     .map(|(r, g, b)| Color32::from_rgb(r, g, b))
                     .unwrap_or_else(|| fallback_color(&m.user));
-                let color = crate::ui::theme::readable_on(color, style::palette().surface);
+                // Même règle que `ui::chat` (audit du 17/12/2026).
+                let ratio = if style::lueur_affichee() { 6.2 } else { 4.6 };
+                // Message surligné (mention, réponse, mot suivi) : teinte posée sur la carte, le pseudo se lit dessus.
+                let fond = fond_du_message(fill, style::palette().surface);
+                let color = crate::ui::theme::readable_on_ratio(color, fond, ratio);
                 let nom = RichText::new(&m.user).color(color).strong();
                 if peut_repondre && !m.id.is_empty() {
                     let r = ui.add(

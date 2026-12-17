@@ -192,11 +192,13 @@ fn empreinte_chat(variante: u8, connecte: bool) -> (u64, usize) {
     empreinte_image(&ctx, sortie, true)
 }
 
-/// Valeurs relevées sur `main` (3.1.0, `475deff`), avant toute optimisation.
+/// Valeurs relevées sur `main` (3.1.0, `475deff`), avant toute optimisation ; empreintes refaites le 17/12/2026 pour
+/// le contraste des pseudos (4,6:1, et contre le fond des messages surlignés ; mêmes sommets : seules des couleurs
+/// changent).
 const ATTENDU: [(u8, bool, u64, usize); 3] = [
-    (0, false, 11_447_230_575_703_158_774, 4088),
-    (1, true, 11_516_008_337_308_369_815, 3064),
-    (2, true, 16_469_146_776_801_407_326, 4056),
+    (0, false, 9_458_131_508_243_258_022, 4088),
+    (1, true, 1_325_293_262_360_511_775, 3064),
+    (2, true, 1_922_763_387_179_399_718, 4056),
 ];
 
 /// Chat étroit : l'indication du champ (« Jeton requis pour écrire (Réglages) ») est coupée par « … » ; au survol du

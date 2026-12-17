@@ -1114,6 +1114,12 @@ pub fn ligne_chaine(
     );
     let x = a.right() + style::espace(3);
     let largeur = (r.right() - style::espace(3) - x).max(10.0);
+    // Ligne survolée ou en cours (fond gris) : le jeu garde 4,5:1 (le discret y tombait à 3,25:1 en contraste élevé).
+    let secondaire = if resp.hovered() || en_cours {
+        crate::ui::theme::readable_on(p.discret, style::survol(true))
+    } else {
+        p.discret
+    };
     let nom_g = une_ligne(
         ui.painter(),
         nom,
@@ -1125,7 +1131,7 @@ pub fn ligne_chaine(
         ui.painter(),
         jeu,
         style::police(style::T_PETIT, Graisse::Normal),
-        p.discret,
+        secondaire,
         largeur,
     );
     // Sans jeu, le nom seul est centré (la ligne vide garde sinon sa hauteur).
@@ -1137,7 +1143,7 @@ pub fn ligne_chaine(
         .galley(pos2(x, haut), nom_g, p.texte);
     ui.painter()
         .with_clip_rect(r)
-        .galley(pos2(x, haut + h_nom), jeu_g, p.discret);
+        .galley(pos2(x, haut + h_nom), jeu_g, secondaire);
     anneau_focus(ui, &resp, rect, style::R_PILULE);
     resp
 }

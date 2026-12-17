@@ -2821,9 +2821,9 @@ mod tests {
         assert!(contrast(readable_on(jaune, CLAIR.s1), CLAIR.s1) >= 4.5);
         let deja_lisible = Color32::from_rgb(50, 205, 50);
         assert_eq!(readable_on(deja_lisible, SOMBRE.s1), deja_lisible);
-        // Marge du chat sous la lueur : 5,7:1 atteint.
-        assert!(contrast(readable_on_ratio(bleu, SOMBRE.s1, 5.7), SOMBRE.s1) >= 5.7);
-        assert!(contrast(readable_on_ratio(jaune, CLAIR.s1, 5.7), CLAIR.s1) >= 5.7);
+        // Marge du chat sous la lueur : 6,2:1 atteint.
+        assert!(contrast(readable_on_ratio(bleu, SOMBRE.s1, 6.2), SOMBRE.s1) >= 6.2);
+        assert!(contrast(readable_on_ratio(jaune, CLAIR.s1, 6.2), CLAIR.s1) >= 6.2);
     }
 
     /// La table donne exactement, au bit près, le calcul d'origine pour chacune des 256 valeurs.
