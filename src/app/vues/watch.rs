@@ -40,6 +40,14 @@ enum Mode {
 
 /// Hauteur commune des contrôles de la barre du bas (boutons carrés et sélecteur de qualité).
 const BAR_H: f32 = 36.0;
+/// Largeurs de la barre du bas (points) sous lesquelles des commandes sont retirées, une à une : la barre complète en
+/// demande environ 344 (qualité réduite à son icône), chaque bouton retiré en libère 40. Restent toujours lecture,
+/// son, options et plein écran. Volume : molette et clavier ; PiP : clavier ; chat : bouton de son en-tête ; qualité :
+/// Réglages.
+const BARRE_SANS_CURSEUR: f32 = 400.0;
+const BARRE_SANS_PIP: f32 = 300.0;
+const BARRE_SANS_CHAT: f32 = 250.0;
+const BARRE_SANS_QUALITE: f32 = 210.0;
 
 /// Dégradé vertical noir sur `rect` (opacité `from` en haut, `to` en bas, 0 à 255), sous les barres de contrôles.
 fn scrim(ctx: &egui::Context, id: &'static str, rect: Rect, from: u8, to: u8) {
@@ -860,13 +868,18 @@ impl VelkaApp {
                             } else {
                                 64.0
                             };
-                            if c::curseur_volume(
-                                ui,
-                                &mut self.settings.volume,
-                                self.settings.volume_max,
-                                curseur,
-                                Color32::WHITE,
-                            ) {
+                            // Petite vidéo (fenêtre minimale à 150 %, chat large) : le curseur de volume, puis le
+                            // PiP, laissent leur place aux autres commandes, qui s'empilaient sinon (volume à la
+                            // molette et au clavier, PiP au clavier).
+                            if (mode == Mode::Pip || largeur >= BARRE_SANS_CURSEUR)
+                                && c::curseur_volume(
+                                    ui,
+                                    &mut self.settings.volume,
+                                    self.settings.volume_max,
+                                    curseur,
+                                    Color32::WHITE,
+                                )
+                            {
                                 volume_changed = true;
                             }
                             if mode == Mode::Pip {
@@ -916,7 +929,12 @@ impl VelkaApp {
                                     };
                                     fs_toggle = c::bouton_video(ui, fi, ftip).clicked();
                                     // Chat juste à gauche du plein écran, PiP ensuite (de droite à gauche).
-                                    if mode == Mode::Normal && vod.is_none() {
+                                    // Chat ouvert : il se replie aussi depuis son en-tête.
+                                    if mode == Mode::Normal
+                                        && vod.is_none()
+                                        && (largeur >= BARRE_SANS_CHAT
+                                            || !self.settings.chat_visible)
+                                    {
                                         let tip = if self.settings.chat_visible {
                                             tr("Replier le chat")
                                         } else {
@@ -924,12 +942,14 @@ impl VelkaApp {
                                         };
                                         open_chat = c::bouton_video(ui, Icone::Chat, tip).clicked();
                                     }
-                                    pip_toggle = c::bouton_video(
-                                        ui,
-                                        Icone::Pip,
-                                        tr("Fenêtre flottante (PiP)"),
-                                    )
-                                    .clicked();
+                                    if largeur >= BARRE_SANS_PIP {
+                                        pip_toggle = c::bouton_video(
+                                            ui,
+                                            Icone::Pip,
+                                            tr("Fenêtre flottante (PiP)"),
+                                        )
+                                        .clicked();
+                                    }
                                     // Options du lecteur (mêmes réglages que la page Réglages).
                                     let gear = c::bouton_video(
                                         ui,
@@ -946,12 +966,14 @@ impl VelkaApp {
                                             &mut self.settings.sleep_custom_min,
                                             sleep_left,
                                         );
-                                    restart = crate::app::vues::settings::quality_dropdown(
-                                        ui,
-                                        &mut self.settings.quality,
-                                        BAR_H,
-                                        largeur < 420.0,
-                                    );
+                                    if largeur >= BARRE_SANS_QUALITE {
+                                        restart = crate::app::vues::settings::quality_dropdown(
+                                            ui,
+                                            &mut self.settings.quality,
+                                            BAR_H,
+                                            largeur < 420.0,
+                                        );
+                                    }
                                     if egui::Popup::is_any_open(ctx) {
                                         self.controls_seen = Instant::now();
                                     }

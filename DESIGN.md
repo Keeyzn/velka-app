@@ -45,7 +45,9 @@ texte et leur position) ; texte des contrôles désactivés (exempté par WCAG 1
 - Vidéo à angles droits, au format du live (lecteur, plein écran, multistream, mini-lecteur).
 - Commandes posées sur l'image, qui s'effacent (`composants::bouton_video`, icônes Lucide) : en haut Retour, Arrêter
   (mini-lecteur), Actualiser ; en bas à gauche pause, son, volume, %, « ● En direct » ; à droite qualité, options,
-  PiP (« Fenêtre flottante (PiP) »), chat, plein écran.
+  PiP (« Fenêtre flottante (PiP) »), chat, plein écran. Petite vidéo : la barre du bas retire, une à une, le curseur
+  de volume (sous 400 points), le PiP (300), le chat ouvert (250, il se replie depuis son en-tête) et la qualité (210) ;
+  lecture, son, options et plein écran restent (`BARRE_SANS_*` de `watch.rs`).
 - Sous la vidéo, carte grise rayon 16 (`MARGE_INFO` 16) : nom 20 gras, titre, « jeu ● spectateurs · depuis … » sur la
   ligne de base du nom (`composants::ligne_de_base`) ; à droite, pilule « ★ Favori » (`composants::bouton_bascule`) :
   étoile en contour au repos, pleine sur fond d'accent quand la chaîne est en favori ; au clic l'étoile grossit puis
