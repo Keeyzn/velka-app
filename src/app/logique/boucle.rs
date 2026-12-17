@@ -100,6 +100,24 @@ impl VelkaApp {
         self.fit_window_to_screen(ctx);
         self.track_window(ctx);
     }
+
+    /// Fenêtre réduite : eframe n'appelle plus `ui`, seulement `App::logic`, avec l'entrée de la dernière image
+    /// affichée (rien ici ne lit le clavier ni la souris). Continuent : messages des fils (chat, relevés), relevé des
+    /// favoris et notifications de live, zone de notification, jeton, demandes d'une seconde instance.
+    pub(in crate::app) fn tick_fond(&mut self, ctx: &egui::Context) {
+        self.poll(ctx);
+        self.tick_tray(ctx);
+        if let Some(login) = crate::procs::take_notification_click() {
+            self.restore_from_tray(ctx);
+            self.start_watch(ctx, login);
+        }
+        self.tick_status(ctx);
+        if self.view != View::Home {
+            self.tick_notify_poll(ctx);
+        }
+        self.tick_identity();
+        self.run_pending(ctx);
+    }
 }
 
 /// Repère « les Réglages viennent de s'ouvrir » (effacé à la fermeture, voir `tick_all`).

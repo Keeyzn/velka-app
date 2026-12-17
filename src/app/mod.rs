@@ -1217,6 +1217,14 @@ fn apply_on_top(ctx: &egui::Context, on_top: bool) {
 }
 
 impl eframe::App for VelkaApp {
+    /// eframe l'appelle avant chaque `ui` (qui fait tout : `tick_all`), et seul quand la fenêtre est cachée (réduite,
+    /// recouverte) : la logique de fond tourne alors ici.
+    fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        if ctx.input(|i| i.viewport().visible()) == Some(false) {
+            self.tick_fond(ctx);
+        }
+    }
+
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
         // Zone vidéo OpenGL d'un lecteur détruit (fenêtre cachée, redémarrage) : supprimée ici, contexte courant (S5).
