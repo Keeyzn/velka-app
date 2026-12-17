@@ -349,11 +349,6 @@ impl VelkaApp {
                             // « Chat du live » à gauche ; à droite, changer le chat de côté (le panneau montre le côté
                             // d'arrivée) puis le replier (vers le bord où il se range).
                             ui.horizontal(|ui| {
-                                ui.label(
-                                    RichText::new(tr("Chat du live"))
-                                        .font(style::police(style::T_TEXTE, Graisse::Gras))
-                                        .color(style::palette().texte),
-                                );
                                 ui.with_layout(
                                     egui::Layout::right_to_left(egui::Align::Center),
                                     |ui| {
@@ -378,6 +373,24 @@ impl VelkaApp {
                                         {
                                             changer_cote = true;
                                         }
+                                        // Titre ensuite, dans la place restante, coupé par « … » (langue longue, chat
+                                        // étroit) : il passait sous les boutons.
+                                        ui.with_layout(
+                                            egui::Layout::left_to_right(egui::Align::Center),
+                                            |ui| {
+                                                ui.add(
+                                                    egui::Label::new(
+                                                        RichText::new(tr("Chat du live"))
+                                                            .font(style::police(
+                                                                style::T_TEXTE,
+                                                                Graisse::Gras,
+                                                            ))
+                                                            .color(style::palette().texte),
+                                                    )
+                                                    .truncate(),
+                                                );
+                                            },
+                                        );
                                     },
                                 );
                             });
