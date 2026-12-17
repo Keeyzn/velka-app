@@ -139,6 +139,8 @@ impl VelkaApp {
             .order(egui::Order::Foreground)
             .sense(egui::Sense::hover())
             .fixed_pos(rect.min)
+            // Jamais remontée par egui pour tenir dans l'écran : elle passerait sur la barre de titre.
+            .constrain(false)
             .show(ctx, |ui| {
                 ui.set_opacity(open);
                 // Carte dessinée à taille et position fixes (pas de `Frame`, qui épouse le contenu) : le contenu des pages qui
@@ -205,7 +207,16 @@ impl VelkaApp {
                                         egui::pos2(inner.right() - 1.0, body.bottom()),
                                     ));
                                     ui.set_width(body.width());
-                                    self.onb_page(ui, ctx, page, e * open);
+                                    // Petite fenêtre ou grand zoom : la page défile dans la carte, les boutons du pied
+                                    // restent fixes (sinon les derniers réglages passaient sous « Suivant »).
+                                    egui::ScrollArea::vertical()
+                                        .id_salt(("onb_defile", page))
+                                        .max_height(body.height())
+                                        .auto_shrink([false, true])
+                                        .show(ui, |ui| {
+                                            theme::follow_keyboard_focus(ui);
+                                            self.onb_page(ui, ctx, page, e * open);
+                                        });
                                     // Page en transition : une zone « glisser » (jamais cliquable, donc ni main ni clic)
                                     // la rend inerte sans l'estomper, ce qui évitait un saut de couleurs à l'arrivée.
                                     if !current {
