@@ -412,22 +412,28 @@ pub fn ligne_nav(
     let x = r.left() + style::espace(3);
     let zone_icone = Rect::from_center_size(pos2(x + 10.0, r.center().y), vec2(20.0, 20.0));
     icones::dessiner(ui.painter(), zone_icone, icone, encre);
-    ui.painter().text(
-        pos2(zone_icone.right() + style::espace(3), r.center().y),
-        egui::Align2::LEFT_CENTER,
+    // Compteur au bord droit, puis libellé coupé par « … » avant lui (barre étroite : il se posait sur le libellé).
+    let fin = r.right() - style::espace(4);
+    let fin_texte = compteur.map_or(fin, |n| {
+        let couleur = if active { p.sur_accent } else { p.discret };
+        let g =
+            ui.painter()
+                .layout_no_wrap(n.to_string(), style::chiffres(style::T_PETIT), couleur);
+        let x = fin - g.size().x;
+        ui.painter()
+            .galley(pos2(x, r.center().y - g.size().y / 2.0), g, couleur);
+        x - style::espace(2)
+    });
+    let x = zone_icone.right() + style::espace(3);
+    let g = une_ligne(
+        ui.painter(),
         texte,
         style::police(style::T_TEXTE, Graisse::Moyen),
         encre,
+        fin_texte - x,
     );
-    if let Some(n) = compteur {
-        ui.painter().text(
-            pos2(r.right() - style::espace(4), r.center().y),
-            egui::Align2::RIGHT_CENTER,
-            n.to_string(),
-            style::chiffres(style::T_PETIT),
-            if active { p.sur_accent } else { p.discret },
-        );
-    }
+    ui.painter()
+        .galley(pos2(x, r.center().y - g.size().y / 2.0), g, encre);
     anneau_focus(ui, &resp, rect, style::R_PILULE);
     resp
 }
