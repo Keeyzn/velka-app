@@ -569,20 +569,35 @@ impl Settings {
         }
         let sec = self.secrets();
         let spath = secrets_path(path);
+        let mut dernier = DERNIERS_SECRETS.lock().unwrap_or_else(|e| e.into_inner());
         let stored = if sec.is_empty() {
+            dernier.remove(&spath);
             match fs::remove_file(&spath) {
                 Ok(()) => true,
                 Err(e) => e.kind() == std::io::ErrorKind::NotFound,
             }
         } else {
-            let sealed = serde_json::to_string(&sec)
-                .ok()
-                .and_then(|t| commun::dpapi::seal_text(&t));
-            match sealed {
-                Some(t) => write_atomic(&spath, t.as_bytes()).is_ok(),
-                None => false,
+            let texte = serde_json::to_string(&sec).unwrap_or_default();
+            let empreinte: [u8; 32] = {
+                use sha2::Digest;
+                sha2::Sha256::digest(texte.as_bytes()).into()
+            };
+            // Jetons inchangés depuis le dernier fichier écrit : rien à refaire (chiffrement DPAPI et écriture
+            // synchronisée, environ 4 ms mesurés sur les 6 d'un enregistrement, à chaque volume ou fenêtre changés).
+            if dernier.get(&spath) == Some(&empreinte) && spath.exists() {
+                true
+            } else {
+                let ok = commun::dpapi::seal_text(&texte)
+                    .is_some_and(|t| write_atomic(&spath, t.as_bytes()).is_ok());
+                if ok {
+                    dernier.insert(spath.clone(), empreinte);
+                } else {
+                    dernier.remove(&spath);
+                }
+                ok
             }
         };
+        drop(dernier);
         if !stored {
             crate::logging::log(
                 "secrets.dat non enregistré (chiffrement impossible) : jetons non enregistrés",
@@ -599,6 +614,10 @@ impl Settings {
 }
 
 /// Le dernier enregistrement n'a pas pu chiffrer les jetons : ils n'ont pas été écrits sur le disque.
+/// Empreinte (SHA-256) des jetons du dernier `secrets.dat` écrit, par fichier (voir `save_to`).
+static DERNIERS_SECRETS: std::sync::Mutex<BTreeMap<PathBuf, [u8; 32]>> =
+    std::sync::Mutex::new(BTreeMap::new());
+
 static SECRETS_UNSAVED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 /// `true` si les jetons de la connexion Twitch n'ont pas pu être enregistrés de façon chiffrée.
@@ -773,6 +792,27 @@ pub fn write_atomic(path: &Path, data: &[u8]) -> std::io::Result<()> {
 
 #[cfg(test)]
 mod tests {
+    #[cfg(windows)]
+    #[test]
+    fn secrets_reecrits_seulement_si_les_jetons_changent() {
+        let dir = crate::testutil::TempDir::new("secrets-inchanges");
+        let p = dir.path().join("settings.json");
+        let sp = super::secrets_path(&p);
+        let mut s = super::Settings {
+            oauth_token: "jeton-1".into(),
+            ..Default::default()
+        };
+        s.save_to(&p).unwrap();
+        std::fs::write(&sp, "témoin").unwrap();
+        s.volume = 12;
+        s.save_to(&p).unwrap();
+        let lu = std::fs::read_to_string(&sp).unwrap();
+        assert_eq!(lu, "témoin", "jetons inchangés : secrets.dat non réécrit");
+        s.oauth_token = "jeton-2".into();
+        s.save_to(&p).unwrap();
+        assert_ne!(std::fs::read_to_string(&sp).unwrap(), "témoin");
+    }
+
     #[test]
     fn valeurs_par_defaut_inchangees() {
         // Au téléchargement, le comportement est celui d'avant les options : rien n'est désactivé.
