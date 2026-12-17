@@ -139,8 +139,8 @@ fn main() -> eframe::Result<()> {
     if !smoke::enabled() {
         // Nom et logo dans les notifications Windows (en arrière-plan : n'allonge pas le démarrage).
         std::thread::spawn(procs::ensure_start_menu_shortcut);
-        // Cache d'images : fichiers de plus de 30 jours et dépassement de 100 Mo supprimés.
-        std::thread::spawn(cache::prune);
+        // Cache d'images : fichiers de plus de 30 jours et dépassement de 100 Mo supprimés (puis toutes les heures).
+        std::thread::spawn(cache::prune_toutes_les_heures);
     }
     let mut settings = config::Settings::load();
 

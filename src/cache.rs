@@ -1,7 +1,8 @@
 //! Purge du cache disque des images : photos de profil (`cache\avatars`) et emotes (`cache\emotes`).
-//! Au démarrage, en arrière-plan : les fichiers de plus de 30 jours sont supprimés, puis les plus anciens tant que le
-//! total dépasse 100 Mo. Rien d'autre n'est touché (ni `tools\`, ni les réglages, ni les journaux) ; un fichier
-//! supprimé est simplement retéléchargé quand l'image revient dans le chat ou sur l'accueil.
+//! Au démarrage puis toutes les heures, en arrière-plan (une longue session de chat remplit vite le dossier des
+//! emotes : 74 Mo relevés à l'audit du 17/12/2026) : les fichiers de plus de 30 jours sont supprimés, puis les plus
+//! anciens tant que le total dépasse 100 Mo. Rien d'autre n'est touché (ni `tools\`, ni les réglages, ni les
+//! journaux) ; un fichier supprimé est simplement retéléchargé quand l'image revient dans le chat ou sur l'accueil.
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
@@ -14,6 +15,14 @@ const MAX_BYTES: u64 = 100 * 1024 * 1024;
 pub fn dirs() -> [PathBuf; 2] {
     let base = crate::logging::data_dir().join("cache");
     [base.join("avatars"), base.join("emotes")]
+}
+
+/// Purge au démarrage, puis toutes les heures (fil à part, qui dort entre deux purges).
+pub fn prune_toutes_les_heures() {
+    loop {
+        prune();
+        std::thread::sleep(Duration::from_secs(3600));
+    }
 }
 
 /// Purge les deux dossiers (voir le haut du fichier) et note le résultat dans le journal s'il y a eu des suppressions.
