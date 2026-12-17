@@ -385,7 +385,11 @@ impl VelkaApp {
     /// est arrêté et le message de coupure s'affiche au milieu de l'écran ; la sonde continue et le live est relancé
     /// tout seul dès que la connexion revient (comme « Réessayer »).
     pub(in crate::app) fn tick_connection(&mut self, ctx: &egui::Context) {
-        const EVERY: Duration = Duration::from_secs(3);
+        // Toutes les 3 s si le live attend des données ou s'est arrêté faute d'Internet ; toutes les 30 s tant qu'il
+        // joue sans attendre (une coupure fait vite attendre mpv, dont le cache est petit) : 1 200 connexions par heure
+        // de live avant, 120 désormais.
+        const VITE: Duration = Duration::from_secs(3);
+        const LENT: Duration = Duration::from_secs(30);
         // Live en cours (surveillance) ou live arrêté faute d'Internet (attente du retour de la connexion).
         if !self
             .watch
@@ -398,11 +402,23 @@ impl VelkaApp {
         if self.net_probe_busy {
             return;
         }
-        let due = self
-            .net_probe_at
-            .map_or(Duration::ZERO, |t| EVERY.saturating_sub(t.elapsed()));
-        if !due.is_zero() {
-            ctx.request_repaint_after(due);
+        let ecoule = self.net_probe_at.map_or(Duration::MAX, |t| t.elapsed());
+        if ecoule < VITE {
+            ctx.request_repaint_after(VITE - ecoule);
+            return;
+        }
+        let fluide = self
+            .watch
+            .as_ref()
+            .is_some_and(|w| w.state == WatchState::Playing)
+            && self
+                .player
+                .as_ref()
+                .and_then(|p| p.get_property("paused-for-cache"))
+                .as_deref()
+                != Some("yes");
+        if fluide && ecoule < LENT {
+            ctx.request_repaint_after(VITE);
             return;
         }
         self.net_probe_at = Some(Instant::now());
