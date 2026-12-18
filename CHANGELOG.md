@@ -16,6 +16,8 @@ Changements visibles de chaque version publiée. Notes complètes (français et 
 - Chat : reprise en une minute environ après une mise en veille, au lieu de six.
 - Lecteur : environ 190 Mo de mémoire en moins par live ; vidéo cachée ou fenêtre réduite : la vidéo s'arrête et le
   son continue, le processeur se repose.
+- macOS : capot fermé ou écran en veille, l'application ne dessine plus pour personne (environ 15 fois moins de
+  processeur sur un live ; le son continue).
 - Application plus légère (langues compressées) ; barre latérale et cache d'images plus sobres.
 
 **Corrections**
