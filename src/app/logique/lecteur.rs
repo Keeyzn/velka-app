@@ -95,30 +95,43 @@ impl VelkaApp {
             vod: None,
             reprise: None,
         };
+        let lancer = gardee.is_none();
         if let Some(slot) = gardee {
             self.reprendre_vignette(&mut watch, slot);
-        } else if let Err(e) = self.ensure_player(ctx) {
-            watch.state = WatchState::Error(e);
-        } else {
-            let (tx, ctx) = (self.tx.clone(), ctx.clone());
-            std::thread::spawn(move || {
-                let st = twitch::fetch_status(std::slice::from_ref(&login))
-                    .remove(&login)
-                    .unwrap_or(LiveStatus::Unknown);
-                // Statut introuvable et Internet injoignable : message de connexion, pas d'essai de flux voué à l'échec.
-                if st == LiveStatus::Unknown && !crate::net::internet_up() {
-                    let _ = tx.send(Msg::Stream(
-                        gen,
-                        StreamEvent::Failed(StreamError::NoInternet),
-                    ));
-                } else {
-                    let _ = tx.send(Msg::Status(gen, st));
-                }
-                ctx.request_repaint();
-            });
         }
         self.watch = Some(watch);
         self.view = View::Watch;
+        if !lancer {
+            return;
+        }
+        // Streamlink part d'abord, sans attendre le statut : il met environ 1,8 s à être prêt, la réponse de Twitch
+        // 0,3 s et la création du lecteur 0,1 s (sur ce fil), dont on n'a besoin qu'à l'arrivée du flux. Mesuré le
+        // 18/12/2026 : voir le commit. Une chaîne hors ligne ou introuvable l'arrête dès la réponse (`Msg::Status`).
+        self.begin_stream(ctx);
+        if self.stream.is_none() {
+            return; // Streamlink introuvable : message déjà affiché
+        }
+        if let Err(e) = self.ensure_player(ctx) {
+            self.stop_stream();
+            self.set_state(WatchState::Error(e));
+            return;
+        }
+        let (tx, ctx) = (self.tx.clone(), ctx.clone());
+        std::thread::spawn(move || {
+            let st = twitch::fetch_status(std::slice::from_ref(&login))
+                .remove(&login)
+                .unwrap_or(LiveStatus::Unknown);
+            // Statut introuvable et Internet injoignable : message de connexion (Streamlink est arrêté).
+            if st == LiveStatus::Unknown && !crate::net::internet_up() {
+                let _ = tx.send(Msg::Stream(
+                    gen,
+                    StreamEvent::Failed(StreamError::NoInternet),
+                ));
+            } else {
+                let _ = tx.send(Msg::Status(gen, st));
+            }
+            ctx.request_repaint();
+        });
     }
 
     /// Ouvre une VOD (ancien live) dans le lecteur : même lecteur que le direct, sans chat ni requête de statut.

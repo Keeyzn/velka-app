@@ -180,11 +180,11 @@ impl VelkaApp {
                     }
                 }
                 Msg::Status(g, st) if g == self.generation => {
-                    let error = match &st {
-                        LiveStatus::Offline => Some(crate::i18n::tr("La chaîne est hors ligne.")),
-                        LiveStatus::Missing => Some(crate::i18n::tr("Cette chaîne n'existe pas.")),
-                        _ => None,
-                    };
+                    let playing = self
+                        .watch
+                        .as_ref()
+                        .is_some_and(|w| w.state == WatchState::Playing);
+                    let error = status_error(&st, playing);
                     let remember = if st == LiveStatus::Missing {
                         None
                     } else {
@@ -196,9 +196,10 @@ impl VelkaApp {
                     if let Some(login) = remember {
                         self.remember_channel(&login);
                     }
-                    match error {
-                        Some(m) => self.set_state(WatchState::Error(m.into())),
-                        None => self.begin_stream(ctx),
+                    // Streamlink est déjà lancé (`start_watch`) : arrêté si la chaîne est hors ligne ou introuvable.
+                    if let Some(m) = error {
+                        self.stop_stream();
+                        self.set_state(WatchState::Error(m.into()));
                     }
                 }
                 Msg::Stream(g, ev) if g == self.generation => match ev {
@@ -439,5 +440,32 @@ impl VelkaApp {
             });
             self.chat_jump = true;
         }
+    }
+}
+
+/// Message qui arrête le live en cours de lancement d'après la réponse de Twitch, ou `None`. Un live qui joue déjà
+/// n'est pas arrêté par « hors ligne » : Twitch annonce parfois encore hors ligne un live qui vient de commencer.
+fn status_error(st: &LiveStatus, playing: bool) -> Option<&'static str> {
+    match st {
+        LiveStatus::Missing => Some(crate::i18n::tr("Cette chaîne n'existe pas.")),
+        LiveStatus::Offline if !playing => Some(crate::i18n::tr("La chaîne est hors ligne.")),
+        _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn statut_qui_arrete_le_lancement() {
+        assert!(status_error(&LiveStatus::Missing, false).is_some());
+        assert!(status_error(&LiveStatus::Missing, true).is_some());
+        assert!(status_error(&LiveStatus::Offline, false).is_some());
+        assert!(
+            status_error(&LiveStatus::Offline, true).is_none(),
+            "un live qui joue continue"
+        );
+        assert!(status_error(&LiveStatus::Unknown, false).is_none());
     }
 }
