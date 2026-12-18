@@ -2,6 +2,8 @@
 //! Chaque Release porte un manifeste (`MANIFEST_ASSET`) : pour chaque plateforme, nom du fichier, taille, empreinte
 //! SHA-256 et signature Ed25519 de (version, plateforme, nom du fichier, empreinte, taille) par la clé de publication
 //! (`assets/publication.pub`), dans `sig2`. `sig` (sans plateforme ni nom) reste pour Velka 3.0.0 et avant.
+//! En plus, signature post-quantique ML-DSA-65 du même texte par une seconde clé (`assets/publication-pq.pub`), dans
+//! `sigpq` : vérifiée dès qu'elle est présente, exigée quand `publication::PQ_REQUISE` est vrai (voir ce fichier).
 //! Le fichier téléchargé est vérifié (taille et empreinte) avant de remplacer l'application : GitHub seul ne peut pas
 //! imposer un exécutable.
 #![cfg_attr(not(test), deny(clippy::indexing_slicing))] // données reçues du réseau : aucune indexation qui panique
@@ -104,10 +106,13 @@ fn agent(secs: u64) -> ureq::Agent {
 
 /// Interroge GitHub. `Ok(None)` : déjà à jour (ou aucune Release). Appel réseau : hors du fil d'interface.
 pub fn check() -> Result<Option<Info>, String> {
+    let pq = crate::publication::public_key_pq();
     let info = check_from(
         &latest_api(),
         &download_prefix(),
         &crate::publication::public_key(),
+        pq.as_deref(),
+        crate::publication::PQ_REQUISE,
     )?;
     // Une version qui n'a pas démarré sur ce PC (retour arrière) n'est plus proposée ; la suivante le sera.
     Ok(info.filter(|i| {
@@ -141,7 +146,13 @@ fn is_published(release: &serde_json::Value) -> bool {
             == Some(false)
 }
 
-fn check_from(api_url: &str, prefix: &str, public_key: &[u8; 32]) -> Result<Option<Info>, String> {
+fn check_from(
+    api_url: &str,
+    prefix: &str,
+    public_key: &[u8; 32],
+    pq: Option<&[u8]>,
+    pq_requise: bool,
+) -> Result<Option<Info>, String> {
     let agent = agent(15);
     let mut resp = agent
         .get(api_url)
@@ -197,8 +208,10 @@ fn check_from(api_url: &str, prefix: &str, public_key: &[u8; 32]) -> Result<Opti
         "size": entry["size"],
         "sha256": entry["sha256"],
         "sig2": entry["sig2"],
+        "sigpq": entry["sigpq"],
     });
     let mut info = parse_info(&signed, public_key)?;
+    verify_pq(&signed, &info, pq, pq_requise)?;
     info.url = asset_url(&release, asset, prefix)
         .ok_or("fichier de la mise à jour absent de la Release")?
         .to_string();
@@ -238,6 +251,39 @@ fn parse_info(v: &serde_json::Value, public_key: &[u8; 32]) -> Result<Info, Stri
         return Err("mise à jour non signée par l'éditeur : refusée".into());
     }
     Ok(info)
+}
+
+/// Signature post-quantique (`sigpq`, ML-DSA-65) d'une entrée déjà vérifiée par `parse_info`, sur le même texte.
+/// Sans clé publique PQ dans l'application : rien à vérifier. Avec : une signature présente doit être valide, et son
+/// absence n'est acceptée que tant que `pq_requise` est faux (transition : les Releases signées avant la clé PQ).
+fn verify_pq(
+    v: &serde_json::Value,
+    info: &Info,
+    pq: Option<&[u8]>,
+    pq_requise: bool,
+) -> Result<(), String> {
+    let Some(pk) = pq else {
+        return Ok(());
+    };
+    let Some(sig) = v["sigpq"].as_str() else {
+        return if pq_requise {
+            Err("mise à jour sans signature post-quantique : refusée".into())
+        } else {
+            Ok(())
+        };
+    };
+    let text = commun::update_target_text(
+        &info.version,
+        v["platform"].as_str().unwrap_or_default(),
+        v["asset"].as_str().unwrap_or_default(),
+        &info.sha256,
+        info.size,
+    );
+    if commun::publication_pq_verify(pk, commun::Publication::MiseAJourCiblee, &text, sig) {
+        Ok(())
+    } else {
+        Err("signature post-quantique invalide : mise à jour refusée".into())
+    }
 }
 
 /// Dossier où la nouvelle version est préparée.
@@ -841,6 +887,59 @@ mod tests {
         assert!(download_from(&dir, &info(&base), &suivi).is_err());
     }
 
+    /// Signature post-quantique (`sigpq`) : vérifiée dès qu'elle est présente ; son absence n'est refusée qu'une fois
+    /// la transition terminée (`PQ_REQUISE`). Signature falsifiée, d'une autre clé ou d'un autre fichier : refusée.
+    #[test]
+    fn signature_post_quantique_des_mises_a_jour() {
+        use commun::Publication::MiseAJourCiblee as Cible;
+        let sha = "ab".repeat(32);
+        let texte =
+            |plat: &str| commun::update_target_text("9.0.0", plat, "velka.exe", &sha, 5_000_000);
+        let pk = commun::pq_public_from_seed(&[5; 32]);
+        let bonne = commun::publication_pq_sign(&[5; 32], Cible, &texte("windows"));
+        let entree = |sigpq: Option<&str>| {
+            let mut v = serde_json::json!({ "version": "9.0.0", "platform": "windows", "asset": "velka.exe",
+                "size": 5_000_000, "sha256": sha });
+            if let Some(s) = sigpq {
+                v["sigpq"] = s.into();
+            }
+            v
+        };
+        let info = Info {
+            version: "9.0.0".into(),
+            size: 5_000_000,
+            sha256: sha.clone(),
+            url: String::new(),
+        };
+        for requise in [false, true] {
+            assert!(verify_pq(&entree(Some(&bonne)), &info, Some(&pk), requise).is_ok());
+        }
+        assert!(
+            verify_pq(&entree(None), &info, Some(&pk), false).is_ok(),
+            "transition : absente acceptée"
+        );
+        assert!(
+            verify_pq(&entree(None), &info, Some(&pk), true).is_err(),
+            "après la transition : absente refusée"
+        );
+        let mut fausse = bonne.clone().into_bytes();
+        fausse[10] = if fausse[10] == b'0' { b'1' } else { b'0' };
+        let fausse = String::from_utf8(fausse).unwrap();
+        let autre_cle = commun::publication_pq_sign(&[6; 32], Cible, &texte("windows"));
+        let autre_fichier = commun::publication_pq_sign(&[5; 32], Cible, &texte("linux"));
+        for s in [fausse.as_str(), &autre_cle, &autre_fichier, "", "zz"] {
+            for requise in [false, true] {
+                assert!(verify_pq(&entree(Some(s)), &info, Some(&pk), requise).is_err());
+            }
+        }
+        // Pas encore de clé PQ dans l'application : rien de plus n'est vérifié.
+        assert!(verify_pq(&entree(None), &info, None, true).is_ok());
+        // Clé de l'application : fichier vide (pas encore créée) ou vraie clé ML-DSA-65.
+        assert!(
+            crate::publication::public_key_pq().is_none_or(|k| k.len() == commun::PQ_PUBLIC_LEN)
+        );
+    }
+
     /// Recherche : Release lue par l'API GitHub, puis son manifeste ; seule une version signée par l'éditeur est
     /// proposée, avec l'adresse du fichier de cette plateforme dans la même Release.
     #[test]
@@ -868,7 +967,7 @@ mod tests {
                 prefix = format!("{b}/dl/");
                 vec![(200, release(b)), (200, m)]
             });
-            check_from(&format!("{base}/api"), &prefix, &pk)
+            check_from(&format!("{base}/api"), &prefix, &pk, None, false)
         };
 
         let info = verifier(manifeste(&sig))
@@ -876,6 +975,33 @@ mod tests {
             .expect("version plus récente proposée");
         assert_eq!((info.version.as_str(), info.size), ("999.0.0", 5_000_000));
         assert!(info.url.ends_with("/dl/v999/velka-app"), "{}", info.url);
+        // Avec une clé post-quantique exigée : le manifeste doit porter `sigpq`, et elle doit être bonne.
+        let pq = commun::pq_public_from_seed(&[4; 32]);
+        let verifier_pq = |m: Vec<u8>| {
+            let mut prefix = String::new();
+            let base = serve_with(|b| {
+                prefix = format!("{b}/dl/");
+                vec![(200, release(b)), (200, m)]
+            });
+            check_from(&format!("{base}/api"), &prefix, &pk, Some(&pq), true)
+        };
+        assert!(verifier_pq(manifeste(&sig)).is_err(), "sans sigpq : refusé");
+        let texte = commun::update_target_text("999.0.0", platform(), "velka-app", &sha, 5_000_000);
+        let avec_pq = |seed: u8| {
+            let mut m = serde_json::json!({ "version": "999.0.0" });
+            m[platform()] = serde_json::json!({ "asset": "velka-app", "size": 5_000_000, "sha256": sha,
+                "sig2": sig, "sigpq": commun::publication_pq_sign(&[seed; 32],
+                commun::Publication::MiseAJourCiblee, &texte) });
+            m.to_string().into_bytes()
+        };
+        assert!(
+            verifier_pq(avec_pq(4)).unwrap().is_some(),
+            "les deux signatures : proposé"
+        );
+        assert!(
+            verifier_pq(avec_pq(3)).is_err(),
+            "sigpq d'une autre clé : refusé"
+        );
         // Signature d'une autre clé (dépôt compromis).
         let autre = ed25519_dalek::SigningKey::from_bytes(&[3; 32]);
         let fausse = signe(&autre, "999.0.0", platform(), "velka-app", &sha);
@@ -927,7 +1053,9 @@ mod tests {
             check_from(
                 &format!("{}/api", serve(vec![(404, b"{}".to_vec())])),
                 "http://127.0.0.1:1/dl/",
-                &pk
+                &pk,
+                None,
+                false,
             )
             .unwrap(),
             None
@@ -935,7 +1063,14 @@ mod tests {
         // Fichier hors du dépôt attendu : refusé.
         let base = serve(vec![(200, release("https://evil.example"))]);
         assert_eq!(
-            check_from(&format!("{base}/api"), &format!("{base}/dl/"), &pk).unwrap(),
+            check_from(
+                &format!("{base}/api"),
+                &format!("{base}/dl/"),
+                &pk,
+                None,
+                false
+            )
+            .unwrap(),
             None,
             "manifeste hors du dépôt ignoré"
         );
@@ -969,7 +1104,7 @@ mod tests {
                     (200, m.to_string().into_bytes()),
                 ]
             });
-            check_from(&format!("{base}/api"), &prefix, &pk).unwrap()
+            check_from(&format!("{base}/api"), &prefix, &pk, None, false).unwrap()
         };
         assert!(
             essai(false.into(), false.into()).is_some(),

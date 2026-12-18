@@ -9,6 +9,9 @@ publish = false
 
 [dependencies]
 ed25519-dalek = "3"
+# Signature post-quantique des mises à jour (ML-DSA-65, FIPS 204), en plus d'Ed25519. Ni pkcs8 ni générateur aléatoire :
+# les clés viennent d'une graine (tirée par `sign-release`).
+ml-dsa = { version = "0.1.3", default-features = false, features = ["alloc"] }
 
 [target.'cfg(windows)'.dependencies]
 windows = { version = "0.62.2", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Cryptography"] }

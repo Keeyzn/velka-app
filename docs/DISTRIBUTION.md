@@ -8,7 +8,8 @@ signature Ed25519 (voir plus bas).
 
 ## Vérifier l'intégrité d'un fichier
 Chaque Release contient `SHA256SUMS.txt` (empreintes calculées par GitHub Actions) et `velka-maj.json` (empreintes et
-signatures Ed25519 des fichiers de mise à jour, faites avec la clé dont la partie publique est `assets/publication.pub`).
+signatures Ed25519 des fichiers de mise à jour, faites avec la clé dont la partie publique est `assets/publication.pub` ;
+et signatures post-quantiques ML-DSA-65, `sigpq`, avec la clé de `assets/publication-pq.pub` quand elle existe).
 
 - Windows (PowerShell) : `Get-FileHash .\velka-setup.exe -Algorithm SHA256`
 - macOS : `shasum -a 256 Velka-mac.dmg`

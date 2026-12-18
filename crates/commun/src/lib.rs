@@ -1,6 +1,6 @@
-//! Outils communs de Velka : vérification des signatures Ed25519 de publication (mises à jour de l'application),
-//! composants tiers téléchargés (`outils`), chiffrement des secrets enregistrés sur le disque (`dpapi`), dates et
-//! conversions hexadécimales.
+//! Outils communs de Velka : vérification des signatures de publication (mises à jour de l'application : Ed25519 et,
+//! en plus, ML-DSA-65 post-quantique), composants tiers téléchargés (`outils`), chiffrement des secrets enregistrés
+//! sur le disque (`dpapi`), dates et conversions hexadécimales.
 use ed25519_dalek::{Signature, Signer, SigningKey, VerifyingKey};
 
 pub mod dpapi;
@@ -153,6 +153,71 @@ pub fn signing_key_from_hex(s: &str) -> Option<SigningKey> {
         .map(|seed| SigningKey::from_bytes(&seed))
 }
 
+// ---------- Publication post-quantique (ML-DSA-65, FIPS 204) ----------
+//
+// Signature hybride : chaque mise à jour porte une signature Ed25519 et une signature ML-DSA-65 du même texte, par
+// deux clés distinctes. Un ordinateur quantique capable de casser Ed25519 ne suffit plus, et un défaut dans
+// l'implémentation ML-DSA (récente, pas encore auditée) laisse Ed25519 en place : il faut casser les deux.
+
+/// Clé publique ML-DSA-65 encodée (FIPS 204, `pkEncode`).
+pub const PQ_PUBLIC_LEN: usize = 1952;
+
+type PqVerifyingKey = ml_dsa::VerifyingKey<ml_dsa::MlDsa65>;
+
+/// Message signé par ML-DSA : domaine propre à cet algorithme, puis le message Ed25519 (domaine de l'usage et texte).
+fn pq_message(kind: Publication, text: &str) -> Vec<u8> {
+    let mut m = b"velka-mldsa65".to_vec();
+    m.push(0);
+    m.extend(publication_message(kind, text));
+    m
+}
+
+/// Clé privée ML-DSA-65 tirée de sa graine de 32 octets (`ML-DSA.KeyGen_internal`).
+pub fn pq_signing_key(seed: &[u8; 32]) -> ml_dsa::SigningKey<ml_dsa::MlDsa65> {
+    ml_dsa::SigningKey::from_seed(&(*seed).into())
+}
+
+/// Clé publique encodée d'une graine ML-DSA-65.
+pub fn pq_public_from_seed(seed: &[u8; 32]) -> Vec<u8> {
+    use ml_dsa::signature::Keypair;
+    pq_signing_key(seed).verifying_key().encode().to_vec()
+}
+
+/// Signe `text` avec ML-DSA-65 (variante déterministe) ; hexadécimal de 6 618 caractères.
+pub fn publication_pq_sign(seed: &[u8; 32], kind: Publication, text: &str) -> String {
+    use ml_dsa::signature::Signer;
+    let sig: ml_dsa::Signature<ml_dsa::MlDsa65> =
+        pq_signing_key(seed).sign(&pq_message(kind, text));
+    to_hex(&sig.encode())
+}
+
+/// Vérifie une signature ML-DSA-65 de publication. Clé ou signature mal formée : refusé.
+pub fn publication_pq_verify(
+    public_key: &[u8],
+    kind: Publication,
+    text: &str,
+    sig_hex: &str,
+) -> bool {
+    use ml_dsa::signature::Verifier;
+    let Ok(enc) = ml_dsa::EncodedVerifyingKey::<ml_dsa::MlDsa65>::try_from(public_key) else {
+        return false;
+    };
+    let Some(sig) = from_hex(sig_hex)
+        .and_then(|b| ml_dsa::EncodedSignature::<ml_dsa::MlDsa65>::try_from(b.as_slice()).ok())
+        .and_then(|e| ml_dsa::Signature::decode(&e))
+    else {
+        return false;
+    };
+    PqVerifyingKey::decode(&enc)
+        .verify(&pq_message(kind, text), &sig)
+        .is_ok()
+}
+
+/// Lit une clé publique ML-DSA-65 en hexadécimal ; `None` si vide, de mauvaise taille ou invalide.
+pub fn pq_public_key_from_hex(s: &str) -> Option<Vec<u8>> {
+    from_hex(s).filter(|b| b.len() == PQ_PUBLIC_LEN && b.iter().any(|&x| x != 0))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -203,6 +268,47 @@ mod tests {
         let k = signing_key_from_hex(&to_hex(&[9; 32])).map(|k| k.verifying_key().to_bytes());
         assert_eq!(k, Some(pk(9)));
         assert!(signing_key_from_hex("zz").is_none());
+    }
+
+    #[test]
+    fn signature_post_quantique() {
+        let t = update_target_text("3.2.0", "windows", "velka.exe", "ab", 12);
+        let k = Publication::MiseAJourCiblee;
+        let pk7 = pq_public_from_seed(&[7; 32]);
+        assert_eq!(pk7.len(), PQ_PUBLIC_LEN);
+        let s = publication_pq_sign(&[7; 32], k, &t);
+        assert_eq!(s.len(), 2 * 3309);
+        assert!(publication_pq_verify(&pk7, k, &t, &s));
+        assert_eq!(s, publication_pq_sign(&[7; 32], k, &t), "déterministe");
+        assert!(
+            !publication_pq_verify(&pq_public_from_seed(&[8; 32]), k, &t, &s),
+            "autre clé : refusé"
+        );
+        assert!(
+            !publication_pq_verify(&pk7, k, &format!("{t} "), &s),
+            "texte modifié : refusé"
+        );
+        assert!(
+            !publication_pq_verify(&pk7, Publication::MiseAJour, &t, &s),
+            "autre usage : refusé"
+        );
+        // Signature falsifiée : un bit changé, coupée, vide, pas en hexadécimal.
+        let mut b = from_hex(&s).unwrap();
+        b[100] ^= 1;
+        assert!(!publication_pq_verify(&pk7, k, &t, &to_hex(&b)));
+        assert!(!publication_pq_verify(&pk7, k, &t, &s[..s.len() - 2]));
+        assert!(!publication_pq_verify(&pk7, k, &t, ""));
+        assert!(!publication_pq_verify(&pk7, k, &t, &"zz".repeat(3309)));
+        // Clé mal formée : refusé.
+        assert!(!publication_pq_verify(&pk7[..100], k, &t, &s));
+        assert!(!publication_pq_verify(&[], k, &t, &s));
+        // Signature Ed25519 du même texte : jamais acceptée comme signature ML-DSA.
+        let ed = publication_sign(&sk(7), k, &t);
+        assert!(!publication_pq_verify(&pk7, k, &t, &ed));
+        assert_eq!(pq_public_key_from_hex(&to_hex(&pk7)), Some(pk7));
+        assert_eq!(pq_public_key_from_hex(""), None);
+        assert_eq!(pq_public_key_from_hex(&"0".repeat(2 * PQ_PUBLIC_LEN)), None);
+        assert_eq!(pq_public_key_from_hex(&"ab".repeat(100)), None);
     }
 
     #[test]

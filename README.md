@@ -58,7 +58,8 @@ Au premier lancement, cliquez sur **« Tout installer »** : Velka télécharge 
 empreinte. Tapez ensuite le nom d'une chaîne dans la recherche, ou ouvrez un live depuis l'accueil.
 
 **Mises à jour** : Velka les propose tout seul (Réglages > À propos). Chaque mise à jour est vérifiée par une
-signature Ed25519 avant d'être installée.
+signature Ed25519 avant d'être installée, et par une seconde signature, post-quantique (ML-DSA-65), quand la Release
+en porte une.
 
 **Désinstallation** : Réglages > Avancé et Système > « Désinstaller » (supprime l'application et ses données), ou par
 les outils habituels du système.

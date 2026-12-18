@@ -42,9 +42,11 @@ Le workflow `.github/workflows/release.yml` compile les trois systèmes et crée
 les empreintes et les attestations (`gh attestation verify` : fichiers produits par `release.yml` pour cette
 étiquette), puis ajoute `velka-maj.json` (version, puis pour chaque plateforme : fichier, taille, SHA-256 et deux
 signatures Ed25519 de la clé de publication : `sig2` sur version, plateforme, nom du fichier, empreinte et taille,
-lue depuis la 3.0.1 ; `sig` sans plateforme ni nom, gardée pour les installations 3.0.0 et avant) ; la
-Release est ensuite publiée à la main (`docs/RELEASE.md`). L'app ne lit que la dernière Release publiée (ni brouillon
-ni pré-version) par l'API GitHub, vérifie la signature avec `assets/publication.pub`, télécharge le fichier depuis
+lue depuis la 3.0.1 ; `sig` sans plateforme ni nom, gardée pour les installations 3.0.0 et avant ; plus `sigpq`,
+signature post-quantique ML-DSA-65 du même texte que `sig2` par une seconde clé, dès que `assets/publication-pq.pub`
+en contient une) ; la Release est ensuite publiée à la main (`docs/RELEASE.md`). L'app ne lit que la dernière Release
+publiée (ni brouillon ni pré-version) par l'API GitHub, vérifie la signature avec `assets/publication.pub` (et `sigpq`
+avec `assets/publication-pq.pub` : vérifiée si présente, exigée quand `PQ_REQUISE` est vrai), télécharge le fichier depuis
 la Release du même dépôt, vérifie taille et empreinte, puis remplace l'application. Une version qui ne démarre pas est
 remplacée par la précédente au lancement suivant.
 

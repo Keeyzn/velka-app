@@ -5,12 +5,19 @@
 //!     être hors du dépôt et ne pas exister ; ses droits sont restreints à l'utilisateur. La clé publique remplace le
 //!     contenu de `assets/publication.pub` (refusé si une clé y est déjà, sauf avec `--remplacer`).
 //!
+//!   cargo run -p sign-release -- keygen-pq <chemin de la clé privée post-quantique> [--remplacer]
+//!     Même chose pour la seconde clé, post-quantique (ML-DSA-65, FIPS 204) : graine de 32 octets dans le fichier
+//!     donné (hors du dépôt, nouveau, droits restreints), clé publique dans `assets/publication-pq.pub`. Rien de la clé
+//!     privée n'est affiché ; seule l'empreinte de la clé publique l'est.
+//!
 //!   cargo run -p sign-release -- sign <vX.Y.Z>
 //!     Télécharge les fichiers de la Release brouillon (outil `gh`, connecté avec votre compte), vérifie leurs SHA-256
 //!     avec `SHA256SUMS.txt` et leur attestation de provenance (`gh attestation verify` : produits par
 //!     `release.yml` pour cette étiquette), écrit `velka-maj.json` signé avec la clé privée dont le chemin est dans la variable
 //!     d'environnement `VELKA_SIGNING_KEY_FILE`, affiche un résumé, demande confirmation, puis envoie ce fichier dans la
 //!     même Release. La Release reste un brouillon : elle se publie à la main sur GitHub.
+//!     Si `assets/publication-pq.pub` contient une clé, chaque fichier est aussi signé avec la clé post-quantique dont
+//!     le chemin est dans `VELKA_SIGNING_KEY_PQ_FILE` (obligatoire alors : sans elle, rien n'est signé).
 #![cfg_attr(not(test), deny(clippy::unwrap_used, clippy::expect_used))]
 use ed25519_dalek::SigningKey;
 use sha2::{Digest, Sha256};
@@ -30,6 +37,8 @@ const FILES: [(&str, &str); 3] = [
 const SUMS: &str = "SHA256SUMS.txt";
 /// Variable d'environnement qui donne le chemin de la clé privée.
 const KEY_ENV: &str = "VELKA_SIGNING_KEY_FILE";
+/// Variable d'environnement qui donne le chemin de la clé privée post-quantique (ML-DSA-65).
+const KEY_PQ_ENV: &str = "VELKA_SIGNING_KEY_PQ_FILE";
 
 /// Valeur d'une constante `pub const NOM: &str = "…";` de `src/update.rs`.
 fn const_str(src: &str, name: &str) -> Option<String> {
@@ -64,6 +73,10 @@ fn repo_root() -> PathBuf {
 
 fn publication_pub() -> PathBuf {
     repo_root().join("assets").join("publication.pub")
+}
+
+fn publication_pq_pub() -> PathBuf {
+    repo_root().join("assets").join("publication-pq.pub")
 }
 
 /// Le dossier `dir` (déjà résolu) est-il dans le dépôt de Velka, ou dans n'importe quel dépôt Git ?
@@ -113,9 +126,11 @@ fn sha256_hex(data: &[u8]) -> String {
 }
 
 /// Entrée signée du manifeste pour un fichier. `sig` : lue par Velka 3.0.0 et avant (version, empreinte, taille).
-/// `sig2` : lue depuis la 3.0.1, liée aussi à la plateforme et au nom du fichier.
+/// `sig2` : lue depuis la 3.0.1, liée aussi à la plateforme et au nom du fichier. `sigpq` : même texte que `sig2`,
+/// signé avec la clé post-quantique (graine `pq`), lue depuis la 3.2.0.
 fn entry(
     sk: &SigningKey,
+    pq: Option<&[u8; 32]>,
     version: &str,
     platform: &str,
     name: &str,
@@ -133,19 +148,33 @@ fn entry(
         commun::Publication::MiseAJourCiblee,
         &commun::update_target_text(version, platform, name, &sha, size),
     );
-    serde_json::json!({ "asset": name, "size": size, "sha256": sha, "sig": sig, "sig2": sig2 })
+    let mut e =
+        serde_json::json!({ "asset": name, "size": size, "sha256": sha, "sig": sig, "sig2": sig2 });
+    if let Some(seed) = pq {
+        e["sigpq"] = commun::publication_pq_sign(
+            seed,
+            commun::Publication::MiseAJourCiblee,
+            &commun::update_target_text(version, platform, name, &sha, size),
+        )
+        .into();
+    }
+    e
 }
 
-/// Manifeste complet, chaque signature revérifiée avec la clé publique de l'application.
+/// Clé post-quantique pour signer : graine et clé publique attendue (celle de `assets/publication-pq.pub`).
+type PqKey = ([u8; 32], Vec<u8>);
+
+/// Manifeste complet, chaque signature revérifiée avec la clé publique de l'application (et la clé post-quantique).
 fn build_manifest(
     sk: &SigningKey,
     public: &[u8; 32],
+    pq: Option<&PqKey>,
     version: &str,
     files: &[(&str, &str, Vec<u8>)],
 ) -> Result<serde_json::Value, String> {
     let mut m = serde_json::json!({ "version": version });
     for (platform, name, data) in files {
-        let e = entry(sk, version, platform, name, data);
+        let e = entry(sk, pq.map(|(seed, _)| seed), version, platform, name, data);
         let sha = e["sha256"].as_str().unwrap_or_default();
         let size = data.len() as u64;
         let ok = commun::publication_verify(
@@ -161,6 +190,19 @@ fn build_manifest(
         );
         if !ok {
             return Err(format!("signature de {name} refusée par la clé publique"));
+        }
+        if let Some((_, pq_public)) = pq {
+            let ok = commun::publication_pq_verify(
+                pq_public,
+                commun::Publication::MiseAJourCiblee,
+                &commun::update_target_text(version, platform, name, sha, size),
+                e["sigpq"].as_str().unwrap_or_default(),
+            );
+            if !ok {
+                return Err(format!(
+                    "signature post-quantique de {name} refusée par la clé publique"
+                ));
+            }
         }
         m[*platform] = e;
     }
@@ -231,7 +273,8 @@ fn restrict(path: &Path) -> Result<(), String> {
     Ok(())
 }
 
-fn keygen(target: &str, replace: bool) -> Result<(), String> {
+/// Chemin de la future clé privée : absolu, dossier existant, hors de tout dépôt Git.
+fn private_key_target(target: &str) -> Result<PathBuf, String> {
     let target = std::path::absolute(target).map_err(|e| format!("chemin invalide : {e}"))?;
     let parent = target.parent().ok_or("chemin invalide")?;
     let parent = parent
@@ -243,6 +286,61 @@ fn keygen(target: &str, replace: bool) -> Result<(), String> {
             "refusé : ce chemin est dans un dépôt Git. Choisissez un dossier hors du dépôt.".into(),
         );
     }
+    Ok(target)
+}
+
+/// Écrit une graine (hexadécimal) dans un fichier nouveau, droits restreints à l'utilisateur.
+fn write_private_key(target: &Path, seed: &[u8; 32]) -> Result<(), String> {
+    let mut options = std::fs::OpenOptions::new();
+    options.write(true).create_new(true);
+    #[cfg(not(windows))]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    let mut f = options.open(target).map_err(|e| {
+        format!("écriture de la clé privée impossible (le fichier existe déjà ?) : {e}")
+    })?;
+    f.write_all(format!("{}\n", commun::to_hex(seed)).as_bytes())
+        .map_err(|e| e.to_string())?;
+    drop(f);
+    if let Err(e) = restrict(target) {
+        eprintln!("ATTENTION : {e}. Restreignez les droits du fichier à la main.");
+    }
+    Ok(())
+}
+
+/// Seconde clé de publication, post-quantique (ML-DSA-65) : graine écrite dans `target`, clé publique dans
+/// `assets/publication-pq.pub`. Rien de la clé privée n'est affiché.
+fn keygen_pq(target: &str, replace: bool) -> Result<(), String> {
+    let target = private_key_target(target)?;
+    let pub_path = publication_pq_pub();
+    let current = std::fs::read_to_string(&pub_path).unwrap_or_default();
+    if commun::pq_public_key_from_hex(&current).is_some() && !replace {
+        return Err("assets/publication-pq.pub contient déjà une clé : les versions qui l'embarquent refuseraient les \
+                    mises à jour signées avec une nouvelle clé. Ajoutez --remplacer seulement si c'est voulu."
+            .into());
+    }
+    let mut seed = [0u8; 32];
+    getrandom::fill(&mut seed).map_err(|e| format!("générateur aléatoire indisponible : {e}"))?;
+    write_private_key(&target, &seed)?;
+    let public = commun::pq_public_from_seed(&seed);
+    seed.fill(0);
+    std::fs::write(&pub_path, format!("{}\n", commun::to_hex(&public)))
+        .map_err(|e| format!("écriture de assets/publication-pq.pub impossible : {e}"))?;
+    println!("Nouvelle clé post-quantique (ML-DSA-65) créée.");
+    println!("  Clé privée : {}", target.display());
+    println!(
+        "  Clé publique : assets/publication-pq.pub (empreinte SHA-256 {})",
+        sha256_hex(&public).get(..16).unwrap_or_default()
+    );
+    println!("À faire : sauvegarder la clé privée à deux endroits hors de GitHub, puis commiter assets/publication-pq.pub.");
+    println!("Signer ensuite avec VELKA_SIGNING_KEY_PQ_FILE en plus de VELKA_SIGNING_KEY_FILE (docs/RELEASE.md).");
+    Ok(())
+}
+
+fn keygen(target: &str, replace: bool) -> Result<(), String> {
+    let target = private_key_target(target)?;
     let pub_path = publication_pub();
     let current = std::fs::read_to_string(&pub_path).unwrap_or_default();
     if commun::public_key_from_hex(&current).is_some() && !replace {
@@ -253,22 +351,7 @@ fn keygen(target: &str, replace: bool) -> Result<(), String> {
     let mut seed = [0u8; 32];
     getrandom::fill(&mut seed).map_err(|e| format!("générateur aléatoire indisponible : {e}"))?;
     let sk = SigningKey::from_bytes(&seed);
-    let mut options = std::fs::OpenOptions::new();
-    options.write(true).create_new(true);
-    #[cfg(not(windows))]
-    {
-        use std::os::unix::fs::OpenOptionsExt;
-        options.mode(0o600);
-    }
-    let mut f = options.open(&target).map_err(|e| {
-        format!("écriture de la clé privée impossible (le fichier existe déjà ?) : {e}")
-    })?;
-    f.write_all(format!("{}\n", commun::to_hex(&seed)).as_bytes())
-        .map_err(|e| e.to_string())?;
-    drop(f);
-    if let Err(e) = restrict(&target) {
-        eprintln!("ATTENTION : {e}. Restreignez les droits du fichier à la main.");
-    }
+    write_private_key(&target, &seed)?;
     let public = commun::to_hex(&sk.verifying_key().to_bytes());
     std::fs::write(&pub_path, format!("{public}\n"))
         .map_err(|e| format!("écriture de assets/publication.pub impossible : {e}"))?;
@@ -298,9 +381,37 @@ fn load_key() -> Result<(SigningKey, [u8; 32]), String> {
     Ok((sk, expected))
 }
 
+/// Clé post-quantique pour signer, si l'application en a une (`assets/publication-pq.pub`) : sa clé privée est alors
+/// obligatoire et doit correspondre. `None` : pas encore de clé post-quantique, signature Ed25519 seule.
+fn load_key_pq() -> Result<Option<PqKey>, String> {
+    let expected = std::fs::read_to_string(publication_pq_pub()).unwrap_or_default();
+    let Some(expected) = commun::pq_public_key_from_hex(&expected) else {
+        return Ok(None);
+    };
+    let path = std::env::var(KEY_PQ_ENV).map_err(|_| {
+        format!(
+            "variable {KEY_PQ_ENV} absente : assets/publication-pq.pub contient une clé, la signature post-quantique \
+             est obligatoire"
+        )
+    })?;
+    let text = std::fs::read_to_string(&path)
+        .map_err(|e| format!("lecture de la clé privée post-quantique impossible : {e}"))?;
+    let seed = commun::from_hex(&text)
+        .and_then(|b| <[u8; 32]>::try_from(b).ok())
+        .ok_or("clé privée post-quantique invalide (64 caractères hexadécimaux attendus)")?;
+    if commun::pq_public_from_seed(&seed) != expected {
+        return Err(
+            "la clé privée post-quantique ne correspond pas à assets/publication-pq.pub : rien n'est signé"
+                .into(),
+        );
+    }
+    Ok(Some((seed, expected)))
+}
+
 fn sign(tag: &str) -> Result<(), String> {
     let version = valid_tag(tag).ok_or("étiquette invalide (attendu : vX.Y.Z)")?;
     let (sk, public) = load_key()?;
+    let pq = load_key_pq()?;
     let repo = repo()?;
     let manifest = manifest_name()?;
 
@@ -367,7 +478,7 @@ fn sign(tag: &str) -> Result<(), String> {
                 std::fs::read(dir.join(name)).map_err(|e| e.to_string())?,
             ));
         }
-        let m = build_manifest(&sk, &public, &version, &files)?;
+        let m = build_manifest(&sk, &public, pq.as_ref(), &version, &files)?;
         let out = dir.join(&manifest);
         std::fs::write(
             &out,
@@ -376,6 +487,14 @@ fn sign(tag: &str) -> Result<(), String> {
         .map_err(|e| e.to_string())?;
 
         println!("Release {tag} ({repo}), brouillon. Fichiers vérifiés et signés :");
+        println!(
+            "  Signatures : {}",
+            if pq.is_some() {
+                "Ed25519 et ML-DSA-65 (post-quantique)"
+            } else {
+                "Ed25519 seule (aucune clé dans assets/publication-pq.pub)"
+            }
+        );
         for (platform, name, data) in &files {
             println!(
                 "  {platform:8} {name:24} {:>12} octets  {}",
@@ -416,8 +535,12 @@ fn run() -> Result<(), String> {
     match args.iter().map(String::as_str).collect::<Vec<_>>()[..] {
         ["keygen", path] => keygen(path, false),
         ["keygen", path, "--remplacer"] => keygen(path, true),
+        ["keygen-pq", path] => keygen_pq(path, false),
+        ["keygen-pq", path, "--remplacer"] => keygen_pq(path, true),
         ["sign", tag] => sign(tag),
-        _ => Err("utilisation : sign-release keygen <chemin hors du dépôt> [--remplacer] | sign-release sign <vX.Y.Z>".into()),
+        _ => Err("utilisation : sign-release keygen <chemin hors du dépôt> [--remplacer] | sign-release keygen-pq \
+                  <chemin hors du dépôt> [--remplacer] | sign-release sign <vX.Y.Z>"
+            .into()),
     }
 }
 
@@ -501,7 +624,11 @@ mod tests {
             ("windows", "velka.exe", b"exe".to_vec()),
             ("linux", "Velka-x86_64.AppImage", b"app".to_vec()),
         ];
-        let m = build_manifest(&sk, &pk, "1.2.3", &files).unwrap();
+        let m = build_manifest(&sk, &pk, None, "1.2.3", &files).unwrap();
+        assert!(
+            m["windows"].get("sigpq").is_none(),
+            "sans clé post-quantique : pas de sigpq"
+        );
         assert_eq!(m["version"], "1.2.3");
         let e = &m["windows"];
         assert_eq!(
@@ -536,8 +663,43 @@ mod tests {
         );
         let autre = SigningKey::from_bytes(&[6; 32]).verifying_key().to_bytes();
         assert!(
-            build_manifest(&sk, &autre, "1.2.3", &files).is_err(),
+            build_manifest(&sk, &autre, None, "1.2.3", &files).is_err(),
             "clé publique différente : refusé"
         );
+    }
+
+    /// Avec la clé post-quantique : chaque fichier porte aussi `sigpq`, vérifiable avec la clé publique PQ et liée à la
+    /// plateforme ; une clé publique PQ qui ne correspond pas : rien n'est signé.
+    #[test]
+    fn manifeste_signe_post_quantique() {
+        let sk = SigningKey::from_bytes(&[5; 32]);
+        let pk = sk.verifying_key().to_bytes();
+        let pq: PqKey = ([8; 32], commun::pq_public_from_seed(&[8; 32]));
+        let files = vec![("windows", "velka.exe", b"exe".to_vec())];
+        let m = build_manifest(&sk, &pk, Some(&pq), "1.2.3", &files).unwrap();
+        let e = &m["windows"];
+        let cible = |plat: &str| {
+            commun::update_target_text("1.2.3", plat, "velka.exe", e["sha256"].as_str().unwrap(), 3)
+        };
+        let sigpq = e["sigpq"].as_str().unwrap();
+        let k = commun::Publication::MiseAJourCiblee;
+        assert!(commun::publication_pq_verify(
+            &pq.1,
+            k,
+            &cible("windows"),
+            sigpq
+        ));
+        assert!(!commun::publication_pq_verify(
+            &pq.1,
+            k,
+            &cible("linux"),
+            sigpq
+        ));
+        assert!(
+            e["sig2"].as_str().is_some(),
+            "Ed25519 toujours là (hybride)"
+        );
+        let faux: PqKey = ([8; 32], commun::pq_public_from_seed(&[9; 32]));
+        assert!(build_manifest(&sk, &pk, Some(&faux), "1.2.3", &files).is_err());
     }
 }
