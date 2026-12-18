@@ -250,9 +250,14 @@ pub struct Player {
     destroy_async: bool,
 }
 
-/// Vidéo non dessinée depuis ce délai (multistream en fond, mini-lecteur masqué, fenêtre réduite) : mpv cesse de la
-/// décoder, le son continue. Mesuré à l'audit du 17/12/2026 : multistream ×4 en fond, 5,3 % de processeur et GPU à 92 %.
-const COUPER_VIDEO_APRES: Duration = Duration::from_secs(3);
+/// Fenêtre réduite (rien n'est dessiné, la vidéo n'avance plus) : passé ce délai, mpv cesse de la décoder, le son
+/// continue. Mesuré à l'audit du 17/12/2026 : multistream ×4 en fond, 5,3 % de processeur et GPU à 92 %.
+pub const COUPER_VIDEO_REDUITE: Duration = Duration::from_secs(3);
+/// Fenêtre affichée, autre page (multistream en fond, mini-lecteur masqué) : la vidéo continue, rendue hors écran
+/// (`keep_live`), et n'est coupée qu'après ce délai. Un aller-retour rapide entre les pages ne recharge rien : chaque
+/// reprise relance le décodeur, plus lent qu'une image déjà prête, et 2 vignettes sur 4 repassaient en décodage
+/// « copie » (d3d11va-copy au lieu de nvdec) en reprenant ensemble (mesuré le 18/12/2026).
+pub const COUPER_VIDEO_PAGE: Duration = Duration::from_secs(60);
 
 extern "C" fn on_update(ctx: *mut c_void) {
     // SAFETY : `ctx` est le Box<egui::Context> créé dans `Player::new`, libéré après rc_free.
@@ -588,7 +593,7 @@ impl Player {
     /// plus ses images, prend du retard sur le son et les rattrape en accéléré au retour.
     pub fn keep_live(&self, ctx: &egui::Context) {
         if self.last_paint.load(Ordering::Relaxed) == ctx.cumulative_pass_nr()
-            || self.couper_si_cachee()
+            || self.couper_si_cachee(COUPER_VIDEO_PAGE)
         {
             return;
         }
@@ -652,9 +657,9 @@ impl Player {
         )
     }
 
-    /// Vidéo plus dessinée depuis `COUPER_VIDEO_APRES` : mpv cesse de la décoder et de la rendre (`vid=no`), le son
-    /// continue ; `paint` la rétablit. Vrai si la vidéo est coupée.
-    pub fn couper_si_cachee(&self) -> bool {
+    /// Vidéo plus dessinée depuis `apres` (`COUPER_VIDEO_REDUITE`, `COUPER_VIDEO_PAGE`) : mpv cesse de la décoder et de
+    /// la rendre (`vid=no`), le son continue ; `paint` la rétablit. Vrai si la vidéo est coupée.
+    pub fn couper_si_cachee(&self, apres: Duration) -> bool {
         if self.video_coupee.load(Ordering::Relaxed) {
             return true;
         }
@@ -663,7 +668,7 @@ impl Player {
             .lock()
             .unwrap_or_else(|e| e.into_inner())
             .elapsed()
-            < COUPER_VIDEO_APRES
+            < apres
         {
             return false;
         }

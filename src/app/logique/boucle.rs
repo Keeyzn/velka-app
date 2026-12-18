@@ -121,12 +121,12 @@ impl VelkaApp {
         // Rien n'est dessiné : la vidéo des lecteurs s'arrête après quelques secondes, le son continue.
         if self.watch.is_some() {
             if let Some(p) = &self.player {
-                p.couper_si_cachee();
+                p.couper_si_cachee(crate::mpv::COUPER_VIDEO_REDUITE);
             }
         }
         for s in &self.multi {
             if let Some(p) = &s.player {
-                p.couper_si_cachee();
+                p.couper_si_cachee(crate::mpv::COUPER_VIDEO_REDUITE);
             }
         }
     }
