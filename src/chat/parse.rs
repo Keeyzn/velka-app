@@ -274,6 +274,105 @@ pub fn parse_badges(tag: &str) -> Vec<String> {
 
 #[cfg(test)]
 mod tests {
+    /// Lignes reçues du serveur, abîmées au hasard (coupées, caractères ajoutés ou remplacés, morceaux répétés) ou
+    /// entièrement au hasard : jamais de panique, messages de taille bornée par la ligne.
+    #[test]
+    fn resistance_aux_lignes_abimees() {
+        use super::*;
+        use crate::testutil::{Alea, TEXTE};
+        let modeles = [
+            r"@badge-info=subscriber/12;badges=subscriber/12,premium/1;color=#1E90FF;display-name=Jean\sÉ;emotes=25:0-4,12-16/1902:6-10;id=b34ccfc7-4977;reply-parent-msg-id=abc :jean!jean@jean.tmi.twitch.tv PRIVMSG #xqc :Kappa Keepo Kappa https://x.test salut",
+            "@emotes=;id=1 :a!a@a PRIVMSG #b :\u{1}ACTION danse\u{1}",
+            "PING :tmi.twitch.tv",
+            "@followers-only=10;room-id=1 :tmi.twitch.tv ROOMSTATE #xqc",
+            ":tmi.twitch.tv NOTICE * :Login authentication failed",
+            "@badges=moderator/1 :tmi.twitch.tv USERSTATE #xqc",
+            ":tmi.twitch.tv 001 justinfan123 :Welcome, GLHF!",
+        ];
+        let mut a = Alea::new(0x5eed_1234);
+        for i in 0..20_000 {
+            let ligne = if i % 10 == 0 {
+                a.texte(300, &TEXTE)
+            } else {
+                let m = *a.choix(&modeles);
+                a.abimer_texte(m, &TEXTE)
+            };
+            let Some(m) = parse_line(&ligne) else {
+                continue;
+            };
+            let n = ligne.chars().count();
+            assert!(m.params.len() <= n + 1 && m.tags.len() <= n + 1);
+            if let Some(c) = to_chat_message(&m, Some("jean")) {
+                assert!(c.segments.len() <= n + 1, "{ligne:?}");
+                assert!(c.badges.len() <= 6);
+                let _ = contains_word("salut kappa", &c);
+            }
+            let _ = parse_emote_ranges(m.tags.get("emotes").map_or("", String::as_str));
+            let _ = parse_color(m.tags.get("color").map_or("", String::as_str));
+        }
+        // Ligne énorme (1 Mo, des milliers d'emotes et de tags) : lue d'un coup, en temps linéaire.
+        let mut grosse = String::from("@emotes=");
+        for k in 0..20_000 {
+            grosse.push_str(&format!("{k}:{0}-{0},", k * 3));
+        }
+        grosse.push_str(";x=y :a!a@a PRIVMSG #b :");
+        grosse.push_str(&"ab ".repeat(300_000));
+        let t = std::time::Instant::now();
+        let m = parse_line(&grosse).unwrap();
+        let c = to_chat_message(&m, None).unwrap();
+        assert!(!c.segments.is_empty());
+        assert!(
+            t.elapsed() < std::time::Duration::from_secs(5),
+            "{:?}",
+            t.elapsed()
+        );
+    }
+
+    /// Découpage en segments avec des intervalles d'emotes au hasard (hors du texte, chevauchants, à l'envers,
+    /// immenses) : le texte est toujours rendu en entier, sans rien perdre ni ajouter.
+    #[test]
+    fn segments_redonnent_le_texte() {
+        use super::*;
+        use crate::testutil::Alea;
+        let alphabet = [
+            'a', 'b', ' ', ' ', 'é', '中', '😀', 'h', 't', 'p', 's', ':', '/', '.',
+        ];
+        let mut a = Alea::new(42);
+        for _ in 0..20_000 {
+            let mut texte = a.texte(60, &alphabet);
+            if a.un_sur(4) {
+                texte.insert_str(0, "https://x.test/a ");
+            }
+            let n = texte.chars().count();
+            let mut tag = String::new();
+            for _ in 0..a.sous(5) {
+                let debut = a.sous(n + 3);
+                let fin = if a.un_sur(10) {
+                    usize::MAX
+                } else {
+                    debut + a.sous(8)
+                };
+                tag.push_str(&format!(
+                    "{}:{debut}-{fin},{}-{}/",
+                    a.sous(9),
+                    a.sous(n + 2),
+                    a.sous(n + 2)
+                ));
+            }
+            let segs = build_segments(&texte, &parse_emote_ranges(&tag));
+            let rendu: String = segs
+                .iter()
+                .map(|s| match s {
+                    Segment::Text(t) => t.as_str(),
+                    Segment::Emote { name, .. } => name.as_str(),
+                    Segment::Link(l) => l.as_str(),
+                })
+                .collect::<Vec<_>>()
+                .join("");
+            assert_eq!(rendu, texte, "{tag:?}");
+        }
+    }
+
     #[test]
     fn bots_et_mots_surlignes() {
         assert!(is_bot("Nightbot") && is_bot("StreamElements"));

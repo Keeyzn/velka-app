@@ -140,7 +140,8 @@ pub fn parse_token_response(status: u16, v: &Value, now: u64) -> PollResult {
         return PollResult::Done(Tokens {
             access_token: access.to_string(),
             refresh_token: refresh.to_string(),
-            expires_at: now + expires_in,
+            // Durée démesurée dans la réponse : plafonnée, sans dépassement.
+            expires_at: now.saturating_add(expires_in),
         });
     }
     let msg = v
@@ -416,6 +417,67 @@ pub fn run_device_flow(cancel: &Arc<AtomicBool>, notify: &dyn Fn(AuthEvent)) {
 
 #[cfg(test)]
 mod tests {
+    /// Réponses de connexion abîmées ou au hasard : jamais de panique ; la page ouverte dans le navigateur reste une
+    /// page de Twitch ; l'identifiant du compte reste en chiffres.
+    #[test]
+    fn reponses_de_connexion_abimees() {
+        use super::*;
+        use crate::testutil::Alea;
+        use serde_json::json;
+        let cles = [
+            "device_code",
+            "user_code",
+            "verification_uri",
+            "expires_in",
+            "interval",
+            "access_token",
+            "refresh_token",
+            "message",
+            "login",
+            "user_id",
+            "scopes",
+            "client_id",
+            "status",
+        ];
+        let modeles = [
+            json!({"device_code": "d", "user_code": "ABCD", "verification_uri": "https://www.twitch.tv/activate",
+                "expires_in": 1800, "interval": 5}),
+            json!({"access_token": "a", "refresh_token": "r", "expires_in": 14000}),
+            json!({"message": "authorization_pending", "status": 400}),
+            json!({"login": "moi", "user_id": "123", "scopes": ["chat:read"], "client_id": "c"}),
+        ];
+        let mut a = Alea::new(77);
+        for i in 0..20_000 {
+            let v = if i % 5 == 0 {
+                a.json(&cles, 3)
+            } else {
+                let m = a.choix(&modeles).clone();
+                a.abimer_json(&m, &cles)
+            };
+            if let Some(d) = parse_device(&v) {
+                assert!(
+                    d.verification_uri.starts_with("https://www.twitch.tv/"),
+                    "{}",
+                    d.verification_uri
+                );
+                assert!(d.interval >= 1);
+            }
+            for status in [200, 400, 500] {
+                if let PollResult::Done(t) = parse_token_response(status, &v, 1_700_000_000) {
+                    assert!(t.expires_at >= 1_700_000_000);
+                }
+            }
+            if let Some(id) = parse_identity(&v) {
+                assert!(!id.user_id.is_empty() && id.user_id.bytes().all(|b| b.is_ascii_digit()));
+            }
+        }
+        // Durée de validité démesurée : pas de dépassement.
+        let v = json!({"access_token": "a", "expires_in": u64::MAX});
+        assert!(
+            matches!(parse_token_response(200, &v, 1_700_000_000), PollResult::Done(t) if t.expires_at == u64::MAX)
+        );
+    }
+
     /// Deux demandes simultanées pour le même jeton : une seule validation auprès de Twitch, puis le cache.
     #[test]
     fn une_seule_validation_pour_des_demandes_simultanees() {

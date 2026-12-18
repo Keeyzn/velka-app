@@ -28,6 +28,12 @@ fn get_json(agent: &ureq::Agent, url: &str) -> Option<Value> {
 }
 
 /// Identifiant d'image sans caractère dangereux (pas de chemin ni d'URL).
+/// Nom d'emote utilisable : non vide et sans espace (le chat est découpé en mots ; un nom vide aurait remplacé
+/// chaque espace double).
+fn nom(code: &str) -> Option<&str> {
+    (!code.is_empty() && !code.contains(char::is_whitespace)).then_some(code)
+}
+
 fn clean(id: &str) -> Option<String> {
     (!id.is_empty() && id.len() <= 64 && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-'))
         .then(|| id.to_string())
@@ -36,7 +42,10 @@ fn clean(id: &str) -> Option<String> {
 /// BTTV : `[{id, code, animated}]` → `code` → `bttv_ID` (ou `bttva_ID` si animée).
 pub fn parse_bttv(list: &Value, out: &mut HashMap<String, String>) {
     for e in list.as_array().into_iter().flatten() {
-        let (Some(code), Some(id)) = (e["code"].as_str(), e["id"].as_str().and_then(clean)) else {
+        let (Some(code), Some(id)) = (
+            e["code"].as_str().and_then(nom),
+            e["id"].as_str().and_then(clean),
+        ) else {
             continue;
         };
         let prefix = if e["animated"].as_bool() == Some(true) {
@@ -51,7 +60,7 @@ pub fn parse_bttv(list: &Value, out: &mut HashMap<String, String>) {
 /// FFZ (via l'API de BTTV) : `[{id (nombre), code}]` → `ffz_ID`.
 pub fn parse_ffz(list: &Value, out: &mut HashMap<String, String>) {
     for e in list.as_array().into_iter().flatten() {
-        let (Some(code), Some(id)) = (e["code"].as_str(), e["id"].as_u64()) else {
+        let (Some(code), Some(id)) = (e["code"].as_str().and_then(nom), e["id"].as_u64()) else {
             continue;
         };
         out.insert(code.to_string(), format!("ffz_{id}"));
@@ -61,7 +70,7 @@ pub fn parse_ffz(list: &Value, out: &mut HashMap<String, String>) {
 /// 7TV : `[{name, data: {id, animated}}]` → `7tv_ID` (ou `7tva_ID` si animée).
 pub fn parse_7tv(list: &Value, out: &mut HashMap<String, String>) {
     for e in list.as_array().into_iter().flatten() {
-        let Some(name) = e.get("name").and_then(Value::as_str) else {
+        let Some(name) = e.get("name").and_then(Value::as_str).and_then(nom) else {
             continue;
         };
         let id = e
@@ -192,6 +201,85 @@ pub fn apply(emotes: &HashMap<String, String>, segments: &mut Vec<Segment>) {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    /// Listes d'emotes et de badges abîmées ou au hasard : jamais de panique, et chaque identifiant gardé reste sûr
+    /// (il sert à construire l'adresse de l'image et le nom du fichier en cache).
+    #[test]
+    fn listes_abimees_identifiants_surs() {
+        use crate::testutil::Alea;
+        let cles = [
+            "id", "code", "animated", "name", "data", "setID", "version", "imageURL", "emotes", "x",
+        ];
+        let modeles = [
+            json!([{"id": "abc123", "code": "EZ", "animated": true}, {"id": "def", "code": "Clap"}]),
+            json!([{"id": 12345, "code": "LUL"}, {"id": 7, "code": "OMEGALUL"}]),
+            json!([{"name": "catJAM", "id": "01F6", "data": {"id": "60ae", "animated": true}}]),
+            json!([{"setID": "subscriber", "version": "12",
+                    "imageURL": "https://static-cdn.jtvnw.net/badges/v1/5d9f2208-5dd8/2"}]),
+        ];
+        let sur = |v: &String| {
+            let (prefixe, id) = v.split_once('_').unwrap();
+            ["bttv", "bttva", "ffz", "7tv", "7tva", "badge"].contains(&prefixe)
+                && !id.is_empty()
+                && id.len() <= 64
+                && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
+        };
+        let mut a = Alea::new(7);
+        for i in 0..20_000 {
+            let liste = if i % 5 == 0 {
+                a.json(&cles, 4)
+            } else {
+                let m = a.choix(&modeles).clone();
+                a.abimer_json(&m, &cles)
+            };
+            let mut m = HashMap::new();
+            parse_bttv(&liste, &mut m);
+            parse_ffz(&liste, &mut m);
+            parse_7tv(&liste, &mut m);
+            assert!(m.keys().all(|k| !k.is_empty() && !k.contains(' ')), "{m:?}");
+            parse_badges(&liste, &mut m);
+            assert!(m.values().all(sur), "{m:?}");
+        }
+    }
+
+    /// Emotes externes appliquées à des morceaux au hasard : le texte affiché reste le même, mot pour mot.
+    #[test]
+    fn emotes_appliquees_sans_rien_perdre() {
+        use crate::testutil::Alea;
+        let alphabet = ['a', 'b', 'E', 'Z', ' ', ' ', 'é', '😀'];
+        let mut a = Alea::new(99);
+        for _ in 0..20_000 {
+            let emotes: HashMap<String, String> = (0..a.sous(4))
+                .map(|_| {
+                    (
+                        a.texte(3, &alphabet).trim().to_string(),
+                        "bttv_x".to_string(),
+                    )
+                })
+                .collect();
+            let mut segs: Vec<Segment> = (0..a.sous(4))
+                .map(|_| match a.sous(3) {
+                    0 => Segment::Link("https://x.test".into()),
+                    1 => Segment::Emote {
+                        id: "1".into(),
+                        name: "Kappa".into(),
+                    },
+                    _ => Segment::Text(a.texte(20, &alphabet)),
+                })
+                .collect();
+            let rendu = |s: &[Segment]| -> String {
+                s.iter()
+                    .map(|x| match x {
+                        Segment::Text(t) | Segment::Link(t) => t.clone(),
+                        Segment::Emote { name, .. } => name.clone(),
+                    })
+                    .collect()
+            };
+            let avant = rendu(&segs);
+            apply(&emotes, &mut segs);
+            assert_eq!(rendu(&segs), avant);
+        }
+    }
 
     #[test]
     fn lecture_des_listes() {

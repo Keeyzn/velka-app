@@ -668,6 +668,115 @@ mod tests {
     use super::*;
     use serde_json::json;
 
+    /// Réponses de Twitch abîmées ou au hasard, pour chaque analyseur : jamais de panique, et ce qui est gardé reste
+    /// sûr (noms de chaînes valides, adresses en https sans espace, identifiants de VOD en chiffres, noms de clips
+    /// sans caractère spécial : ils servent à construire des requêtes, des adresses et des noms de fichiers).
+    #[test]
+    fn reponses_abimees() {
+        use crate::testutil::Alea;
+        let cles = [
+            "data",
+            "u0",
+            "u1",
+            "u2",
+            "stream",
+            "viewersCount",
+            "game",
+            "displayName",
+            "broadcastSettings",
+            "title",
+            "createdAt",
+            "profileImageURL",
+            "searchSuggestions",
+            "edges",
+            "node",
+            "content",
+            "user",
+            "login",
+            "streams",
+            "broadcaster",
+            "videos",
+            "id",
+            "lengthSeconds",
+            "previewThumbnailURL",
+            "clips",
+            "slug",
+            "durationSeconds",
+            "thumbnailURL",
+            "v0",
+            "value",
+            "pagination",
+            "cursor",
+            "broadcaster_login",
+            "user_login",
+            "type",
+            "viewer_count",
+            "game_name",
+            "started_at",
+        ];
+        let modeles = [
+            json!({"data": {"u0": {"stream": {"createdAt": "2024-01-02T03:04:05Z", "viewersCount": 12,
+                "game": {"displayName": "Jeu"}}, "broadcastSettings": {"title": "Titre 😀"},
+                "profileImageURL": "https://static-cdn.jtvnw.net/a.png"}, "u1": null, "u2": {"stream": null}}}),
+            json!({"data": {"searchSuggestions": {"edges": [{"node": {"content": {"user": {"login": "xqc",
+                "stream": {"viewersCount": 5}}}}}]}}}),
+            json!({"data": {"streams": {"edges": [{"node": {"viewersCount": 3, "game": {"displayName": "J"},
+                "broadcaster": {"login": "abc"}}}]}, "game": {"streams": {"edges": []}},
+                "user": {"broadcastSettings": {"game": {"displayName": "J"}}}}}),
+            json!({"data": {"user": {"videos": {"edges": [{"node": {"id": "123", "title": "T",
+                "lengthSeconds": 60, "createdAt": "2024-01-02T03:04:05Z",
+                "previewThumbnailURL": "https://x.test/a.jpg"}}]},
+                "clips": {"edges": [{"node": {"slug": "Abc-1_x", "title": "C", "durationSeconds": 30,
+                "createdAt": "2024-01-02T03:04:05Z", "thumbnailURL": "https://x.test/c-1920x1080.jpg"}}]}}}}),
+            json!({"data": {"v0": {"value": "{\"chansub\":{\"restricted_bitrates\":[\"x\"]}}"}}}),
+            json!({"data": [{"broadcaster_login": "abc", "user_login": "abc", "type": "live",
+                "viewer_count": 4, "game_name": "J", "title": "T", "started_at": "2024-01-02T03:04:05Z"}],
+                "pagination": {"cursor": "xyz"}}),
+        ];
+        let logins: Vec<String> = ["a", "b", "c"].iter().map(|s| s.to_string()).collect();
+        let valide = |l: &str| crate::login::normalize(l).as_deref() == Some(l);
+        let https = |u: &str| {
+            u.is_empty() || (u.starts_with("https://") && !u.contains(char::is_whitespace))
+        };
+        let mut a = Alea::new(2024);
+        for i in 0..20_000 {
+            let r = if i % 5 == 0 {
+                a.json(&cles, 6)
+            } else {
+                let m = a.choix(&modeles).clone();
+                a.abimer_json(&m, &cles)
+            };
+            let _ = parse_response(&logins, &r);
+            assert!(parse_avatar_response(&logins, &r)
+                .values()
+                .all(|u| !u.is_empty() && https(u)));
+            assert!(parse_suggestions(&r).iter().all(|s| valide(&s.login)));
+            let _ = parse_game(&r);
+            for jeu in [None, Some("J")] {
+                assert!(parse_streams_list(&r, jeu).iter().all(|s| valide(&s.login)));
+            }
+            for v in parse_videos(&r) {
+                assert!(
+                    v.id.chars().all(|c| c.is_ascii_digit()) && https(&v.thumb_url),
+                    "{v:?}"
+                );
+            }
+            for c in parse_clips(&r) {
+                assert!(
+                    c.id.chars()
+                        .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+                        && https(&c.thumb_url),
+                    "{c:?}"
+                );
+            }
+            let _ = parse_restrictions(&logins, &r);
+            let (suivies, _) = crate::follows::parse_followed(&r);
+            assert!(suivies.iter().all(|l| valide(l)));
+            let (lives, _) = crate::follows::parse_streams(&r);
+            assert!(lives.iter().all(|(l, _)| valide(l)));
+        }
+    }
+
     #[test]
     fn paquets_tous_appeles_dans_l_ordre() {
         let items: Vec<u32> = (0..25).collect();
