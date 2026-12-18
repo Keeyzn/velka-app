@@ -285,14 +285,25 @@ fn session(
 ) -> Result<(), SessionError> {
     let (ws, _) = tungstenite::connect(URL)
         .map_err(|e| SessionError::Other(format!("connexion impossible : {e}")))?;
-    session_on(ws, login, auth, stop, out, notify, SILENCE_MAX)
+    session_on(ws, login, auth, stop, out, notify, SONDE)
 }
 
-/// Twitch envoie un PING environ toutes les 5 minutes : rien reçu depuis plus longtemps, la connexion est morte sans
-/// avoir été fermée (veille, changement de réseau) et la session se termine pour être reprise.
-const SILENCE_MAX: Duration = Duration::from_secs(6 * 60);
+/// Connexion morte sans avoir été fermée (veille, changement de réseau) : après `apres` sans rien recevoir, ou au
+/// retour d'une veille (heure qui saute de plus de 30 s), le client envoie un PING ; sans réponse sous `delai`, la
+/// session se termine pour être reprise. Avant : 6 min de silence attendues (Twitch envoie un PING environ toutes les
+/// 5 minutes), chat figé pendant ce temps après une veille.
+#[derive(Clone, Copy)]
+struct Sonde {
+    apres: Duration,
+    delai: Duration,
+}
 
-/// Session sur une connexion déjà ouverte ; `silence_max` à part pour les essais.
+const SONDE: Sonde = Sonde {
+    apres: Duration::from_secs(60),
+    delai: Duration::from_secs(10),
+};
+
+/// Session sur une connexion déjà ouverte ; `sonde` à part pour les essais.
 fn session_on(
     mut ws: Ws,
     login: &str,
@@ -300,7 +311,7 @@ fn session_on(
     stop: &AtomicBool,
     out: &Receiver<(String, String)>,
     notify: &dyn Fn(ChatEvent),
-    silence_max: Duration,
+    sonde: Sonde,
 ) -> Result<(), SessionError> {
     set_read_timeout(&mut ws);
     let nano = std::time::SystemTime::now()
@@ -322,6 +333,9 @@ fn session_on(
     send(&mut ws, format!("JOIN #{login}"))?;
     let my_login = auth.map(|(n, _)| n);
     let mut last_rx = Instant::now();
+    // PING envoyé par le client, sans réponse encore ; heure murale du tour précédent (elle compte aussi la veille).
+    let mut ping_at: Option<Instant> = None;
+    let mut vu = std::time::SystemTime::now();
 
     while !stop.load(Ordering::Relaxed) {
         while let Ok((tags, text)) = out.try_recv() {
@@ -329,9 +343,19 @@ fn session_on(
                 send(&mut ws, format!("{tags}PRIVMSG #{login} :{text}"))?;
             }
         }
+        let now = std::time::SystemTime::now();
+        let reveil = now
+            .duration_since(vu)
+            .is_ok_and(|d| d > Duration::from_secs(30));
+        vu = now;
+        if ping_at.is_none() && (reveil || last_rx.elapsed() > sonde.apres) {
+            send(&mut ws, "PING :tmi.twitch.tv".into())?;
+            ping_at = Some(Instant::now());
+        }
         let read = ws.read();
         if read.is_ok() {
             last_rx = Instant::now();
+            ping_at = None;
         }
         match read {
             Ok(Message::Text(t)) => {
@@ -382,10 +406,10 @@ fn session_on(
                     std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut
                 ) =>
             {
-                if last_rx.elapsed() > silence_max {
+                if let Some(t) = ping_at.filter(|t| t.elapsed() > sonde.delai) {
                     return Err(SessionError::Other(format!(
-                        "connexion muette depuis {} s, reprise",
-                        silence_max.as_secs()
+                        "aucune réponse {} s après un PING, reprise",
+                        t.elapsed().as_secs()
                     )));
                 }
             }
@@ -402,9 +426,10 @@ mod tests {
     use serde_json::json;
 
     /// Serveur WebSocket local : lit les commandes d'ouverture, envoie un PING toutes les `ping` (jamais si `None`),
-    /// sans jamais fermer la connexion pendant `duree`.
+    /// répond PONG aux PING du client si `pong`, sans jamais fermer la connexion pendant `duree`.
     fn serveur(
         ping: Option<Duration>,
+        pong: bool,
         duree: Duration,
     ) -> (std::net::SocketAddr, std::thread::JoinHandle<()>) {
         let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
@@ -417,7 +442,14 @@ mod tests {
             let debut = Instant::now();
             let mut dernier = Instant::now();
             while debut.elapsed() < duree {
-                let _ = ws.read();
+                if let Ok(Message::Text(t)) = ws.read() {
+                    if pong
+                        && t.starts_with("PING")
+                        && ws.send(Message::text("PONG :tmi.twitch.tv")).is_err()
+                    {
+                        return;
+                    }
+                }
                 if ping.is_some_and(|p| dernier.elapsed() >= p) {
                     dernier = Instant::now();
                     if ws.send(Message::text("PING :tmi.twitch.tv")).is_err() {
@@ -436,20 +468,18 @@ mod tests {
             .0
     }
 
+    const SONDE_ESSAI: Sonde = Sonde {
+        apres: Duration::from_millis(800),
+        delai: Duration::from_millis(800),
+    };
+
     #[test]
     fn connexion_muette_reprise() {
-        let (addr, h) = serveur(None, Duration::from_secs(4));
+        // Serveur qui ne dit rien et ne répond pas au PING : reprise après `apres` + `delai`.
+        let (addr, h) = serveur(None, false, Duration::from_secs(4));
         let (stop, (_tx, rx)) = (AtomicBool::new(false), channel::<(String, String)>());
         let debut = Instant::now();
-        let r = session_on(
-            client(addr),
-            "x",
-            None,
-            &stop,
-            &rx,
-            &|_| {},
-            Duration::from_secs(1),
-        );
+        let r = session_on(client(addr), "x", None, &stop, &rx, &|_| {}, SONDE_ESSAI);
         assert!(
             matches!(r, Err(SessionError::Other(_))),
             "session muette terminée"
@@ -465,24 +495,36 @@ mod tests {
     #[test]
     fn connexion_vivante_gardee() {
         // PING plus fréquents que le silence maximal : la session dure jusqu'à l'arrêt demandé.
-        let (addr, h) = serveur(Some(Duration::from_millis(300)), Duration::from_secs(4));
+        let (addr, h) = serveur(
+            Some(Duration::from_millis(300)),
+            false,
+            Duration::from_secs(4),
+        );
         let (stop, (_tx, rx)) = (AtomicBool::new(false), channel::<(String, String)>());
         let r = std::thread::scope(|s| {
             s.spawn(|| {
                 std::thread::sleep(Duration::from_millis(2500));
                 stop.store(true, Ordering::Relaxed);
             });
-            session_on(
-                client(addr),
-                "x",
-                None,
-                &stop,
-                &rx,
-                &|_| {},
-                Duration::from_secs(1),
-            )
+            session_on(client(addr), "x", None, &stop, &rx, &|_| {}, SONDE_ESSAI)
         });
         assert!(r.is_ok(), "pas de reprise tant que le serveur parle");
+        h.join().unwrap();
+    }
+
+    #[test]
+    fn chat_calme_garde_par_la_sonde() {
+        // Aucun message pendant 3 s, mais le serveur répond aux PING du client : la session tient.
+        let (addr, h) = serveur(None, true, Duration::from_secs(4));
+        let (stop, (_tx, rx)) = (AtomicBool::new(false), channel::<(String, String)>());
+        let r = std::thread::scope(|s| {
+            s.spawn(|| {
+                std::thread::sleep(Duration::from_millis(3000));
+                stop.store(true, Ordering::Relaxed);
+            });
+            session_on(client(addr), "x", None, &stop, &rx, &|_| {}, SONDE_ESSAI)
+        });
+        assert!(r.is_ok(), "réponse au PING : connexion gardée");
         h.join().unwrap();
     }
 
