@@ -432,9 +432,11 @@ impl VelkaApp {
         }
         // En attente de données : « paused-for-cache », ou image arrêtée hors pause (profil basse latence de mpv,
         // réglage par défaut : `cache-pause=no`, mpv ne passe jamais en « paused-for-cache » et une coupure n'était
-        // vue qu'en 90 s, par la sonde lente).
+        // vue qu'en 90 s, par la sonde lente). Pas pendant une coupure publicitaire : Streamlink saute les pubs et
+        // l'image reste arrêtée exprès (jusqu'à quelques minutes), sans raison de sonder toutes les 3 s.
+        let pub_sautee = self.watch.as_ref().is_some_and(|w| w.on_break);
         let fluide = playing
-            && !fige
+            && !(fige && !pub_sautee)
             && self
                 .player
                 .as_ref()

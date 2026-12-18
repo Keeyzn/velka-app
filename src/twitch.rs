@@ -172,17 +172,25 @@ pub fn fetch_status(logins: &[String]) -> HashMap<String, LiveStatus> {
         .collect()
 }
 
-/// Un appel de `f` par paquet de `MAX_ALIASES`, tous en même temps ; résultats dans l'ordre des paquets. Les paquets
-/// partaient l'un après l'autre : 35 favoris = 4 requêtes, l'accueil attendait leur somme (mesuré le 18/12/2026).
+/// Requêtes envoyées en même temps au plus (`by_chunks`) : une longue liste de favoris ne part pas d'un bloc.
+const CHUNKS_AT_ONCE: usize = 4;
+
+/// Un appel de `f` par paquet de `MAX_ALIASES`, `CHUNKS_AT_ONCE` à la fois ; résultats dans l'ordre des paquets. Les
+/// paquets partaient l'un après l'autre : 35 favoris = 4 requêtes, l'accueil attendait leur somme (mesuré le
+/// 18/12/2026).
 fn by_chunks<T: Sync, R: Send>(items: &[T], f: impl Fn(&[T]) -> R + Sync) -> Vec<R> {
     let f = &f;
-    std::thread::scope(|s| {
-        let fils: Vec<_> = items
-            .chunks(MAX_ALIASES)
-            .map(|c| s.spawn(move || f(c)))
-            .collect();
-        fils.into_iter().filter_map(|h| h.join().ok()).collect()
-    })
+    let mut out = Vec::new();
+    for groupe in items.chunks(MAX_ALIASES * CHUNKS_AT_ONCE) {
+        std::thread::scope(|s| {
+            let fils: Vec<_> = groupe
+                .chunks(MAX_ALIASES)
+                .map(|c| s.spawn(move || f(c)))
+                .collect();
+            out.extend(fils.into_iter().filter_map(|h| h.join().ok()));
+        });
+    }
+    out
 }
 
 fn fetch_status_chunk(chunk: &[String]) -> HashMap<String, LiveStatus> {
@@ -783,6 +791,20 @@ mod tests {
         let r = by_chunks(&items, |c| (c.len(), c[0]));
         assert_eq!(r, vec![(10, 0), (10, 10), (5, 20)]);
         assert!(by_chunks(&[] as &[u32], |c| c.len()).is_empty());
+        // 95 chaînes : 10 paquets, jamais plus de `CHUNKS_AT_ONCE` en même temps.
+        let en_cours = std::sync::atomic::AtomicUsize::new(0);
+        let pic = std::sync::atomic::AtomicUsize::new(0);
+        let items: Vec<u32> = (0..95).collect();
+        let r = by_chunks(&items, |c| {
+            use std::sync::atomic::Ordering::SeqCst;
+            let n = en_cours.fetch_add(1, SeqCst) + 1;
+            pic.fetch_max(n, SeqCst);
+            std::thread::sleep(std::time::Duration::from_millis(20));
+            en_cours.fetch_sub(1, SeqCst);
+            c[0]
+        });
+        assert_eq!(r, (0..10).map(|i| i * 10).collect::<Vec<u32>>());
+        assert!(pic.into_inner() <= CHUNKS_AT_ONCE);
     }
 
     #[test]
