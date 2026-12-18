@@ -244,6 +244,8 @@ pub struct Player {
     /// Moment où la vidéo a été dessinée pour la dernière fois, et vidéo coupée depuis (voir `couper_si_cachee`).
     vue_a: Mutex<Instant>,
     video_coupee: AtomicBool,
+    /// Vidéo rétablie après une coupure, image complète pas encore affichée (voir `image_complete`).
+    reprise: AtomicBool,
     /// Fin de la destruction (arrêt du cœur de mpv) dans un fil à part : voir `destroy_in_background`.
     destroy_async: bool,
 }
@@ -331,6 +333,7 @@ impl Player {
                 last_paint: AtomicU64::new(0),
                 vue_a: Mutex::new(Instant::now()),
                 video_coupee: AtomicBool::new(false),
+                reprise: AtomicBool::new(false),
                 destroy_async: false,
             };
             for (k, v) in opts {
@@ -621,7 +624,32 @@ impl Player {
         *self.vue_a.lock().unwrap_or_else(|e| e.into_inner()) = Instant::now();
         if self.video_coupee.swap(false, Ordering::Relaxed) {
             let _ = self.set_property("vid", "auto");
+            self.reprise.store(true, Ordering::Relaxed);
         }
+    }
+
+    /// Vidéo rétablie après une coupure, en attente d'une image complète : la vue garde son écran d'attente.
+    pub fn en_reprise(&self) -> bool {
+        self.reprise.load(Ordering::Relaxed)
+    }
+
+    /// Fin de l'attente après une coupure (image complète vue, audio seul ou délai dépassé).
+    pub fn fin_reprise(&self) {
+        self.reprise.store(false, Ordering::Relaxed);
+    }
+
+    /// Image prête à montrer : sortie vidéo configurée et, après une coupure, une première image affichée (voir la
+    /// fonction `image_complete` plus bas).
+    pub fn image_complete(&self) -> bool {
+        let reprise = self.en_reprise();
+        image_complete(
+            self.get_property("vo-configured").as_deref(),
+            reprise
+                .then(|| self.get_property("video-frame-info/picture-type"))
+                .flatten()
+                .as_deref(),
+            reprise,
+        )
     }
 
     /// Vidéo plus dessinée depuis `COUPER_VIDEO_APRES` : mpv cesse de la décoder et de la rendre (`vid=no`), le son
@@ -643,6 +671,14 @@ impl Player {
         self.video_coupee.store(true, Ordering::Relaxed);
         true
     }
+}
+
+/// Partie testable de `Player::image_complete`. Après une coupure, la sortie vidéo est prête avant la première image :
+/// entre les deux, le FBO montre une bande étroite sur du noir (0,3 à 2 s, mesuré le 18/12/2026). Le décodeur ne sort
+/// ses images qu'à partir d'une image clé : dès qu'une image est affichée (type connu, `I`, `P` ou `B` : l'image clé
+/// elle-même peut être sautée pour rester à l'heure), elle est complète. La vue abandonne l'attente au bout de 4 s.
+fn image_complete(vo: Option<&str>, type_image: Option<&str>, reprise: bool) -> bool {
+    vo == Some("yes") && (!reprise || type_image.is_some())
 }
 
 fn cstr(s: &str) -> Result<CString, String> {
@@ -967,6 +1003,21 @@ mod tests {
 
     fn tex(n: u32) -> glow::Texture {
         glow::NativeTexture(NonZeroU32::new(n).unwrap())
+    }
+
+    /// Après une coupure de la vidéo, l'écran d'attente reste jusqu'à la première image ; sinon la sortie prête suffit.
+    #[test]
+    fn image_complete_apres_coupure() {
+        assert!(!image_complete(Some("no"), None, false));
+        assert!(!image_complete(None, None, false));
+        assert!(image_complete(Some("yes"), None, false));
+        assert!(image_complete(Some("yes"), Some("P"), false));
+        assert!(image_complete(Some("yes"), Some("P"), true));
+        assert!(image_complete(Some("yes"), Some("B"), true));
+        assert!(!image_complete(Some("no"), Some("I"), true));
+        assert!(image_complete(Some("yes"), Some("I"), true));
+        // Sortie prête mais aucune image encore : c'est là que la bande étroite s'affichait.
+        assert!(!image_complete(Some("yes"), None, true));
     }
 
     /// à la destruction d'un lecteur, son FBO et sa texture passent dans la file de suppression, une seule

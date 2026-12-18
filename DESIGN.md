@@ -64,7 +64,9 @@ texte et leur position) ; texte des contrôles désactivés (exempté par WCAG 1
 - Un seul écran d'attente partout (`watch::paint_chargement`) : aperçu du live flou et assombri, photo de la chaîne
   avec un anneau de couleur qui tourne, nom et état (connexion, qualité, actualisation). État durable (audio seul,
   erreur du mini-lecteur ou du multistream) : sans anneau ni délai (`Chargement::attente` faux). L'écran reste
-  jusqu'à la première image (`vo-configured`), en audio seul ou au plus 10 s.
+  jusqu'à la première image (`vo-configured`), en audio seul ou au plus 10 s. Vidéo rétablie après une coupure
+  (fenêtre réduite, page quittée plus de 3 s) : même écran, état « connexion », jusqu'à sa première image
+  (`Player::image_complete`, 4 s au plus), jamais l'image figée d'avant ni une image incomplète.
 - Mini-lecteur : même écran d'attente, `bouton_video` sur disque sombre.
 - Chaîne hors ligne (`watch::hors_ligne_ui`, pas en PiP) : état neutre, pas une erreur en rouge. Aperçu flou assombri,
   photo de la chaîne en gris (`Avatars::get_gris`) dans un anneau en pointillés à l'arrêt, pastille « Hors ligne » à

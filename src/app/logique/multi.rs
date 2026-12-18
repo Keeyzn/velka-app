@@ -553,21 +553,25 @@ impl VelkaApp {
 
     /// En fin d'image : les lecteurs non dessinés (autre page affichée) continuent d'avancer, pour rester au direct.
     /// Première image de chaque vignette (comme `attendre_image` pour le lecteur) : sortie vidéo de mpv prête, audio
-    /// seul, ou 10 s écoulées. Jusque-là, la vignette garde son écran d'attente.
+    /// seul, ou 10 s écoulées. Jusque-là, la vignette garde son écran d'attente. Vidéo rétablie après une coupure : même
+    /// attente, jusqu'à sa première image (4 s au plus).
     pub(in crate::app) fn multi_attendre_images(&mut self, ctx: &egui::Context) {
         let audio_seul = self.settings.multi_quality == 3;
         for s in &mut self.multi {
+            let reprise = s.player.as_ref().is_some_and(|p| p.en_reprise());
+            if s.image_attendue.is_none() && reprise && s.state == SlotState::Playing {
+                s.image_attendue = Some((SlotState::Starting, Instant::now()));
+            }
             let Some((_, depuis)) = &s.image_attendue else {
                 continue;
             };
-            let prete = s
-                .player
-                .as_ref()
-                .and_then(|p| p.get_property("vo-configured"))
-                .as_deref()
-                == Some("yes");
-            if audio_seul || prete || depuis.elapsed() > Duration::from_secs(10) {
+            let prete = s.player.as_ref().is_some_and(|p| p.image_complete());
+            let delai = Duration::from_secs(if reprise { 4 } else { 10 });
+            if audio_seul || prete || depuis.elapsed() > delai {
                 s.image_attendue = None;
+                if let Some(p) = &s.player {
+                    p.fin_reprise();
+                }
             } else {
                 ctx.request_repaint_after(Duration::from_millis(30));
             }

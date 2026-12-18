@@ -296,20 +296,23 @@ impl VelkaApp {
     }
 
     /// Première image du flux : mpv a configuré sa sortie vidéo (ou 10 s écoulées, ou audio seul). Jusque-là, la vue
-    /// garde l'écran d'attente de l'état précédent au lieu d'une zone vide.
+    /// garde l'écran d'attente de l'état précédent au lieu d'une zone vide. Vidéo rétablie après une coupure (fenêtre
+    /// réduite, page quittée) : même écran d'attente jusqu'à sa première image (`Player::image_complete`, 4 s au plus).
     pub(in crate::app) fn attendre_image(&mut self, ctx: &egui::Context) {
         let audio_seul = self.settings.quality == 3;
         let (Some(w), Some(p)) = (&mut self.watch, &self.player) else {
             return;
         };
+        if w.image_attendue.is_none() && p.en_reprise() && w.state == WatchState::Playing {
+            w.image_attendue = Some((WatchState::Starting, Instant::now()));
+        }
         let Some((_, depuis)) = &w.image_attendue else {
             return;
         };
-        if audio_seul
-            || depuis.elapsed() > Duration::from_secs(10)
-            || p.get_property("vo-configured").as_deref() == Some("yes")
-        {
+        let delai = Duration::from_secs(if p.en_reprise() { 4 } else { 10 });
+        if audio_seul || depuis.elapsed() > delai || p.image_complete() {
             w.image_attendue = None;
+            p.fin_reprise();
         } else {
             ctx.request_repaint_after(Duration::from_millis(30));
         }
