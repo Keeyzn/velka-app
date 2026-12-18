@@ -3,7 +3,7 @@
 Changements visibles de chaque version publiée. Notes complètes (français et anglais) et fichiers à télécharger :
 [Releases](https://github.com/Keeyzn/velka-app/releases).
 
-## 3.2.0 (à publier)
+## 3.2.0 (18/12/2026)
 
 **Sécurité**
 - Mises à jour : seconde signature, post-quantique (ML-DSA-65), en plus d'Ed25519.
@@ -24,6 +24,8 @@ Changements visibles de chaque version publiée. Notes complètes (français et 
 - Lisibilité : textes, pastilles et pseudos lisibles sur tous les fonds (contraste), lecteur d'écran mieux renseigné.
 - Petits écrans : premier lancement, didacticiel, écran « Hors ligne » et barre du lecteur ne débordent plus.
 - Windows : un gel possible de l'application (recherche de sa propre fenêtre) supprimé.
+- Écran « Hors ligne » et audio seul : le processeur ne tourne plus pour rien (plus d'un cœur sur l'écran « Hors
+  ligne » en 3.1.2).
 
 ## 3.1.2 (11/12/2026)
 
