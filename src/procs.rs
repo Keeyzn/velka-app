@@ -13,8 +13,15 @@ pub use unix::{acquire_single_instance, local_hhmm, local_stamp, terminate_now, 
 mod mac;
 #[cfg(target_os = "macos")]
 pub use mac::{
-    message_box, notify, open_folder, pick_folder, set_startup, startup_enabled, user_locale,
+    ecrans_endormis, message_box, notify, open_folder, pick_folder, set_startup, startup_enabled,
+    user_locale,
 };
+
+/// Tous les écrans dorment : seul macOS le dit sans fenêtre réduite (capot fermé). Ailleurs : toujours faux.
+#[cfg(not(target_os = "macos"))]
+pub fn ecrans_endormis() -> bool {
+    false
+}
 
 #[cfg(target_os = "linux")]
 #[path = "procs_linux.rs"]

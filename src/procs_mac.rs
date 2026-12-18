@@ -141,6 +141,44 @@ pub(crate) fn launch_agent_plist(exe: &Path) -> String {
     )
 }
 
+// ---------- Écrans endormis ----------
+
+#[link(name = "CoreGraphics", kind = "framework")]
+extern "C" {
+    fn CGGetOnlineDisplayList(max: u32, displays: *mut u32, count: *mut u32) -> i32;
+    fn CGDisplayIsAsleep(display: u32) -> u32;
+}
+
+/// Tous les écrans du Mac dorment (capot fermé, écran mis en veille) : personne ne voit la fenêtre. Lu au plus une
+/// fois par seconde (appelée à chaque image). Écrans illisibles : faux (l'application dessine comme d'habitude).
+pub fn ecrans_endormis() -> bool {
+    use std::sync::Mutex;
+    use std::time::{Duration, Instant};
+    static DERNIER: Mutex<Option<(Instant, bool)>> = Mutex::new(None);
+    let mut d = DERNIER.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some((t, v)) = *d {
+        if t.elapsed() < Duration::from_secs(1) {
+            return v;
+        }
+    }
+    let mut ids = [0u32; 16];
+    let mut n = 0u32;
+    // SAFETY : `ids` a la place de 16 identifiants, `n` reçoit leur nombre (au plus 16).
+    let lu = unsafe { CGGetOnlineDisplayList(16, ids.as_mut_ptr(), &mut n) } == 0;
+    let v = lu
+        && tous_endormis(ids.iter().take(n as usize).map(|&id| {
+            // SAFETY : identifiant donné par CoreGraphics juste avant ; un écran débranché depuis répond « non ».
+            unsafe { CGDisplayIsAsleep(id) != 0 }
+        }));
+    *d = Some((Instant::now(), v));
+    v
+}
+
+/// Aucun écran éveillé (aucun écran en ligne compte comme endormi : capot fermé sans écran externe).
+fn tous_endormis(mut endormis: impl Iterator<Item = bool>) -> bool {
+    endormis.all(|e| e)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -160,6 +198,21 @@ mod tests {
             crate::i18n::index_for_locale("zh-Hant-TW"),
             crate::i18n::index_for_locale("zh-TW")
         );
+    }
+
+    #[test]
+    fn ecrans() {
+        assert!(tous_endormis([true, true].into_iter()));
+        assert!(
+            !tous_endormis([true, false].into_iter()),
+            "un écran éveillé"
+        );
+        assert!(
+            tous_endormis(std::iter::empty()),
+            "capot fermé sans écran externe"
+        );
+        // Sur la machine des essais : lecture sans erreur, valeur stable d'un appel à l'autre (cache d'une seconde).
+        assert_eq!(ecrans_endormis(), ecrans_endormis());
     }
 
     #[test]

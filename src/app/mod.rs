@@ -1241,6 +1241,14 @@ impl eframe::App for VelkaApp {
         if let Some(left) = crate::update::trial_tick() {
             ctx.request_repaint_after(left);
         }
+        // Mac, tous les écrans endormis (capot fermé, écran en veille) : personne ne voit la fenêtre, et sans
+        // synchronisation d'écran egui dessinait jusqu'à 1 350 images/s (mesuré le 17/12/2026). Même traitement
+        // qu'une fenêtre réduite : logique de fond, vidéo coupée au bout de 3 s, le son continue.
+        if crate::procs::ecrans_endormis() {
+            self.tick_fond(&ctx);
+            ctx.request_repaint_after(Duration::from_millis(500));
+            return;
+        }
         if ctx.input(|i| !i.events.is_empty() || i.pointer.is_moving()) {
             self.last_activity = Instant::now();
         }
