@@ -3,6 +3,26 @@
 Changements visibles de chaque version publiée. Notes complètes (français et anglais) et fichiers à télécharger :
 [Releases](https://github.com/Keeyzn/velka-app/releases).
 
+## 3.2.0 (à publier)
+
+**Sécurité**
+- Mises à jour : seconde signature, post-quantique (ML-DSA-65), en plus d'Ed25519.
+- Connexion au compte et emotes externes : deux cas de données anormales mieux traités (tests de résistance ajoutés).
+
+**Améliorations**
+- Démarrage : accueil rempli en 0,7 s au lieu de 3,5 s (mesuré avec 35 favoris) ; un live s'ouvre un peu plus vite.
+- Live : après une coupure ou une mise en veille, retour au direct au lieu de rester en retard ; une coupure
+  d'Internet est annoncée en une dizaine de secondes au lieu d'environ 90.
+- Chat : reprise en une minute environ après une mise en veille, au lieu de six.
+- Lecteur : environ 190 Mo de mémoire en moins par live ; vidéo cachée ou fenêtre réduite : la vidéo s'arrête et le
+  son continue, le processeur se repose.
+- Application plus légère (langues compressées) ; barre latérale et cache d'images plus sobres.
+
+**Corrections**
+- Lisibilité : textes, pastilles et pseudos lisibles sur tous les fonds (contraste), lecteur d'écran mieux renseigné.
+- Petits écrans : premier lancement, didacticiel, écran « Hors ligne » et barre du lecteur ne débordent plus.
+- Windows : un gel possible de l'application (recherche de sa propre fenêtre) supprimé.
+
 ## 3.1.2 (11/12/2026)
 
 **Sécurité**
