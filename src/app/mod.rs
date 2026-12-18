@@ -515,6 +515,8 @@ pub struct VelkaApp {
     net_probe_at: Option<Instant>,
     net_probe_busy: bool,
     net_probe_fails: u8,
+    /// Image arrêtée et retour au direct après un blocage (live principal).
+    suivi_direct: logique::lecteur::SuiviDirect,
     // Multistream
     /// Lives de la page « Multistream » (au plus `multi::MULTI_MAX`), dans l'ordre d'ajout.
     multi: Vec<multi::Slot>,
@@ -820,6 +822,7 @@ impl VelkaApp {
             net_probe_at: None,
             net_probe_busy: false,
             net_probe_fails: 0,
+            suivi_direct: Default::default(),
             multi: Vec::new(),
             multi_next: 0,
             multi_audio: Vec::new(),

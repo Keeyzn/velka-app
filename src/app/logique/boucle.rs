@@ -8,6 +8,7 @@ impl VelkaApp {
         self.poll(ctx);
         self.attendre_image(ctx);
         self.multi_attendre_images(ctx);
+        self.multi_suivre_direct();
         self.tick_tray(ctx);
         if self.view != View::Settings {
             self.advanced_visible_prev = false;

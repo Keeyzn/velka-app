@@ -37,6 +37,8 @@ pub(in crate::app) struct Slot {
     /// Numéro du lancement de Streamlink en cours (0 : aucun encore) : les événements d'un lancement remplacé (qualité
     /// changée) sont ignorés.
     pub(in crate::app) launch: u64,
+    /// Retour au direct après un blocage, comme pour le lecteur principal.
+    pub(in crate::app) suivi: super::lecteur::SuiviDirect,
 }
 
 /// Vignette concernée par un événement de Streamlink. Événement d'un lancement remplacé depuis (qualité changée) : il
@@ -162,6 +164,7 @@ impl VelkaApp {
             ratio_at: None,
             image_attendue: None,
             launch: 0,
+            suivi: Default::default(),
         };
         match self.multi_player(ctx) {
             Ok(p) => {
@@ -268,6 +271,7 @@ impl VelkaApp {
         if let Some(s) = self.multi.iter_mut().find(|s| s.id == id) {
             // Relance : l'écran d'attente montré est celui de la relance, pas celui d'une attente précédente.
             s.image_attendue = None;
+            s.suivi = Default::default();
             match result {
                 Ok(st) => {
                     s.stream = Some(st);
@@ -570,6 +574,15 @@ impl VelkaApp {
         }
     }
 
+    /// Retour au direct de chaque live après un blocage (`SuiviDirect`). Le multistream n'a pas de pause.
+    pub(in crate::app) fn multi_suivre_direct(&mut self) {
+        for s in &mut self.multi {
+            if let (SlotState::Playing, Some(p)) = (&s.state, &s.player) {
+                s.suivi.releve(p, false, true);
+            }
+        }
+    }
+
     pub(in crate::app) fn multi_keep_live(&self, ctx: &egui::Context) {
         for s in &self.multi {
             if let Some(p) = &s.player {
@@ -596,6 +609,7 @@ mod tests {
             ratio_at: None,
             image_attendue: None,
             launch,
+            suivi: Default::default(),
         };
         // Vignette 1 relancée (qualité changée) : lancement 2 en cours.
         let mut v = vec![slot(1, 2), slot(2, 0)];
@@ -623,6 +637,7 @@ mod tests {
             ratio_at: None,
             image_attendue: None,
             launch: 1,
+            suivi: Default::default(),
         };
         assert!(!reprenable(&s), "pas de lecteur");
         s.image_attendue = Some((SlotState::Starting, Instant::now()));
