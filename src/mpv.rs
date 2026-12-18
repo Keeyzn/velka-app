@@ -541,11 +541,7 @@ impl Player {
     pub fn paint(&self, ui: &egui::Ui, rect: egui::Rect) {
         self.last_paint
             .store(ui.ctx().cumulative_pass_nr(), Ordering::Relaxed);
-        *self.vue_a.lock().unwrap_or_else(|e| e.into_inner()) = Instant::now();
-        // De nouveau affichée : la vidéo reprend (l'image d'avant reste dans le FBO jusqu'à la suivante).
-        if self.video_coupee.swap(false, Ordering::Relaxed) {
-            let _ = self.set_property("vid", "auto");
-        }
+        self.marquer_vue();
         let shared = self.shared.clone();
         // Redimensionnement en cours (chat tiré à la souris, fenêtre) : mpv garde la taille de rendu d'avant et l'image
         // est étirée à la volée, ce qui évite de recalculer les filtres à chaque pixel (saccade puis rattrapage).
@@ -617,6 +613,15 @@ impl Player {
             rect,
             callback: Arc::new(cb),
         });
+    }
+
+    /// Place de la vidéo à l'écran (dessinée, ou écran d'attente de sa première image à sa place) : elle n'est pas
+    /// coupée, et reprend si elle l'était (l'image d'avant reste dans le FBO jusqu'à la suivante).
+    pub fn marquer_vue(&self) {
+        *self.vue_a.lock().unwrap_or_else(|e| e.into_inner()) = Instant::now();
+        if self.video_coupee.swap(false, Ordering::Relaxed) {
+            let _ = self.set_property("vid", "auto");
+        }
     }
 
     /// Vidéo plus dessinée depuis `COUPER_VIDEO_APRES` : mpv cesse de la décoder et de la rendre (`vid=no`), le son

@@ -796,6 +796,11 @@ impl VelkaApp {
             ctx.pixels_per_point(),
         );
         let audio_only = self.settings.multi_quality == 3;
+        // Vignette à l'écran, même sous son écran d'attente : sa vidéo n'est pas coupée comme une vidéo cachée (sinon
+        // un live lent à démarrer, plus de 3 s, restait sur l'attente jusqu'à 10 s de plus, faute de première image).
+        if let Some(p) = &s.player {
+            p.marquer_vue();
+        }
         // Première image pas encore prête : l'écran d'attente d'avant reste affiché.
         match s
             .image_attendue
