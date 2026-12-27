@@ -1,6 +1,6 @@
-// Velka, site test de la refonte v2. Animations :
+// Velka, site. Animations :
 // mots en fondu, lignes qui montent d'un masque, groupes en cascade, flèches aimantées avec un rebond,
-// menu déroulant. Plus : vidéos jouées à l'écran, questions, choix du système. Sans bibliothèque.
+// menu déroulant. Plus : questions, choix du système. Sans bibliothèque.
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   // Page française (fr/index.html, générée depuis la page anglaise) : textes construits ici, en français.
@@ -14,7 +14,7 @@
 
   // Découpe un texte en mots (<span class="w">), en gardant les espaces.
   const splitWords = (el) => {
-    const words = el.textContent.trim().split(/\s+/);
+    const words = el.textContent.trim().split(/[ \t\r\n]+/);
     el.textContent = '';
     words.forEach((w, i) => {
       const s = document.createElement('span');
@@ -145,15 +145,6 @@
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && d.classList.contains('is-open')) { set(false); btn.focus(); } });
   });
 
-  // Vidéos : jouées seulement quand elles sont à l'écran.
-  const vio = new IntersectionObserver((entries) => {
-    entries.forEach((e) => {
-      const v = e.target;
-      if (e.isIntersecting) { v.preload = 'auto'; if (!reduce) v.play().catch(() => {}); } else v.pause();
-    });
-  }, { rootMargin: '200px 0px' });
-  $$('video[data-autoplay]').forEach((v) => vio.observe(v));
-
   // Menu des petits écrans : se ferme sur un lien, sur Échap, ou si l'écran s'élargit.
   const menu = document.querySelector('[data-menu]');
   const menuBtn = document.querySelector('[data-menu-btn]');
@@ -192,14 +183,6 @@
     history.pushState(null, '', a.hash);
     b.focus({ preventScroll: true });
   }));
-
-  // Film de présentation en grand.
-  const dlg = document.querySelector('[data-reel]');
-  const big = dlg.querySelector('video');
-  document.querySelector('[data-reel-open]').addEventListener('click', () => { dlg.showModal(); big.currentTime = 0; big.play().catch(() => {}); });
-  dlg.querySelector('[data-reel-close]').addEventListener('click', () => dlg.close());
-  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
-  dlg.addEventListener('close', () => big.pause());
 
   // Téléchargement : fichier selon le système choisi (deviné au chargement).
   const REL = 'https://github.com/Keeyzn/velka-app/releases/latest/download/';

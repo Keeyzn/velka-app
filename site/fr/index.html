@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr" data-page-lang="fr">
+<html lang="fr" data-page-lang="fr" data-compare="off">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -25,9 +25,8 @@
 <meta property="og:image" content="https://keeyzn.github.io/velka-app/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="L’accueil de Velka avec les favoris en direct">
+<meta property="og:image:alt" content="L’accueil de Velka, avec des chaînes fictives de démonstration">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:site" content="@VelkaApp">
 <meta name="twitter:title" content="Velka : un lecteur Twitch léger pour Windows, macOS et Linux">
 <meta name="twitter:description" content="La vidéo et le chat dans une seule fenêtre, jusqu’à quatre lives à la fois, les VOD et les clips, un mini-lecteur et des alertes de live. Gratuit et libre.">
 <meta name="twitter:image" content="https://keeyzn.github.io/velka-app/img/og.jpg">
@@ -45,7 +44,7 @@
   "image": "https://keeyzn.github.io/velka-app/img/og.jpg",
   "inLanguage": ["en", "fr"],
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
-  "sameAs": ["https://x.com/VelkaApp", "https://www.tiktok.com/@velka.app", "https://github.com/Keeyzn/velka-app"]
+  "sameAs": ["https://github.com/Keeyzn/velka-app"]
 }
 </script>
 <!-- Thème avant le premier affichage (pas de flash) : choix mémorisé (light, dark), sinon réglage du système, suivi en
@@ -55,21 +54,18 @@
   const d = document.documentElement, key = 'velka-theme', dark = matchMedia('(prefers-color-scheme: dark)');
   let choice = 'system';
   try { choice = localStorage.getItem(key) || 'system'; } catch (e) {}
-  // Images et clips de l'appli dans le thème du site : data-dark-src / -srcset / -poster / -alt donnent la version
-  // sombre, la version claire est gardée dans data-light-*. Un clip qui jouait reprend après l'échange.
-  const ATTRS = ['src', 'srcset', 'poster', 'alt'];
+  // Images de l'appli dans le thème du site : data-dark-src / -srcset / -alt donnent la version
+  // sombre, la version claire est gardée dans data-light-*.
+  const ATTRS = ['src', 'srcset', 'alt'];
   const SEL = ATTRS.map((a) => `[data-dark-${a}]`).join(',');
   const swap = (el) => {
-    const was = el.tagName === 'VIDEO' && !el.paused;
-    let changed = false;
     for (const a of ATTRS) {
       const dk = el.getAttribute(`data-dark-${a}`);
       if (dk === null) continue;
       if (!el.hasAttribute(`data-light-${a}`)) el.setAttribute(`data-light-${a}`, el.getAttribute(a) || '');
       const want = d.dataset.theme === 'dark' ? dk : el.getAttribute(`data-light-${a}`);
-      if (el.getAttribute(a) !== want) { el.setAttribute(a, want); changed = true; }
+      if (el.getAttribute(a) !== want) el.setAttribute(a, want);
     }
-    if (changed && was) el.play().catch(() => {});
   };
   const apply = () => {
     const t = choice === 'light' || choice === 'dark' ? choice : (dark.matches ? 'dark' : 'light');
@@ -78,7 +74,7 @@
     document.querySelectorAll(SEL).forEach(swap);
   };
   apply();
-  // Pendant le chargement : chaque image ou clip prend le bon thème dès que le parseur l'ajoute.
+  // Pendant le chargement : chaque image prend le bon thème dès que le parseur l'ajoute.
   const mo = new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => {
     if (n.nodeType !== 1) return;
     if (n.matches(SEL)) swap(n);
@@ -110,10 +106,8 @@
 </head>
 <body>
 <a class="skip" href="#top">Aller au contenu</a>
-<!-- Page française générée par traduire.py depuis index.html : ne pas modifier à la main.
-     Site test de la refonte v2. Images et clips : la vraie appli (instance de capture, anglais, thème clair, couleur
-     Neutre), capturée le 01/12/2026 sur des lives en cours. Animations
-     (mots en fondu, lignes masquées, cascades, boutons qui se remplissent, flèches aimantées). -->
+<!-- Images : la vraie appli 4.0.0 avec des chaînes et des messages fictifs (les mêmes que docs/images).
+     Animations (mots en fondu, lignes masquées, cascades, boutons qui se remplissent, flèches aimantées). -->
 
 <svg class="sprite" aria-hidden="true" focusable="false"><defs>
   <symbol id="i-logo" viewBox="0 0 100 100"><g transform="translate(3 0)" fill="currentColor" stroke="currentColor" stroke-width="8" stroke-linejoin="round"><polygon points="28,18 73.5,44 28,44"/><polygon points="20,56 65.5,56 20,82"/></g></symbol>
@@ -128,9 +122,6 @@
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
   <symbol id="i-coffee" viewBox="0 0 24 24"><path d="M17 8h1a4 4 0 1 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4zM6 2v2M10 2v2M14 2v2"/></symbol>
   <symbol id="i-github" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65S8.93 17.38 9 18v4M9 18c-4.51 2-5-2-7-2"/></symbol>
-  <!-- logos X et TikTok (Simple Icons, CC0), en aplat -->
-  <symbol id="i-xlogo" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></symbol>
-  <symbol id="i-tiktok" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></symbol>
 </defs></svg>
 
 <header class="nav" data-nav>
@@ -141,11 +132,12 @@
       <div class="drop" data-drop>
         <button class="drop__btn" type="button" aria-expanded="false" aria-controls="drop-inside">Dans Velka<span class="drop__arrow" aria-hidden="true">↓</span></button>
         <div class="drop__panel" id="drop-inside">
-          <a href="#w-home"><img src="../img/home-480.webp" data-dark-src="../img/home-dark-480.webp" width="480" height="300" alt="" loading="lazy"><span>Accueil</span><small>Qui est en direct, d’un coup d’œil</small></a>
-          <a href="#w-player"><img src="../img/player-480.webp" data-dark-src="../img/player-dark-480.webp" width="480" height="300" alt="" loading="lazy"><span>Lecteur</span><small>Le live à côté de son chat</small></a>
-          <a href="#w-multi"><img src="../img/multi-480.webp" data-dark-src="../img/multi-dark-480.webp" width="480" height="300" alt="" loading="lazy"><span>Multistream</span><small>Quatre lives sur un écran</small></a>
-          <a href="#w-vod"><img src="../img/vod-480.webp" data-dark-src="../img/vod-dark-480.webp" width="480" height="300" alt="" loading="lazy"><span>VOD</span><small>Anciens lives et clips</small></a>
-          <a href="#w-look"><img src="../img/settings-appearance-480.webp" data-dark-src="../img/settings-appearance-dark-480.webp" width="480" height="300" alt="" loading="lazy"><span>Apparence</span><small>Clair, sombre, votre couleur</small></a>
+          <a href="#w-home"><img src="../img/demo-home-light-480.webp" data-dark-src="../img/demo-home-480.webp" width="480" height="284" alt="" loading="lazy"><span>Accueil</span><small>Qui est en direct, d’un coup d’œil</small></a>
+          <a href="#w-browse"><img src="../img/demo-browse-480.webp" width="480" height="284" alt="" loading="lazy"><span>Parcourir</span><small>Catégories et planning</small></a>
+          <a href="#w-player"><img src="../img/demo-player-480.webp" width="480" height="284" alt="" loading="lazy"><span>Lecteur</span><small>Le live à côté de son chat</small></a>
+          <a href="#w-multi"><img src="../img/demo-multistream-480.webp" width="480" height="284" alt="" loading="lazy"><span>Multistream</span><small>Quatre lives sur un écran</small></a>
+          <a href="#w-vod"><img src="../img/demo-vods-480.webp" width="480" height="284" alt="" loading="lazy"><span>VOD</span><small>Anciens lives et clips</small></a>
+          <a href="#w-look"><img src="../img/demo-themes-480.webp" width="480" height="284" alt="" loading="lazy"><span>Apparence</span><small>Clair, sombre, votre couleur</small></a>
         </div>
       </div>
       <a href="#features">Fonctions</a>
@@ -182,7 +174,7 @@
     </div>
     <a class="btn-round btn-round--ink magnet hero__down" href="#about" aria-label="Aller à la section suivante" data-bounce="1"><svg class="ic"><use href="#i-arrow-down"/></svg></a>
     <figure class="hero__shot">
-      <img src="../img/home-1200.webp" srcset="../img/home-1200.webp 1200w, ../img/home.webp 1998w" data-dark-src="../img/home-dark-1200.webp" data-dark-srcset="../img/home-dark-1200.webp 1200w, ../img/home-dark.webp 1998w" sizes="(max-width: 900px) 94vw, 1100px" width="1998" height="1248" alt="L’accueil de Velka : hctuan à la une, puis les favoris en direct avec leur titre, leur jeu et leur nombre de spectateurs">
+      <img src="../img/demo-home-light-1200.webp" srcset="../img/demo-home-light-1200.webp 1200w, ../img/demo-home-light-1600.webp 1600w" data-dark-src="../img/demo-home-1200.webp" data-dark-srcset="../img/demo-home-1200.webp 1200w, ../img/demo-home-1600.webp 1600w" sizes="(max-width: 900px) 94vw, 1100px" width="1600" height="945" alt="L’accueil de Velka : un live à la une, puis les chaînes en direct avec leur jeu et leur nombre de spectateurs">
     </figure>
   </section>
   <div class="marquee marquee--stats">
@@ -198,18 +190,15 @@
     <div class="split">
       <div class="split__aside">
         <p class="label" data-reveal>Pourquoi Velka</p>
-        <figure class="work__panel reel" style="--tint:#e4e4e4" data-reveal>
-          <button class="work__shot reel__media" type="button" data-reel-open aria-label="Lire le film de présentation de Velka">
-            <video data-light-src="../video/showreel.mp4" data-light-poster="../video/showreel.webp" data-dark-src="../video/showreel-dark.mp4" data-dark-poster="../video/showreel-dark.webp" muted loop playsinline preload="none" data-autoplay width="1440" height="900"></video>
-            <span class="reel__play"><svg class="ic"><use href="#i-play"/></svg></span>
-          </button>
-          <figcaption class="live">Enregistré en direct dans l’appli</figcaption>
+        <figure class="work__panel" style="--tint:#e4e4e4" data-reveal>
+          <div class="work__shot"><img src="../img/demo-multistream-1200.webp" srcset="../img/demo-multistream-1200.webp 1200w, ../img/demo-multistream-1600.webp 1600w" sizes="(max-width: 960px) 80vw, 560px" width="1600" height="945" alt="Le multistream de Velka : quatre lives et le chat à côté" loading="lazy"></div>
+          <figcaption>Image de démonstration, chaînes fictives</figcaption>
         </figure>
       </div>
       <div class="split__main">
         <h2 id="about-h" class="h2" data-words>La plupart des gens regardent Twitch dans un onglet, perdu au milieu des autres. Velka donne au live sa propre fenêtre</h2>
         <div class="about__text">
-          <p data-lines>Velka est une application de bureau pour les spectateurs. Elle ouvre vos chaînes préférées à côté de leur chat, lit jusqu’à quatre lives à la fois et garde un mini-lecteur au premier plan pendant que vous faites autre chose.</p>
+          <p data-lines>Velka est une application de bureau pour les spectateurs. Elle ouvre vos chaînes préférées à côté de leur chat, lit jusqu’à quatre lives à la fois et garde le live dans un mini-lecteur pendant que vous parcourez l’appli, ou dans une fenêtre flottante au-dessus de vos autres applications.</p>
           <p data-lines>Elle est gratuite et libre, et reste légère pour votre PC. Pas de compte obligatoire, aucune pub ajoutée, aucune télémétrie.</p>
           <a class="pill pill--ink" href="https://github.com/Keeyzn/velka-app" rel="noopener" data-reveal><span>Voir le code</span><span class="dot" aria-hidden="true"></span></a>
         </div>
@@ -233,12 +222,30 @@
           <a class="more" href="#download" data-reveal><span>Obtenir Velka</span><svg class="ic"><use href="#i-arrow-right"/></svg></a>
         </div>
         <figure class="work__panel" style="--tint:#e8dccd" data-reveal>
-          <div class="work__shot"><img src="../img/home-1200.webp" srcset="../img/home-1200.webp 1200w, ../img/home.webp 1998w" data-dark-src="../img/home-dark-1200.webp" data-dark-srcset="../img/home-dark-1200.webp 1200w, ../img/home-dark.webp 1998w" sizes="(max-width: 960px) 80vw, 560px" width="1998" height="1248" alt="L’accueil de Velka : hctuan à la une, puis les favoris en direct avec leur titre, leur jeu et leur nombre de spectateurs" loading="lazy"></div>
-          <figcaption class="live">Capturé en direct le 2 décembre 2026</figcaption>
+          <div class="work__shot"><img src="../img/demo-home-light-1200.webp" srcset="../img/demo-home-light-1200.webp 1200w, ../img/demo-home-light-1600.webp 1600w" data-dark-src="../img/demo-home-1200.webp" data-dark-srcset="../img/demo-home-1200.webp 1200w, ../img/demo-home-1600.webp 1600w" sizes="(max-width: 960px) 80vw, 560px" width="1600" height="945" alt="L’accueil de Velka : un live à la une, puis les chaînes en direct avec leur jeu et leur nombre de spectateurs" loading="lazy"></div>
+          <figcaption>Image de démonstration, chaînes fictives</figcaption>
         </figure>
       </article>
 
-      <article class="work work--flip" id="w-player">
+      <article class="work work--flip" id="w-browse">
+        <div class="work__text">
+          <p class="label" data-reveal>Parcourir et Planning</p>
+          <h3 class="h3" data-lines>Trouvez quoi regarder ensuite</h3>
+          <p data-lines>Parcourir montre les catégories les plus regardées et leurs lives, dans votre langue ou dans toutes. Planning liste les lives prévus cette semaine par vos chaînes, avec le temps restant avant le prochain, et une cloche vous prévient quand la chaîne passe en direct.</p>
+          <dl class="stats" data-stagger>
+            <div><dt>2</dt><dd>Nouvelles pages</dd></div>
+            <div><dt>7</dt><dd>Jours de planning</dd></div>
+            <div><dt>1</dt><dd>Cloche par chaîne</dd></div>
+          </dl>
+          <a class="more" href="#download" data-reveal><span>Obtenir Velka</span><svg class="ic"><use href="#i-arrow-right"/></svg></a>
+        </div>
+        <figure class="work__panel" style="--tint:#e9d9e8" data-reveal>
+          <div class="work__shot"><img src="../img/demo-browse-1200.webp" srcset="../img/demo-browse-1200.webp 1200w, ../img/demo-browse-1600.webp 1600w" sizes="(max-width: 960px) 80vw, 560px" width="1600" height="945" alt="La page Parcourir de Velka : les catégories les plus regardées" loading="lazy"></div>
+          <figcaption>Image de démonstration, chaînes fictives</figcaption>
+        </figure>
+      </article>
+
+      <article class="work" id="w-player">
         <div class="work__text">
           <p class="label" data-reveal>Lecteur</p>
           <h3 class="h3" data-lines>Le live à côté de son chat</h3>
@@ -246,21 +253,21 @@
           <dl class="stats" data-stagger>
             <div><dt>4</dt><dd>Sources d’émotes</dd></div>
             <div><dt>1</dt><dd>Fenêtre pour les deux</dd></div>
-            <div><dt>Échap</dt><dd>Retour à l’accueil</dd></div>
+            <div><dt>Échap</dt><dd>Page précédente</dd></div>
           </dl>
           <a class="more" href="#download" data-reveal><span>Obtenir Velka</span><svg class="ic"><use href="#i-arrow-right"/></svg></a>
         </div>
         <figure class="work__panel" style="--tint:#d4e0cc" data-reveal>
-          <div class="work__shot"><video data-light-src="../video/player.mp4" data-light-poster="../video/player.webp" data-dark-src="../video/player-dark.mp4" data-dark-poster="../video/player-dark.webp" muted loop playsinline preload="none" data-autoplay width="1280" height="800" aria-label="Le lecteur de Velka : le live de tfue avec son chat à côté"></video></div>
-          <figcaption class="live">tfue, capturé en direct</figcaption>
+          <div class="work__shot"><img src="../img/demo-player-1200.webp" srcset="../img/demo-player-1200.webp 1200w, ../img/demo-player-1600.webp 1600w" sizes="(max-width: 960px) 80vw, 560px" width="1600" height="945" alt="Le lecteur de Velka : un live avec son chat à côté" loading="lazy"></div>
+          <figcaption>Image de démonstration, chaînes fictives</figcaption>
         </figure>
       </article>
 
-      <article class="work" id="w-multi">
+      <article class="work work--flip" id="w-multi">
         <div class="work__text">
           <p class="label" data-reveal>Multistream</p>
           <h3 class="h3" data-lines>Quatre lives sur un écran</h3>
-          <p data-lines>Choisissez jusqu’à quatre chaînes en direct et Velka les affiche côte à côte. Choisissez celle que vous entendez, coupez tous les sons en un clic ou arrêtez tout d’un coup. Ils continuent sur les autres pages, pilotés depuis la barre latérale, et un live peut passer au lecteur principal sans reconnexion.</p>
+          <p data-lines>Choisissez jusqu’à quatre chaînes en direct et Velka les affiche côte à côte. Choisissez celle que vous entendez, coupez tous les sons en un clic ou arrêtez tout d’un coup. Le chat s’affiche à côté et peut suivre celui que vous écoutez, et un groupe de chaînes se relance d’un clic. Ils continuent sur les autres pages, pilotés depuis la barre latérale, et un live peut passer au lecteur principal sans reconnexion.</p>
           <dl class="stats" data-stagger>
             <div><dt>4</dt><dd>Lives à la fois</dd></div>
             <div><dt>1</dt><dd>Clic pour changer de son</dd></div>
@@ -269,30 +276,30 @@
           <a class="more" href="#download" data-reveal><span>Obtenir Velka</span><svg class="ic"><use href="#i-arrow-right"/></svg></a>
         </div>
         <figure class="work__panel" style="--tint:#ddd6ea" data-reveal>
-          <div class="work__shot"><video data-light-src="../video/multi.mp4" data-light-poster="../video/multi.webp" data-dark-src="../video/multi-dark.mp4" data-dark-poster="../video/multi-dark.webp" muted loop playsinline preload="none" data-autoplay width="1280" height="800" aria-label="Le multistream de Velka : quatre chaînes en direct en même temps"></video></div>
-          <figcaption class="live">Quatre lives, capturés en direct</figcaption>
+          <div class="work__shot"><img src="../img/demo-multistream-1200.webp" srcset="../img/demo-multistream-1200.webp 1200w, ../img/demo-multistream-1600.webp 1600w" sizes="(max-width: 960px) 80vw, 560px" width="1600" height="945" alt="Le multistream de Velka : quatre lives et le chat à côté" loading="lazy"></div>
+          <figcaption>Image de démonstration, chaînes fictives</figcaption>
         </figure>
       </article>
 
-      <article class="work work--flip" id="w-vod">
+      <article class="work" id="w-vod">
         <div class="work__text">
           <p class="label" data-reveal>VOD</p>
           <h3 class="h3" data-lines>Rattrapez ce que vous avez manqué</h3>
-          <p data-lines>La page VOD liste les 30 derniers lives de vos chaînes et leurs clips les plus vus du mois, et la recherche ajoute n’importe quelle autre chaîne. Lisez-les avec une barre de progression, puis revenez à la liste là où vous l’aviez laissée. Les VOD réservées aux abonnés ne sont pas lisibles.</p>
+          <p data-lines>La page VOD liste jusqu’à 100 vidéos d’une chaîne, temps forts et vidéos importées compris, et ses clips sur 24 h, 7 jours, 30 jours ou tout. Une vidéo reprend là où vous l’aviez laissée, son chat d’origine défile avec elle, et la vitesse va de 0,5× à 2×. Les VOD réservées aux abonnés ne sont pas lisibles.</p>
           <dl class="stats" data-stagger>
-            <div><dt>30</dt><dd>Anciens lives par chaîne</dd></div>
-            <div><dt>30</dt><dd>Jours de clips les plus vus</dd></div>
-            <div><dt>10 s</dt><dd>De saut avec les flèches</dd></div>
+            <div><dt>100</dt><dd>Vidéos par chaîne</dd></div>
+            <div><dt>2×</dt><dd>Vitesse de lecture maximale</dd></div>
+            <div><dt>4</dt><dd>Périodes pour les clips</dd></div>
           </dl>
           <a class="more" href="#download" data-reveal><span>Obtenir Velka</span><svg class="ic"><use href="#i-arrow-right"/></svg></a>
         </div>
         <figure class="work__panel" style="--tint:#e6d7dd" data-reveal>
-          <div class="work__shot"><img src="../img/vod-1200.webp" srcset="../img/vod-1200.webp 1200w, ../img/vod.webp 1998w" data-dark-src="../img/vod-dark-1200.webp" data-dark-srcset="../img/vod-dark-1200.webp 1200w, ../img/vod-dark.webp 1998w" sizes="(max-width: 960px) 80vw, 560px" width="1998" height="1248" alt="La page VOD de Velka : les derniers lives d’une chaîne avec leur date et leur durée" loading="lazy"></div>
-          <figcaption>VOD, capturées le 5 décembre 2026</figcaption>
+          <div class="work__shot"><img src="../img/demo-vods-1200.webp" srcset="../img/demo-vods-1200.webp 1200w, ../img/demo-vods-1600.webp 1600w" sizes="(max-width: 960px) 80vw, 560px" width="1600" height="945" alt="La page VOD de Velka : les vidéos d’une chaîne, avec l’endroit où vous les avez laissées" loading="lazy"></div>
+          <figcaption>Image de démonstration, chaînes fictives</figcaption>
         </figure>
       </article>
 
-      <article class="work" id="w-look">
+      <article class="work work--flip" id="w-look">
         <div class="work__text">
           <p class="label" data-reveal>Apparence</p>
           <h3 class="h3" data-lines>Clair, sombre, votre couleur</h3>
@@ -305,8 +312,8 @@
           <a class="more" href="#download" data-reveal><span>Obtenir Velka</span><svg class="ic"><use href="#i-arrow-right"/></svg></a>
         </div>
         <figure class="work__panel" style="--tint:#d8e0ea" data-reveal>
-          <div class="work__shot"><video data-light-src="../video/themes.mp4" data-light-poster="../video/themes.webp" data-dark-src="../video/themes-dark.mp4" data-dark-poster="../video/themes-dark.webp" muted loop playsinline preload="none" data-autoplay width="1280" height="800" aria-label="Les réglages d’apparence de Velka : la couleur et le thème changent en direct"></video></div>
-          <figcaption>Réglages, Apparence</figcaption>
+          <div class="work__shot"><img src="../img/demo-themes-1200.webp" srcset="../img/demo-themes-1200.webp 1200w, ../img/demo-themes-1600.webp 1600w" sizes="(max-width: 960px) 80vw, 560px" width="1600" height="945" alt="L’accueil de Velka, moitié en thème Clair, moitié en thème sombre" loading="lazy"></div>
+          <figcaption>Image de démonstration, chaînes fictives</figcaption>
         </figure>
       </article>
 
@@ -314,7 +321,8 @@
     </div>
   </section>
 
-  <!-- 3 bis. Légèreté : mesures réelles du 01/12/2026, même live dans Velka et dans Chrome (twitch.tv). -->
+  <!-- 3 bis. Légèreté : mesures réelles du 01/12/2026 (ancienne version), même live dans Velka et dans Chrome.
+       Masquée par data-compare="off" sur <html> : retirer cet attribut (ici et dans fr/) la remet avec ses liens. -->
   <section class="shell light" id="light" aria-labelledby="light-h">
     <div class="split">
       <p class="label" data-reveal>Légèreté</p>
@@ -372,13 +380,14 @@
       <li><a href="#w-home"><span class="rows__n">01</span><span class="rows__t">Les favoris en direct sur l’accueil</span><svg class="ic"><use href="#i-arrow-right"/></svg></a></li>
       <li><a href="#w-player"><span class="rows__n">02</span><span class="rows__t">Lecteur et chat dans une seule fenêtre</span><svg class="ic"><use href="#i-arrow-right"/></svg></a></li>
       <li><a href="#w-multi"><span class="rows__n">03</span><span class="rows__t">Multistream, jusqu’à quatre lives</span><svg class="ic"><use href="#i-arrow-right"/></svg></a></li>
-      <li><a href="#q3"><span class="rows__n">04</span><span class="rows__t">Mini-lecteur qui reste au premier plan</span><svg class="ic"><use href="#i-arrow-right"/></svg></a></li>
-      <li><a href="#q3"><span class="rows__n">05</span><span class="rows__t">Fenêtre flottante (PiP)</span><svg class="ic"><use href="#i-arrow-right"/></svg></a></li>
+      <li><a href="#q3"><span class="rows__n">04</span><span class="rows__t">Mini-lecteur pendant que vous naviguez</span><svg class="ic"><use href="#i-arrow-right"/></svg></a></li>
+      <li><a href="#q3"><span class="rows__n">05</span><span class="rows__t">Fenêtre flottante (PiP) devant vos applis</span><svg class="ic"><use href="#i-arrow-right"/></svg></a></li>
       <li><a href="#w-look"><span class="rows__n">06</span><span class="rows__t">Thèmes Clair, Dark et Sombre</span><svg class="ic"><use href="#i-arrow-right"/></svg></a></li>
       <li><a href="#w-look"><span class="rows__n">07</span><span class="rows__t">Raccourcis clavier et 25 langues</span><svg class="ic"><use href="#i-arrow-right"/></svg></a></li>
       <li><a href="#q1"><span class="rows__n">08</span><span class="rows__t">Gratuit et libre, sous licence GPL-3.0</span><svg class="ic"><use href="#i-arrow-right"/></svg></a></li>
       <li><a href="#w-vod"><span class="rows__n">09</span><span class="rows__t">VOD et clips de vos chaînes</span><svg class="ic"><use href="#i-arrow-right"/></svg></a></li>
       <li><a href="#w-player"><span class="rows__n">10</span><span class="rows__t">Jusqu’à 1440p en H.265 et AV1, en option</span><svg class="ic"><use href="#i-arrow-right"/></svg></a></li>
+      <li><a href="#w-browse"><span class="rows__n">11</span><span class="rows__t">Catégories à parcourir et planning des chaînes</span><svg class="ic"><use href="#i-arrow-right"/></svg></a></li>
     </ol>
     <div class="rows__end" data-reveal><a class="pill pill--ink" href="#download"><span>Télécharger Velka</span><span class="dot" aria-hidden="true"></span></a></div>
   </section>
@@ -435,8 +444,8 @@
       <div class="dl__intro">
         <p class="label" data-reveal>Commencer à regarder</p>
         <h3 class="dl__title" data-lines>Regardez Twitch hors du navigateur</h3>
-        <p class="muted" data-lines>Au premier lancement, cliquez sur « Tout installer » : Velka télécharge depuis leurs sources officielles les deux outils dont il a besoin pour lire la vidéo.</p>
-        <img class="dl__shot" src="../img/home-dark-1200.webp" srcset="../img/home-dark-640.webp 640w, ../img/home-dark-1200.webp 1200w" sizes="(max-width: 767px) 90vw, 35vw" data-dark-src="../img/home-1200.webp" data-dark-srcset="../img/home-640.webp 640w, ../img/home-1200.webp 1200w" width="1200" height="750" alt="L’accueil de Velka avec le thème Dark" data-dark-alt="L’accueil de Velka avec le thème Clair" loading="lazy" data-reveal>
+        <p class="muted" data-lines>Au premier lancement, cliquez sur « Installer » : Velka télécharge depuis GitHub les deux outils dont il a besoin pour lire la vidéo.</p>
+        <img class="dl__shot" src="../img/demo-home-1200.webp" srcset="../img/demo-home-640.webp 640w, ../img/demo-home-1200.webp 1200w" sizes="(max-width: 767px) 90vw, 35vw" data-dark-src="../img/demo-home-light-1200.webp" data-dark-srcset="../img/demo-home-light-640.webp 640w, ../img/demo-home-light-1200.webp 1200w" width="1200" height="709" alt="L’accueil de Velka avec un thème sombre" data-dark-alt="L’accueil de Velka avec le thème Clair" loading="lazy" data-reveal>
       </div>
       <form class="dl__form" data-dl onsubmit="return false">
         <fieldset>
@@ -482,10 +491,8 @@
     <div class="footer__col"><h3>Appli</h3><ul data-stagger><li><a href="#about">À propos</a></li><li><a href="#inside">Dans Velka</a></li><li><a href="#light">Légèreté</a></li><li><a href="#features">Fonctions</a></li><li><a href="#download">Téléchargement</a></li><li><a href="#faq">Questions</a></li></ul></div>
     <div class="footer__col"><h3>Projet</h3><ul data-stagger><li><a href="https://github.com/Keeyzn/velka-app" rel="noopener">GitHub</a></li><li><a href="https://github.com/Keeyzn/velka-app/releases" rel="noopener">Versions</a></li><li><a href="https://github.com/Keeyzn/velka-app/blob/main/SECURITY.md" rel="noopener">Sécurité</a></li><li><a href="#support">Faire un don</a></li></ul></div>
     <div class="footer__col"><h3>Systèmes</h3><ul data-stagger><li><a href="#download">Windows</a></li><li><a href="#download">macOS</a></li><li><a href="#download">Linux</a></li></ul></div>
-    <div class="footer__col footer__col--wide"><h3>Suivre Velka</h3><p class="muted">Nouveautés, versions et courtes vidéos de l’appli.</p>
+    <div class="footer__col footer__col--wide"><h3>Suivre Velka</h3><p class="muted">Versions et code sur GitHub, soutien sur Buy Me a Coffee.</p>
       <div class="footer__social" data-stagger>
-        <a class="btn-round btn-round--ring" href="https://x.com/VelkaApp" rel="me noopener" aria-label="Velka sur X"><svg class="ic"><use href="#i-xlogo"/></svg></a>
-        <a class="btn-round btn-round--ring" href="https://www.tiktok.com/@velka.app" rel="me noopener" aria-label="Velka sur TikTok"><svg class="ic"><use href="#i-tiktok"/></svg></a>
         <a class="btn-round btn-round--ring" href="https://buymeacoffee.com/keeyzn" rel="noopener" aria-label="Soutenir Velka sur Buy Me a Coffee"><svg class="ic"><use href="#i-coffee"/></svg></a>
         <a class="btn-round btn-round--ring" href="https://github.com/Keeyzn/velka-app" rel="noopener" aria-label="Velka sur GitHub"><svg class="ic"><use href="#i-github"/></svg></a>
       </div>
@@ -497,11 +504,6 @@
     <a class="btn-round btn-round--ink magnet" href="#top" aria-label="Retour en haut" data-bounce="-1"><svg class="ic"><use href="#i-arrow-up"/></svg></a>
   </div>
 </footer>
-
-<dialog class="lightbox" data-reel>
-  <button class="btn-round btn-round--grey lightbox__close" type="button" data-reel-close aria-label="Fermer"><svg class="ic"><use href="#i-x"/></svg></button>
-  <video data-light-src="../video/showreel.mp4" data-light-poster="../video/showreel.webp" data-dark-src="../video/showreel-dark.mp4" data-dark-poster="../video/showreel-dark.webp" controls playsinline preload="none" width="1440" height="900"></video>
-</dialog>
 
 <script src="../site.js"></script>
 </body>

@@ -88,7 +88,7 @@ body {
   font: 400 1rem/1.5 var(--font); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
   overflow-x: hidden;
 }
-img, video { display: block; max-width: 100%; height: auto; }
+img { display: block; max-width: 100%; height: auto; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 h1, h2, h3, p, dl, dd, ol, ul, figure { margin: 0; }
@@ -181,13 +181,13 @@ main:focus { outline: none; }
 .drop__panel {
   position: absolute; left: 0; right: 0; top: var(--nav-h); background: var(--bg);
   box-shadow: var(--shadow-drop);
-  padding: 1.5rem var(--gutter) 2rem; display: grid; grid-template-columns: repeat(5, minmax(0, 15rem)); justify-content: center; gap: 1.25rem;
+  padding: 1.5rem var(--gutter) 2rem; display: grid; grid-template-columns: repeat(6, minmax(0, 13rem)); justify-content: center; gap: 1.25rem;
   opacity: 0; transform: translateY(-10px); visibility: hidden;
   transition: opacity .3s ease, transform .3s ease, visibility 0s linear .3s;
 }
 .drop.is-open .drop__panel { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; }
 .drop__panel a { display: grid; gap: 0.25rem; font-size: max(12px, 0.9375rem); font-weight: 500; }
-.drop__panel img { aspect-ratio: 16 / 10; object-fit: cover; box-shadow: 0 0 0 1px var(--line); margin-bottom: 0.5rem; transition: transform .4s ease; }
+.drop__panel img { aspect-ratio: 1600 / 945; object-fit: cover; box-shadow: 0 0 0 1px var(--line); margin-bottom: 0.5rem; transition: transform .4s ease; }
 .drop__panel a:hover img { transform: scale(1.02); }
 .drop__panel small { font-size: max(12px, 0.875rem); font-weight: 400; color: var(--muted); }
 
@@ -248,20 +248,9 @@ main > .shell { margin: var(--gap-section) var(--gutter) 0; }
 .marquee--logos span::before { content: ""; width: 0.375rem; height: 0.375rem; background: var(--ink); }
 
 /* ---------- 2. Pourquoi Velka ---------- */
-/* Film : même carte que les écrans (colonne de 640, panneau 4:3). Il joue tout seul ; le bouton lecture (ouvrir en
-   grand) n'apparaît qu'au survol, sinon on croit la vidéo en pause. Pas de zoom sur la vidéo : il la faisait trembler. */
 .about .split { grid-template-columns: minmax(0, 640fr) minmax(0, 560fr); }
 .about .split__main { padding-left: var(--pad); }
 .about .split__aside { position: sticky; top: calc(var(--nav-h) + 2rem); display: grid; gap: 1.5rem; align-content: start; }
-.reel__media { position: relative; display: block; }
-.reel__play {
-  position: absolute; left: 50%; top: 50%; width: 3.5rem; height: 3.5rem; margin: -1.75rem 0 0 -1.75rem; border-radius: 50%;
-  background: rgba(255, 255, 255, .94); color: #000; display: grid; place-items: center; /* sur la vidéo : fixe */
-  opacity: 0; transform: scale(.85); transition: opacity .3s ease, transform .4s var(--ease); will-change: opacity, transform;
-}
-.reel__play .ic { width: 1.25rem; height: 1.25rem; margin-left: 2px; }
-.reel__media:hover .reel__play, .reel__media:focus-visible .reel__play { opacity: 1; transform: none; }
-@media (hover: none) { .reel__play { opacity: 1; transform: none; } }
 .about__text { display: grid; gap: 1.5rem; margin-top: 2.5rem; max-width: 36.25rem; justify-items: start; }
 .about__text p { font-size: 1.25rem; line-height: 1.2; letter-spacing: -0.01em; color: var(--text-2); }
 .about .split__main { padding-bottom: 3.75rem; }
@@ -281,8 +270,8 @@ main > .shell { margin: var(--gap-section) var(--gutter) 0; }
   background: color-mix(in srgb, var(--tint) var(--tint-k), var(--bg));
   display: grid; place-items: center; padding: 0 7% 4%; overflow: hidden;
 }
-.work__shot { width: 100%; aspect-ratio: 16 / 10; overflow: hidden; background: var(--shot-bg); box-shadow: var(--shadow-shot); }
-.work__shot img, .work__shot video { width: 100%; height: 100%; object-fit: cover; }
+.work__shot { width: 100%; aspect-ratio: 1600 / 945; overflow: hidden; background: var(--shot-bg); box-shadow: var(--shadow-shot); }
+.work__shot img { width: 100%; height: 100%; object-fit: cover; }
 .work__panel figcaption { position: absolute; left: 1.5rem; bottom: 1.25rem; font-size: max(12px, 0.8125rem); color: var(--caption); }
 .stats { display: flex; flex-wrap: wrap; gap: 0.75rem 3rem; }
 .stats dt { font-family: var(--num); font-weight: 500; font-size: 2.5rem; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
@@ -295,6 +284,8 @@ main > .shell { margin: var(--gap-section) var(--gutter) 0; }
 .works__end, .rows__end { display: flex; justify-content: center; }
 
 /* ---------- 3 bis. Légèreté ---------- */
+/* Comparaison avec Chrome masquée (chiffres de l'ancienne version) : réglage data-compare="off" sur <html>. */
+[data-compare="off"] #light, [data-compare="off"] a[href="#light"], [data-compare="off"] li:has(> a[href="#light"]) { display: none; }
 .meter-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 4rem; }
 .meter { background: var(--surface); border-radius: var(--r-card); padding: 2rem; display: grid; gap: 0.5rem; align-content: start; }
 .meter__k { font-size: max(12px, 0.9375rem); color: var(--muted); }
@@ -387,6 +378,7 @@ main > .shell { margin: var(--gap-section) var(--gutter) 0; }
 .support .split__aside { display: grid; gap: 1.5rem; align-content: start; }
 .support__kofi { font-family: var(--num); font-size: max(12px, 0.875rem); color: var(--muted); }
 .support__cta { display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; margin-top: 2.5rem; }
+.support__cta .pill { height: auto; min-height: 3rem; padding-block: 0.625rem; max-width: 100%; white-space: normal; text-align: center; }
 .support__cta .muted { font-size: max(12px, 0.9375rem); max-width: 32ch; }
 
 /* ---------- Pied de page ---------- */
@@ -402,14 +394,6 @@ main > .shell { margin: var(--gap-section) var(--gutter) 0; }
 .footer__legal p { display: flex; align-items: center; gap: 0.625rem; flex-wrap: wrap; justify-content: center; }
 .footer__legal .btn-round { width: 3rem; height: 3rem; }
 .sep { width: 0.25rem; height: 0.25rem; border-radius: 50%; background: var(--ink); }
-
-/* ---------- Visionneuse ---------- */
-.lightbox { width: min(75rem, 92vw); padding: 0; border: 0; background: #000; overflow: visible; }
-.lightbox::backdrop { background: rgba(0, 0, 0, .72); }
-.lightbox video { width: 100%; }
-.lightbox__close { position: absolute; top: -3.5rem; right: 0; }
-.lightbox[open] { animation: pop .4s var(--ease); }
-@keyframes pop { from { opacity: 0; transform: scale(.96); } }
 
 /* ---------- Animations d'entrée (seulement avec JS) ----------
    mots en fondu (20 ms d'écart), lignes qui montent d'un masque (50 ms), groupes en cascade (100 ms). */
