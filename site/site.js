@@ -199,8 +199,22 @@
     form.querySelector('[data-dl-file]').textContent = o.file;
     form.querySelector('[data-dl-alt]').innerHTML = o.alt;
     form.querySelector('[data-dl-btn]').href = REL + o.file;
+    form.querySelector('[data-dl-brew]').hidden = key !== 'mac';
   };
   form.addEventListener('change', (e) => set(e.target.value));
+  // Commande Homebrew : copiée d'un clic ; si le navigateur refuse, elle est sélectionnée pour la copier à la main.
+  const copy = form.querySelector('[data-copy]');
+  let copied;
+  copy.addEventListener('click', () => {
+    const code = copy.previousElementSibling;
+    const select = () => getSelection().selectAllChildren(code);
+    if (!navigator.clipboard) { select(); return; }
+    navigator.clipboard.writeText(code.textContent).then(() => {
+      copy.textContent = t('Copied', 'Copié');
+      clearTimeout(copied);
+      copied = setTimeout(() => { copy.textContent = t('Copy', 'Copier'); }, 2000);
+    }, select);
+  });
   const ua = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent;
   const guess = /mac/i.test(ua) ? 'mac' : /linux|x11/i.test(ua) && !/android/i.test(ua) ? 'linux' : 'windows';
   form.querySelector(`input[value="${guess}"]`).checked = true;

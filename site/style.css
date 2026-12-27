@@ -371,6 +371,13 @@ main > .shell { margin: var(--gap-section) var(--gutter) 0; }
 .dl__facts div:first-child { border-top: 1px solid var(--line); }
 .dl__facts dt { font-size: max(12px, 0.875rem); color: var(--muted); }
 .dl__facts code { font: 500 max(12px, 0.8125rem)/1 ui-monospace, Consolas, monospace; background: var(--surface); padding: 0.25rem 0.5rem; border-radius: 0.375rem; }
+.dl__facts div[hidden] { display: none; }
+/* Commande Homebrew : passe à la ligne entre les mots, jamais coupée. */
+.dl__cmd { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; min-width: 0; }
+.dl__cmd code { line-height: 1.5; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.dl__copy { min-height: 2rem; min-width: 5.5rem; padding: 0 0.875rem; border-radius: 62.4375rem; box-shadow: inset 0 0 0 1px var(--ring); font-size: max(12px, 0.8125rem); transition: background-color .3s ease; }
+.dl__cmd code span { white-space: nowrap; }
+.dl__copy:hover { background: var(--surface); }
 .dl__note { font-size: max(12px, 0.875rem); color: var(--muted); }
 .dl__mobile { padding: 1rem 1.25rem; border-radius: 1rem; background: var(--surface); color: var(--text-2); font-size: max(12px, 0.9375rem); }
 
@@ -492,6 +499,8 @@ main > .shell { margin: var(--gap-section) var(--gutter) 0; }
   .faq__a p { padding-right: 0; font-size: max(12px, 0.875rem); }
   .dl { margin-top: 1.5rem; gap: 2rem; }
   .dl__intro { padding-right: 0; gap: 1rem; }
+  /* La commande prend toute la largeur, sous son intitulé. */
+  .dl__facts [data-dl-brew] { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
   .dl__intro .muted { font-size: max(12px, 0.875rem); }
   .support__cta { margin-top: 1.5rem; }
   .footer { padding-top: 3rem; }
