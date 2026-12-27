@@ -49,17 +49,17 @@
   $$('.menu a').forEach((a, i) => a.style.setProperty('--i', i));
   const lineEls = $$('[data-lines]');
 
-  // Entrées : déclenchées quand le haut de l'élément passe à 80 % de l'écran (70 % pour les cascades), une fois.
-  const onEnter = (margin) => new IntersectionObserver((entries, obs) => {
+  // Entrées : déclenchées juste avant que l'élément entre dans l'écran (marge de 10 % sous le bas), une fois. La grande
+  // marge du haut compte aussi tout ce qui est déjà au-dessus : après un saut (ancre, défilement rapide), rien ne reste
+  // caché.
+  const io = new IntersectionObserver((entries, obs) => {
     entries.forEach((e) => {
       if (!e.isIntersecting) return;
       e.target.classList.add('is-in'); obs.unobserve(e.target);
       $$('[data-count]', e.target).forEach(countUp);
       if (e.target.matches('[data-bounce]')) e.target.classList.add('bounce');
     });
-  }, { rootMargin: `0px 0px -${margin}% 0px` });
-  const io = onEnter(20);
-  const ioStagger = onEnter(30);
+  }, { rootMargin: '100000px 0px 10% 0px' });
 
   // Chiffres qui comptent jusqu'à leur valeur (mesures de légèreté).
   const countUp = (el) => {
@@ -81,7 +81,7 @@
       document.body.classList.add('is-loaded');
       // après la découpe en lignes, sinon les textes déjà visibles n'animeraient pas
       $$('[data-reveal], [data-words], [data-lines], [data-bounce]').forEach((el) => io.observe(el));
-      $$('[data-stagger]').forEach((el) => ioStagger.observe(el));
+      $$('[data-stagger]').forEach((el) => io.observe(el));
     });
   });
   let rt; let lastW = innerWidth;
@@ -207,12 +207,13 @@
   let copied;
   copy.addEventListener('click', () => {
     const code = copy.previousElementSibling;
+    const label = copy.firstElementChild;
     const select = () => getSelection().selectAllChildren(code);
     if (!navigator.clipboard) { select(); return; }
     navigator.clipboard.writeText(code.textContent).then(() => {
-      copy.textContent = t('Copied', 'Copié');
+      label.textContent = t('Copied', 'Copié'); copy.classList.add('is-copied');
       clearTimeout(copied);
-      copied = setTimeout(() => { copy.textContent = t('Copy', 'Copier'); }, 2000);
+      copied = setTimeout(() => { label.textContent = t('Copy', 'Copier'); copy.classList.remove('is-copied'); }, 2000);
     }, select);
   });
   const ua = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent;

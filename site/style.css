@@ -373,11 +373,13 @@ main > .shell { margin: var(--gap-section) var(--gutter) 0; }
 .dl__facts code { font: 500 max(12px, 0.8125rem)/1 ui-monospace, Consolas, monospace; background: var(--surface); padding: 0.25rem 0.5rem; border-radius: 0.375rem; }
 .dl__facts div[hidden] { display: none; }
 /* Commande Homebrew : passe à la ligne entre les mots, jamais coupée. */
-.dl__cmd { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; min-width: 0; }
+.dl__cmd { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; min-width: 0; }
 .dl__cmd code { line-height: 1.5; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-.dl__copy { min-height: 2rem; min-width: 5.5rem; padding: 0 0.875rem; border-radius: 62.4375rem; box-shadow: inset 0 0 0 1px var(--ring); font-size: max(12px, 0.8125rem); transition: background-color .3s ease; }
 .dl__cmd code span { white-space: nowrap; }
-.dl__copy:hover { background: var(--surface); }
+/* Bouton « Copier » : la pilule grise du site, calée à droite de la ligne ; « Copié » garde son fond de survol. */
+.dl__copy { margin-left: auto; min-width: 7.5rem; justify-content: center; }
+.dl__copy.is-copied { color: var(--on-ink); }
+.dl__copy.is-copied::before { transform: scaleY(1); }
 .dl__note { font-size: max(12px, 0.875rem); color: var(--muted); }
 .dl__mobile { padding: 1rem 1.25rem; border-radius: 1rem; background: var(--surface); color: var(--text-2); font-size: max(12px, 0.9375rem); }
 
@@ -403,7 +405,7 @@ main > .shell { margin: var(--gap-section) var(--gutter) 0; }
 .sep { width: 0.25rem; height: 0.25rem; border-radius: 50%; background: var(--ink); }
 
 /* ---------- Animations d'entrée (seulement avec JS) ----------
-   mots en fondu (20 ms d'écart), lignes qui montent d'un masque (50 ms), groupes en cascade (100 ms). */
+   mots en fondu (20 ms d'écart), lignes qui montent d'un masque (50 ms), groupes en cascade (50 ms). */
 .js [data-reveal] { opacity: 0; transform: translateY(1.5rem); transition: opacity .9s var(--ease), transform .9s var(--ease); }
 .js [data-reveal].is-in { opacity: 1; transform: none; }
 /* Mots et lignes découpés par site.js : jamais de coupure au trait d'union (« open-source », « mini-lecteur »), sinon
@@ -418,12 +420,12 @@ main > .shell { margin: var(--gap-section) var(--gutter) 0; }
 :where([data-lines]) { min-width: 0; max-width: 100%; }
 .js [data-lines] .ln > span { transform: translateY(110%); transition: transform .9s var(--ease); transition-delay: calc(var(--i) * 50ms); }
 .js [data-lines].is-in .ln > span { transform: none; }
-.js [data-stagger] > * { opacity: 0; transform: translateY(50%); transition: opacity 1s var(--ease), transform 1s var(--ease); transition-delay: calc(var(--i, 0) * 100ms); }
+.js [data-stagger] > * { opacity: 0; transform: translateY(50%); transition: opacity .7s var(--ease), transform .7s var(--ease); transition-delay: calc(var(--i, 0) * 50ms); }
 .js [data-stagger].is-in > * { opacity: 1; transform: none; }
-.js .hero__cta, .js .hero__down { opacity: 0; transform: translateY(0.75rem); transition: opacity .8s var(--ease) .6s, transform .8s var(--ease) .6s; }
-.js .hero__down { transition-delay: .75s; }
+.js .hero__cta, .js .hero__down { opacity: 0; transform: translateY(0.75rem); transition: opacity .8s var(--ease) .1s, transform .8s var(--ease) .1s; }
+.js .hero__down { transition-delay: .2s; }
 .js .is-loaded .hero__cta, .js .is-loaded .hero__down { opacity: 1; transform: none; }
-.js .hero__shot { opacity: 0; transform: translateY(5rem); transition: opacity 1.2s var(--ease) .5s, transform 1.4s var(--ease) .5s; }
+.js .hero__shot { opacity: 0; transform: translateY(5rem); transition: opacity .8s var(--ease) .1s, transform 1s var(--ease) .1s; }
 .js .is-loaded .hero__shot { opacity: 1; transform: none; }
 .js .nav { transform: translateY(-100%); transition: transform .8s var(--ease) .1s, box-shadow .3s var(--ease); }
 .js .is-loaded .nav { transform: none; }
