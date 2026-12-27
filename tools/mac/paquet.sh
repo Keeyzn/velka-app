@@ -28,7 +28,7 @@ src="$root/assets/logo/app-icon-256.png"
 swift "$root/tools/mac/icone.swift" "$src" "$iconset"
 iconutil -c icns "$iconset" -o "$app/Contents/Resources/velka.icns"
 
-# Identifiant app.velka : même préfixe que le LaunchAgent app.velka.login (src/procs_mac.rs).
+# Identifiant app.velka : même préfixe que le LaunchAgent app.velka.login (src/procs/mac.rs).
 cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

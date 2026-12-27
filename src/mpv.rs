@@ -13,6 +13,10 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
+mod valeurs;
+pub use valeurs::AU_BOUT;
+use valeurs::{Valeurs, CHARGER, SEEK};
+
 type Handle = *mut c_void;
 
 /// Fonction de chargement des symboles OpenGL fournie par eframe.
@@ -38,6 +42,34 @@ struct OpenGlFbo {
     internal_format: c_int,
 }
 
+/// `mpv_event` et, pour une valeur demandée, `mpv_event_property`.
+#[repr(C)]
+struct Evenement {
+    id: c_int,
+    erreur: c_int,
+    demande: u64,
+    donnees: *mut c_void,
+}
+
+#[repr(C)]
+struct EvenementValeur {
+    nom: *const c_char,
+    format: c_int,
+    donnees: *mut c_void,
+}
+
+const EVENEMENT_AUCUN: c_int = 0;
+const EVENEMENT_VALEUR: c_int = 3;
+const EVENEMENT_REGLAGE: c_int = 4;
+const EVENEMENT_COMMANDE: c_int = 5;
+/// `MPV_EVENT_END_FILE` : plus rien ne joue ; `mpv_event_end_file` commence par la raison.
+const EVENEMENT_FIN: c_int = 7;
+/// `MPV_END_FILE_REASON_ERROR` : adresse refusée, protocole ou format inconnu.
+const FIN_EN_ERREUR: c_int = 4;
+/// `MPV_EVENT_PLAYBACK_RESTART` : la lecture reprend, après un chargement ou un saut.
+const EVENEMENT_REPRISE: c_int = 21;
+const FORMAT_TEXTE: c_int = 1;
+
 /// `MPV_ERROR_OPTION_NOT_FOUND` (client.h) : option inconnue de cette libmpv.
 const MPV_ERROR_OPTION_NOT_FOUND: c_int = -5;
 
@@ -45,21 +77,38 @@ const PARAM_API_TYPE: c_int = 1;
 const PARAM_OPENGL_INIT_PARAMS: c_int = 2;
 const PARAM_OPENGL_FBO: c_int = 3;
 const PARAM_FLIP_Y: c_int = 4;
+/// `MPV_RENDER_PARAM_NEXT_FRAME_INFO`, lu par `mpv_render_context_get_info`.
+const PARAM_PROCHAINE_IMAGE: c_int = 11;
+/// `MPV_RENDER_FRAME_INFO_PRESENT` et `_REDRAW` : une image attend ; ce n'est que l'ancienne, ou un fond, à redessiner.
+const IMAGE_PRESENTE: u64 = 1;
+const IMAGE_REDESSINEE: u64 = 2;
+
+/// `mpv_render_frame_info`.
+#[repr(C)]
+#[derive(Default)]
+struct ProchaineImage {
+    drapeaux: u64,
+    heure: i64,
+}
 
 /// Fonctions de libmpv ; la bibliothèque reste chargée tant que cette structure existe.
 struct Lib {
     create: unsafe extern "C" fn() -> Handle,
     initialize: unsafe extern "C" fn(Handle) -> c_int,
     set_option_string: unsafe extern "C" fn(Handle, *const c_char, *const c_char) -> c_int,
-    set_property_string: unsafe extern "C" fn(Handle, *const c_char, *const c_char) -> c_int,
+    set_property_async:
+        unsafe extern "C" fn(Handle, u64, *const c_char, c_int, *mut c_void) -> c_int,
+    get_property_async: unsafe extern "C" fn(Handle, u64, *const c_char, c_int) -> c_int,
+    wait_event: unsafe extern "C" fn(Handle, f64) -> *mut Evenement,
     get_property_string: unsafe extern "C" fn(Handle, *const c_char) -> *mut c_char,
     free: unsafe extern "C" fn(*mut c_void),
-    command: unsafe extern "C" fn(Handle, *mut *const c_char) -> c_int,
+    command_async: unsafe extern "C" fn(Handle, u64, *mut *const c_char) -> c_int,
     terminate_destroy: unsafe extern "C" fn(Handle),
     error_string: unsafe extern "C" fn(c_int) -> *const c_char,
     rc_create: unsafe extern "C" fn(*mut Handle, Handle, *mut RenderParam) -> c_int,
     rc_render: unsafe extern "C" fn(Handle, *mut RenderParam) -> c_int,
     rc_update: unsafe extern "C" fn(Handle) -> u64,
+    rc_get_info: unsafe extern "C" fn(Handle, RenderParam) -> c_int,
     rc_set_update_callback:
         unsafe extern "C" fn(Handle, Option<extern "C" fn(*mut c_void)>, *mut c_void),
     rc_free: unsafe extern "C" fn(Handle),
@@ -88,15 +137,18 @@ impl Lib {
                 create: sym!("mpv_create"),
                 initialize: sym!("mpv_initialize"),
                 set_option_string: sym!("mpv_set_option_string"),
-                set_property_string: sym!("mpv_set_property_string"),
+                set_property_async: sym!("mpv_set_property_async"),
+                get_property_async: sym!("mpv_get_property_async"),
+                wait_event: sym!("mpv_wait_event"),
                 get_property_string: sym!("mpv_get_property_string"),
                 free: sym!("mpv_free"),
-                command: sym!("mpv_command"),
+                command_async: sym!("mpv_command_async"),
                 terminate_destroy: sym!("mpv_terminate_destroy"),
                 error_string: sym!("mpv_error_string"),
                 rc_create: sym!("mpv_render_context_create"),
                 rc_render: sym!("mpv_render_context_render"),
                 rc_update: sym!("mpv_render_context_update"),
+                rc_get_info: sym!("mpv_render_context_get_info"),
                 rc_set_update_callback: sym!("mpv_render_context_set_update_callback"),
                 rc_free: sym!("mpv_render_context_free"),
                 _lib: lib,
@@ -123,8 +175,6 @@ struct GlRes {
     fbo: Option<glow::Framebuffer>,
     tex: Option<glow::Texture>,
     size: (i32, i32),
-    /// Dernière taille rendue à l'exacte dimension de la zone (référence pendant un redimensionnement).
-    rendered: Option<(i32, i32)>,
     /// Taille de la dernière image que mpv a rendue dans le FBO (à refaire si elle change).
     rendu_mpv: Option<(i32, i32)>,
     /// Vrai une fois le lecteur détruit : un rendu déjà programmé par egui ne doit plus toucher au contexte libéré.
@@ -225,6 +275,8 @@ struct Shared {
     lib: Arc<Lib>,
     rc: Handle,
     gl: Mutex<GlRes>,
+    /// Une vraie image du flux chargé est dans le FBO (voir `image_neuve`).
+    neuve: AtomicBool,
 }
 
 // SAFETY : les pointeurs mpv ne sont utilisés que depuis le fil d'interface (rendu) ;
@@ -237,6 +289,15 @@ pub struct Player {
     handle: Handle,
     shared: Arc<Shared>,
     update_ctx: *mut egui::Context,
+    valeurs: Mutex<Valeurs>,
+    /// Flux à donner à mpv dès qu'il a arrêté le précédent.
+    a_charger: Mutex<Option<String>>,
+    /// `scale` d'origine, lu à la création : rien ne joue, la réponse est immédiate.
+    pub agrandissement: Option<String>,
+    /// Options que change le profil `low-latency`, avec leur valeur d'origine.
+    origine: Vec<(String, String)>,
+    /// Couleur de fond : `background-color`, ou `background` avant mpv 0.38.
+    nom_du_fond: &'static str,
     /// Dernière taille de la zone vidéo (pixels) et moment de son dernier changement.
     track: Mutex<((i32, i32), Instant)>,
     /// Numéro de la dernière image d'interface où la vidéo a été dessinée (voir `keep_live`).
@@ -246,6 +307,10 @@ pub struct Player {
     video_coupee: AtomicBool,
     /// Vidéo rétablie après une coupure, image complète pas encore affichée (voir `image_complete`).
     reprise: AtomicBool,
+    /// Flux chargé, sa première image pas encore affichée : jusque-là, la zone vidéo garde celle du flux d'avant.
+    flux_neuf: AtomicBool,
+    /// mpv a annoncé cette première image : la zone vidéo est redessinée exprès, et `Res::rendu_mpv` dira quand c'est fait.
+    rendu_demande: AtomicBool,
     /// Fin de la destruction (arrêt du cœur de mpv) dans un fil à part : voir `destroy_in_background`.
     destroy_async: bool,
 }
@@ -262,7 +327,9 @@ pub const COUPER_VIDEO_PAGE: Duration = Duration::from_secs(60);
 extern "C" fn on_update(ctx: *mut c_void) {
     // SAFETY : `ctx` est le Box<egui::Context> créé dans `Player::new`, libéré après rc_free.
     let ctx = unsafe { &*(ctx as *const egui::Context) };
-    ctx.request_repaint();
+    // Délai non nul : `request_repaint` fait dessiner deux images à egui, soit toute la fenêtre deux fois par image de chaque
+    // live (345 à 354 par seconde au lieu de 128 à 212 pour quatre lives sur un écran à 360 Hz, mesuré le 22/12/2026).
+    ctx.request_repaint_after(Duration::from_nanos(1));
 }
 
 extern "C" fn get_proc(ctx: *mut c_void, name: *const c_char) -> *mut c_void {
@@ -276,7 +343,7 @@ extern "C" fn get_proc(ctx: *mut c_void, name: *const c_char) -> *mut c_void {
 /// Options de libmpv posées avant l'initialisation, dans cet ordre.
 pub const MPV_OPTIONS: &[(&str, &str)] = &[
     ("vo", "libmpv"),
-    ("hwdec", "auto-safe"),
+    ("hwdec", HWDEC),
     ("keep-open", "no"),
     ("osc", "no"),
     ("input-default-bindings", "no"),
@@ -293,7 +360,17 @@ pub const MPV_OPTIONS: &[(&str, &str)] = &[
     ("sub-create-cc-track", "no"),
     ("load-scripts", "no"),
     ("ytdl", "no"),
+    ("video-timing-offset", ATTENTE_IMAGE),
+    // Velka donne déjà à l'image sa place, à son format (`fit_ratio`). À un pixel près, mpv ajoutait une bande au bord.
+    ("keepaspect", "no"),
 ];
+
+/// Avance (secondes) avec laquelle mpv annonce une image ; son rendu attend ensuite l'heure exacte, sur le fil de
+/// l'interface. Par défaut 50 ms : l'interface restait bloquée presque tout le temps et suivait la cadence du live (60 images
+/// par seconde, 30 pour un live à 30). Avec 4 ms, l'attente dépassait encore une image d'un écran à 360 Hz (3,4 ms) : un défilement
+/// ou une animation sautait à chaque image du live. Avec 1 ms, plus rien ne saute, et la vidéo garde sa régularité (écart type de
+/// 1,3 ms, 0,6 avant, moins que le pas de l'écran ; mesuré le 25/12/2026).
+pub const ATTENTE_IMAGE: &str = "0.001";
 
 /// Cache du démultiplexeur (avance, retour). Par défaut, mpv garde jusqu'à 150 Mio d'avance et 50 Mio de retour par
 /// lecteur, alors qu'un live ne se rembobine pas dans Velka. Mesuré le 17/12/2026 : −186 Mo par live, toujours 60 i/s.
@@ -301,12 +378,69 @@ pub const CACHE_LIVE: (&str, &str) = ("16MiB", "4MiB");
 /// VOD : plus d'avance, pour passer une coupure du réseau, et de quoi revenir un peu en arrière sans recharger.
 pub const CACHE_VOD: (&str, &str) = ("64MiB", "16MiB");
 
+/// Valeur de `hwdec` pour le réglage du décodage matériel : 0 automatique, 1 activé (essaie tous les décodeurs de la carte graphique ; mpv
+/// revient seul au décodage normal s'ils échouent), 2 désactivé.
+pub fn decodage(mode: u8) -> &'static str {
+    match mode {
+        0 => HWDEC,
+        1 => "auto",
+        _ => "no",
+    }
+}
+
+const HWDEC: &str = "auto-safe";
+
 /// `MPV_OPTIONS` sous la forme attendue par `Player::new`.
 pub fn default_options() -> Vec<(String, String)> {
-    MPV_OPTIONS
+    let mut o: Vec<_> = MPV_OPTIONS
         .iter()
         .map(|(k, v)| (k.to_string(), v.to_string()))
-        .collect()
+        .collect();
+    if cfg!(target_os = "linux") {
+        let certificats = CERTIFICATS.iter().find(|f| Path::new(f).is_file());
+        o.extend(certificats.map(|f| ("tls-ca-file".to_owned(), (*f).to_owned())));
+    }
+    o
+}
+
+/// Certificats du système, pour les adresses « https » (VOD et clips, que mpv lit et vérifie lui-même). Leur place change d'une
+/// distribution à l'autre, et l'OpenSSL de la libmpv Linux ne connaît que celle de Debian. Dans l'ordre : Debian, Ubuntu, Mint et
+/// Arch ; Fedora ; openSUSE ; NixOS ; Alpine.
+const CERTIFICATS: [&str; 5] = [
+    "/etc/ssl/certs/ca-certificates.crt",
+    "/etc/pki/tls/certs/ca-bundle.crt",
+    "/etc/ssl/ca-bundle.pem",
+    "/etc/ssl/certs/ca-bundle.crt",
+    "/etc/ssl/cert.pem",
+];
+
+/// Liste des sorties audio (`audio-device-list`), par un lecteur sans image ni son, détruit aussitôt. Attend mpv : jamais depuis le fil
+/// qui dessine.
+pub fn sorties_audio(dll: &Path) -> Option<String> {
+    let lib = Lib::load(dll).ok()?;
+    let nom = cstr("audio-device-list").ok()?;
+    // SAFETY : appels C documentés de l'API client de libmpv ; le lecteur n'est connu que de cette fonction.
+    unsafe {
+        let handle = (lib.create)();
+        if handle.is_null() {
+            return None;
+        }
+        for (k, v) in [("vo", "null"), ("config", "no"), ("terminal", "no")] {
+            if let (Ok(k), Ok(v)) = (cstr(k), cstr(v)) {
+                (lib.set_option_string)(handle, k.as_ptr(), v.as_ptr());
+            }
+        }
+        let mut liste = None;
+        if (lib.initialize)(handle) >= 0 {
+            let p = (lib.get_property_string)(handle, nom.as_ptr());
+            if !p.is_null() {
+                liste = Some(CStr::from_ptr(p).to_string_lossy().into_owned());
+                (lib.free)(p.cast());
+            }
+        }
+        (lib.terminate_destroy)(handle);
+        liste
+    }
 }
 
 impl Player {
@@ -332,13 +466,21 @@ impl Player {
                     lib: lib.clone(),
                     rc: ptr::null_mut(),
                     gl: Mutex::default(),
+                    neuve: AtomicBool::new(false),
                 }),
                 update_ctx: ptr::null_mut(),
+                valeurs: Mutex::default(),
+                a_charger: Mutex::default(),
+                agrandissement: None,
+                origine: Vec::new(),
+                nom_du_fond: "background-color",
                 track: Mutex::new(((0, 0), Instant::now())),
                 last_paint: AtomicU64::new(0),
                 vue_a: Mutex::new(Instant::now()),
                 video_coupee: AtomicBool::new(false),
                 reprise: AtomicBool::new(false),
+                flux_neuf: AtomicBool::new(false),
+                rendu_demande: AtomicBool::new(false),
                 destroy_async: false,
             };
             for (k, v) in opts {
@@ -404,7 +546,17 @@ impl Player {
                 lib: lib.clone(),
                 rc,
                 gl: Mutex::default(),
+                neuve: AtomicBool::new(false),
             });
+            p.agrandissement = p.lire_en_attendant("scale");
+            let profils = p.lire_en_attendant("profile-list").unwrap_or_default();
+            p.origine = options_du_profil(&profils, FAIBLE_LATENCE)
+                .into_iter()
+                .filter_map(|k| p.lire_en_attendant(&k).map(|v| (k, v)))
+                .collect();
+            if p.lire_en_attendant(p.nom_du_fond).is_none() {
+                p.nom_du_fond = "background";
+            }
             let ctx = Box::into_raw(Box::new(egui_ctx.clone()));
             p.update_ctx = ctx;
             (lib.rc_set_update_callback)(rc, Some(on_update), ctx as *mut c_void);
@@ -434,10 +586,27 @@ impl Player {
         }
     }
 
+    fn valeurs(&self) -> std::sync::MutexGuard<'_, Valeurs> {
+        self.valeurs.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    /// Règle une propriété sans attendre mpv (voir `valeurs`) ; il traite réglages et commandes dans l'ordre. Un refus arrive plus tard,
+    /// dans le journal.
     pub fn set_property(&self, name: &str, value: &str) -> Result<(), String> {
         let (n, v) = (cstr(name)?, cstr(value)?);
-        // SAFETY : voir `set_option`.
-        let code = unsafe { (self.lib.set_property_string)(self.handle, n.as_ptr(), v.as_ptr()) };
+        let id = self.valeurs().ordre(name.to_owned());
+        let mut texte = v.as_ptr();
+        // SAFETY : handle valide ; mpv copie le nom et la valeur (un `char **`) avant de rendre la main.
+        let code = unsafe {
+            (self.lib.set_property_async)(
+                self.handle,
+                id,
+                n.as_ptr(),
+                FORMAT_TEXTE,
+                (&raw mut texte).cast(),
+            )
+        };
+        self.refusee(id, code);
         if code < 0 {
             Err(format!(
                 "{} {name} : {}",
@@ -449,8 +618,110 @@ impl Player {
         }
     }
 
-    /// Valeur d'une propriété sous forme de texte (`None` si elle n'est pas disponible).
+    /// Dernière valeur connue d'une propriété, en texte (`None` : pas disponible, ou pas encore reçue). Sans attendre mpv.
     pub fn get_property(&self, name: &str) -> Option<String> {
+        self.recevoir();
+        let (texte, demande) = self.valeurs().lire(name, Instant::now());
+        if let Some(id) = demande {
+            self.demander(name, id);
+        }
+        texte
+    }
+
+    /// Position dans la vidéo (secondes) ; pendant un saut, là où il va.
+    pub fn position(&self) -> Option<f64> {
+        let position = self.get_property("time-pos");
+        let cible = self.valeurs().cible();
+        cible.or_else(|| position?.parse().ok())
+    }
+
+    /// Le dernier flux chargé n'a pas pu être ouvert, ou s'est arrêté sur une erreur : rien ne joue, et mpv n'en dit pas plus.
+    pub fn en_erreur(&self) -> bool {
+        self.recevoir();
+        self.valeurs().en_erreur()
+    }
+
+    /// mpv ne répond plus à rien : sous Linux, un serveur de son bloqué l'arrête net, sans erreur.
+    pub fn bloque(&self) -> bool {
+        self.recevoir();
+        self.valeurs().sans_reponse(Instant::now())
+    }
+
+    /// À chaque image : les réponses arrivées, et les valeurs qui servent gardées fraîches.
+    pub fn tenir_a_jour(&self) {
+        self.recevoir();
+        if let Err(e) = self.charger_si_arrete() {
+            crate::logging::log(&e);
+        }
+        let demandes = self.valeurs().a_rafraichir(Instant::now());
+        for (nom, id) in demandes {
+            self.demander(&nom, id);
+        }
+    }
+
+    fn demander(&self, name: &str, id: u64) {
+        let Ok(n) = cstr(name) else { return };
+        // SAFETY : handle valide ; mpv copie le nom.
+        let code =
+            unsafe { (self.lib.get_property_async)(self.handle, id, n.as_ptr(), FORMAT_TEXTE) };
+        self.refusee(id, code);
+    }
+
+    /// Demande refusée tout de suite (file de mpv pleine) : aucune réponse ne viendra.
+    fn refusee(&self, id: u64, code: c_int) {
+        if code < 0 {
+            self.valeurs().recevoir(id, None, false, Instant::now());
+        }
+    }
+
+    /// Vide la file des réponses de mpv, sans attendre.
+    fn recevoir(&self) {
+        loop {
+            // SAFETY : seul le fil d'interface lit les événements ; celui-ci vaut jusqu'à l'appel suivant.
+            let (id, demande, erreur, texte, en_erreur) = unsafe {
+                let e = (self.lib.wait_event)(self.handle, 0.0);
+                if e.is_null() || (*e).id == EVENEMENT_AUCUN {
+                    return;
+                }
+                let e = &*e;
+                let texte = (e.id == EVENEMENT_VALEUR && e.erreur >= 0 && !e.donnees.is_null())
+                    .then(|| &*(e.donnees as *const EvenementValeur))
+                    .filter(|v| v.format == FORMAT_TEXTE && !v.donnees.is_null())
+                    .map(|v| *(v.donnees as *const *const c_char))
+                    .filter(|t| !t.is_null())
+                    .map(|t| CStr::from_ptr(t).to_string_lossy().into_owned());
+                let en_erreur = e.id == EVENEMENT_FIN
+                    && !e.donnees.is_null()
+                    && *(e.donnees as *const c_int) == FIN_EN_ERREUR;
+                (e.id, e.demande, e.erreur, texte, en_erreur)
+            };
+            if id == EVENEMENT_REPRISE {
+                self.valeurs().saut_fait();
+            }
+            if id == EVENEMENT_FIN {
+                self.valeurs().fin();
+            }
+            if en_erreur {
+                self.valeurs().fin_en_erreur();
+            }
+            if !matches!(
+                id,
+                EVENEMENT_VALEUR | EVENEMENT_REGLAGE | EVENEMENT_COMMANDE
+            ) {
+                continue;
+            }
+            if let Some(quoi) = self
+                .valeurs()
+                .recevoir(demande, texte, erreur < 0, Instant::now())
+            {
+                let e = self.lib.err(erreur);
+                crate::logging::log(&format!("Lecteur : {quoi} refusé : {e}"));
+            }
+        }
+    }
+
+    /// Lecture directe : seulement à la création, quand rien ne joue.
+    fn lire_en_attendant(&self, name: &str) -> Option<String> {
         let n = cstr(name).ok()?;
         // SAFETY : handle valide ; la chaîne renvoyée par mpv est copiée puis libérée avec `mpv_free`.
         unsafe {
@@ -464,12 +735,22 @@ impl Player {
         }
     }
 
+    /// Commande envoyée sans attendre mpv, comme `set_property`.
     pub fn command(&self, args: &[&str]) -> Result<(), String> {
         let owned: Vec<CString> = args.iter().map(|a| cstr(a)).collect::<Result<_, _>>()?;
         let mut ptrs: Vec<*const c_char> = owned.iter().map(|c| c.as_ptr()).collect();
         ptrs.push(ptr::null());
-        // SAFETY : tableau terminé par NULL, chaînes vivantes pendant l'appel.
-        let code = unsafe { (self.lib.command)(self.handle, ptrs.as_mut_ptr()) };
+        let quoi = args.first().copied().unwrap_or("?").to_owned();
+        if quoi == SEEK {
+            // Seul un saut à un instant précis a une cible connue.
+            let cible = args.get(1).filter(|_| args.get(2) == Some(&"absolute"));
+            let cible = cible.and_then(|c| c.parse().ok());
+            self.valeurs().saut(cible, Instant::now());
+        }
+        let id = self.valeurs().ordre(quoi);
+        // SAFETY : tableau terminé par NULL ; mpv copie les chaînes avant de rendre la main.
+        let code = unsafe { (self.lib.command_async)(self.handle, id, ptrs.as_mut_ptr()) };
+        self.refusee(id, code);
         if code < 0 {
             Err(format!(
                 "{} {} : {}",
@@ -483,12 +764,29 @@ impl Player {
     }
 
     /// Couleur des bandes autour de l'image (selon le format du live ou la taille de la fenêtre).
-    /// Selon la version de libmpv l'option s'appelle `background-color` ou `background` : on essaie les deux.
     pub fn set_background(&self, c: egui::Color32) {
         let hex = format!("#{:02X}{:02X}{:02X}", c.r(), c.g(), c.b());
-        if self.set_property("background-color", &hex).is_err() {
-            let _ = self.set_property("background", &hex);
+        let _ = self.set_property(self.nom_du_fond, &hex);
+    }
+
+    /// Réglages d'un live à faible latence, ou ceux d'origine, avant `load`. mpv ne remet rien tout seul (`profile=default` est vide) : une
+    /// VOD ouverte après un live gardait ses réglages, et son heure se décalait d'environ une minute.
+    pub fn faible_latence(&self, oui: bool) {
+        for (k, v) in &self.origine {
+            if let Err(e) = self.set_property(k, v) {
+                crate::logging::log(&e);
+            }
         }
+        if oui {
+            let _ = self.set_property("profile", FAIBLE_LATENCE);
+        }
+    }
+
+    /// Dessin trop lent pour le live : mpv peut sauter des images. En faible latence, il n'en prépare aucune d'avance ; quand le live
+    /// n'annonce pas sa cadence, il ne sait pas combien de temps dure la sienne, n'en saute jamais, et passait au ralenti, de plus en
+    /// plus loin derrière le son (25 s en une minute, mesuré le 25/12/2026). Une image d'avance suffit. `faible_latence` l'annule.
+    pub fn sauter_les_images_en_retard(&self) {
+        let _ = self.set_property("video-latency-hacks", "no");
     }
 
     pub fn set_volume(&self, percent: u8) {
@@ -501,6 +799,10 @@ impl Player {
 
     pub fn stop(&self) {
         let _ = self.command(&["stop"]);
+        self.a_charger().take();
+        let mut v = self.valeurs();
+        v.autre_flux();
+        v.arret(Instant::now());
     }
 
     /// À la destruction, le contexte de rendu est toujours libéré sur ce fil (il demande le contexte OpenGL), mais
@@ -511,7 +813,34 @@ impl Player {
     }
 
     pub fn load(&self, url: &str) -> Result<(), String> {
-        self.command(&["loadfile", url])
+        self.flux_neuf.store(true, Ordering::Relaxed);
+        self.rendu_demande.store(false, Ordering::Relaxed);
+        if cfg!(target_os = "macos") {
+            let _ = self.set_property(REPLI_LOGICIEL, REPLI_NORMAL);
+        }
+        *self.a_charger() = Some(url.to_owned());
+        self.recevoir();
+        self.charger_si_arrete()
+    }
+
+    fn a_charger(&self) -> std::sync::MutexGuard<'_, Option<String>> {
+        self.a_charger.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    /// Donne à mpv le flux demandé, une fois celui d'avant vraiment arrêté. Plus tôt, mpv garde sa sortie vidéo et la dernière image de
+    /// l'ancien, et la donne pour celle du nouveau : elle restait à l'écran 0,1 s (mesuré le 27/12/2026, live préparé avant le clic).
+    fn charger_si_arrete(&self) -> Result<(), String> {
+        let mut attente = self.a_charger();
+        if attente.is_none() || !self.valeurs().arrete(Instant::now()) {
+            return Ok(());
+        }
+        if let Some(url) = attente.take() {
+            self.shared.neuve.store(false, Ordering::Relaxed);
+            self.command(&[CHARGER, &url])?;
+            // Ce qu'on demande maintenant passe après ce chargement : les réponses parlent du nouveau flux.
+            self.valeurs().autre_flux();
+        }
+        Ok(())
     }
 
     /// Taille du cache (`CACHE_LIVE`, `CACHE_VOD`) : prise en compte au prochain `load`.
@@ -547,6 +876,11 @@ impl Player {
 
     /// Dessine la vidéo dans `rect` ; les widgets ajoutés ensuite passent par-dessus.
     pub fn paint(&self, ui: &egui::Ui, rect: egui::Rect) {
+        self.paint_vers(ui, rect, None);
+    }
+
+    /// Comme `paint` ; `arrivee` : la taille qu'elle aura au bout de son trajet, quand elle glisse vers une place connue.
+    pub fn paint_vers(&self, ui: &egui::Ui, rect: egui::Rect, arrivee: Option<egui::Vec2>) {
         self.last_paint
             .store(ui.ctx().cumulative_pass_nr(), Ordering::Relaxed);
         self.marquer_vue();
@@ -554,20 +888,26 @@ impl Player {
         // Redimensionnement en cours (chat tiré à la souris, fenêtre) : mpv garde la taille de rendu d'avant et l'image
         // est étirée à la volée, ce qui évite de recalculer les filtres à chaque pixel (saccade puis rattrapage).
         let ppp = ui.ctx().pixels_per_point();
-        let now_size = (
-            (rect.width() * ppp).round() as i32,
-            (rect.height() * ppp).round() as i32,
-        );
-        let settle = {
+        let pixels = |v: egui::Vec2| ((v.x * ppp).round() as i32, (v.y * ppp).round() as i32);
+        let now_size = pixels(rect.size());
+        let repos = {
             let mut t = self.track.lock().unwrap_or_else(|e| e.into_inner());
             if t.0 != now_size {
                 *t = (now_size, Instant::now());
             }
-            t.1.elapsed() < Duration::from_millis(150)
+            t.1.elapsed()
         };
-        if settle {
-            ui.ctx().request_repaint_after(Duration::from_millis(160));
+        // La taille de rendu est revue à la fin de ces deux délais, même si rien d'autre ne bouge.
+        for delai in [IMMOBILE, GARDER_GRANDE] {
+            if repos < delai {
+                let reste = delai - repos + Duration::from_millis(10);
+                ui.ctx().request_repaint_after(reste);
+            }
         }
+        let trajet = Trajet {
+            arrivee: arrivee.map(pixels),
+            repos,
+        };
         let cb = egui_glow::CallbackFn::new(move |info, painter| {
             let vp = info.viewport_in_pixels();
             // SAFETY : appelé par egui avec le contexte OpenGL courant.
@@ -577,7 +917,7 @@ impl Player {
                     &info,
                     painter,
                     (vp.left_px, vp.from_bottom_px, vp.width_px, vp.height_px),
-                    settle,
+                    trajet,
                     true,
                 )
             };
@@ -598,6 +938,11 @@ impl Player {
             return;
         }
         let shared = self.shared.clone();
+        // Cachée depuis peu : elle garde sa taille de rendu, au cas où l'on revient tout de suite.
+        let trajet = Trajet {
+            arrivee: None,
+            repos: self.vue_a.lock().map(|t| t.elapsed()).unwrap_or_default(),
+        };
         let cb = egui_glow::CallbackFn::new(move |info, painter| {
             let vp = info.viewport_in_pixels();
             // SAFETY : appelé par egui avec le contexte OpenGL courant.
@@ -607,7 +952,7 @@ impl Player {
                     &info,
                     painter,
                     (vp.left_px, vp.from_bottom_px, vp.width_px, vp.height_px),
-                    false,
+                    trajet,
                     false,
                 )
             };
@@ -628,6 +973,9 @@ impl Player {
     pub fn marquer_vue(&self) {
         *self.vue_a.lock().unwrap_or_else(|e| e.into_inner()) = Instant::now();
         if self.video_coupee.swap(false, Ordering::Relaxed) {
+            if cfg!(target_os = "macos") {
+                let _ = self.set_property(REPLI_LOGICIEL, REPLI_A_LA_REPRISE);
+            }
             let _ = self.set_property("vid", "auto");
             self.reprise.store(true, Ordering::Relaxed);
         }
@@ -641,20 +989,39 @@ impl Player {
     /// Fin de l'attente après une coupure (image complète vue, audio seul ou délai dépassé).
     pub fn fin_reprise(&self) {
         self.reprise.store(false, Ordering::Relaxed);
+        self.flux_neuf.store(false, Ordering::Relaxed);
+        self.rendu_demande.store(false, Ordering::Relaxed);
     }
 
-    /// Image prête à montrer : sortie vidéo configurée et, après une coupure, une première image affichée (voir la
+    /// Image prête à montrer : sortie vidéo configurée et, pour un nouveau flux ou après une coupure, une première image affichée (voir la
     /// fonction `image_complete` plus bas).
     pub fn image_complete(&self) -> bool {
-        let reprise = self.en_reprise();
-        image_complete(
+        // Le flux d'avant n'est pas encore arrêté : tout ce que mpv dit parle de lui.
+        if self.a_charger().is_some() {
+            return false;
+        }
+        let neuf = self.flux_neuf.load(Ordering::Relaxed);
+        if neuf && !self.en_reprise() && self.shared.neuve.load(Ordering::Relaxed) {
+            return true;
+        }
+        let attend = self.en_reprise() || neuf;
+        let annoncee = image_complete(
             self.get_property("vo-configured").as_deref(),
-            reprise
+            attend
                 .then(|| self.get_property("video-frame-info/picture-type"))
                 .flatten()
                 .as_deref(),
-            reprise,
-        )
+            attend,
+        );
+        if !annoncee || !attend {
+            return annoncee;
+        }
+        // Annoncée, pas encore dessinée : la zone vidéo montre toujours le flux d'avant (0,05 s, mesuré le 23/12/2026).
+        let mut res = self.shared.gl.lock().unwrap_or_else(|e| e.into_inner());
+        if !self.rendu_demande.swap(true, Ordering::Relaxed) {
+            res.rendu_mpv = None;
+        }
+        res.rendu_mpv.is_some()
     }
 
     /// Vidéo plus dessinée depuis `apres` (`COUPER_VIDEO_REDUITE`, `COUPER_VIDEO_PAGE`) : mpv cesse de la décoder et de
@@ -678,12 +1045,76 @@ impl Player {
     }
 }
 
-/// Partie testable de `Player::image_complete`. Après une coupure, la sortie vidéo est prête avant la première image :
+/// Partie testable de `Player::image_complete`. Nouveau flux ou coupure : la sortie vidéo est prête avant la première image,
 /// entre les deux, le FBO montre une bande étroite sur du noir (0,3 à 2 s, mesuré le 18/12/2026). Le décodeur ne sort
 /// ses images qu'à partir d'une image clé : dès qu'une image est affichée (type connu, `I`, `P` ou `B` : l'image clé
 /// elle-même peut être sautée pour rester à l'heure), elle est complète. La vue abandonne l'attente au bout de 4 s.
 fn image_complete(vo: Option<&str>, type_image: Option<&str>, reprise: bool) -> bool {
     vo == Some("yes") && (!reprise || type_image.is_some())
+}
+
+/// Sans changement de taille pendant ce temps, elle est arrivée.
+const IMMOBILE: Duration = Duration::from_millis(150);
+/// Devenue bien plus petite (mini-lecteur, page quittée), la vidéo est encore rendue en grand pendant ce temps : revenir tout de
+/// suite, même plusieurs fois, ne fait rien refaire à mpv.
+const GARDER_GRANDE: Duration = Duration::from_millis(1500);
+
+#[derive(Clone, Copy)]
+struct Trajet {
+    /// Taille au bout du trajet, quand elle est connue.
+    arrivee: Option<(i32, i32)>,
+    /// Temps depuis le dernier changement de taille.
+    repos: Duration,
+}
+
+/// Taille à demander à mpv pour une vidéo montrée en `ici`. En changer lui fait refaire ses filtres et sa texture : une image en retard à
+/// chaque fois. On en change donc le moins possible, et la carte graphique met l'image à l'échelle en attendant.
+fn taille_de_rendu(avant: Option<(i32, i32)>, ici: (i32, i32), t: Trajet) -> (i32, i32) {
+    let Some(avant) = avant else {
+        return t.arrivee.unwrap_or(ici);
+    };
+    let format = |(l, h): (i32, i32)| l as f32 / h.max(1) as f32;
+    let meme_format = |a, b| (format(a) / format(b) - 1.0).abs() < 0.03;
+    let couvre = |b: (i32, i32)| avant.0 >= b.0 && avant.1 >= b.1 && meme_format(avant, b);
+    if let Some(arrivee) = t.arrivee.filter(|a| *a != ici) {
+        // En route : une seule taille pour tout le trajet, la plus grande des deux.
+        return if couvre(arrivee) { avant } else { arrivee };
+    }
+    // Chat ou fenêtre tirés à la souris : la taille d'avant, tant qu'elle reste proche.
+    let proche = |a: i32, b: i32| (a as f32 - b as f32).abs() <= 0.35 * b as f32;
+    if proche(ici.0, avant.0) && proche(ici.1, avant.1) {
+        return if t.repos < IMMOBILE { avant } else { ici };
+    }
+    if couvre(ici) && t.repos < GARDER_GRANDE {
+        return avant;
+    }
+    ici
+}
+
+/// Images refusées de suite par la puce graphique avant que mpv décode par le processeur, pour tout le reste du flux.
+const REPLI_LOGICIEL: &str = "vd-lavc-software-fallback";
+/// Valeur d'origine de mpv.
+const REPLI_NORMAL: &str = "3";
+/// Vidéo rétablie en cours de flux, sur Mac : VideoToolbox refuse tout jusqu'à la prochaine image clé (2 s au plus sur Twitch, 60
+/// images par seconde), et mpv l'abandonnait. Il marchait avant la coupure : on l'attend.
+const REPLI_A_LA_REPRISE: &str = "600";
+
+const FAIBLE_LATENCE: &str = "low-latency";
+
+/// Noms des options que change le profil `nom`, d'après la propriété `profile-list` de mpv (JSON).
+fn options_du_profil(json: &str, nom: &str) -> Vec<String> {
+    let profils: serde_json::Value = serde_json::from_str(json).unwrap_or_default();
+    let profil = profils
+        .as_array()
+        .and_then(|l| l.iter().find(|p| p["name"] == nom));
+    let options = profil.and_then(|p| p["options"].as_array());
+    let noms = options
+        .into_iter()
+        .flatten()
+        .filter_map(|o| o["key"].as_str());
+    // `demuxer-lavf-o-add` ajoute à `demuxer-lavf-o`.
+    noms.map(|k| k.strip_suffix("-add").unwrap_or(k).to_owned())
+        .collect()
 }
 
 fn cstr(s: &str) -> Result<CString, String> {
@@ -697,7 +1128,7 @@ unsafe fn render(
     _info: &egui::PaintCallbackInfo,
     painter: &egui_glow::Painter,
     (x, y, w, h): (i32, i32, i32, i32),
-    settle: bool,
+    trajet: Trajet,
     show: bool,
 ) {
     if w <= 0 || h <= 0 {
@@ -710,23 +1141,19 @@ unsafe fn render(
     }
     // Pendant le redimensionnement (chat, fenêtre), la taille change à chaque image : la texture n'est
     // réallouée que si elle devient trop petite ou beaucoup trop grande (marge de 128 px), pas à chaque pixel.
-    // Taille de rendu : celle de la zone, sauf pendant un redimensionnement modéré (±35 %) où l'on garde la précédente.
-    let close = |a: i32, b: i32| (a as f32 - b as f32).abs() <= 0.35 * b as f32;
-    let (rw, rh) = match res.rendered {
-        Some((pw, ph)) if settle && close(w, pw) && close(h, ph) => (pw, ph),
-        _ => (w, h),
-    };
-    let (cw, ch) = res.size;
-    let fits = res.fbo.is_some() && rw <= cw && rh <= ch && cw <= rw * 2 && ch <= rh * 2;
+    let (rw, rh) = taille_de_rendu(res.rendu_mpv, (w, h), trajet);
+    // Cachée, elle garde sa grande texture : elle resservira au retour.
+    let cachee = !show && rw <= res.size.0 && rh <= res.size.1;
+    let fits = res.fbo.is_some() && (cachee || texture_convient(res.size, (rw, rh)));
     if !fits {
-        let (aw, ah) = ((rw + 127) / 128 * 128, (rh + 127) / 128 * 128);
+        let (aw, ah) = taille_texture((rw, rh));
         if let Some(f) = res.fbo.take() {
             gl.delete_framebuffer(f);
         }
         if let Some(t) = res.tex.take() {
             gl.delete_texture(t);
         }
-        let (Ok(tex), Ok(fbo)) = (gl.create_texture(), gl.create_framebuffer()) else {
+        let Some((tex, fbo)) = zone_gl(gl) else {
             return;
         };
         gl.bind_texture(glow::TEXTURE_2D, Some(tex));
@@ -768,6 +1195,9 @@ unsafe fn render(
     // mpv ne rend que s'il a une nouvelle image (MPV_RENDER_UPDATE_FRAME), ou si le FBO est neuf ou la taille changée :
     // sinon l'image déjà dans le FBO est recopiée (pause : 75 rendus par seconde pour aucune image nouvelle).
     let nouvelle = (sh.lib.rc_update)(sh.rc) & 1 != 0;
+    if nouvelle && !sh.neuve.load(Ordering::Relaxed) && image_neuve(sh) {
+        sh.neuve.store(true, Ordering::Relaxed);
+    }
     if nouvelle || !fits || res.rendu_mpv != Some((rw, rh)) {
         rendre_mpv(sh, fbo, (rw, rh));
         res.rendu_mpv = Some((rw, rh));
@@ -784,7 +1214,6 @@ unsafe fn render(
     gl.bind_framebuffer(glow::READ_FRAMEBUFFER, Some(fbo));
     gl.bind_framebuffer(glow::DRAW_FRAMEBUFFER, dst);
     if (rw, rh) == (w, h) {
-        res.rendered = Some((w, h));
         gl.blit_framebuffer(
             0,
             0,
@@ -812,6 +1241,64 @@ unsafe fn render(
         );
     }
     gl.bind_framebuffer(glow::FRAMEBUFFER, dst);
+}
+
+/// Les deux, ou rien : si une seule création a réussi, son résultat est supprimé.
+fn les_deux<A, B, E, F>(
+    a: Result<A, E>,
+    b: Result<B, F>,
+    supprimer_a: impl FnOnce(A),
+    supprimer_b: impl FnOnce(B),
+) -> Option<(A, B)> {
+    match (a, b) {
+        (Ok(a), Ok(b)) => return Some((a, b)),
+        (Ok(a), Err(_)) => supprimer_a(a),
+        (Err(_), Ok(b)) => supprimer_b(b),
+        (Err(_), Err(_)) => {}
+    }
+    None
+}
+
+/// Une texture et un FBO neufs, ou rien.
+///
+/// # Safety
+/// Contexte OpenGL courant.
+unsafe fn zone_gl(gl: &glow::Context) -> Option<(glow::Texture, glow::Framebuffer)> {
+    les_deux(
+        gl.create_texture(),
+        gl.create_framebuffer(),
+        |t| gl.delete_texture(t),
+        |f| gl.delete_framebuffer(f),
+    )
+}
+
+/// Taille de la texture pour un rendu de `rw` × `rh` : au multiple de 128 supérieur.
+fn taille_texture((rw, rh): (i32, i32)) -> (i32, i32) {
+    ((rw + 127) / 128 * 128, (rh + 127) / 128 * 128)
+}
+
+/// La texture `(cw, ch)` peut garder un rendu de `rendu` : assez grande, et pas plus du double de celle qu'on créerait.
+/// Comparée au rendu lui-même, la petite zone de `keep_live` (32 × 18, texture de 128 × 128) n'allait jamais : texture
+/// recréée et vidéo rendue de nouveau à chaque image, pour chaque live en fond.
+fn texture_convient((cw, ch): (i32, i32), rendu: (i32, i32)) -> bool {
+    let (aw, ah) = taille_texture(rendu);
+    rendu.0 <= cw && rendu.1 <= ch && cw <= aw * 2 && ch <= ah * 2
+}
+
+/// L'image que mpv va rendre vient du décodeur : ni l'ancienne ni un fond redessinés. Répond tout de suite, alors qu'une propriété attend
+/// que mpv ait fini d'ouvrir le son (0,1 s de plus).
+///
+/// # Safety
+/// Contexte de rendu vivant, juste après `rc_update`.
+unsafe fn image_neuve(sh: &Shared) -> bool {
+    let mut i = ProchaineImage::default();
+    let p = RenderParam {
+        kind: PARAM_PROCHAINE_IMAGE,
+        data: (&raw mut i).cast(),
+    };
+    (sh.lib.rc_get_info)(sh.rc, p) >= 0
+        && i.drapeaux & IMAGE_PRESENTE != 0
+        && i.drapeaux & IMAGE_REDESSINEE == 0
 }
 
 /// # Safety
@@ -868,10 +1355,15 @@ unsafe fn echantillonner(
         l.en_attente = false;
     }
     if l.fbo.is_none() {
-        let (Ok(tex), Ok(fbo), Ok(pbo)) = (
-            gl.create_texture(),
-            gl.create_framebuffer(),
+        let zone = zone_gl(gl).ok_or(());
+        let Some(((tex, fbo), pbo)) = les_deux(
+            zone,
             gl.create_buffer(),
+            |(t, f)| {
+                gl.delete_texture(t);
+                gl.delete_framebuffer(f);
+            },
+            |b| gl.delete_buffer(b),
         ) else {
             return;
         };
@@ -986,7 +1478,7 @@ impl Drop for Player {
                 // jusqu'à la fin. Plus rien d'autre n'utilise ce lecteur (le contexte de rendu est déjà libéré).
                 let (lib, handle) = (self.lib.clone(), self.handle as usize);
                 // SAFETY (bloc `unsafe` englobant) : l'API cliente de libmpv accepte cet appel depuis n'importe quel fil.
-                std::thread::spawn(move || (lib.terminate_destroy)(handle as Handle));
+                crate::fils::lancer(move || (lib.terminate_destroy)(handle as Handle));
             } else {
                 (self.lib.terminate_destroy)(self.handle);
             }
@@ -1000,7 +1492,82 @@ impl Drop for Player {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Une seule création OpenGL réussie : elle est supprimée, jamais laissée derrière.
+    #[test]
+    fn creation_a_moitie_reussie() {
+        let essai = |a: Result<u8, ()>, b: Result<u8, ()>| {
+            let supprimes = std::cell::RefCell::new(Vec::new());
+            let noter = |n| supprimes.borrow_mut().push(n);
+            let r = les_deux(a, b, noter, noter);
+            (r, supprimes.into_inner())
+        };
+        assert_eq!(essai(Ok(1), Ok(2)), (Some((1, 2)), vec![]));
+        assert_eq!(essai(Ok(1), Err(())), (None, vec![1]));
+        assert_eq!(essai(Err(()), Ok(2)), (None, vec![2]));
+        assert_eq!(essai(Err(()), Err(())), (None, vec![]));
+    }
     use std::num::NonZeroU32;
+
+    #[test]
+    fn options_a_remettre() {
+        let json = r#"[{"name":"default","options":[]},{"name":"low-latency","options":[
+            {"key":"cache-pause","value":"no"},{"key":"demuxer-lavf-o-add","value":"fflags=+nobuffer"}]}]"#;
+        assert_eq!(
+            options_du_profil(json, FAIBLE_LATENCE),
+            ["cache-pause", "demuxer-lavf-o"]
+        );
+        assert!(options_du_profil("", FAIBLE_LATENCE).is_empty());
+    }
+
+    const GRANDE: (i32, i32) = (1920, 1080);
+    const PETITE: (i32, i32) = (320, 180);
+
+    /// Tailles demandées à mpv, sans les répétitions, pour des places montrées toutes les 3 ms.
+    fn rendus(avant: (i32, i32), trajets: &[[(i32, i32); 2]]) -> Vec<(i32, i32)> {
+        let mut vus = vec![avant];
+        for [de, vers] in trajets {
+            for i in 0..=60 {
+                let k = i as f32 / 60.0;
+                let entre = |a: i32, b: i32| (a as f32 + (b - a) as f32 * k).round() as i32;
+                let ici = (entre(de.0, vers.0), entre(de.1, vers.1));
+                let t = Trajet {
+                    arrivee: Some(*vers),
+                    repos: Duration::ZERO,
+                };
+                let r = taille_de_rendu(vus.last().copied(), ici, t);
+                if vus.last() != Some(&r) {
+                    vus.push(r);
+                }
+            }
+        }
+        vus
+    }
+
+    #[test]
+    fn allers_retours_sans_rien_refaire() {
+        let aller_retour = [[GRANDE, PETITE], [PETITE, GRANDE]].repeat(5);
+        assert_eq!(rendus(GRANDE, &aller_retour), [GRANDE]);
+        // Ouvert depuis le mini-lecteur : une seule fois, au départ.
+        assert_eq!(rendus(PETITE, &[[PETITE, GRANDE]]), [PETITE, GRANDE]);
+    }
+
+    #[test]
+    fn a_sa_taille_une_fois_arrivee() {
+        let t = |ms| Trajet {
+            arrivee: None,
+            repos: Duration::from_millis(ms),
+        };
+        assert_eq!(taille_de_rendu(None, PETITE, t(0)), PETITE);
+        assert_eq!(taille_de_rendu(Some(GRANDE), PETITE, t(1000)), GRANDE);
+        assert_eq!(taille_de_rendu(Some(GRANDE), PETITE, t(1500)), PETITE);
+        // Fenêtre tirée à la souris.
+        let tiree = (1700, 1080);
+        assert_eq!(taille_de_rendu(Some(GRANDE), tiree, t(100)), GRANDE);
+        assert_eq!(taille_de_rendu(Some(GRANDE), tiree, t(150)), tiree);
+        // Autre format : jamais étirée.
+        assert_eq!(taille_de_rendu(Some(GRANDE), (300, 600), t(0)), (300, 600));
+    }
 
     fn fbo(n: u32) -> glow::Framebuffer {
         glow::NativeFramebuffer(NonZeroU32::new(n).unwrap())
@@ -1008,6 +1575,19 @@ mod tests {
 
     fn tex(n: u32) -> glow::Texture {
         glow::NativeTexture(NonZeroU32::new(n).unwrap())
+    }
+
+    /// Une texture créée pour un rendu doit lui convenir à l'image suivante, sinon elle est recréée sans fin.
+    #[test]
+    fn texture_gardee_d_une_image_a_l_autre() {
+        for rendu in [(32, 18), (35, 20), (1, 1), (640, 360), (1920, 1080)] {
+            assert!(texture_convient(taille_texture(rendu), rendu), "{rendu:?}");
+        }
+        assert!(!texture_convient((128, 128), (640, 360)), "trop petite");
+        assert!(
+            !texture_convient((1920, 1152), (32, 18)),
+            "bien trop grande"
+        );
     }
 
     /// Après une coupure de la vidéo, l'écran d'attente reste jusqu'à la première image ; sinon la sortie prête suffit.
@@ -1025,8 +1605,6 @@ mod tests {
         assert!(!image_complete(Some("yes"), None, true));
     }
 
-    /// à la destruction d'un lecteur, son FBO et sa texture passent dans la file de suppression, une seule
-    /// fois ; un lecteur qui n'a jamais rendu (rien d'alloué) n'ajoute rien.
     /// Copie 32 × 18 moitié rouge, moitié bleue : 8 × 6 blocs, rouges à gauche, bleus à droite.
     #[test]
     fn copie_reduite_par_blocs() {
@@ -1049,6 +1627,8 @@ mod tests {
         assert_eq!(reduire(&[], w, h).pixels()[0], egui::Color32::BLACK);
     }
 
+    /// À la destruction d'un lecteur, son FBO et sa texture passent dans la file de suppression, une seule fois ; un lecteur qui n'a
+    /// jamais rendu (rien d'alloué) n'ajoute rien.
     #[test]
     fn ressources_d_un_lecteur_detruit_mises_en_file() {
         let queue = Mutex::new(Vec::new());

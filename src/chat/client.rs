@@ -1,16 +1,22 @@
 //! Connexion IRC Twitch en WebSocket, dans un thread dédié, avec reconnexion automatique.
 //! Lecture anonyme par défaut ; avec un jeton valide (droit `chat:edit`), on peut écrire.
-use super::parse::{parse_line, to_chat_message, ChatMessage};
+use super::parse::{
+    parse_badges, parse_color, parse_line, to_chat_message, to_modes, to_refus, to_suppression,
+    ChatMessage, Modes, Suppression,
+};
 use serde_json::Value;
-use std::net::TcpStream;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{channel, Receiver, Sender};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use tungstenite::stream::MaybeTlsStream;
-use tungstenite::{Message, WebSocket};
+use tungstenite::Message;
 
 const URL: &str = "wss://irc-ws.chat.twitch.tv:443";
+/// Délai de chaque étape de l'ouverture d'une connexion.
+pub(super) const OUVERTURE: Duration = Duration::from_secs(10);
+/// Twitch n'a pas pu dire si le jeton est bon : on lit sans compte, et on redemande après ce temps.
+const REDEMANDER: Duration = Duration::from_secs(60);
 /// Longueur maximale d'un message Twitch.
 pub const MAX_LEN: usize = 500;
 
@@ -40,6 +46,96 @@ pub enum ChatEvent {
     FollowersOnly(bool),
     /// Notre compte a-t-il un badge qui dispense du mode followers-only (`USERSTATE`) : modérateur, VIP, diffuseur, abonné, équipe Twitch.
     Exempt(bool),
+    /// Notre couleur et nos badges dans ce chat (`USERSTATE`), pour afficher nos messages comme les autres les voient.
+    Moi {
+        color: Option<(u8, u8, u8)>,
+        badges: Vec<String>,
+    },
+    /// Message ou messages retirés par la modération.
+    Suppression(Suppression),
+    /// Modes du chat (`ROOMSTATE`) : mode lent, abonnés seulement, emotes seulement.
+    Modes(Modes),
+    /// Notre dernier message est refusé par Twitch (`msg-id` du `NOTICE`, délai du mode lent s'il est donné).
+    Refus(String, Option<u32>),
+    /// La chaîne part en raid (EventSub, compte connecté) : destination (login, nom affiché), spectateurs envoyés.
+    RaidSortant {
+        vers: String,
+        nom: String,
+        spectateurs: u64,
+    },
+}
+
+/// Lignes IRC de l'essai des événements du chat (`VELKA_ESSAI_CHAT=1`, version de développement) : abonnement,
+/// réabonnement avec message, abonnements offerts, raid entrant, annonce, message supprimé, compte exclu, refus d'envoi
+/// (mode lent), modes du chat, puis retour aux modes normaux.
+#[cfg(debug_assertions)]
+pub fn lignes_essai(canal: &str) -> Vec<String> {
+    let c = canal;
+    vec![
+        format!(
+            r"@badges=subscriber/0;color=#8A2BE2;display-name=NouvelAbonne;id=essai1;login=nouvelabonne;msg-id=sub;msg-param-sub-plan=1000;system-msg=NouvelAbonne\ss'est\sabonné\savec\sle\sniveau\s1. :tmi.twitch.tv USERNOTICE #{c}"
+        ),
+        format!(
+            r"@color=#1E90FF;display-name=Fidele;id=essai2;login=fidele;msg-id=resub;msg-param-cumulative-months=14;system-msg=Fidele\ss'est\sabonné\spour\s14\smois\s! :tmi.twitch.tv USERNOTICE #{c} :Quatorze mois déjà, merci pour les lives !"
+        ),
+        format!(
+            r"@color=#FF7F50;display-name=Genereux;id=essai3;login=genereux;msg-id=submysterygift;msg-param-mass-gift-count=5;system-msg=Genereux\soffre\s5\sabonnements\sà\sla\scommunauté\s! :tmi.twitch.tv USERNOTICE #{c}"
+        ),
+        format!(
+            r"@color=#FF7F50;display-name=Genereux;id=essai4;login=genereux;msg-id=subgift;msg-param-recipient-display-name=Chanceux;system-msg=Genereux\soffre\sun\sabonnement\sà\sChanceux\s! :tmi.twitch.tv USERNOTICE #{c}"
+        ),
+        format!(
+            r"@color=#9ACD32;display-name=GrosStreamer;id=essai5;login=grosstreamer;msg-id=raid;msg-param-displayName=GrosStreamer;msg-param-viewerCount=1234;system-msg=1234\sspectateurs\sarrivent\sde\sGrosStreamer\s! :tmi.twitch.tv USERNOTICE #{c}"
+        ),
+        format!(
+            r"@badges=moderator/1;color=#00FF7F;display-name=Moderateur;id=essai6;login=moderateur;msg-id=announcement;msg-param-color=PRIMARY;system-msg= :tmi.twitch.tv USERNOTICE #{c} :Le tournoi commence dans 10 minutes !"
+        ),
+        format!(
+            r"@color=#DAA520;display-name=Insolent;id=essai7;login=insolent :insolent!insolent@insolent.tmi.twitch.tv PRIVMSG #{c} :ce message va être supprimé par la modération"
+        ),
+        format!(
+            r"@login=insolent;target-msg-id=essai7 :tmi.twitch.tv CLEARMSG #{c} :ce message va être supprimé par la modération"
+        ),
+        format!(
+            r"@color=#B22222;display-name=Spammeur;id=essai9;login=spammeur :spammeur!spammeur@spammeur.tmi.twitch.tv PRIVMSG #{c} :achetez des abonnés pas chers"
+        ),
+        format!(r"@ban-duration=600 :tmi.twitch.tv CLEARCHAT #{c} :spammeur"),
+        format!(
+            r"@msg-id=msg_slowmode :tmi.twitch.tv NOTICE #{c} :This room is in slow mode and you are sending messages too quickly. You will be able to talk again in 27 seconds."
+        ),
+        format!(
+            r"@emote-only=0;followers-only=10;r9k=0;slow=30;subs-only=1 :tmi.twitch.tv ROOMSTATE #{c}"
+        ),
+        format!(
+            r"@emote-only=0;followers-only=-1;r9k=0;slow=0;subs-only=0 :tmi.twitch.tv ROOMSTATE #{c}"
+        ),
+    ]
+}
+
+/// Événement du chat d'une ligne de l'essai (même lecture que la vraie connexion).
+#[cfg(debug_assertions)]
+fn evenement_essai(ligne: &str) -> Option<ChatEvent> {
+    let m = parse_line(ligne)?;
+    match m.command.as_str() {
+        "NOTICE" => to_refus(&m).map(|(id, s)| ChatEvent::Refus(id, s)),
+        "ROOMSTATE" => to_modes(&m).map(ChatEvent::Modes),
+        "CLEARMSG" | "CLEARCHAT" => to_suppression(&m).map(ChatEvent::Suppression),
+        _ => to_chat_message(&m, None).map(ChatEvent::Message),
+    }
+}
+
+/// Rejoue `lignes_essai` dans le chat de `canal`, une ligne toutes les 2 s (version de développement seulement).
+#[cfg(debug_assertions)]
+pub fn essai_evenements(canal: &str, notify: impl Fn(ChatEvent) + Send + 'static) {
+    let lignes = lignes_essai(canal);
+    crate::fils::lancer(move || {
+        for l in lignes {
+            std::thread::sleep(Duration::from_secs(2));
+            if let Some(ev) = evenement_essai(&l) {
+                notify(ev);
+            }
+        }
+    });
 }
 
 /// Valeur de l'étiquette `followers-only` d'un `ROOMSTATE` : actif si 0 (tous les followers) ou plus (minutes).
@@ -67,24 +163,47 @@ pub fn exempt_from_badges(badges: &str) -> bool {
     })
 }
 
+/// Jeton du compte, vide sans compte. Renouvelé pendant que le chat est ouvert, il sert à la connexion suivante.
+pub(super) type Jeton = Mutex<String>;
+
+pub(super) fn lire_jeton(j: &Jeton) -> String {
+    j.lock().unwrap_or_else(|e| e.into_inner()).clone()
+}
+
 pub struct ChatClient {
     stop: Arc<AtomicBool>,
+    jeton: Arc<Jeton>,
     /// Messages à envoyer : (tags IRC, vides sauf pour une réponse ; texte).
     out: Sender<(String, String)>,
 }
 
 impl ChatClient {
-    /// `token` vide = lecture anonyme. `notify` est appelé depuis le thread réseau.
+    /// `token` vide = lecture anonyme. `notify` est appelé depuis les threads réseau. Compte connecté : le raid qui
+    /// part de la chaîne est aussi écouté (`raid::ecouter`), arrêté avec le chat.
     pub fn start(
         login: &str,
         token: &str,
-        notify: impl Fn(ChatEvent) + Send + 'static,
+        notify: impl Fn(ChatEvent) + Send + Sync + 'static,
     ) -> ChatClient {
         let stop = Arc::new(AtomicBool::new(false));
         let (out, out_rx) = channel();
-        let (flag, login, token) = (stop.clone(), login.to_string(), clean_token(token));
-        std::thread::spawn(move || run(&login, &token, &flag, &out_rx, &notify));
-        ChatClient { stop, out }
+        let notify = Arc::new(notify);
+        let jeton = Arc::new(Mutex::new(clean_token(token)));
+        let (flag, login) = (stop.clone(), login.to_string());
+        if !lire_jeton(&jeton).is_empty() {
+            let (flag, login, jeton, notify) =
+                (flag.clone(), login.clone(), jeton.clone(), notify.clone());
+            crate::fils::lancer(move || super::raid::ecouter(&login, &jeton, &flag, &*notify));
+        }
+        let j = jeton.clone();
+        crate::fils::lancer(move || run(&login, &j, &flag, &out_rx, &*notify));
+        ChatClient { stop, jeton, out }
+    }
+
+    /// Jeton renouvelé : un chat déjà connecté continue et s'en servira à la prochaine connexion ; un chat resté sans compte le reprend
+    /// tout de suite. Vide (déconnexion) : le chat repasse en lecture seule.
+    pub fn changer_jeton(&self, token: &str) {
+        *self.jeton.lock().unwrap_or_else(|e| e.into_inner()) = clean_token(token);
     }
 
     /// Envoie un message (ignoré si le texte est vide ; sans effet en lecture anonyme). `reponse` : identifiant du
@@ -174,10 +293,22 @@ fn resolve(token: &str) -> Resolved {
                 crate::i18n::tr("Réponse de Twitch inattendue pour ce jeton.").into(),
             ),
         },
-        Ok(_) => Resolved::Invalid(
+        Ok(r) if jeton_refuse(r.status().as_u16()) => Resolved::Invalid(
             crate::i18n::tr("Jeton refusé par Twitch (expiré ou invalide).").into(),
         ),
+        // Twitch débordé ou en panne : le jeton n'y est pour rien.
+        Ok(_) => Resolved::Unreachable,
     }
+}
+
+/// Seules ces réponses disent que le jeton n'est plus bon.
+fn jeton_refuse(statut: u16) -> bool {
+    matches!(statut, 400 | 401 | 403)
+}
+
+/// La session en cours est à refaire : compte déconnecté, ou jeton nouveau alors qu'on lit sans compte.
+fn a_reprendre(servi: &str, actuel: &str, authentifie: bool) -> bool {
+    servi != actuel && (!authentifie || actuel.is_empty())
 }
 
 fn sleep_unless_stopped(stop: &AtomicBool, secs: u64) {
@@ -189,7 +320,7 @@ fn sleep_unless_stopped(stop: &AtomicBool, secs: u64) {
 
 fn run(
     login: &str,
-    token: &str,
+    jeton: &Jeton,
     stop: &AtomicBool,
     out: &Receiver<(String, String)>,
     notify: &dyn Fn(ChatEvent),
@@ -197,11 +328,18 @@ fn run(
     let mut delay = 1u64;
     let mut first = true;
     // `None` : pas encore résolu ; `Some(None)` : lecture anonyme ; `Some(Some(pseudo))` : authentifié.
-    let mut identity: Option<Option<String>> = if token.is_empty() { Some(None) } else { None };
-    if token.is_empty() {
-        notify(ChatEvent::Auth(AuthState::Anonymous));
-    }
+    let mut identity: Option<Option<String>> = None;
+    let mut servi: Option<String> = None;
     while !stop.load(Ordering::Relaxed) {
+        let token = lire_jeton(jeton);
+        if servi.as_ref() != Some(&token) {
+            identity = token.is_empty().then_some(None);
+            if token.is_empty() {
+                notify(ChatEvent::Auth(AuthState::Anonymous));
+            }
+            servi = Some(token.clone());
+            delay = 1;
+        }
         notify(ChatEvent::State(if first {
             ConnState::Connecting
         } else {
@@ -209,7 +347,7 @@ fn run(
         }));
         first = false;
         if identity.is_none() {
-            match resolve(token) {
+            match resolve(&token) {
                 Resolved::Ok(nick) => {
                     notify(ChatEvent::Auth(AuthState::Authenticated(nick.clone())));
                     identity = Some(Some(nick));
@@ -223,10 +361,16 @@ fn run(
         }
         let nick = identity.clone().flatten();
         let started = Instant::now();
+        let (authentifie, inconnu) = (nick.is_some(), identity.is_none());
+        let reprendre = || {
+            (inconnu && started.elapsed() > REDEMANDER)
+                || a_reprendre(&token, &lire_jeton(jeton), authentifie)
+        };
         match session(
             login,
-            nick.as_deref().map(|n| (n, token)),
+            nick.as_deref().map(|n| (n, token.as_str())),
             stop,
+            &reprendre,
             out,
             notify,
         ) {
@@ -256,7 +400,7 @@ enum SessionError {
     Other(String),
 }
 
-fn set_read_timeout(ws: &mut WebSocket<MaybeTlsStream<TcpStream>>) {
+fn set_read_timeout(ws: &mut Ws) {
     let t = Some(Duration::from_millis(250));
     match ws.get_mut() {
         MaybeTlsStream::Plain(s) => {
@@ -269,7 +413,7 @@ fn set_read_timeout(ws: &mut WebSocket<MaybeTlsStream<TcpStream>>) {
     }
 }
 
-type Ws = WebSocket<MaybeTlsStream<TcpStream>>;
+use crate::net::Ws;
 
 fn send(ws: &mut Ws, s: String) -> Result<(), SessionError> {
     ws.send(Message::text(s))
@@ -280,12 +424,13 @@ fn session(
     login: &str,
     auth: Option<(&str, &str)>,
     stop: &AtomicBool,
+    reprendre: &dyn Fn() -> bool,
     out: &Receiver<(String, String)>,
     notify: &dyn Fn(ChatEvent),
 ) -> Result<(), SessionError> {
-    let (ws, _) = tungstenite::connect(URL)
+    let ws = crate::net::websocket(URL, OUVERTURE)
         .map_err(|e| SessionError::Other(format!("connexion impossible : {e}")))?;
-    session_on(ws, login, auth, stop, out, notify, SONDE)
+    session_on(ws, login, auth, stop, reprendre, out, notify, SONDE)
 }
 
 /// Connexion morte sans avoir été fermée (veille, changement de réseau) : après `apres` sans rien recevoir, ou au
@@ -303,12 +448,14 @@ const SONDE: Sonde = Sonde {
     delai: Duration::from_secs(10),
 };
 
-/// Session sur une connexion déjà ouverte ; `sonde` à part pour les essais.
+/// Session sur une connexion déjà ouverte, jusqu'à `stop` ou tant que `reprendre` est faux ; `sonde` à part pour les essais.
+#[allow(clippy::too_many_arguments)]
 fn session_on(
     mut ws: Ws,
     login: &str,
     auth: Option<(&str, &str)>,
     stop: &AtomicBool,
+    reprendre: &dyn Fn() -> bool,
     out: &Receiver<(String, String)>,
     notify: &dyn Fn(ChatEvent),
     sonde: Sonde,
@@ -337,7 +484,7 @@ fn session_on(
     let mut ping_at: Option<Instant> = None;
     let mut vu = std::time::SystemTime::now();
 
-    while !stop.load(Ordering::Relaxed) {
+    while !stop.load(Ordering::Relaxed) && !reprendre() {
         while let Ok((tags, text)) = out.try_recv() {
             if auth.is_some() {
                 send(&mut ws, format!("{tags}PRIVMSG #{login} :{text}"))?;
@@ -375,6 +522,11 @@ fn session_on(
                         {
                             return Err(SessionError::AuthFailed);
                         }
+                        "NOTICE" => {
+                            if let Some((id, secondes)) = to_refus(&m) {
+                                notify(ChatEvent::Refus(id, secondes));
+                            }
+                        }
                         "ROOMSTATE" => {
                             if let Some(on) = m
                                 .tags
@@ -383,13 +535,25 @@ fn session_on(
                             {
                                 notify(ChatEvent::FollowersOnly(on));
                             }
+                            if let Some(modes) = to_modes(&m) {
+                                notify(ChatEvent::Modes(modes));
+                            }
                         }
                         "USERSTATE" => {
                             if let Some(b) = m.tags.get("badges") {
                                 notify(ChatEvent::Exempt(exempt_from_badges(b)));
+                                notify(ChatEvent::Moi {
+                                    color: m.tags.get("color").and_then(|c| parse_color(c)),
+                                    badges: parse_badges(b),
+                                });
                             }
                         }
-                        "PRIVMSG" => {
+                        "CLEARMSG" | "CLEARCHAT" => {
+                            if let Some(s) = to_suppression(&m) {
+                                notify(ChatEvent::Suppression(s));
+                            }
+                        }
+                        "PRIVMSG" | "USERNOTICE" => {
                             if let Some(c) = to_chat_message(&m, my_login) {
                                 notify(ChatEvent::Message(c));
                             }
@@ -420,8 +584,17 @@ fn session_on(
     Ok(())
 }
 
+#[allow(clippy::disallowed_methods)] // fils des essais
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn essai_des_evenements_complet() {
+        let lignes = lignes_essai("essai");
+        assert!(lignes.len() >= 12);
+        for l in &lignes {
+            assert!(evenement_essai(l).is_some(), "ligne sans événement : {l}");
+        }
+    }
     use super::*;
     use serde_json::json;
 
@@ -462,7 +635,7 @@ mod tests {
     }
 
     fn client(addr: std::net::SocketAddr) -> Ws {
-        let tcp = TcpStream::connect(addr).unwrap();
+        let tcp = std::net::TcpStream::connect(addr).unwrap();
         tungstenite::client(format!("ws://{addr}/"), MaybeTlsStream::Plain(tcp))
             .unwrap()
             .0
@@ -479,7 +652,17 @@ mod tests {
         let (addr, h) = serveur(None, false, Duration::from_secs(4));
         let (stop, (_tx, rx)) = (AtomicBool::new(false), channel::<(String, String)>());
         let debut = Instant::now();
-        let r = session_on(client(addr), "x", None, &stop, &rx, &|_| {}, SONDE_ESSAI);
+        let non = || false;
+        let r = session_on(
+            client(addr),
+            "x",
+            None,
+            &stop,
+            &non,
+            &rx,
+            &|_| {},
+            SONDE_ESSAI,
+        );
         assert!(
             matches!(r, Err(SessionError::Other(_))),
             "session muette terminée"
@@ -506,7 +689,16 @@ mod tests {
                 std::thread::sleep(Duration::from_millis(2500));
                 stop.store(true, Ordering::Relaxed);
             });
-            session_on(client(addr), "x", None, &stop, &rx, &|_| {}, SONDE_ESSAI)
+            session_on(
+                client(addr),
+                "x",
+                None,
+                &stop,
+                &|| false,
+                &rx,
+                &|_| {},
+                SONDE_ESSAI,
+            )
         });
         assert!(r.is_ok(), "pas de reprise tant que le serveur parle");
         h.join().unwrap();
@@ -522,10 +714,81 @@ mod tests {
                 std::thread::sleep(Duration::from_millis(3000));
                 stop.store(true, Ordering::Relaxed);
             });
-            session_on(client(addr), "x", None, &stop, &rx, &|_| {}, SONDE_ESSAI)
+            session_on(
+                client(addr),
+                "x",
+                None,
+                &stop,
+                &|| false,
+                &rx,
+                &|_| {},
+                SONDE_ESSAI,
+            )
         });
         assert!(r.is_ok(), "réponse au PING : connexion gardée");
         h.join().unwrap();
+    }
+
+    #[test]
+    fn jeton_renouvele_ou_retire() {
+        assert!(!a_reprendre("a", "a", false), "rien de neuf");
+        assert!(
+            a_reprendre("vieux", "neuf", false),
+            "lecture seule : reprise"
+        );
+        assert!(
+            !a_reprendre("vieux", "neuf", true),
+            "connecté : on ne coupe pas"
+        );
+        assert!(a_reprendre("a", "", true), "déconnexion");
+        assert!(jeton_refuse(401) && !jeton_refuse(429) && !jeton_refuse(503));
+    }
+
+    /// Un jeton nouveau pendant une session sans compte y met fin tout de suite, connexion saine comprise.
+    #[test]
+    fn session_sans_compte_reprise_avec_le_nouveau_jeton() {
+        let (addr, h) = serveur(
+            Some(Duration::from_millis(100)),
+            true,
+            Duration::from_secs(2),
+        );
+        let (stop, (_tx, rx)) = (AtomicBool::new(false), channel::<(String, String)>());
+        let jeton: Jeton = Mutex::new("vieux".into());
+        let reprendre = || a_reprendre("vieux", &lire_jeton(&jeton), false);
+        let t = Instant::now();
+        std::thread::scope(|s| {
+            s.spawn(|| {
+                std::thread::sleep(Duration::from_millis(300));
+                *jeton.lock().unwrap() = "neuf".into();
+            });
+            let ws = client(addr);
+            let r = session_on(ws, "x", None, &stop, &reprendre, &rx, &|_| {}, SONDE_ESSAI);
+            assert!(r.is_ok());
+        });
+        assert!(
+            t.elapsed() < Duration::from_millis(1500),
+            "{:?}",
+            t.elapsed()
+        );
+        h.join().unwrap();
+    }
+
+    /// Essai réel (réseau), sans compte : `cargo test chat_reel -- --ignored`.
+    #[test]
+    #[ignore]
+    fn chat_reel() {
+        let (tx, rx) = channel();
+        let tx = Mutex::new(tx);
+        let _c = ChatClient::start("twitch", "", move |ev| {
+            let _ = tx.lock().unwrap().send(ev);
+        });
+        let fin = Instant::now() + Duration::from_secs(20);
+        let connecte = std::iter::from_fn(|| {
+            rx.recv_timeout(fin.saturating_duration_since(Instant::now()))
+                .ok()
+        })
+        .any(|ev| matches!(ev, ChatEvent::State(ConnState::Connected)));
+        assert!(connecte);
     }
 
     #[test]

@@ -1,59 +1,105 @@
 //! Raccourcis clavier, géométrie de la fenêtre et sauvegarde des réglages.
 use crate::app::*;
+use crate::i18n::tr;
+
+/// À la fin de l'image d'avant, un champ de texte avait le focus, ou un glisser était en cours : Échap est pour eux.
+pub(in crate::app) fn id_echap_pris() -> egui::Id {
+    egui::Id::unique("echap_pris")
+}
+
+/// Touches d'un bouton ou d'un curseur atteint au clavier : appuyer dessus, le régler, passer au suivant.
+fn touche_du_focus(k: egui::Key) -> bool {
+    use egui::Key::{ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Enter, Space, Tab};
+    matches!(
+        k,
+        Space | Enter | Tab | ArrowUp | ArrowDown | ArrowLeft | ArrowRight
+    )
+}
 
 impl VelkaApp {
+    /// Touche d'une action ; aucune si elle sert d'abord à l'élément qui a le focus du clavier.
+    fn touche_libre(&self, ctx: &egui::Context, action: &str) -> Option<egui::Key> {
+        let focus = ctx.memory(|m| m.focused().is_some());
+        self.shortcut_key(action)
+            .filter(|k| !focus || !touche_du_focus(*k))
+    }
+
     pub(in crate::app) fn handle_shortcuts(&mut self, ctx: &egui::Context) {
         // Un overlay modal (Réglages, présentation, redémarrage) garde le clavier : rien n'atteint le lecteur dessous.
         if ctx.memory(|m| m.top_modal_layer().is_some()) {
             return;
         }
-        // Multistream : seulement le plein écran (sa touche, et Échap pour en sortir, sauf pendant un glisser). Échap quitte
-        // aussi « Remplir la fenêtre » (après le plein écran, s'il y était entré depuis ce mode).
-        if self.view == View::Multi && !self.multi.is_empty() && !ctx.egui_wants_keyboard_input() {
+        // Un menu ouvert (qualité, options du lecteur) garde l'Échap : il se ferme avant que le plein écran ne le soit.
+        // Un champ de texte aussi (recherche, chat) : egui lui a déjà retiré le focus, d'où la mémoire de l'image d'avant.
+        let echap_pris = egui::Popup::is_any_open(ctx)
+            || ctx.data(|d| d.get_temp(id_echap_pris())).unwrap_or(false);
+        // Multistream : le plein écran (sa touche, et Échap pour en sortir) et la touche du chat (son panneau).
+        if self.view == View::Multi
+            && !self.multi_choix
+            && !self.multi.is_empty()
+            && !ctx.text_edit_focused()
+        {
             let none = egui::Modifiers::NONE;
-            let key = self.shortcut_key("fullscreen");
-            let esc_libre = (self.fullscreen || self.multi_fenetre) && self.multi_drag.is_none();
-            let (toggle, esc) = ctx.input_mut(|i| {
-                (
-                    key.is_some_and(|k| i.consume_key(none, k)),
-                    esc_libre && i.consume_key(none, egui::Key::Escape),
-                )
+            let [plein, chat, muet, monter, baisser] =
+                ["fullscreen", "chat", "mute", "volume_up", "volume_down"]
+                    .map(|a| self.touche_libre(ctx, a));
+            let (toggle, esc, chat, muet, cran) = ctx.input_mut(|i| {
+                let mut appui = |k: Option<egui::Key>| k.is_some_and(|k| i.consume_key(none, k));
+                let (toggle, chat, muet) = (appui(plein), appui(chat), appui(muet));
+                let cran = i16::from(appui(monter)) - i16::from(appui(baisser));
+                let esc = !echap_pris && i.consume_key(none, egui::Key::Escape);
+                (toggle, esc, chat, muet, cran)
             });
+            if muet {
+                self.basculer_le_son_du_multistream();
+            }
+            if cran != 0 {
+                self.multi_changer_le_volume(cran * 5);
+            }
             if esc && !self.fullscreen {
-                self.multi_fenetre = false;
-            } else if toggle || esc {
+                self.go_back(ctx);
+                return;
+            }
+            if chat {
+                self.settings.multi_chat = !self.settings.multi_chat;
+            }
+            if toggle || esc {
                 self.multi_solo = None;
-                self.toggle_fullscreen(ctx, !self.fullscreen);
+                self.set_fullscreen(ctx, !self.fullscreen);
             }
             return;
         }
-        if self.view != View::Watch || ctx.egui_wants_keyboard_input() {
+        if ctx.text_edit_focused() {
             return;
+        }
+        if self.view != View::Watch {
+            return self.raccourcis_hors_du_lecteur(ctx, echap_pris);
         }
         use egui::{Key, Modifiers};
         let none = Modifiers::NONE;
         let keys: Vec<(&'static str, Option<Key>)> = SHORTCUTS
             .iter()
-            .map(|(id, _, _)| (*id, self.shortcut_key(id)))
+            .map(|(id, _, _)| (*id, self.touche_libre(ctx, id)))
             .collect();
-        // Un menu ouvert (qualité, options du lecteur) garde l'Échap : il se ferme avant que le plein écran ne le soit.
-        let menu_open = egui::Popup::is_any_open(ctx);
         let (fired, esc) = ctx.input_mut(|i| {
             let fired: Vec<&'static str> = keys
                 .iter()
                 .filter(|(_, k)| k.is_some_and(|k| i.consume_key(none, k)))
                 .map(|(id, _)| *id)
                 .collect();
-            (fired, !menu_open && i.consume_key(none, Key::Escape))
+            (fired, !echap_pris && i.consume_key(none, Key::Escape))
         });
         for action in fired {
             match action {
                 "pause" => self.toggle_pause(),
-                "mute" => self.toggle_mute(),
+                "mute" => {
+                    self.toggle_mute();
+                    self.volume_toast = Some(Instant::now());
+                }
                 "volume_up" => self.change_volume(5.0),
                 "volume_down" => self.change_volume(-5.0),
-                "fullscreen" => self.toggle_fullscreen(ctx, !self.fullscreen),
-                "chat" => self.settings.chat_visible = !self.settings.chat_visible,
+                "fullscreen" => self.set_fullscreen(ctx, !self.fullscreen),
+                "chat" => self.montrer_le_chat(!self.chat_montre()),
                 "pip" => self.toggle_pip(ctx),
                 "screenshot" => self.take_screenshot(),
                 "tech_info" => {
@@ -63,29 +109,91 @@ impl VelkaApp {
                 _ => {}
             }
         }
-        if esc {
-            if self.fullscreen {
-                self.toggle_fullscreen(ctx, false);
-            } else if self.pip {
-                self.exit_pip(ctx);
-            } else if matches!(
-                self.watch.as_ref().map(|w| &w.state),
-                Some(WatchState::Error(_))
-            ) {
-                self.stop_watch(ctx);
-            } else {
-                self.minimize_watch(ctx, View::Home);
-            }
+        if esc && !self.sortir_du_plein(ctx) {
+            self.go_back(ctx);
         }
     }
 
-    /// Bords de la fenêtre sans bordure : redimensionnement à la souris (sauf agrandie), et liseré fin quand elle
-    /// flotte (Windows 11 dessine en plus ses coins arrondis).
-    pub(in crate::app) fn window_edges(&mut self, ctx: &egui::Context) {
-        if self.fullscreen || self.pip {
-            return;
+    fn basculer_le_son_du_multistream(&mut self) {
+        self.multi_toggle_all_sound();
+        self.dire(if self.multi_audio.is_empty() {
+            tr("Son coupé")
+        } else {
+            tr("Son rétabli")
+        });
+    }
+
+    /// La touche du son, hors du lecteur et sous les Réglages : le live ouvert, sinon le multistream.
+    pub(in crate::app) fn couper_ce_qui_joue(&mut self) {
+        if self.watch.is_some() {
+            self.toggle_mute();
+            self.volume_toast = Some(Instant::now());
+        } else if !self.multi.is_empty() {
+            self.basculer_le_son_du_multistream();
         }
-        theme::window_edges(ctx);
+    }
+
+    /// Sur les autres pages : couper le son de ce qui joue (mini-lecteur, ou multistream resté en fond), et Échap pour sortir d'une
+    /// catégorie, des VOD d'une chaîne qu'on est venu voir, ou des Réglages.
+    fn raccourcis_hors_du_lecteur(&mut self, ctx: &egui::Context, echap_pris: bool) {
+        let muet = self.touche_libre(ctx, "mute");
+        let (muet, esc) = ctx.input_mut(|i| {
+            let mut appui = |k| i.consume_key(egui::Modifiers::NONE, k);
+            let categorie = self.view == View::Parcourir && self.parcourir.categorie.is_some();
+            let visite = self.view == View::Vod && self.vod_visite.is_some();
+            let a_quitter = categorie || visite || self.view == View::Settings;
+            (
+                muet.is_some_and(&mut appui),
+                a_quitter && !echap_pris && appui(egui::Key::Escape),
+            )
+        });
+        if muet {
+            self.couper_ce_qui_joue();
+        }
+        if esc {
+            self.go_back(ctx);
+        }
+    }
+
+    /// Zoom au clavier (Ctrl + / Ctrl − / Ctrl 0), géré ici et non par egui, qui l'applique en fin d'image : aux bornes 80 %
+    /// et 150 %, une image à 160 % ou 70 % s'affichait avant le retour. Ctrl 0 : taille par défaut (`DEFAULT_UI_ZOOM`) ;
+    /// sur un clavier AZERTY, la touche 0 donne « à » sans Maj, la touche physique est donc lue aussi.
+    pub(in crate::app) fn tick_zoom(&mut self, ctx: &egui::Context) {
+        ctx.options_mut(|o| o.zoom_with_keyboard = false);
+        let (zoom_in, zoom_out, reset_zoom) = ctx.input_mut(|i| {
+            use egui::{Key, KeyboardShortcut as Sc, Modifiers as M};
+            let zin = i.consume_shortcut(&Sc::new(M::COMMAND, Key::Plus))
+                | i.consume_shortcut(&Sc::new(M::COMMAND, Key::Equals));
+            let zout = i.consume_shortcut(&Sc::new(M::COMMAND, Key::Minus));
+            let reset = i.consume_shortcut(&Sc::new(M::COMMAND, Key::Num0))
+                | i.events.iter().any(|e| {
+                    matches!(e, egui::Event::Key { physical_key: Some(Key::Num0), pressed: true, modifiers, .. } if modifiers.command)
+                });
+            (zin, zout, reset)
+        });
+        let current = ctx.zoom_factor();
+        let target = if reset_zoom {
+            crate::config::DEFAULT_UI_ZOOM
+        } else if zoom_in {
+            ((current + 0.1).clamp(0.8, 1.5) * 10.0).round() / 10.0
+        } else if zoom_out {
+            ((current - 0.1).clamp(0.8, 1.5) * 10.0).round() / 10.0
+        } else {
+            return;
+        };
+        ctx.set_zoom_factor(target);
+        self.settings.ui_zoom = target;
+        self.zoom_applied = target;
+    }
+
+    /// Taille choisie dans les Réglages : appliquée au relâchement du curseur (au clavier : tout de suite).
+    pub(in crate::app) fn appliquer_zoom_choisi(&mut self, ctx: &egui::Context) {
+        if (self.settings.ui_zoom - self.zoom_applied).abs() > 0.001
+            && !ctx.input(|i| i.pointer.any_down())
+        {
+            ctx.set_zoom_factor(self.settings.ui_zoom);
+            self.zoom_applied = self.settings.ui_zoom;
+        }
     }
 
     /// Petit écran : taille minimale réduite pour tenir dans l'écran (`config::min_window_for`), et fenêtre flottante
@@ -93,7 +201,9 @@ impl VelkaApp {
     /// seulement quand le minimum change : une fenêtre étirée exprès sur deux écrans n'est pas rétrécie en continu.
     /// Hors PiP, qui a sa propre taille minimale.
     pub(in crate::app) fn fit_window_to_screen(&mut self, ctx: &egui::Context) {
-        if self.pip {
+        // Le zoom de l'interface compte à partir de la deuxième image : calculée à la première, la taille était appliquée agrandie
+        // d'autant (à 110 %, une fenêtre trop grande dépassait encore l'écran de 127 points sur un MacBook Air).
+        if self.pip || ctx.cumulative_pass_nr() == 0 {
             return;
         }
         let vp = ctx.input(|i| i.viewport().clone());
@@ -197,6 +307,8 @@ impl VelkaApp {
         }
         self.multi_suspend();
         self.player = None;
+        self.reserve.clear();
+        self.avance.vider();
         ctx.send_viewport_cmd(egui::ViewportCommand::Visible(false));
         self.hidden_in_tray = Some(Instant::now());
         crate::logging::log("Fenêtre cachée dans la zone de notification");
@@ -223,21 +335,7 @@ impl VelkaApp {
     /// Réglages à écrire sur le disque : les options de la ligne de commande, tant que
     /// l'utilisateur ne les a pas changées lui-même, ne sont pas mémorisées.
     pub(in crate::app) fn persistable(&self) -> Settings {
-        let mut s = self.settings.clone();
-        if let Some((before, after)) = &self.cli_guard {
-            macro_rules! guard {
-                ($($f:ident),*) => { $( if s.$f == after.$f { s.$f = before.$f.clone(); } )* };
-            }
-            guard!(
-                volume,
-                quality,
-                on_top,
-                chat_left,
-                chat_visible,
-                low_latency
-            );
-        }
-        s
+        sans_la_ligne_de_commande(&self.settings, self.cli_guard.as_ref())
     }
 
     /// Enregistre les réglages modifiés (sans écrire à chaque image pendant un glissement).
@@ -250,26 +348,34 @@ impl VelkaApp {
         }
         if save_due(
             self.settings != self.saved_settings,
-            self.save_failed,
+            crate::config::ecriture_ratee(),
             self.last_save.elapsed(),
         ) && !ctx.input(|i| i.pointer.any_down())
         {
             self.last_save = Instant::now();
-            match self.persistable().save() {
-                Ok(()) => {
-                    self.saved_settings = self.settings.clone();
-                    self.save_failed = false;
-                }
-                Err(e) => {
-                    if !self.save_failed {
-                        crate::logging::log(&format!("Réglages non enregistrés : {e}"));
-                    }
-                    self.save_failed = true;
-                    self.saved_settings = self.settings.clone(); // inutile de réessayer à chaque image
-                }
-            }
+            self.persistable().enregistrer();
+            self.saved_settings = self.settings.clone();
         }
     }
+}
+
+/// Partie testable de `persistable`. `garde` : réglages avant et après la dernière ligne de commande.
+fn sans_la_ligne_de_commande(actuels: &Settings, garde: Option<&(Settings, Settings)>) -> Settings {
+    let mut s = actuels.clone();
+    if let Some((before, after)) = garde {
+        macro_rules! guard {
+            ($($f:ident),*) => { $( if s.$f == after.$f { s.$f = before.$f.clone(); } )* };
+        }
+        guard!(
+            volume,
+            quality,
+            on_top,
+            chat_left,
+            chat_visible,
+            low_latency
+        );
+    }
+    s
 }
 
 /// Enregistrement des réglages à faire : changement à enregistrer (au plus toutes les 800 ms), ou nouvel essai toutes
@@ -282,6 +388,57 @@ fn save_due(changed: bool, failed: bool, since_last: Duration) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Velka relancé alors qu'il est ouvert : ce qui a été réglé depuis le démarrage reste, les options de la ligne de commande non.
+    #[test]
+    fn seconde_ouverture_sans_perte() {
+        use crate::cli::Cli;
+        let ouvrir = |s: &mut Settings, g: Option<(Settings, Settings)>, cli: &Cli| {
+            let avant = sans_la_ligne_de_commande(s, g.as_ref());
+            cli.apply(s);
+            Some((avant, s.clone()))
+        };
+        let mut s = Settings {
+            volume: 30,
+            quality: 0,
+            ..Settings::default()
+        };
+        let garde = ouvrir(&mut s, None, &Cli::default());
+        (s.volume, s.quality) = (60, 1);
+        let garde = ouvrir(&mut s, garde, &Cli::default());
+        let e = sans_la_ligne_de_commande(&s, garde.as_ref());
+        assert_eq!((e.volume, e.quality), (60, 1), "réglés à la main : gardés");
+        let fort = Cli {
+            volume: Some(80),
+            ..Cli::default()
+        };
+        let garde = ouvrir(&mut s, garde, &fort);
+        assert_eq!(s.volume, 80);
+        let e = sans_la_ligne_de_commande(&s, garde.as_ref());
+        assert_eq!((e.volume, e.quality), (60, 1), "--volume : pas mémorisé");
+        let garde = ouvrir(&mut s, garde, &Cli::default());
+        assert_eq!(sans_la_ligne_de_commande(&s, garde.as_ref()).volume, 60);
+    }
+
+    /// Avec le focus du clavier sur un bouton, F, M et C commandent toujours le lecteur ; Espace appuie sur le bouton.
+    #[test]
+    fn touches_laissees_au_focus() {
+        let gardees = |a: &str| {
+            let (_, _, k) = SHORTCUTS.iter().find(|(id, _, _)| *id == a).unwrap();
+            touche_du_focus(*k)
+        };
+        for a in [
+            "mute",
+            "fullscreen",
+            "chat",
+            "pip",
+            "screenshot",
+            "tech_info",
+        ] {
+            assert!(!gardees(a), "{a}");
+        }
+        assert!(gardees("pause") && gardees("volume_up") && gardees("volume_down"));
+    }
 
     #[test]
     fn enregistrement_reessaye_apres_un_echec() {

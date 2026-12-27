@@ -1,227 +1,346 @@
-# Velka — conventions d'interface et d'accessibilité
+# Velka : conventions d'interface
 
-Charte « Pilule » : fond blanc, surfaces grises `#f3f3f3`, texte noir, accent de la **couleur choisie** (Réglages >
-Apparence > Couleur ; par défaut « Neutre » = noir, blanc dans les thèmes sombres), rouge `#e5484d` pour le seul
-point « en direct » ; cartes rayon 16 (images au format 16:9 ; dessous, photo de la chaîne ronde de 28 avec le point
-« en direct », puis, à 12 à sa droite, nom, titre et « jeu ● spectateurs »), boutons, champs et pastilles en pilule ;
-Geist pour le texte, Space Grotesk 500 pour les chiffres ; icônes Lucide (trait arrondi 1,75).
-Interface **native egui** : WCAG 2.2 AA appliqué via WCAG2ICT, sans CSS ni ARIA.
-- `src/ui/style.rs` : jetons (palettes Clair / Dark / Sombre et leurs variantes à contraste élevé, rayons, tailles,
-  espacements de 4, polices, courbe et durées de mouvement).
-- `src/ui/icones.rs` : icônes Lucide ; `src/ui/composants.rs` : boutons, pastilles, recherche, lignes de navigation,
-  avatars, cartes, commandes sur la vidéo.
-- `src/ui/theme.rs` : composants des Réglages, du didacticiel et des écrans secondaires (lignes de réglage,
-  interrupteurs, segments, boutons à icône) ; ses couleurs (`t::TEXT()`…) viennent de `style.rs`.
+L'accueil dans son cadre sert de référence aux autres écrans. Ce que le moteur offre : [docs/moteur.md](docs/moteur.md).
+
+## Où est quoi (`src/app/interface/`)
+| Fichier | Rôle |
+|---|---|
+| `style.rs` | Jetons : couleurs des thèmes, niveaux de texte, espaces, coins, tailles, durées, voiles |
+| `composants/` | Un composant par rôle : `texte`, `etats` (survol, focus, infobulle), `boutons`, `curseurs`, `images`, `carte`, `listes` (menus, question), `navigation`, `reglages` (panneau, lignes, interrupteur, listes), `fenetre` |
+| `icones.rs` | Icônes Lucide, dessinées en traits |
+| `barre.rs`, `titre.rs` | Menu de gauche, avec la recherche ; boutons de la fenêtre |
+| `fond.rs` | Multistream en fond, dans le menu de gauche |
+| `recherche.rs` | Recherche au milieu de l'écran, depuis toutes les pages : chaînes et catégories ; ajout d'une chaîne au multistream |
+| `brefs.rs` | Messages brefs de toutes les pages |
+| `vedette.rs` | Page qui commence par une image en grand : défilement, live en vedette, cartes. Sert à l'accueil et à Parcourir |
+| `accueil.rs` | Accueil |
+| `parcourir.rs` | Parcourir : catégories, et lives d'une catégorie |
+| `vod.rs` | VOD : vidéos et clips d'une chaîne, en liste |
+| `planning.rs` | Planning : prochain live en grand, lives de la semaine jour par jour |
+| `mini.rs` | Mini-lecteur : la carte posée sur la page |
+| `lecteur/` | Lecteur : disposition (`mod`), `video`, `commandes`, `options`, `infos`, `arret` (hors ligne, erreur) |
+| `chat/` | Chat, sans lien avec l'écran qui le montre : `messages`, `attente`, `epingle`, `saisie` |
+| `multi/` | Multistream : disposition (`mod`, calculs dans `places`, glissements dans `passage`), `vignettes`, `barre`, `groupes`, et la page sans live (`choisir`) |
+| `reglages/` | Réglages, fenêtre au centre : la fenêtre et la recherche (`mod`), où est chaque ligne et ce qu'elle fait (`lignes`), thèmes, compte, composants, mises à jour (`blocs`), `listes` |
+| `installation.rs` | Premier lancement : installation des composants |
+
+## Règle : rien en dur
+Un écran n'écrit ni couleur, ni police, ni mesure. Il prend un jeton, un composant, ou une constante nommée en tête de son
+fichier. Les tests `aucune_valeur_en_dur_dans_un_ecran` et `couleurs_du_theme_seulement` (`mod.rs`) et `clippy.toml` le
+vérifient. Nouvel écran : l'ajouter à la liste du test. Jeton manquant : l'ajouter à `style.rs`, avec son rôle.
+
+## Texte : cinq niveaux (`Texte`), police Inter
+| Niveau | Taille, graisse | Pour |
+|---|---|---|
+| `Vedette` | 32, semi-gras | Titre du live en grand : un seul par écran |
+| `Section` | 20, semi-gras | Titre d'une partie de la page |
+| `Fort` | 14, semi-gras | Ce qu'on lit en premier : titre d'une carte, nom d'une chaîne, bouton |
+| `Corps` | 14, normal | Pages du menu, filtres, phrases |
+| `Second` | 13, normal, gris | Ce qui accompagne : nom sous un titre, jeu, spectateurs |
+
+Deux informations sur la même ligne sont séparées par un espace de 16, jamais par une virgule (`cote_a_cote`). Quand la place manque, le nom d'une chaîne reste
+entier et son jeu se coupe ; un nombre de spectateurs reste entier (`Garder`).
+Dans un élément, un seul `Fort`, puis du `Second` dessous (`deux_lignes`). Un texte coupé finit par « … » et se lit entier en
+infobulle.
+Choisir ne change ni la taille ni la graisse d'un texte (page, section, filtre, chaîne cochée, thème) : c'est son fond, sa coche ou son contour qui
+le dit.
 
 ## Couleurs
-- Jamais de couleur codée en dur dans un écran : `style::palette()` (nouveaux écrans) ou `t::TEXT()`, `t::MUTED()`,
-  `t::POSITIVE()`, `t::NEGATIVE()`, `t::ACCENT()`, `t::ON_ACCENT()`… (même source ; elles suivent le thème Dark / Sombre /
-  Clair : « Dark » = noir, valeur 0 ; « Sombre » = bleu nuit, valeur 1). Survol = gris léger, jamais un remplissage
-  d'accent ; élément choisi = pilule d'accent avec `ON_ACCENT` dessus.
-- Texte : **4,5:1 minimum** sur `bg`, `surface-1` et `surface-2` dans les trois thèmes, verrouillé par le test
-  `contrastes_du_texte_aa`. `FAINT` reste le niveau le plus discret, mais il est lisible (aides, listes vides, placeholders).
-- Couleurs venues de l'extérieur (pseudos du chat) : passer par `t::readable_on(couleur, fond)`.
-- Surcouches sur la vidéo : `t::DarkScope::enter(ui)` (toujours sombres, quel que soit le thème).
-- Lisibilité des commandes sur la vidéo (lecteur, multistream, Focus) : dégradés noirs à courbe douce
-  (`composants::degrade_video`, denses près du bord : lecteur 170 en haut et 210 en bas sur 110 / 150 px, vignettes
-  160 / 210) ; icônes de `bouton_video` et curseur de volume avec une ombre portée légère (noir 110 / 70, 1 px).
-- Bandeau vedette de l'accueil (fond aux couleurs du live) : texte **blanc plein** (nom, titre, jeu, spectateurs),
-  toujours. Le fond est assombri d'un voile noir juste assez pour 4,5:1 sur son point le plus clair (au plus
-  60 %, `ASSOMBRI_MAX`, qui suffit sur du blanc ; `home::assombrir`). Titre du live sur deux lignes au plus,
-  coupé entre les mots ; « … » seulement s'il dépasse deux lignes.
+Trois thèmes (noir, bleu nuit, clair), contraste élevé, neuf couleurs au choix ou neutre. La couleur choisie ne sert qu'au
+bouton principal et au filtre actif. Le rouge ne sert qu'au point « en direct », à la croix de la fenêtre
+survolée, au fond d'un message retiré par la modération et à l'icône du son coupé (`coupe`, 3:1 sur chaque surface et sur une image).
+Contrastes testés : texte 7:1, texte gris 4,5:1 sur chaque surface.
 
-| Élément (thème) | Avant | Après | Ratio avant → après (sur bg / s1 / s2) | Seuil |
-|---|---|---|---|---|
-| `FAINT` (Sombre) | 85,85,92 | 127,127,134 | 2,7 / 2,6 / 2,4 → 5,0 / 4,8 / 4,6 | 4,5:1 |
-| `FAINT` (Dark) | 96,104,121 | 130,138,155 | 3,3 / 3,1 / 2,8 → 5,3 / 5,0 / 4,5 | 4,5:1 |
-| `FAINT` (Clair) | 112,117,132 | 98,103,118 | 4,0 / 4,6 / 3,7 → 4,9 / 5,6 / 4,6 | 4,5:1 |
-| `POSITIVE` (Clair) | 21,128,61 | 13,120,53 | 4,3 / 5,0 / 4,1 → 4,8 / 5,6 / 4,5 | 4,5:1 |
-| Anneau de focus | (aucun) | variante lisible de l'accent (`t::ACCENT_TEXT()`) | ≥ 3:1 sur toutes les surfaces | 3:1 |
+## Mesures
+- Espaces sur une grille de 4 (`E4` à `E24`, et `E10` entre une icône et son texte), marge de page 28. Plus d'espace entre
+  deux groupes que dans un groupe.
+- Coins : image 14 (4 en tout petit, `R_MINI`), ligne 12, liste flottante 18, page 26 ; boutons, filtres et pastilles en pilule. Les champs d’une ligne (recherche du menu et des Réglages, des chaînes, des
+  langues) ont les coins d’une ligne.
+- Lignes : 36, 44 (`H_LIGNE` : une chaîne, un titre collé en haut) ou 60 (`H_LIGNE_HAUTE` : deux textes, la tête d'une fenêtre).
+- Icônes : 18, ou 16 dans une pastille et au bout d'une ligne ; 24 seulement à la place d'une image absente. Un seul trait (`TRAIT_ICONE`),
+  quelle que soit la taille. `icones.rs` les centre d'après leur dessin ; un décalage voulu ne se met que là (`centrer`).
+- Bouton avec icône : autant de vide à gauche du dessin qu'à droite du texte.
+- Interrupteur : un seul dessin (`peindre_bascule`, 42 × 24), dans un menu comme dans les Réglages.
+- Boutons 36 de haut, 40 sur une image, 44 seul au milieu d'un écran qui n'a que lui (`Role::Grand`). Un seul bouton principal par groupe.
 
-Exceptions assumées : bordures hairline (décoratives, la charte le veut ; les contrôles se repèrent par leur fond, leur
-texte et leur position) ; texte des contrôles désactivés (exempté par WCAG 1.4.3).
+## Éléments voisins
+Un élément se juge avec ses voisins, dans tous leurs états à la fois (choisi, survolé, appuyé, menu ouvert).
+- Deux fonds arrondis ne se touchent jamais : `ENTRE_LIGNES` (4) entre deux lignes d'un menu ou d'une liste, 8 entre deux boutons. Un menu
+  s'ouvre à 8 de ce qui l'a ouvert, et de la barre qui porte ce bouton.
+- Survolée, une ligne est plus légère que la ligne ouverte (`SURVOLEE`) ; appuyée, à pleine force. Une seule ligne ou carte désignée à la fois.
+- Ce qui a ouvert un menu reste allumé tant qu'il est là. L'infobulle d'une colonne d'icônes est à droite (`aide_a_cote`).
+- Même action, même icône : arrêter est un carré, la croix ferme ou retire, et arrête sur une image réduite (mini-lecteur, mini-écran du multistream). Un réglage activé ou non est un interrupteur, une coche dit un choix parmi
+  plusieurs.
+- Le son : un seul bouton partout (`bouton_du_son`, `son_a_cote`). L'icône montre l'état, jamais ce que fera le clic : la croix, en rouge, quand il est coupé ou à
+  zéro, d'où que vienne le zéro (curseur, molette, clavier). Le remettre après un zéro rend le volume d'avant (`AvantZero`).
+- Barre de défilement : `DEFILEMENT` (8), la même largeur au repos et sous la souris, grise ; dans un panneau à coins ronds, elle s'arrête avant
+  l'arrondi (`defilement_dans`).
+- Ce qui défile s'efface au bord (`fondre_les_bords`) au lieu d'être coupé net.
 
-## Lecteur
-- Vidéo à angles droits, au format du live (lecteur, plein écran, multistream, mini-lecteur).
-- Commandes posées sur l'image, qui s'effacent (`composants::bouton_video`, icônes Lucide) : en haut Retour, Arrêter
-  (mini-lecteur), Actualiser ; en bas à gauche pause, son, volume, %, « ● En direct » ; à droite qualité, options,
-  PiP (« Fenêtre flottante (PiP) »), chat, plein écran. Petite vidéo : la barre du bas retire, une à une, le curseur
-  de volume (sous 400 points), le PiP (300), le chat ouvert (250, il se replie depuis son en-tête) et la qualité (210) ;
-  lecture, son, options et plein écran restent (`BARRE_SANS_*` de `watch.rs`).
-- Sous la vidéo, carte grise rayon 16 (`MARGE_INFO` 16) : nom 20 gras, titre, « jeu ● spectateurs · depuis … » sur la
-  ligne de base du nom (`composants::ligne_de_base`) ; à droite, pilule « ★ Favori » (`composants::bouton_bascule`) :
-  étoile en contour au repos, pleine sur fond d'accent quand la chaîne est en favori ; au clic l'étoile grossit puis
-  revient (0,35 s, sauf mouvements réduits) et un message bref dit « Ajouté aux favoris » ou « Retiré des favoris ».
-  Chat fermé : la carte tient sur une ligne (`INFO_HEIGHT_COMPACTE`), nom puis « jeu ● spectateurs », et la vidéo
-  prend la hauteur gagnée.
-- Chat dans une carte grise rayon 16 : en-tête « Chat du live » (14 gras), puis « Changer le côté du chat » et
-  « Replier le chat » (`composants::bouton_icone`) ; champ « Envoyer un message » en pilule. Connecté, un clic sur
-  un pseudo (main au survol, infobulle « Répondre ») prépare une réponse : « Réponse à @pseudo » au-dessus du champ,
-  ✕ ou Échap pour l'annuler ; le message part avec `reply-parent-msg-id` et commence par « @pseudo ».
-- Overlays (Réglages, présentation, redémarrage) : couche modale ; ni clic, ni molette, ni raccourci n'atteint le
-  lecteur dessous. La molette ne règle le volume que si la vidéo ou ses barres de contrôles sont sous le pointeur
-  (pas un menu, ni le chat du plein écran). Aucun sous-titre (`sid=no`).
-- Un seul écran d'attente partout (`watch::paint_chargement`) : aperçu du live flou et assombri, photo de la chaîne
-  avec un anneau de couleur qui tourne, nom et état (connexion, qualité, actualisation). État durable (audio seul,
-  erreur du mini-lecteur ou du multistream) : sans anneau ni délai (`Chargement::attente` faux). L'écran reste
-  jusqu'à la première image (`vo-configured`), en audio seul ou au plus 10 s. Vidéo rétablie après une coupure
-  (fenêtre réduite plus de 3 s, page quittée plus de 60 s) : même écran, état « connexion », jusqu'à sa première image
-  (`Player::image_complete`, 4 s au plus), jamais l'image figée d'avant ni une image incomplète.
-- Mini-lecteur : même écran d'attente, `bouton_video` sur disque sombre.
-- Chaîne hors ligne (`watch::hors_ligne_ui`, pas en PiP) : état neutre, pas une erreur en rouge. Aperçu flou assombri,
-  photo de la chaîne en gris (`Avatars::get_gris`) dans un anneau en pointillés à l'arrêt, pastille « Hors ligne » à
-  cheval sur l'anneau, nom 20 gras, « Revenez plus tard, ou regardez une autre chaîne en direct. », Retour / Réessayer
-  centrés, puis « Chaînes recommandées » en vignettes (aperçu 16:9, pastille sombre « ● En direct » (point rouge, texte blanc), nom, « jeu ● spectateurs »),
-  3 par ligne (2 si étroit), autant de lignes que la hauteur le permet. Autres erreurs : carte d'erreur inchangée.
-  Pas de barres de commandes du lecteur sur cet écran. Zone vidéo de moins de 260 points de haut (petite fenêtre,
-  grand zoom) : ni photo ni phrase, seulement la pastille, le nom et les boutons. Dans la carte d'infos, « Hors ligne »
-  n'apparaît que s'il tient avant « Favori ».
+## Messages et retours
+- Un geste a toujours une réponse. Un échec dit pourquoi, propose de réessayer, et repart seul quand la cause a disparu ; « vide » et « erreur » ne se
+  confondent jamais. Une action impossible est grisée, pas muette.
+- Les messages brefs (`brefs.rs`) sont au-dessus de tout, en haut au milieu. Un titre est écrit là : ils passent en bas au milieu. Jamais sur un titre,
+  sur aucune page (`couverts`) ; ils ne changent de place que pour ça. Réglages ouverts : un seul à la fois, dans la bande au-dessus de leur fenêtre.
+- Ce qu'on retire (favori, groupe) se rend : « Annuler » pendant 7 s, plus longtemps sous la souris (`dire_retire`).
+- Rien ne change de place sous la souris : un live retiré des favoris reste en grand jusqu'à ce qu'on quitte la page.
+- Les mêmes touches font la même chose partout : M coupe le son de ce qui joue, Échap revient en arrière. Un bouton qui a le focus du clavier ne
+  garde que les siennes (Espace, Entrée, Tab, flèches) ; un champ de texte les garde toutes.
+- « Entrée » dans la recherche ouvre le premier résultat, toujours visible sans défiler : la chaîne de ce nom exact si on la connaît (favori, récente, en
+  direct), puis la catégorie, un favori qui commence ainsi (sauf si la chaîne exacte, proposée par Twitch, a plus d'abonnés que lui), la chaîne
+  exacte même inconnue (sauf si Twitch ne la propose pas et qu'une autre continue ce nom, ou y ressemble à une faute près : « jlremmy » ouvre
+  jlremy ; elle vient alors juste après), et le nom le plus proche. Une catégorie qui commence par le texte passe devant les chaînes qui le
+  contiennent seulement ; si c'est par un mot entier, aussi devant une chaîne inconnue et hors ligne. À nom aussi proche, un live passe devant une
+  chaîne hors ligne, sauf si elle a cinquante fois plus d'abonnés. Pressée trop tôt, elle attend les réponses.
+- Chercher une chaîne donne le même ordre partout (`proximite.rs` : recherche, ajout au multistream, VOD, chaîne du démarrage) : le nom exact, ceux qui
+  commencent par le texte, ceux qui le contiennent, ceux à une ou deux fautes près. Espaces et « _ » ne comptent pas, un zéro vaut un « o ». À égalité, les siennes puis les plus
+  regardées, puis les plus suivies. Une chaîne sans rapport n'est montrée que si rien ne ressemble au texte.
+- Pendant une coupure, l'erreur reste à l'écran pendant les nouveaux essais (`essai`) : la page ne clignote pas. Une demande qui a échoué ne repart
+  jamais à l'image suivante : une sonde, toutes les 5 à 15 s.
+- Un live qu'on arrête à la place de l'utilisateur se dit (« {nom} arrêté »), ou mieux, il est gardé (retour au multistream).
 
-## Multistream en fond
-- Lives du multistream qui jouent pendant qu'on est sur une autre page (accueil, VOD) : carte sous la ligne
-  « Multistream » de la barre (`barre::multi_en_fond_ui`) : fond `surface`, contour `live` à 45 %, rayon 14.
-  Ligne 1 : avatars des chaînes (4 au plus, chevauchés de 15) puis icône du son et chaîne qui l'a (« xqc », « xqc +1 »
-  ou « Son coupé ») ; ligne d'information seule, pas cliquable. Ligne 2 : bouton « Revenir au Multistream »
-  (`bouton_outil`, `Icone::Grille`, icône seule si la place manque) à gauche ; à droite couper / réactiver le son
-  (`multi_toggle_all_sound`) et « Tout arrêter » (`multi_stop_all`). Pas de vidéo.
-- Multistream mis de côté (live ouvert seul depuis la barre) : la carte reste, avec les chaînes mises de côté et
-  « Pause » (`Icone::Pause`) en ligne 1, sans le bouton du son ; « Revenir au Multistream » les relance.
-- Live du multistream ouvert seul depuis la barre : son lecteur et son Streamlink passent au lecteur principal
-  (`reprendre_vignette`), sans écran de connexion ; il garde la qualité du multistream jusqu'à une relance.
-- Barre repliée : l'icône Multistream porte un anneau `live` et une pastille rouge avec le nombre de lives.
+## Fenêtre
+Les bords qui redimensionnent sont posés au-dessus de tout (`cadre::redimensionner_aux_bords`) : un écran peut mettre une barre
+de défilement ou un bouton contre le bord sans qu'il réagisse. Test : `redimensionner_ne_fait_pas_defiler`.
+
+Réduire, agrandir, fermer : dans le coin, sur un voile noir léger qui se fond dans l'image (`voile_de_coin`), jamais sur une forme visible.
+Traits blancs à 3:1 au moins, même sur du blanc. Pas d'image (chargement, aperçus coupés) : pas de voile (`titre::Dessous`). Sur la page, le voile a sa couleur : on ne le voit que quand quelque chose défile dessous. Le contenu d'une page commence
+à 28 du haut ; à droite, il laisse leur place libre. Le haut de la page déplace la fenêtre là où rien ne se clique.
+
+Mac : les boutons ronds du système sont en haut à gauche (`titre::BOUTONS_DU_MAC`). Le menu leur laisse sa tête, et réduit, il est assez
+large pour les contenir ; sur les vidéos du multistream, ils ont le même voile. Ce qui est à leur droite (Retour du multistream, boutons du PiP) part de
+`titre::apres_les_boutons_du_mac` : le système ne les agrandit pas avec l'interface, ils prennent plus de place à 80 %. Contrôle en image depuis Windows : `BANC_MAC=1`.
+
+## Ce qui est posé dessus
+Rien ne traverse : ni clic, ni survol, ni curseur, ni sélection de texte, ni glisser, ni molette.
+- Tout ce qui se clique prend `Sense::click_and_drag()`, jamais `Sense::click()` : egui donnerait le glisser, et le curseur de texte, à ce qui est
+  derrière. Un panneau prend d'abord toute sa surface (`interact` avec clic et glisser) ; une fenêtre au centre a son voile, qui les prend aussi.
+- « La souris est dessus » se demande à egui (`rect_contains_pointer`), pas à la position seule.
+- Un bouton rond est un cercle sur des pixels entiers, et son icône prend le milieu de ce cercle (`rond`, `icone_du_rond`). Jamais un carré en `R_PILULE` : à
+  110 %, epaint y laisse un trait clair.
+- Tests : `icone_au_milieu_du_rond`, `rien_ne_traverse_ce_qui_est_pose_dessus` (y ajouter tout nouveau composant), `aucune_valeur_en_dur_dans_un_ecran` (refuse `Sense::click()`).
+
+Ce qu'on déplace garde la flèche normale : ni main, ni croix. C'est la carte qui montre la prise, par une ombre plus profonde (`souleve`,
+`ombre_portee`), et elle glisse à sa place une fois lâchée. L'image garde sa taille : libmpv saccaderait.
+
+## Menu de gauche
+- Son bouton est toujours visible, sans survol, sur toutes les pages qui ont le menu : ouvert, à droite de sa tête ; réduit, à la place du logo. C'est
+  le même bouton aux deux places : il suit le bord du menu qui glisse, et garde le focus du clavier.
+- Il glisse (`GLISSEMENT`) quand on le demande, jamais quand on change de page ou que la fenêtre rétrécit. Son contenu, déjà à sa taille, se découvre :
+  aucune icône, photo ni page ne change de hauteur d'un coup.
+- Lecteur, ou fenêtre de moins de 860 points : il est réduit, et s'ouvre par-dessus la page assombrie, qui garde sa place. Un choix, un clic à côté
+  ou Échap le referme.
+- Multistream en fond : ses chaînes, celle qu'on entend avec l'icône du son, puis un mini-écran 16:9 avec leurs aperçus (pas la vidéo), rangés comme en Grille.
+  Un clic dessus ramène aux lives ; la croix arrête tout ; en bas, le volume général, qui garde la part de chaque live. Pas encore d'aperçu : la
+  photo de la chaîne. Lives mis de côté : « Pause » à la place du volume. Fenêtre basse : les noms partent, puis il se tasse ; rien ne passe sous Réglages.
+  Menu réduit : le son et la croix.
+
+## Mouvement
+Une seule courbe pour toute l'appli : elle part vite, puis ralentit (`style::courbe`). Quatre durées, et pas d'autre :
+| Jeton | Durée | Sert à |
+|---|---|---|
+| `SURVOL` | 0,12 s | ce qui répond à la souris : survol, interrupteur, hauteur qui suit son contenu |
+| `OUVERTURE` | 0,2 s | ce qui apparaît : fenêtre, menu, commandes de la vidéo, message |
+| `FERMETURE` | 0,13 s | ce qui s'en va, toujours plus vite que ce qui arrive |
+| `GLISSEMENT` | 0,22 s | ce qui change de place : lives, mini-lecteur, défilement d'un bouton |
+
+- Un écran passe par `style::anime`, `ouvre`, `suit` ou `pas`, jamais par les animations d'egui (un test le vérifie). Changer d'avis en
+  route ne fait pas de saut : le mouvement repart d'où il est.
+- La même chose à 60 et à 360 images par seconde.
+- Image d'une carte agrandie de 3 % au plus. Rien au clavier, rien en boucle, rien si les animations sont coupées.
+- Animations réduites : rien ne se déplace (menu de gauche, mini-lecteur, lives, pastille d'un choix : `duree_d_un_choix`) ; seuls restent les
+  fondus et les survols.
+- Jamais de travail long sur le fil qui dessine (fichier, processus, lecteur vidéo) : un lecteur est créé d'avance, au calme
+  (`logique/reserve.rs`), le reste dans `fils`.
+
+## Chargements
+Un seul comportement (`composants/chargement.rs`), pour tout ce qui se fait attendre.
+- La barre part dès le début, avance à vitesse égale pendant la durée habituelle (`Rythme`, mesurée), puis ralentit sans s'arrêter ni reculer, et sans
+  dire « fini ». Quand c'est là, elle file au bout pendant que l'attente s'efface par-dessus le contenu : il ne l'attend jamais.
+- Rien avant 0,2 s : un chargement presque instantané ne fait rien clignoter. Un échec l'enlève et laisse la place à son message.
+- Une vraie étape connue la fait avancer (`flux_recu`) ; un téléchargement montre son vrai avancement (`avancement_reel`), sans à-coups.
+- Un seul indicateur par attente. Là où la place du contenu est connue, des formes grises, qui se remplissent comme la barre (`formes`,
+  `page_en_route`) ; sinon la barre, sous sa phrase (`attente_ecrite`), au bout d'une ligne de réglage (`progression`) ou sous le champ de recherche.
+- Pas de barre pour ce qui dépend de l'utilisateur (accord sur Twitch), ni pour un compte à rebours. « Actualiser » garde son icône qui tourne.
+- Animations coupées : elle avance par paliers, sans fondu.
+
+## Page sans contenu
+Son message et son bouton sont au milieu de la place qui reste à l'écran, lignes centrées (`message`), sans jamais faire défiler la page.
+
+## Retour
+Le bouton Retour, Échap et le bouton Précédent de la souris font la même chose, sur tous les écrans : la page réellement d'avant, telle qu'elle
+était (`go_back`), jamais une page fixe. Un nouvel écran s'ajoute à `NavPoint`. Les Réglages, posés sur une page, se ferment.
+En plein écran et en PiP, tous les trois en sortent d'abord. Le
+multistream a deux étapes : ses lives, et la page où on les choisit ; on y revient avec ses lives en fond, cochés.
+
+## Installation (premier lancement)
+- Au milieu : le logo, un titre, une phrase, un seul bouton avec la taille à télécharger. Rien d'autre à choisir.
+- La barre prend la place exacte du bouton (`grande_barre`) et montre le vrai avancement : chaque composant compte pour son poids. D'une étape à
+  l'autre, le logo, le titre et le bouton ne changent pas de place ; elle reste au moins 0,7 s, pour qu'un échec immédiat se voie.
+- Échec : « Connexion impossible » si le réseau manque, et l'installation repart seule quand il revient ; sinon « Installation impossible » et pourquoi.
+  Un composant déjà installé est gardé, même après une fermeture : seul le reste est téléchargé, et la taille annoncée le dit.
+- « Détails » : les composants et où ils vont, dessous, sans rien déplacer si la place suffit.
+- Entrée appuie sur le bouton, sans passer par Tab. À la fin, « C'est prêt » 1,2 s, puis l'accueil.
+
+## Accueil
+- Le live le plus regardé en grand, jusqu'en haut de la fenêtre ; les autres en cartes : image, spectateurs dessus à droite,
+  puis photo, titre, et nom et jeu en gris.
+- En grand : photo, nom, jeu et boutons ont une place fixe ; le titre est au-dessus et grandit vers le haut. D'un live à l'autre, rien ne saute.
+- Trois colonnes dans la fenêtre par défaut, plus dans une grande. Menu réduit à ses icônes sous 860 points.
+- États : en attente (formes grises), rien en direct (lives populaires), Twitch injoignable (« Réessayer »), sans aperçus.
+
+## Parcourir
+- La catégorie la plus regardée en grand, sur l'image de son premier live ; les dix suivantes en une rangée qui va jusqu'aux bords de la page ;
+  les autres en grille. La rangée et la grille ont les mêmes colonnes (`colonnes_de_jaquettes`).
+- Jaquettes 3:4 entières, jamais recadrées. Rien n'est écrit dessus : le nom et les spectateurs sont dessous.
+- La rangée avance d'une vue par ses deux boutons, éteints au bout, par Maj et la molette, ou avec Tab. La molette seule fait défiler la page.
+- Une catégorie ouverte est l'accueil, sans le nom du jeu sur les cartes. Retour et son nom restent en haut ; ils prennent la couleur de la
+  page dès que le texte de l'image arrive dessous. Rouverte, elle repart du haut ; au retour d'un live, elle est où on l'a laissée.
+- Changer de langue garde la liste et l'image jusqu'à l'arrivée des autres. Sans live, la catégorie elle-même est en grand : même hauteur.
+- Précédent et Suivant de la souris passent par la catégorie. « Parcourir » dans le menu ramène à toutes.
+
+## Groupes de boutons
+- Retour est toujours le premier, tout à gauche ; puis l'action la plus utile, en `Principal`, puis les autres. Chaîne hors ligne : Retour,
+  Dernières VOD, Réessayer, favori, chat. Erreur : Retour, Réessayer, chat.
+
+- Deux actions sur une page vide (`message_a_choix`) : la plus utile d'abord, en `Principal` ; l'une sous l'autre si la place manque.
+
+## Listes longues
+Tout n'est pas montré d'un coup : 30 de plus chaque fois qu'on arrive à une hauteur d'écran de la fin (`montrer_la_suite`), sans bouton ni saut. Les
+images ne sont demandées que pour ce qui est montré.
+
+## Planning
+- Ligne du haut fixe, 64 : le titre, puis un filtre par jour qui a au moins un live (`filtres`). Le filtre choisi est celui du jour en haut de la
+  page. Un clic y monte le jour demandé, le dernier aussi : la page garde assez de place dessous. La molette pendant le trajet reprend la main.
+- `filtres` (accueil, Planning) : ceux qui ne tiennent pas vont dans « … », dans leur ordre ; celui qui est choisi reste visible,
+  et s'il n'y a pas la place même pour lui, « … » prend sa couleur.
+- Prochain live : panneau de 212 (164 sous 700 de large), sur les couleurs floues de la photo de la chaîne, sous `VOILE_COULEURS` : le texte s'y lit
+  même si la photo est blanche. Compte à rebours à la minute ; au-delà d'un jour, « Prochain live » et le jour à côté de l'heure.
+- Cloche, sur le panneau et au bout de chaque ligne, favori ou non (`notify_autres`) : bouton blanc « Me prévenir », ou sombre, cloche pleine, « Notification activée ».
+  Même largeur dans les deux états. Panneau de moins de 800 : cloche seule, ronde. Notifications coupées dans les Réglages : elle les active, pour cette chaîne et aucune autre.
+- Nom du jour, 44 : collé sous la ligne du haut tant que ses lives défilent, poussé par le suivant, sur la couleur de la page. Rien ne se clique à
+  travers lui.
+- Un live, 60 : heure, photo, titre, puis chaîne et jeu. Sans titre, le nom de la chaîne prend sa place. Clic (et sur le panneau) : ouvre la chaîne ;
+  Retour ramène au même endroit. Pas encore en direct : le chat est fermé pour cette fois, sans changer son réglage. Clic droit : menu de la chaîne.
+- Un échec est redemandé après 10 s, ou dès que Twitch répond. Messages brefs : sous la ligne du haut, les jours restent libres, ou en bas.
+- Dates dans l'ordre de la langue : modèles traduits (« {semaine} {jour} {mois} »), jamais assemblés dans le code.
 
 ## VOD
-- Ligne « VOD » (`Icone::TvLecture`, « tv-minimal-play » de Lucide) sous Multistream dans la barre latérale, et dans la barre repliée
-  sous Accueil et Multistream, dans le même ordre que la barre ouverte (Réglages seuls en bas). La barre garde son
-  état (ouverte ou repliée) en arrivant sur la page.
-- Barre repliée : l'icône de la page courante (Accueil, Multistream, VOD, Réglages) est sur un disque d'accent
-  (`composants::bouton_icone_actif`), comme la ligne active de la barre ouverte.
-- Chargement de la liste : cartes grises comme l'accueil (`home::carte_attente`), même grille, autant de lignes
-  que la zone visible en contient. Ouverture : écran d'attente du lecteur
-  avec « Chargement de la VOD en cours » ou « Chargement du clip en cours » au lieu de « Connexion en cours ».
-- Page (`vues/vod.rs`) : titre « VOD » suivi du choix « Vidéos | Clips » (`segmented_outil`). Vidéos = 30 derniers
-  lives archivés ; Clips = 30 clips les plus vus des 30 derniers jours.
-- Champ « Rechercher une chaîne » (`champ_recherche`) en haut de la colonne, à la hauteur de la première ligne de
-  cartes : il filtre la colonne et ajoute la chaîne tapée si c'est un nom Twitch valide hors liste (après 250 ms sans
-  frappe, ou tout de suite avec Entrée) ; Entrée choisit la première. Liste d'une chaîne redemandée après 10 min
-  (l'ancienne reste affichée pendant le rechargement).
-- Colonne de 220 à gauche (favoris puis chaînes suivies, `ligne_chaine`, nom en 16, chaîne choisie sur fond gris), grille de
-  `carte` à droite, comme l'accueil (au moins 260 de large, `horizontal_wrapped`, les cartes suivent la largeur pendant
-  le glissement de la barre) ; 3 par ligne au plus une fois la barre ouverte à mi-chemin. Vignettes en 640×360
-  au plus, 6 téléchargements à la fois : titre à la
-  place du nom, sur deux lignes au plus (coupé entre les mots, « … »), date relative (« Aujourd'hui », « Hier », « Il y a 3 jours ») dessous ; pastilles sombres sur
-  l'image : durée en bas à droite, « Abonnés » en haut à gauche pour une VOD réservée aux abonnés (illisible : le
-  jeton du compte n'est jamais donné à Streamlink). Carte de la VOD en cours de lecture (lecteur réduit par
-  « Retour ») : contour vert 2 px (`theme::POSITIVE`) à 2 px de l'image.
-- Lecteur d'une VOD ou d'un clip = lecteur du direct, avec : barre de progression (`composants::barre_progression`, piste 4 px,
-  6 px et poignée au survol, temps visé en bulle, flèches gauche / droite ±10 s au focus) juste au-dessus de la barre
-  du bas ; « temps écoulé / durée » à la place de « ● En direct » ; ni bouton ni panneau de chat (carte d'infos sur
-  une ligne : nom, puis « date · titre ») ; « Retour » et « Arrêter » ramènent à la page VOD (bouton Précédent de la souris = « Retour » ; Suivant
-  rouvre la VOD réduite). Fin de la vidéo : dernière image en
-  pause, « Lecture » repart du début. Coupure Internet : la VOD reprend à la même position au retour de la connexion.
-  Lueur autour du lecteur : couleurs de la vignette de la VOD.
+- Ligne du haut fixe, 72 : le bouton de la chaîne (photo de 32, nom en `Section`, flèche) et, contre lui, « Vidéos | Clips »
+  (`segments` : choix unique dans une seule pilule), puis, à 24 d'eux, la période des clips : tout est groupé à gauche. Elle passe dessous,
+  à gauche, quand le nom de la chaîne ne tiendrait plus en entier.
+- Menu de la chaîne, 280 : le champ, déjà actif, puis les chaînes (`chaine_de_menu`), la choisie cochée. Flèches, Entrée, Échap. N'importe quelle
+  chaîne s'y tape. Sans aucune chaîne, le bouton devient « Rechercher une chaîne ».
+- Vidéos : « Cette semaine » puis « Avant ». Clips : « Les plus vus », dans l'ordre de Twitch. 100 au plus, d'un coup : Twitch refuse
+  la suite. La liste prend toute la page ; dès que deux lignes de 800 tiennent, elles sont côte à côte.
+- Venu d'ailleurs (« Dernières VOD ») : Retour en premier, à gauche, et Échap ; le menu ramène à la chaîne qu'on y avait choisie.
+- Une ligne : image de 224 (168 sous 700 de large), titre sur deux lignes, date, une précision, et l'action à droite (masquée en étroit). Toute la
+  ligne se clique ; un seul arrêt de Tab.
+- Commencée : `avancement` en bas de l'image, « Il reste… », « Reprendre ». En lecture : image entourée, « En lecture », « Revenir », sans relancer.
+- Réservée aux abonnés : image assombrie, cadenas, pas d'action, ne se clique pas.
+- Autre période : les anciens clips restent, estompés, sans se cliquer, jusqu'aux nouveaux.
 
-## Clavier et focus
-- Tab / Maj+Tab parcourt tout ; Espace ou Entrée active. Un clic place aussi le focus (`t::focus_follows_click`,
-  sauf sur la page du lecteur où Espace et les flèches sont des raccourcis) : Tab repart de l'élément cliqué.
-- L'anneau ne s'affiche qu'après une touche de navigation, pas après un clic (`t::track_focus_modality`,
-  appelé au début de chaque image).
-- Tout composant dessiné à la main avec `Sense::click()` appelle **`t::focus_ring(ui, &resp, rect, rayon)`** et nomme
-  l'élément avec `resp.widget_info(...)` (bouton, case, curseur). Les boutons egui standard ont déjà leur indicateur.
-- Infobulles (`t::show_tip`) : s'ouvrent aussi au focus clavier, au-dessus du composant.
-- **Défilement automatique au clavier** : toute zone défilante appelle `t::follow_keyboard_focus(ui)` au début de son contenu (Réglages, accueil, barre latérale) ; quand le focus change après une touche de navigation, la zone défile pour montrer l'élément (egui ne le fait pas seul). Pas d'effet après un clic. Toute nouvelle `ScrollArea` verticale doit l'appeler.
-- Réglages = fenêtre **modale** pour le clavier : `Memory::set_modal_layer` (le voile est la couche la plus basse autorisée) ; Tab ne sort jamais vers la page du dessous, et à l'ouverture le focus est placé sur le champ de recherche (`settings_focus_frames`, appliqué après `focus_follows_click`). Le voile se clique mais n'est pas un arrêt de Tab (`Sense::CLICK`).
-- Curseurs (`volume_slider`, `value_slider`) : flèches gauche / droite = un pas, Origine / Fin = bornes.
-- Multistream : le bouton plein écran d'une vignette ne met que ce live en plein écran (les autres continuent sans
-  être dessinés) ; le bouton « Plein écran » de l'en-tête et la touche « Plein écran » du lecteur y mettent toute la
-  grille. Échap en sort (sauf pendant un glisser-déposer). Changer de page, retirer le dernier live ou le live affiché
-  seul le quitte. Disposition « Grille » ou « Focus » (contrôle segmenté de l'en-tête, réglage `multi_focus`) : en
-  Focus, le premier live en grand, les autres en colonne à droite ; un clic sur une vignette lui donne le son et la
-  met en grand (échange avec le premier). En-tête : champ (Entrée ou clic dans la liste pour ajouter, pas de bouton
-  « Ajouter »), qualité, Grille / Focus (`t::segmented_outil`), puis à droite Plein écran, son et Tout arrêter
-  (`composants::bouton_outil`) : tout en pilules grises sans contour de 36 points ; les trois actions passent en
-  icônes seules quand leur texte ne tient plus. Titre « Multistream » et phrase sur la même ligne de base
-  (`composants::ligne_de_base`). Sous l'en-tête, « Récent en direct » : pastilles des chaînes en direct (favoris,
-  récents, puis chaînes suivies) avec leur photo et le point rouge « en direct » (`composants::pastille_chaine`). Une
-  chaîne ajoutée au multistream entre dans les récents, comme un live ouvert seul. Contrôles d'une vignette au survol (dégradés sombres) :
-  retrait en haut à droite ; en bas, comme le lecteur, son et volume à gauche, nom et plein écran à droite. Le nom est
-  suivi du nombre de spectateurs (chiffres, blanc à 75 %), renouvelé avec les statuts des récents.
-- Lecteurs du multistream créés avec `video-timing-offset=0` (`multi_options`) : sinon chaque rendu attend jusqu'à
-  50 ms l'heure de son image, et les 4 rendus enchaînés donnaient vidéo au ralenti, son décalé, redimensionnement saccadé.
-- Live retiré du multistream : son lecteur est arrêté tout de suite et détruit une seconde plus tard
-  (`DELAI_DESTRUCTION`) ; détruit aussitôt, il figeait l'interface 226 ms (mesuré le 02/12/2026).
-- Multistream « Remplir la fenêtre » (bouton `Icone::Agrandir` à côté de « Plein écran ») : grille ou Focus sur toute
-  la fenêtre, qui reste une fenêtre normale ; barre de titre gardée, barre latérale, barre du haut et en-tête de la
-  page masqués, marge de 8 px. Retour par le bouton `Icone::Reduire` d'une vignette (au survol) ou Échap. Le plein
-  écran entré depuis ce mode y revient en sortant. Quitté en changeant de page ou sans plus aucun live.
-- Lueur du lecteur (réglage « Lueur du lecteur » : Aucune par défaut, Statique, Vidéo ; page du lecteur, Réglages ouverts
-  par-dessus compris, hors plein écran et PiP) : deux grandes taches de lumière douces (rayon 62 % de la diagonale,
-  en haut à gauche et en bas à droite) aux deux couleurs vives du live (`thumbs::vives`, ravivées), peintes sur le fond
-  de la fenêtre sous tout le reste (`watch::paint_lueur`) ; force 0,5 en sombre, 0,75 en Clair, fondu de 0,4 s.
-  Les remplissages de la barre latérale, du chat, de la carte d'infos, des champs et des boutons au repos passent par
-  `style::film` (opacité 78 % en sombre, 55 % en Clair) : la lueur se voit au travers, texte, icônes, contours et photos restent opaques.
-  Statique : couleurs de l'aperçu du live (renouvelé toutes les 5 minutes). Vidéo : couleurs de l'image, 4 mesures par
-  seconde au plus (`mpv::echantillonner` : réduction à 32 × 18 sur la carte graphique, copie dans un PBO lue à la
-  mesure suivante, jamais d'attente du GPU) ; luminosité qui suit la scène ; les couleurs glissent (0,6 s). Aperçu en
-  attendant la première mesure, en audio seul et pendant la connexion.
-- Live terminé par le streamer (grille ou Focus) : sa vignette se ferme seule, sans message (« Stream ended » de
-  Streamlink, `stream::live_ended` ; sans Internet, message de coupure à la place).
-- Recherche de la barre : à droite de chaque ligne, les spectateurs (chaîne en direct, avatar à point rouge) ou
-  « Hors ligne » en texte discret (statut connu ou chaîne proposée par Twitch sans spectateurs) ; le nom se raccourcit
-  pour laisser la place. Pendant la recherche (champ actif ou menu survolé), voile noir à 55 % (fondu de 0,15 s) sur
-  toute la fenêtre sauf le champ ; le menu passe au-dessus. Le voile bloque les clics vers la page, un clic dessus
-  ferme la recherche.
-- Contrôles segmentés dans une ligne alignée à droite : mesurés puis dessinés de gauche à droite (ordre de Tab = ordre visuel).
-- Pastille d'aide « ? » des réglages : 12 points entre la fin du libellé et le cercle (`theme::AIDE_ECART` = 20, fin du
-  texte → centre du cercle de rayon 8) ; le libellé est mesuré à la taille où il est dessiné (14,5).
+## Lecteur
+- Menu réduit à ses icônes, la chaîne regardée entourée. Vidéo à son format, coins droits (un arrondi couperait l'image) ; dessous, le titre, la chaîne, puis ce
+  qu'on peut en faire. Chat dans un panneau à côté, à droite ou à gauche.
+- Une bande de 44 en haut, sans fond : les boutons de la fenêtre à droite, à personne d'autre. La vidéo et le chat commencent dessous, à la même hauteur.
+- L'image d'un live va jusqu'au bord de sa place, sur des pixels entiers (`fit_ratio`, partout où une vidéo est dessinée) : un écart de format de moins
+  de 1 % l'étire, plutôt que de laisser un filet sombre. Un autre format (4:3) garde ses bandes.
+- La carte sous la vidéo (`infos.rs`) : une seule ligne de 64, pour laisser la place à l'image. Photo, titre en texte normal et dessous la chaîne puis son
+  jeu ; un trait ; spectateurs après le point rouge, et dessous la durée après une horloge ; favori, multistream, capture. Aucun bouton plein.
+  Quand la place manque, le favori ne garde que son cœur, puis les spectateurs se comptent en milliers (« 18,4 k »), puis ils vont au bout de la ligne de
+  la chaîne, sans la durée : le titre garde au moins 220. Un titre plus long se coupe, jamais les boutons. Carte de moins
+  de 448 : les chiffres et les boutons passent sous le titre. Tout ce qui est coupé ou raccourci est entier en infobulle.
+  Un live qui en repasse un ancien : « Rediffusion » dans une pastille après la chaîne, toujours entière, le jeu se coupe avant elle. Twitch ne le dit pas :
+  c'est le titre, une étiquette que le titre ou le nom de la chaîne confirme, ou le message épinglé, carte fermée ou non (`rediffusion.rs`). Dans le doute, rien.
+  Sa hauteur ne dépend que de sa largeur : la vidéo ne bouge pas quand le texte arrive, et mettre en favori ne déplace rien d'autre.
+- Sous la ligne de la chaîne, au moins 28 jusqu'au bas de la fenêtre, chat ouvert ou fermé.
+- Lueur (réglage) : les couleurs du live en fond de tout l'écran, menu et chat compris, plus forte près de la vidéo
+  (`style::Lueur`). Sa force baisse toute seule pour que les textes restent lisibles ; coupée en contraste élevé.
+- L'écart entre la vidéo et le chat se tire. Sous 240 points, le chat se ferme si on insiste, et se rouvre à sa largeur.
+- Commandes sur l'image (`Role::Image`), effacées au bout du délai choisi (1,5 s d'origine), fondu compris, comptées du dernier mouvement sur l'image :
+  pareil seul, en multistream et en plein écran. Elles restent tant qu'un menu est ouvert ou qu'un bouton de souris est tenu. Petite vidéo : elles partent une à une, dans l'ordre de
+  `ce_qui_tient`. La qualité est la première ligne des options, avec sa valeur, et ouvre sa liste à la même place.
+- Options : le minuteur en cours remplace le titre de ses choix, et sa durée personnalisée se règle au-dessus d'eux : en choisir un ne les fait
+  pas bouger.
+- Plein écran : la vidéo seule, le chat posé dessus sur un verre sombre (`style::verre`), toujours en thème noir.
+- Attente : l'aperçu du live assombri, la photo, et une barre qui avance de moins en moins vite, jamais en boucle.
 
-## Mouvement, échelle, tailles
-- Animations : `t::anim_secs` (0 si le réglage « Animations » est coupé ou si Windows désactive les animations).
-- Bouton de tri de l'accueil (`composants::bouton_icone_bascule`) : au changement de sens, l'ancienne icône
-  s'efface en glissant de 6 vers le haut pendant que la nouvelle arrive du bas (`style::DUREE`) ; fondu seul si les
-  déplacements sont réduits.
-- Lives de la barre latérale relevés sur toutes les pages (lecteur : au plus une fois par minute) ; un changement de
-  page relance la vérification si le dernier relevé a plus de 5 s. Suggestions de recherche après 100 ms sans frappe ;
-  pendant la demande, les suggestions précédentes qui contiennent encore le texte restent affichées.
-- Agrandissement : Ctrl + / Ctrl − / Ctrl 0 (zoom egui) ou Réglages > Apparence > « Taille de l'interface »
-  (80 à 150 %, `ui_zoom`, mémorisé ; Ctrl +/− met aussi le réglage à jour). Le curseur applique la taille au relâchement
-  (au clavier : tout de suite). Les listes se réorganisent.
-- **Contraste élevé** (`high_contrast` : 0 Automatique = suit le thème de contraste de Windows, 1 Activé, 2 Désactivé) :
-  palettes `*_CONTRASTE` de `style.rs` (mêmes fonds, texte discret ≥ 7:1, traits ≥ 3:1 ; test `contrastes_du_theme_clair`)
-  et, pour les messages positifs / négatifs et les bordures de l'ancien code, les palettes `*_HC` de `theme.rs`.
-- **Focus clavier renforcé** (`focus_strong`) : anneau de `t::focus_width()` (3,5 px au lieu de 2), double contour,
-  visible dès qu'un élément a le focus (même après un clic). Tout anneau dessiné à la main utilise `t::focus_width()`.
-- `app::apply_access` applique contraste, focus et zoom (démarrage, Réglages, réinitialisation).
-- Couleur (`settings.couleur`, 0 = Neutre, 1 à 9 = `style::COULEURS`) : chaque couleur a une teinte foncée pour le
-  Clair (texte blanc dessus) et une claire pour les sombres ; elle colore aussi légèrement fond, surfaces et traits
-  (`style::teinter_avec`, sauf en contraste élevé), le texte discret et le point « en direct » restant lisibles (test
-  `couleurs_lisibles`). Défaut : Neutre (`style::COULEUR_DEFAUT` = 0), pour une nouvelle installation comme pour un
-  `settings.json` d'avant la 3.0, dont l'ancien accent (`palette`, `accent_custom`, `accent_boost`) est ignoré (test
-  `ancienne_couleur_d_accent_ignoree`).
-- Gabarits : tailles 12 / 14 / 20 / 28, grille de 4 (`style::espace`) ; lignes de réglage 38 px (50 avec précision)
-  (`ROW_H`, `ROW_H_HINT` de `theme.rs`).
+## Recherche au centre
+- Première ligne du menu (sa loupe s'il est réduit) ou Ctrl K, sur toutes les pages : aucune barre en haut. La page s'assombrit (0,6), le panneau (780 de large au plus) arrive un peu au-dessus du
+  milieu en 0,2 s, et repart en 0,13 s. Sa hauteur suit les résultats.
+- Champ vide : ses chaînes en direct en cartes, puis les récentes. Texte tapé : les lives trouvés en cartes, les autres en lignes.
+- Une seule carte entourée : celle désignée au clavier, ou par la souris quand elle bouge. Tab va d'une carte à l'autre, les flèches de rangée en rangée, Entrée ouvre, Échap ou un clic à côté ferme. Le texte reste au
+  champ, et n'est effacé qu'une fois la fenêtre refermée.
 
-## Fenêtre, thème et langues
-- Fenêtre sans bordure Windows : barre de titre de 36 px dessinée par l'app (boutons 46 × 36, survol gris, Fermer rouge
-  `#C42B1C` comme Windows 11), bords redimensionnables, coins arrondis par Windows 11.
-- Thème « Système » : suit Windows (clair → Clair, sombre → Dark), choisi par défaut à la première installation.
-- Premier lancement : logo, texte et cartes des composants dans une zone qui défile ; « Tout installer » reste visible
-  juste en dessous, même sur un portable 1366 × 768 à 125 % ou au zoom de 150 % (`first_run::ZONE_BOUTON`).
-- Didacticiel : carte centrée sous la barre de titre (jamais par-dessus) ; le contenu de chaque étape défile dans la
-  carte quand la place manque, « Retour » et « Suivant » restent fixes en bas.
-- Réglages : panneau centré sur un voile noir, menu gris de 236 px à gauche (« Réglages », recherche en pilule
-  `composants::champ_recherche`, sections en `composants::ligne_nav` avec icônes Lucide), contenu à droite, croix
-  (`composants::bouton_icone`) ; Échap ferme. Fenêtre étroite : barre d'icônes (`composants::bouton_icone_actif`).
-  En-tête : le titre seul (pas de phrase dessous).
-- Langue : cadre des listes (fond de la page, contour fin, rayon 16) avec un champ « Filtrer les langues » puis la liste
-  des 25 langues qui défile (cinq lignes et demie visibles, ouverte sur la langue choisie) ; lignes en pilule de 40 px :
-  nom dans la langue (14 demi-gras) puis nom traduit (12 discret) sur la même ligne de base ; langue choisie sur fond
-  gris avec une coche à droite ; pas de drapeaux. Chinois, japonais et coréen utilisent les polices « UI » de Windows.
+## Réglages
+- Une fenêtre de 920 × 660 au plus, au milieu, à 24 des bords, sur la page assombrie (0,6) qui continue dessous : live, chat, mini-lecteur
+  (`page_active`). Même arrivée que la recherche. Les boutons de la fenêtre de Velka restent au-dessus et servent toujours ; dans une petite
+  fenêtre, elle commence sous eux.
+- Fermer : la croix, un clic à côté, Précédent, ou Échap, qui ferme d'abord une liste, puis vide la recherche, puis annule une question. Pendant la
+  saisie d'un raccourci, un clic à côté annule la saisie seulement. Ctrl K : son champ. M coupe toujours le son.
+- À gauche, 232 : le champ et les sections. Sous 720 de large : un bouton avec la section ouvre leur liste, une loupe ouvre le champ.
+- Une ligne (`ligne_de_reglage`), 60 au moins : nom, précision en gris, « i » pour l'explication (survol, clavier ou clic), commande à droite, ou
+  dessous si elle ne tient pas. Interrupteur ou action : toute la ligne se clique. Choix : une pilule jusqu'à quatre valeurs, une liste au-delà.
+- Sur un panneau, les boutons sont en `Role::Panneau`, les choix en `Role::ChoixPanneau` : ils s'en détachent en clair comme en sombre.
+- Le titre d'un groupe n'est pas écrit s'il répète la section, juste au-dessus, ou sa seule ligne.
+- Ce qui se fait sans rien montrer (copier, vider) se dit trois secondes à la place de la précision. Ce qui efface pose une question à la place
+  de la ligne, « Annuler » d'abord.
+- Une ligne qui dépend d'une autre n'apparaît qu'avec elle ; la recherche mène alors à l'autre (`ligne_ou_parent`).
+- Nouveau réglage : son nom dans `lignes::GROUPES` et dans `SEARCH_INDEX`, puis sa valeur dans `bascule_de`, `choix_de` ou `curseur_de`. Les tests de
+  `lignes.rs` vérifient qu'il se trouve et qu'il est traduit.
+- Compte : « Connexion à Twitch… » dès le clic, puis le code, ou pourquoi ça a échoué.
 
-## Lecteur d'écran
-- Fonction `accesskit` d'eframe activée (Narrateur, NVDA via UI Automation ; environ +0,3 Mo sur l'exe).
-- Composants maison nommés avec `resp.widget_info(...)`. Champs dont l'indication est dessinée à la main (recherche
-  `composants::champ_recherche`, champ du chat) : l'indication devient leur nom (`accesskit_node_builder` +
-  `set_label`, test `champ_recherche_nomme_pour_le_lecteur_d_ecran`).
-- Dans `control_row`, segments et curseurs prennent le libellé de la ligne (« Qualité par défaut : 720p », boutons radio).
-- Vérifié par UI Automation (liste des éléments exposés) ; pas encore essayé à l'oreille avec Narrateur.
+## Mini-lecteur
+- Une carte posée sur la page, jamais sur le menu : la vidéo, puis la photo, le titre, la chaîne, le jeu et le son, toujours visibles. Un clic
+  l'ouvre. Sur l'image, sous la souris, en pause ou tant que rien ne joue : agrandir en haut à gauche (puis taille d'origine si elle a changé),
+  pause au milieu, la croix en haut à droite, qui arrête le live. Sans rond au repos (`ImageVoilee`) : un voile noir léger les rend lisibles.
+- On la porte aussi en partant d'un de ses boutons.
+- Portée, elle finit contre un bord. Tirée par les bords tournés vers la page ; au-delà de 85 % de la page, elle redevient le
+  lecteur. Le passage de l'un à l'autre glisse (rien si les animations sont réduites).
+- Une page qui défile laisse sa place en bas (`reserve_du_mini`).
+
+## Multistream
+- En haut, une bande de 52 : Retour dans le coin, à 12 du haut comme de la gauche (sur Mac, bande de 44, il s'aligne sur les boutons de la fenêtre), les boutons de la fenêtre à droite, jamais un live dessous. Elle disparaît en plein écran.
+- Sous elle, les lives remplissent la fenêtre, coins droits, toujours en thème noir. Grille : tous à la même taille ; chat ouvert, ils
+  laissent la place de la barre en bas.
+- Focus : le grand à gauche, les petits empilés à côté, environ deux fois moins larges, le tout au milieu de la hauteur et au-dessus de la barre. À trois
+  lives, la pile et son espace ont la hauteur du grand. Chat ouvert : une colonne à droite, de haut en bas, à sa largeur choisie, la même à deux, trois et quatre
+  lives. Chat fermé : la même chose en plus grand. Le vide autour est rempli par la lueur (`places.rs`).
+- D'une disposition à l'autre, lives et chat glissent ensemble (`GLISSEMENT`, `passage.rs`). Un live qui en croiserait un autre, ou qui arrive, est
+  déjà à sa place dessous. Fenêtre redimensionnée ou animations coupées : tout est tout de suite à sa place.
+- Entre deux lives, le même espace partout : `ENTRE` (8). Les lives sont toujours au milieu de la place qu'il y a, en hauteur au-dessus de la barre et
+  en largeur, chat ouvert ou fermé, quel que soit leur nombre.
+- Live en erreur : son message ne passe jamais sous la croix ; « Hors ligne » suffit sur une petite image, et la croix descend à côté de Réessayer si
+  elle ne tient pas en haut.
+- Lueur (même réglage que le lecteur) derrière les lives, la barre et le chat : en Focus, le grand ; en Grille, le dernier qu'on a choisi d'écouter,
+  sinon celui du chat. Les couleurs glissent toujours, d'un live à l'autre aussi (`glisser_les_couleurs`). Une seule vidéo est analysée à la fois.
+- Barre en bas au milieu : les lives, ajouter, son, disposition, chat, plein écran, menu (qualité, groupes, tout arrêter). Quand la
+  place manque, partent les photos, puis le volume, puis la disposition, qui passe dans le menu (`ce_qui_tient`).
+- Deux volumes : le général, dans la barre, et celui de chaque live, en % du général, retenu par chaîne (`multi_volumes`).
+- Un live regardé seul en plein écran n'a rien sur son image : son volume et son nom sont dans la barre, avant « Général ».
+- Sur chaque live, le son à gauche, comme dans le lecteur, et le nom à droite, en bas, au-dessus de la barre pour ceux du bas ; sous la souris, son volume, plein écran et
+  retirer. Tout s'efface avec la souris. Une erreur garde ses commandes.
+- En Grille seulement, entouré de blanc cerné de noir : le live qu'on entend, tant que les commandes sont là et 3 s après un changement.
+- Un live se porte sur un autre pour échanger leurs places ; Échap annule. L'image garde sa taille pendant le geste, et glisse à sa
+  place ensuite : libmpv saccade quand la taille change.
+- Le chat est à côté des lives, qui se partagent le reste : aucun n'est caché. Un live en erreur propose Réessayer et Retirer, et laisse
+  le son à un autre. Sans live : une page avec ses chaînes en direct à cocher, et les groupes.
+
+## Chat
+- En-tête, partout le même : « Chat ». Il s'ouvre et se ferme par un seul bouton, dans la barre de commandes, blanc quand il est ouvert (`bouton_du_chat`), ou par C. Changer de côté est dans les options du lecteur. Un réglage activé ou non se
+  montre par un interrupteur (`interrupteur`), jamais par la seule couleur d'un bouton.
+- Pseudo en `Fort` dans sa couleur Twitch, rendue lisible (4,6:1) sur son fond ; texte en `Corps`, à la taille choisie.
+- Mis en avant (on me cite ou me répond, mot suivi, annonce) : un fond arrondi. Retiré : fond rouge, texte lisible.
+- Remonté : un bouton rond, flèche vers le bas, de la couleur du menu de gauche, au milieu en bas (`Role::Flottant`). Cliqué, le chat suit de nouveau
+  les messages, même si la souris reste où était le bouton.
+- Croix de la carte épinglée et punaise de l'en-tête : à la même distance du haut et du bord droit.
+- Message épinglé (`chat/epingle.rs`) : une carte en haut du chat, sur le fond des messages mis en avant. Qui l'a épinglé, puis deux lignes au plus ; plus
+  long, une flèche le déplie par-dessus les messages, jusqu'à 0,6 du chat, puis il défile. Fermé par sa croix, une punaise reste au bout de l'en-tête, et
+  le message épinglé suivant se montre. Rien ne bouge dessous : ce que la carte prend ou rend, le défilement le compense dans la même image. Écrit par
+  quelqu'un d'autre : son pseudo devant. Il vient de l'API du site, sans compte (`logique/epingle.rs`) ; trois échecs de suite, rien ne s'affiche.
+- Sans message (`chat/attente.rs`) : des lignes grises aux places des premiers messages, comme sur les pages, gardées une fois connecté et jusqu'au
+  premier message, qui ne les attend pas et prend la place de la première ; les autres s'effacent. Après 3 s sans message, une phrase au milieu dit pourquoi :
+  « Connexion au chat… » avec la barre, ou « En attente de messages… ». Un échec se dit tout de suite. Tout est peint sous les messages : rien ne bouge.
+- Le chat s'arrête sous le pointeur, et revient en bas quand il s'en va, sauf si on a remonté à la molette.
+- Seuls les messages visibles sont dessinés (`Places`). Toute nouvelle option qui change leur taille s'ajoute à `Cle`.

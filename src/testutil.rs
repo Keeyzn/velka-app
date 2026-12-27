@@ -1,5 +1,22 @@
-//! Aides pour les tests : un dossier temporaire supprimé à la fin du test, même s'il échoue.
+//! Aides pour les tests : un dossier temporaire supprimé à la fin du test, même s'il échoue ; hasard ; images.
 use std::path::{Path, PathBuf};
+
+/// Tient un fichier comme le ferait un autre programme : ni lisible ni remplaçable tant que la poignée existe.
+#[cfg(windows)]
+pub fn tenir(p: &Path) -> std::fs::File {
+    use std::os::windows::fs::OpenOptionsExt;
+    let mut o = std::fs::OpenOptions::new();
+    o.read(true).share_mode(0).open(p).unwrap()
+}
+
+/// Image PNG vide de `w` × `h`.
+pub fn png(w: u32, h: u32) -> Vec<u8> {
+    let mut out = std::io::Cursor::new(Vec::new());
+    image::RgbaImage::new(w, h)
+        .write_to(&mut out, image::ImageFormat::Png)
+        .unwrap();
+    out.into_inner()
+}
 
 pub struct TempDir(PathBuf);
 

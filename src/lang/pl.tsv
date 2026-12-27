@@ -1,4 +1,3 @@
-Aide	Pomoc
 Réduire	Minimalizuj
 Agrandir	Maksymalizuj
 Restaurer	Przywróć
@@ -33,23 +32,15 @@ Annuler	Anuluj
 spectateurs	widzów
 Hors ligne	Offline
 Cette chaîne n'existe pas.	Ten kanał nie istnieje.
-Statut indisponible, vous pouvez quand même essayer.	Status niedostępny, możesz mimo to spróbować.
 Accueil	Start
 En direct	Na żywo
 chaînes	kanałów
-Favoris	Ulubione
-Spectateurs	Widzowie
-au total	łącznie
-Résultat	Wynik
 Vérification…	Sprawdzanie…
 Regarder	Oglądaj
-Nom de chaîne invalide.	Nieprawidłowa nazwa kanału.
-En direct parmi vos favoris	Na żywo wśród ulubionych
 Aucun favori en direct pour le moment.	Żaden ulubiony kanał nie nadaje teraz na żywo.
 Récents	Ostatnie
 Retirer de l'historique	Usuń z historii
 Rechercher	Szukaj
-Plateforme	Platforma
 Réglages	Ustawienia
 Quitter le PiP	Wyjdź z PiP
 Pause	Pauza
@@ -70,6 +61,8 @@ Lecture vidéo	Odtwarzanie wideo
 Qualité par défaut	Domyślna jakość
 Faible latence	Niskie opóźnienie
 Désactiver pour un flux plus stable	Wyłącz, aby strumień był stabilniejszy
+Ouverture rapide des lives	Szybkie otwieranie transmisji
+Jusqu'à 1,5 s de gagné au clic, pour 40 à 90 Mo de mémoire en plus.	Do 1,5 s szybciej po kliknięciu, kosztem 40–90 MB dodatkowej pamięci.
 Codecs avancés (jusqu'à 1440p)	Zaawansowane kodeki (do 1440p)
 H.265 et AV1, sur les chaînes qui les diffusent. Au prochain live.	H.265 i AV1 na kanałach, które ich używają. Od następnej transmisji.
 Réduire la barre latérale	Zwiń pasek boczny
@@ -90,10 +83,6 @@ Vous pouvez écrire dans le chat.	Możesz pisać na czacie.
 chaînes suivies sur Twitch chargées.	obserwowanych kanałów Twitch wczytano.
 Impossible de charger vos chaînes suivies pour le moment.	Nie można teraz wczytać obserwowanych kanałów.
 Chargement de vos chaînes suivies…	Wczytywanie obserwowanych kanałów…
-En direct parmi vos chaînes suivies sur Twitch	Na żywo wśród obserwowanych kanałów Twitch
-Suivies sur Twitch	Obserwowane na Twitch
-Prévient quand un favori passe en direct	Powiadamia, gdy ulubiony kanał zaczyna transmisję
-Activé : vos favoris sont vérifiés toutes les minutes en arrière-plan, même pendant un live. Cela utilise un peu plus d'internet et de mémoire.	Włączone: ulubione są sprawdzane co minutę w tle, także podczas oglądania. Zużywa to trochę więcej internetu i pamięci.
 Chaînes dans la barre latérale	Kanały na pasku bocznym
 Chaînes sur l'accueil	Kanały na stronie głównej
 Qualité utilisée à l'ouverture d'un live. « Source » est la qualité maximale de la chaîne ; « Audio » ne joue que le son.	Jakość przy otwieraniu transmisji. „Source” to najwyższa jakość kanału; „Audio” odtwarza tylko dźwięk.
@@ -105,7 +94,7 @@ Un clic sur la vidéo met en pause ou relance la lecture.	Kliknięcie wideo wstr
 Garde un niveau sonore régulier (normalisation du son) : relève les passages faibles et atténue les passages forts, d'une chaîne à l'autre et au sein d'un même live.	Utrzymuje równy poziom dźwięku (normalizacja dźwięku): podnosi ciche fragmenty i tłumi głośne, między kanałami i w obrębie jednej transmisji.
 Vitesse de la molette dans les listes et dans le chat. À 1,0 ×, un cran de molette fait défiler 3 lignes de 75 px, de façon fluide.	Szybkość kółka myszy na listach i na czacie. Przy 1,0 × jeden ząbek płynnie przewija 3 wiersze po 75 px.
 À chaque lancement, l'application démarre avec le volume choisi ci-dessous, au lieu du dernier volume réglé.	Przy każdym uruchomieniu aplikacja startuje z głośnością wybraną poniżej zamiast ostatnio ustawionej.
-100 % = volume normal. 130 % permet d'amplifier une chaîne trop silencieuse, mais le son peut saturer.	100 % = normalna głośność. 130 % wzmacnia zbyt cichy kanał, ale dźwięk może się przesterować.
+100 % = volume normal. 130 % permet d'amplifier une chaîne trop silencieuse, mais le son peut saturer.	100% = normalna głośność. 130% wzmacnia zbyt cichy kanał, ale dźwięk może się przesterować.
 Temps sans bouger la souris avant que les boutons posés sur la vidéo disparaissent.	Czas bez ruchu myszy, po którym znikają przyciski na wideo.
 Quand vous quittez la page d'un live avec « Retour », il continue dans une petite fenêtre en bas à droite. Désactivé : il s'arrête.	Gdy opuszczasz stronę transmisji przyciskiem „Wstecz”, gra ona dalej w małym oknie w prawym dolnym rogu. Wyłączone: zatrzymuje się.
 Fréquence à laquelle l'accueil vérifie quelles chaînes sont en direct. Plus c'est rapide, plus cela utilise internet. « Manuelle » : seulement avec le bouton Actualiser.	Jak często strona główna sprawdza, które kanały nadają na żywo. Im częściej, tym więcej internetu. „Ręcznie”: tylko przyciskiem Odśwież.
@@ -121,15 +110,12 @@ Nombre de chaînes proposées quand un live est hors ligne ou terminé.	Liczba p
 Les boutons latéraux de la souris changent de page, comme dans un navigateur. Alt + flèche gauche ou droite fait pareil.	Boczne przyciski myszy zmieniają stronę, jak w przeglądarce. Alt + strzałka w lewo lub w prawo działa tak samo.
 Le pointeur devient une main au-dessus des boutons et des cartes.	Kursor zmienia się w dłoń nad przyciskami i kartami.
 Complet : fondus, glissements, cascades et compteurs animés. Réduit : fondus et changements de couleur seulement, sans déplacement. Désactivé : aucune animation (utile sur un ordinateur lent). Le réglage d'animations de Windows n'est pas pris en compte.	Pełne: płynne przejścia, przesuwanie, kaskadowe pojawianie się i animowane liczniki. Ograniczone: tylko płynne przejścia i zmiany kolorów, bez ruchu. Wyłączone: brak animacji (przydatne na wolnym komputerze). Ustawienie animacji systemu Windows nie jest uwzględniane.
-Affiche une notification Windows quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	Pokazuje powiadomienie Windows, gdy jeden z ulubionych kanałów zaczyna transmisję. Aplikacja musi pozostać otwarta (może być zminimalizowana).
-Lance Velka automatiquement quand vous ouvrez votre session Windows.	Uruchamia Velka automatycznie po zalogowaniu do Windows.
+Lance Velka automatiquement quand vous ouvrez votre session Windows.	Uruchamia Velkę automatycznie po zalogowaniu do Windows.
 Photos de profil et émotes déjà téléchargées. Les vider libère de la place ; elles se retéléchargent au besoin.	Pobrane już zdjęcia profilowe i emotki. Wyczyszczenie zwalnia miejsce; w razie potrzeby zostaną pobrane ponownie.
 Notifications Windows	Powiadomienia Windows
-Prévient quand un favori passe en direct. Vérifie vos favoris toutes les minutes, même pendant un live : utilise un peu plus d'internet et de mémoire.	Powiadamia, gdy ulubiony kanał zaczyna transmisję. Sprawdza ulubione co minutę, także podczas oglądania: zużywa trochę więcej internetu i pamięci.
 Envoyer une notification de test	Wyślij powiadomienie testowe
 est en direct	nadaje na żywo
 Notification de test : tout fonctionne.	Powiadomienie testowe: wszystko działa.
-Volume et lecteur	Głośność i odtwarzacz
 Démarrer en muet	Uruchamiaj wyciszone
 Volume fixe au lancement	Stała głośność przy starcie
 Sinon : le dernier volume utilisé	W przeciwnym razie: ostatnio używana głośność
@@ -142,7 +128,7 @@ Infos techniques	Informacje techniczne
 Capture enregistrée :	Zrzut zapisany:
 Capture impossible.	Nie udało się zrobić zrzutu.
 Minuteur de veille	Wyłącznik czasowy
-Désactivé	Wyłączony
+Désactivé	Wyłączone
 Arrêt du live dans	Transmisja zatrzyma się za
 logiciel	programowe
 Résolution	Rozdzielczość
@@ -154,7 +140,7 @@ Images perdues au décodage	Klatki utracone przy dekodowaniu
 Mémoire tampon	Bufor
 Format vidéo	Format wideo
 Décodage	Dekodowanie
-Arrête le live automatiquement après la durée choisie, à partir du moment où vous changez ce réglage. Une minute avant, un compte à rebours s'affiche sur la vidéo. Le minuteur revient sur Désactivé à chaque nouveau live et à chaque lancement de l'application.	Automatycznie zatrzymuje transmisję po wybranym czasie, liczonym od chwili zmiany tego ustawienia. Minutę wcześniej na wideo pojawia się odliczanie. Minutnik wraca do ustawienia Wyłączony przy każdej nowej transmisji i przy każdym uruchomieniu aplikacji.
+Arrête le live automatiquement après la durée choisie, à partir du moment où vous changez ce réglage. Une minute avant, un compte à rebours s'affiche sur la vidéo. Le minuteur continue d'un live à l'autre, et revient sur Désactivé à chaque lancement de l'application.	Automatycznie zatrzymuje transmisję po wybranym czasie, liczonym od chwili zmiany tego ustawienia. Minutę wcześniej na wideo pojawia się odliczanie. Minutnik działa dalej po przejściu na inną transmisję i wraca do ustawienia „Wyłączone” przy każdym uruchomieniu aplikacji.
 Émotes 7TV, BTTV et FFZ	Emotki 7TV, BTTV i FFZ
 Émotes animées	Animowane emotki
 Badges du chat	Odznaki na czacie
@@ -180,6 +166,7 @@ Notifications	Powiadomienia
 Avancé et Système	Zaawansowane i system
 Stockage et configuration	Pamięć i konfiguracja
 Émotes et badges	Emotki i odznaki
+1,5 s	1,5 s
 2,5 s	2,5 s
 Mo	MB
 Ko	KB
@@ -196,8 +183,6 @@ Aperçus des lives	Podglądy transmisji
 Images du direct sur les cartes	Obrazy z transmisji na kartach
 Chaînes suivies sur Twitch	Obserwowane kanały Twitch
 Dans la barre latérale, sur l'accueil et dans les recommandations	Na pasku bocznym, na stronie głównej i w rekomendacjach
-Dans la barre latérale	Na pasku bocznym
-Sur l'accueil	Na stronie głównej
 Se souvenir du jeu choisi	Zapamiętaj wybraną grę
 Clic sur une carte	Kliknięcie karty
 Ouvrir	Otwórz
@@ -244,21 +229,20 @@ Flèche bas	Strzałka w dół
 Flèche gauche	Strzałka w lewo
 Flèche droite	Strzałka w prawo
 Entrée	Enter
-Jeux en direct	Gry na żywo
 Aucun live pour ce jeu en ce moment.	Brak transmisji tej gry w tej chwili.
 Chaînes recommandées	Polecane kanały
 Ajouter aux favoris	Dodaj do ulubionych
 Se déconnecter	Wyloguj
-En attente de votre accord sur Twitch…	Czekam na twoją zgodę na Twitch…
-Rouvrir la page Twitch	Otwórz ponownie stronę Twitch
-Connexion à Twitch…	Łączenie z Twitch…
+En attente de votre accord sur Twitch…	Czekam na twoją zgodę na Twitchu…
+Rouvrir la page Twitch	Otwórz ponownie stronę Twitcha
+Connexion à Twitch…	Łączenie z Twitchem…
 Connectez-vous pour écrire dans le chat.	Zaloguj się, aby pisać na czacie.
 Se connecter avec Twitch	Zaloguj przez Twitch
 La connexion Twitch n'est pas disponible dans cette version.	Logowanie przez Twitch nie jest dostępne w tej wersji.
-Connexion refusée sur Twitch.	Logowanie odrzucone na Twitch.
+Connexion refusée sur Twitch.	Logowanie odrzucone na Twitchu.
 Le code a expiré, recommencez.	Kod wygasł, zacznij od nowa.
 Twitch a refusé la connexion.	Twitch odrzucił logowanie.
-Impossible de joindre Twitch. Vérifiez votre connexion.	Nie można połączyć się z Twitch. Sprawdź połączenie.
+Impossible de joindre Twitch. Vérifiez votre connexion.	Nie można połączyć się z Twitchem. Sprawdź połączenie.
 Twitch a refusé la demande de connexion.	Twitch odrzucił prośbę o logowanie.
 Composants externes	Komponenty zewnętrzne
 Non installé	Nie zainstalowano
@@ -282,25 +266,23 @@ Ouvrir le dossier du journal	Otwórz folder dziennika
 Connexion au chat…	Łączenie z czatem…
 Reconnexion du chat	Ponowne łączenie czatu
 Envoyer un message	Wyślij wiadomość
-Jeton requis pour écrire (Réglages)	Do pisania potrzebny jest token (Ustawienia)
 Revenir en bas	Wróć na dół
-Réponse de Twitch inattendue pour ce jeton.	Nieoczekiwana odpowiedź Twitch dla tego tokenu.
-Jeton refusé par Twitch (expiré ou invalide).	Token odrzucony przez Twitch (wygasły lub nieprawidłowy).
+Réponse de Twitch inattendue pour ce jeton.	Nieoczekiwana odpowiedź Twitcha dla tego tokenu.
+Jeton refusé par Twitch (expiré ou invalide).	Token odrzucony przez Twitcha (wygasły lub nieprawidłowy).
 Connexion refusée avec ce jeton.	Połączenie z tym tokenem odrzucone.
-Bienvenue dans Velka	Witaj w Velka
+Bienvenue dans Velka	Witaj w Velce
 Tout installer	Zainstaluj wszystko
 Installation en cours…	Instalowanie…
 La chaîne est hors ligne.	Kanał jest offline.
-Pas de connexion à Twitch. Vérifiez votre réseau.	Brak połączenia z Twitch. Sprawdź sieć.
+Pas de connexion à Twitch. Vérifiez votre réseau.	Brak połączenia z Twitchem. Sprawdź sieć.
 Le flux met trop de temps à démarrer.	Strumień zbyt długo się uruchamia.
 Le flux s'est interrompu :	Strumień został przerwany:
 arrêt inattendu	nieoczekiwane zatrzymanie
-Impossible de lancer Streamlink :	Nie udało się uruchomić Streamlink:
+Impossible de lancer Streamlink :	Nie udało się uruchomić Streamlinka:
 Préparation…	Przygotowanie…
 Le rendu OpenGL n'est pas disponible.	Renderowanie OpenGL jest niedostępne.
-Impossible de joindre GitHub :	Nie można połączyć się z GitHub:
-Réponse GitHub illisible :	Nieczytelna odpowiedź GitHub:
-Aucune archive compatible dans la dernière version.	Brak zgodnego archiwum w najnowszej wersji.
+Impossible de joindre GitHub :	Nie można połączyć się z GitHubem:
+Réponse GitHub illisible :	Nieczytelna odpowiedź GitHuba:
 Téléchargement impossible :	Pobieranie nie powiodło się:
 Écriture impossible :	Zapis nie powiódł się:
 Téléchargement interrompu :	Pobieranie przerwane:
@@ -324,20 +306,12 @@ Contraste élevé	Wysoki kontrast
 Automatique	Automatycznie
 Activé	Włączone
 Focus clavier renforcé	Wzmocniony fokus klawiatury
-Couleurs	Kolory
-Code couleur	Kod koloru
-Couleur non appliquée : le contraste est trop faible.	Kolor nie został zastosowany: kontrast jest za niski.
-Couleur conforme la plus proche :	Najbliższy zgodny kolor:
-Utiliser cette couleur	Użyj tego koloru
 Mises à jour	Aktualizacje
 À jour	Aktualne
-Mise à jour disponible	Dostępna aktualizacja
 Chemin personnalisé	Ścieżka niestandardowa
 Version inconnue	Nieznana wersja
 Installée :	Zainstalowana:
 Disponible :	Dostępna:
-Mise à jour en cours…	Aktualizowanie…
-Redémarrage nécessaire	Wymagany restart
 Impossible de vérifier les mises à jour :	Nie można sprawdzić aktualizacji:
 Échec de la mise à jour, version précédente conservée :	Aktualizacja nie powiodła się, zachowano poprzednią wersję:
 Versions des composants non validées par l'éditeur.	Wersje komponentów nie zostały zatwierdzone przez wydawcę.
@@ -359,10 +333,8 @@ Propriété du lecteur refusée :	Odtwarzacz odrzucił właściwość:
 Commande du lecteur refusée :	Odtwarzacz odrzucił polecenie:
 Se connecter	Zaloguj
 Replier le chat	Zwiń czat
-Chat du live	Czat transmisji
 Changer le côté du chat	Przenieś czat na drugą stronę
 Afficher le chat	Pokaż czat
-Qualité maximale proposée par la chaîne, sans réduction.	Najwyższa jakość oferowana przez kanał, bez zmniejszania.
 Fenêtre PiP au format de la vidéo	Okno PiP w formacie wideo
 En mini-fenêtre PiP, la fenêtre prend le format du live pour supprimer les bandes noires.	W małym oknie PiP okno przyjmuje proporcje transmisji na żywo, aby usunąć czarne pasy.
 spectateur	widz
@@ -370,7 +342,7 @@ Actualisation en cours	Odświeżanie…
 Qualité	Jakość
 Redémarrer l'application	Uruchom aplikację ponownie
 Passer	Pomiń
-Suivant	Dalej
+Suivant	Następne
 C'est parti	Zaczynamy
 Chat avec émotes	Czat z emotkami
 Mini-lecteur et PiP	Miniodtwarzacz i PiP
@@ -391,36 +363,30 @@ Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux
 Retirer des favoris	Usuń z ulubionych
 Connexion en cours	Łączenie
 Audio du live uniquement	Tylko dźwięk transmisji
-Dans la fenêtre principale, l'image prend exactement le format du live (coins arrondis, sans bandes autour) et reste centrée.	W głównym oknie obraz przyjmuje dokładnie proporcje transmisji (zaokrąglone rogi, bez pasów) i pozostaje wyśrodkowany.
 Taille et place d'origine	Pierwotny rozmiar i położenie
 Chaîne ouverte au démarrage	Kanał otwierany przy uruchomieniu
 Démarrage et fenêtre	Uruchamianie i okno
 Son live s'ouvre au lancement si elle est en direct. Sinon, l'accueil s'affiche normalement.	Jego transmisja otwiera się przy uruchomieniu, jeśli kanał jest na żywo. W przeciwnym razie pojawia się strona główna.
 Nom de la chaîne	Nazwa kanału
 Au lancement, si cette chaîne est en direct, son live s'ouvre directement dans le lecteur. Hors ligne ou introuvable, l'accueil s'affiche normalement.	Jeśli kanał jest na żywo przy uruchomieniu, jego transmisja otwiera się od razu w odtwarzaczu. Offline lub brak kanału: zwykła strona główna.
-Enregistrée	Zapisano
 En attente de messages…	Oczekiwanie na wiadomości…
 Confirmer la déconnexion	Potwierdź wylogowanie
 Affiche d'abord les lives qui ont le plus de spectateurs.	Najpierw pokazuje transmisje z największą liczbą widzów.
 Affiche d'abord les lives qui ont le moins de spectateurs.	Najpierw pokazuje transmisje z najmniejszą liczbą widzów.
-Spectateurs : décroissant	Widzowie: malejąco
-Spectateurs : croissant	Widzowie: rosnąco
 5 s	5 s
 10 s	10 s
 Pour charger vos chaînes suivies, déconnectez-vous puis reconnectez-vous.	Aby załadować obserwowane kanały, wyloguj się i zaloguj ponownie.
-Reconnectez-vous dans Réglages pour afficher vos chaînes suivies sur Twitch.	Zaloguj się ponownie w Ustawienia, aby zobaczyć obserwowane kanały na Twitchu.
+Reconnectez-vous dans Réglages pour afficher vos chaînes suivies sur Twitch.	Zaloguj się ponownie w Ustawieniach, aby zobaczyć kanały obserwowane na Twitchu.
 Une page Twitch s'est ouverte. Vérifiez ce code, puis cliquez sur « Autoriser » :	Otworzyła się strona Twitcha. Sprawdź ten kod, a potem kliknij „Autoryzuj”:
 Utilisée en ce moment : redémarrez l'application pour la mettre à jour.	Używane w tej chwili: uruchom aplikację ponownie, aby ją zaktualizować.
-Réinitialiser remet les réglages, les favoris et l'historique à zéro. Les outils restent installés.	Zresetowanie przywraca ustawienia, ulubione i historię do stanu początkowego. Narzędzia pozostają zainstalowane.
+Réinitialiser remet les réglages, les favoris et l'historique à zéro. Les outils restent installés.	Resetowanie usuwa ustawienia, ulubione i historię. Narzędzia pozostają zainstalowane.
 Désinstaller supprime les outils, les réglages, l'historique et le cache, puis ferme l'application.	Odinstalowanie usuwa narzędzia, ustawienia, historię i pamięć podręczną, a potem zamyka aplikację.
 Tout remettre à zéro ? Réglages, favoris et historique seront perdus.	Zresetować wszystko? Ustawienia, ulubione i historia zostaną utracone.
 Tout supprimer ? Outils, réglages, historique et cache seront effacés définitivement.	Usunąć wszystko? Narzędzia, ustawienia, historia i pamięć podręczna zostaną trwale skasowane.
 Ce jeton n'a pas le droit d'écrire dans le chat (chat:edit).	Ten token nie ma uprawnień do pisania na czacie (chat:edit).
 Ils sont installés dans votre dossier utilisateur, sans droits administrateur.	Są instalowane w folderze użytkownika, bez uprawnień administratora.
 libmpv est introuvable. Réinstallez les outils depuis les réglages.	Nie znaleziono libmpv. Zainstaluj narzędzia ponownie w ustawieniach.
-Streamlink est introuvable. Réinstallez les outils depuis les réglages.	Nie znaleziono Streamlink. Zainstaluj narzędzia ponownie w ustawieniach.
-Afficher le menu	Pokaż menu
-Masquer le menu	Ukryj menu
+Streamlink est introuvable. Réinstallez les outils depuis les réglages.	Nie znaleziono Streamlinka. Zainstaluj narzędzia ponownie w ustawieniach.
 Chat réservé aux followers	Czat tylko dla obserwujących
 Échec de la connexion.	Połączenie nie powiodło się.
 Connexion annulée	Połączenie anulowane
@@ -433,7 +399,7 @@ Adresse copiée.	Adres skopiowany.
 Complet	Pełne
 Réduit	Ograniczone
 État et version de Streamlink et de libmpv, mise à jour, et chemins personnalisés (facultatifs) vers streamlink.exe et libmpv-2.dll.	Stan i wersja Streamlink i libmpv, aktualizacja oraz opcjonalne własne ścieżki do streamlink.exe i libmpv-2.dll.
-Ouvre le dossier du journal, copie le diagnostic (version, Windows, carte graphique, composants) ou le rapport de plantage local pour le support. Rien n'est envoyé automatiquement.	Otwiera folder dziennika i kopiuje diagnostykę (wersja, Windows, karta graficzna, składniki) lub lokalny raport o awarii dla pomocy technicznej. Nic nie jest wysyłane automatycznie.
+Ouvre le dossier du journal, copie le diagnostic (version, Windows, carte graphique, composants) ou le rapport de plantage local pour le support. Rien n'est envoyé automatiquement.	Otwiera folder dziennika i kopiuje diagnostykę (wersja, Windows, karta graficzna, komponenty) lub lokalny raport awarii dla pomocy technicznej. Nic nie jest wysyłane automatycznie.
 À propos	O aplikacji
 Version de l'application	Wersja aplikacji
 Décodage vidéo matériel (GPU)	Sprzętowe dekodowanie wideo (GPU)
@@ -454,7 +420,7 @@ Effacer un raccourci	Wyczyść skrót
 Réduire dans la zone de notification à la fermeture	Minimalizuj do obszaru powiadomień przy zamykaniu
 L'application reste active en fond pour les notifications	Aplikacja działa w tle, aby wysyłać powiadomienia
 La croix de fermeture cache la fenêtre dans la zone de notification (près de l'horloge) au lieu de quitter ; le live en cours est arrêté. Clic gauche sur l'icône : rouvrir. Clic droit : Ouvrir ou Quitter. Pour être prévenu quand un favori passe en direct, activez aussi « Notifications Windows ».	Przycisk zamykania ukrywa okno w obszarze powiadomień (przy zegarze) zamiast zamykać aplikację; trwająca transmisja zostaje zatrzymana. Lewy klik na ikonie: ponowne otwarcie. Prawy klik: Otwórz lub Zakończ. Włącz też „Powiadomienia Windows”, aby dostać informację, gdy ulubiony kanał zacznie nadawać.
-Ouvrir Velka	Otwórz Velka
+Ouvrir Velka	Otwórz Velkę
 Quitter	Zakończ
 Velka reste actif dans la zone de notification. Clic droit sur l'icône pour quitter.	Velka nadal działa w obszarze powiadomień. Kliknij ikonę prawym przyciskiem, aby zakończyć.
 Rechercher des mises à jour	Szukaj aktualizacji
@@ -471,22 +437,20 @@ Perso	Własny
 Durée personnalisée	Własny czas
 Ajuster uniquement la taille du texte du chat	Dostosuj tylko rozmiar tekstu czatu
 Ajuster la taille globale de l'interface	Dostosuj ogólny rozmiar interfejsu
-Connectez-vous à Twitch pour activer	Zaloguj się do Twitcha, aby włączyć
+Connectez-vous à Twitch pour activer	Zaloguj się na Twitchu, aby włączyć
 Pas de connexion Internet.	Brak połączenia z internetem.
 La connexion Internet s'est coupée.	Połączenie z internetem zostało przerwane.
 Licences des composants	Licencje komponentów
 Le lecteur vidéo utilise libmpv (mpv) et FFmpeg, sous licence LGPL version 2.1 ou ultérieure. Vous pouvez remplacer libmpv par votre propre version dans {section}.	Odtwarzacz wideo używa bibliotek libmpv (mpv) i FFmpeg na licencji LGPL w wersji 2.1 lub nowszej. Możesz zastąpić libmpv własną wersją w sekcji {section}.
 Code source et compilation	Kod źródłowy i skrypty kompilacji
-Velka n'a pas pu ouvrir sa fenêtre : la carte graphique ou son pilote ne prend pas en charge OpenGL 3.0. Mettez à jour le pilote de la carte graphique, puis relancez Velka. Sur un bureau à distance ou une machine virtuelle, l'affichage peut ne pas être pris en charge.	Velka nie mógł otworzyć okna: karta graficzna lub jej sterownik nie obsługuje OpenGL 3.0. Zaktualizuj sterownik karty graficznej, a następnie uruchom ponownie Velka. Na pulpicie zdalnym lub maszynie wirtualnej wyświetlanie może nie być obsługiwane.
+Velka n'a pas pu ouvrir sa fenêtre : la carte graphique ou son pilote ne prend pas en charge OpenGL 3.0. Mettez à jour le pilote de la carte graphique, puis relancez Velka. Sur un bureau à distance ou une machine virtuelle, l'affichage peut ne pas être pris en charge.	Velka nie mogła otworzyć okna: karta graficzna lub jej sterownik nie obsługuje OpenGL 3.0. Zaktualizuj sterownik karty graficznej, a następnie uruchom ponownie Velkę. Na pulpicie zdalnym lub maszynie wirtualnej wyświetlanie może nie być obsługiwane.
 La carte graphique n'annonce pas OpenGL 3.0 : la vidéo peut rester noire. Mettez à jour le pilote de la carte graphique. Sur un bureau à distance ou une machine virtuelle, l'affichage peut ne pas être pris en charge.	Karta graficzna nie zgłasza OpenGL 3.0: obraz wideo może pozostać czarny. Zaktualizuj sterownik karty graficznej. Na pulpicie zdalnym lub maszynie wirtualnej wyświetlanie może nie być obsługiwane.
 Démarrer avec macOS	Uruchamiaj z macOS
 Démarrer avec Linux	Uruchamiaj z systemem Linux
-Lance Velka automatiquement quand vous ouvrez votre session macOS.	Uruchamia Velka automatycznie po zalogowaniu do macOS.
-Lance Velka automatiquement quand vous ouvrez votre session Linux.	Uruchamia Velka automatycznie po zalogowaniu do systemu Linux.
+Lance Velka automatiquement quand vous ouvrez votre session macOS.	Uruchamia Velkę automatycznie po zalogowaniu do macOS.
+Lance Velka automatiquement quand vous ouvrez votre session Linux.	Uruchamia Velkę automatycznie po zalogowaniu do systemu Linux.
 Notifications macOS	Powiadomienia macOS
 Notifications Linux	Powiadomienia systemu Linux
-Affiche une notification macOS quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	Pokazuje powiadomienie macOS, gdy jeden z ulubionych kanałów zaczyna transmisję. Aplikacja musi pozostać otwarta (może być zminimalizowana).
-Affiche une notification Linux quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	Pokazuje powiadomienie systemu Linux, gdy jeden z ulubionych kanałów zaczyna transmisję. Aplikacja musi pozostać otwarta (może być zminimalizowana).
 Multistream	Multistream
 Regardez jusqu'à 4 lives en même temps.	Oglądaj do 4 transmisji jednocześnie.
 Ajouter une chaîne	Dodaj kanał
@@ -512,7 +476,6 @@ Signaler un bug	Zgłoś błąd
 La connexion Twitch n'a pas pu être enregistrée de façon sécurisée (trousseau du système indisponible) : elle sera perdue à la fermeture de Velka.	Nie udało się bezpiecznie zapisać połączenia z Twitchem (pęk kluczy systemu niedostępny): zostanie utracone po zamknięciu Velki.
 Velka est gratuit et le restera. Si l'application vous plaît, un petit don aide à la faire vivre.	Velka jest darmowa i taka pozostanie. Jeśli aplikacja ci się podoba, mała darowizna pomaga ją utrzymać.
 Plus tard	Później
-En direct maintenant	Teraz na żywo
 Tous	Wszystkie
 Couleur	Kolor
 Thème et couleur de l'application.	Motyw i kolor aplikacji.
@@ -526,11 +489,8 @@ Bleu	Niebieski
 Cyan	Cyjan
 Sarcelle	Morski
 Vert	Zielony
-Récent en direct	Ostatnio na żywo
 Filtrer les langues	Filtruj języki
 Aucune langue trouvée.	Nie znaleziono języka.
-Remplir la fenêtre	Wypełnij okno
-Revenir à la page	Wróć do strony
 Lueur du lecteur	Poświata odtwarzacza
 Aucune	Brak
 Statique	Statyczna
@@ -545,19 +505,186 @@ Il y a {n} jours	{n} dni temu
 Impossible de charger les rediffusions.	Nie udało się wczytać poprzednich transmisji.
 Cette vidéo est réservée aux abonnés.	Ten film jest tylko dla subskrybentów.
 Cette vidéo n'est plus disponible.	Ten film nie jest już dostępny.
-Position dans la vidéo	Pozycja w filmie
+Cette vidéo n'a pas pu être lue.	Nie udało się odtworzyć tego filmu.
 Aucune chaîne trouvée.	Nie znaleziono kanału.
 Vidéos	Filmy
 Clips	Klipy
 Impossible de charger les clips.	Nie udało się wczytać klipów.
-Aucun clip sur cette chaîne ces 30 derniers jours.	Brak klipów na tym kanale z ostatnich 30 dni.
-Revenir au Multistream	Wróć do Multistream
+Revenir au Multistream	Wróć do Multistreamu
 Son coupé	Dźwięk wyłączony
 Répondre	Odpowiedz
 Réponse à	Odpowiedź do
 Annuler la réponse	Anuluj odpowiedź
 Ajouté aux favoris	Dodano do ulubionych
-Retiré des favoris	Usunięto z ulubionych
 Revenez plus tard, ou regardez une autre chaîne en direct.	Wróć później albo obejrzyj inny kanał na żywo.
 Chargement de la VOD en cours	Wczytywanie VOD
 Chargement du clip en cours	Wczytywanie klipu
+Suivre le son	Podążaj za dźwiękiem
+Plus d'actions	Więcej działań
+Message non envoyé : mode lent, vous pourrez écrire dans {n} s.	Wiadomość nie została wysłana: tryb powolny, możesz pisać ponownie za {n} s.
+Message non envoyé : mode lent, attendez avant d'écrire à nouveau.	Wiadomość nie została wysłana: tryb powolny, odczekaj przed kolejną wiadomością.
+Message non envoyé : identique à votre message précédent.	Wiadomość nie została wysłana: taka sama jak poprzednia.
+Message non envoyé : ce chat refuse les messages déjà écrits par quelqu'un.	Wiadomość nie została wysłana: ten czat odrzuca wiadomości, które ktoś już napisał.
+Message non envoyé : chat réservé aux abonnés.	Wiadomość nie została wysłana: czat tylko dla subskrybentów.
+Message non envoyé : chat réservé aux emotes.	Wiadomość nie została wysłana: czat tylko z emotkami.
+Message non envoyé : chat réservé aux followers.	Wiadomość nie została wysłana: czat tylko dla obserwujących.
+Message non envoyé : vous êtes exclu temporairement de ce chat.	Wiadomość nie została wysłana: masz tymczasową blokadę na tym czacie.
+Message non envoyé : vous êtes banni de ce chat.	Wiadomość nie została wysłana: masz bana na tym czacie.
+Message non envoyé : trop de messages, patientez un peu.	Wiadomość nie została wysłana: zbyt wiele wiadomości, odczekaj chwilę.
+Message non envoyé : ce chat demande un compte vérifié (téléphone ou e-mail).	Wiadomość nie została wysłana: ten czat wymaga zweryfikowanego konta (telefon lub e-mail).
+Message non envoyé : retenu par la modération automatique.	Wiadomość nie została wysłana: zatrzymana przez automatyczną moderację.
+Message non envoyé : refusé par Twitch.	Wiadomość nie została wysłana: odrzucona przez Twitcha.
+Message supprimé par la modération	Wiadomość usunięta przez moderację
+Mode lent : un message toutes les {n} s	Tryb powolny: jedna wiadomość co {n} s
+Chat réservé aux emotes	Czat tylko z emotkami
+Chat réservé aux abonnés	Czat tylko dla subskrybentów
+Abonnements et raids dans le chat	Subskrypcje i rajdy na czacie
+Affiche dans le chat les abonnements, les abonnements offerts, les raids et les annonces des modérateurs.	Pokazuje na czacie subskrypcje, podarowane subskrypcje, rajdy i ogłoszenia moderatorów.
+Ouvrir ce lien ?	Otworzyć ten link?
+Ce lien mène hors de Twitch, vers :	Ten link prowadzi poza Twitcha, do:
+Populaires en ce moment	Popularne teraz
+Installer ({taille})	Zainstaluj ({taille})
+Détails	Szczegóły
+Se connecter pour écrire	Zaloguj się, aby pisać
+Dernières VOD	Najnowsze VOD
+Pseudos ignorés	Ignorowani użytkownicy
+pseudo, pseudo… (séparés par des virgules)	użytkownik, użytkownik… (oddzieleni przecinkami)
+Les messages de ces comptes ne s'affichent plus dans le chat de Velka. Ils ne sont pas bloqués sur Twitch.	Wiadomości z tych kont nie pojawiają się już na czacie Velki. Nie są blokowane na Twitchu.
+Ouvrir sa chaîne	Otwórz kanał
+Copier le pseudo	Kopiuj nazwę
+Ignorer ce pseudo	Ignoruj tego użytkownika
+Emotes	Emotki
+Vitesse	Prędkość
+Vitesse des VOD	Prędkość VOD
+Vitesse de lecture des VOD et des clips, gardée d'une vidéo à l'autre. Le live est toujours lu à vitesse normale.	Prędkość odtwarzania VOD i klipów, zachowana między filmami. Transmisje na żywo zawsze z normalną prędkością.
+Tout	Wszystkie
+24 h	24 h
+7 jours	7 dni
+30 jours	30 dni
+Temps fort	Najlepszy moment
+Vidéo importée	Przesłany film
+Afficher plus	Pokaż więcej
+Aucun clip sur cette chaîne pour cette période.	Brak klipów na tym kanale w tym okresie.
+Chat rejoué	Powtórka czatu
+Parcourir	Przeglądaj
+Catégories	Kategorie
+Ma langue	Mój język
+Toutes les langues	Wszystkie języki
+Impossible de charger les lives de cette catégorie.	Nie udało się wczytać transmisji z tej kategorii.
+Aucun live dans cette catégorie pour cette langue.	Brak transmisji w tej kategorii w tym języku.
+Impossible de charger les catégories.	Nie udało się wczytać kategorii.
+Me prévenir quand elle passe en direct	Powiadom mnie, gdy rozpocznie transmisję
+Vos chaînes en direct	Twoje kanały na żywo
+Choisissez jusqu'à {n} lives.	Wybierz do {n} transmisji.
+Ajouter ({n})	Dodaj ({n})
+Annonce	Ogłoszenie
+son activé	dźwięk włączony
+Planning	Harmonogram
+Ajoutez des favoris ou connectez votre compte Twitch pour voir le planning de vos chaînes.	Dodaj ulubione lub połącz konto Twitch, aby zobaczyć harmonogram swoich kanałów.
+Impossible de charger le planning.	Nie udało się wczytać harmonogramu.
+Aucun live prévu cette semaine par vos chaînes.	Żaden z twoich kanałów nie zaplanował transmisji w tym tygodniu.
+Demain	Jutro
+Lundi	Poniedziałek
+Mardi	Wtorek
+Mercredi	Środa
+Jeudi	Czwartek
+Vendredi	Piątek
+Samedi	Sobota
+Dimanche	Niedziela
+Groupes	Grupy
+Retirer le groupe	Usuń grupę
+Nom du groupe	Nazwa grupy
+Enregistrer	Zapisz
+Enregistrer ce groupe	Zapisz tę grupę
+Groupe {n}	Grupa {n}
+{de} part en raid chez {vers} avec {n} spectateurs.	{de} robi rajd na {vers} z {n} widzami.
+Raid vers {nom}	Rajd na {nom}
+Suivre le raid	Dołącz do rajdu
+Vérifie au démarrage, puis toutes les 6 heures, si une nouvelle version est disponible. Velka ne s'installe jamais sans votre clic ; Streamlink, qui ouvre les lives, se met à jour tout seul.	Sprawdza dostępność nowej wersji przy uruchomieniu, a potem co 6 godzin. Velka nigdy nie instaluje się bez kliknięcia; Streamlink, który otwiera transmisje, aktualizuje się sam.
+Rediffusion	Powtórka
+Clip	Klip
+La plus regardée	Najchętniej oglądana
+Voir les lives	Zobacz transmisje
+Les plus regardées ensuite	Kolejne najchętniej oglądane
+Toutes les catégories	Wszystkie kategorie
+Autres lives	Inne transmisje
+Toutes	Wszystkie
+Précédent	Poprzednie
+Ajouter au Multistream	Dodaj do Multistreamu
+Connexion perdue. Reprise…	Utracono połączenie. Ponowne łączenie…
+Son rétabli	Dźwięk włączony
+Tapez le nom d'une chaîne.	Wpisz nazwę kanału.
+Recherche…	Szukanie…
+{nom} retiré des favoris	Usunięto {nom} z ulubionych
+{nom} retiré	Usunięto {nom}
+{nom} arrêté	Zatrzymano {nom}
+Nouvel essai…	Ponowna próba…
+Volume général	Głośność ogólna
+Volume de ce live	Głośność tej transmisji
+Prochain live dans {durée}	Następna transmisja za {durée}
+Prochain live	Następna transmisja
+{n} lives	Transmisje: {n}
+{n} live	Transmisje: {n}
+Me prévenir	Powiadom mnie
+Notification activée	Powiadomienie włączone
+janvier	stycznia
+février	lutego
+mars	marca
+avril	kwietnia
+mai	maja
+juin	czerwca
+juillet	lipca
+août	sierpnia
+septembre	września
+octobre	października
+novembre	listopada
+décembre	grudnia
+Lun.	Pon.
+Mar.	Wt.
+Mer.	Śr.
+Jeu.	Czw.
+Ven.	Pt.
+Sam.	Sob.
+Dim.	Niedz.
+{jour} {mois}	{jour} {mois}
+{semaine} {jour} {mois}	{semaine}, {jour} {mois}
+{semaine} {jour}	{semaine} {jour}
+{de} part en raid chez {vers} avec {n} spectateur.	{de} robi rajd na {vers} z {n} widzem.
+Cette semaine	W tym tygodniu
+Avant	Wcześniej
+Les plus vus	Najczęściej oglądane
+Il reste {durée}	Pozostało {durée}
+Reprendre	Wznów
+Revenir	Wróć
+En lecture	Odtwarzane
+Réservée aux abonnés de la chaîne	Tylko dla subskrybentów kanału
+Entrée pour voir ses vidéos	Enter, aby zobaczyć filmy
+Vos réglages n'ont pas pu être lus : vos changements ne seront pas enregistrés. Fermez Velka, puis rouvrez-le.	Nie udało się odczytać ustawień, więc zmiany nie zostaną zapisane. Zamknij Velkę i otwórz ją ponownie.
+Prévient quand un favori, ou une chaîne dont la cloche est activée, passe en direct	Powiadamia, gdy ulubiony kanał lub kanał z włączonym dzwonkiem zaczyna transmisję
+Velka doit rester ouvert, il peut être réduit. Les chaînes sont vérifiées toutes les minutes, même pendant un live : cela utilise un peu plus d'internet et de mémoire.	Velka musi pozostać otwarta, ale może być zminimalizowana. Kanały są sprawdzane co minutę, także podczas transmisji: zużywa to trochę więcej internetu i pamięci.
+Essayez un autre mot, comme « son » ou « chat ».	Spróbuj innego słowa, na przykład „Głośność” lub „Czat”.
+À l'essai	W trakcie prób
+Effacer la recherche	Wyczyść wyszukiwanie
+Fichier introuvable.	Nie znaleziono pliku.
+La version de Velka est utilisée à la place.	Zamiast niego używana jest wersja z Velki.
+Cette touche sert déjà à se déplacer dans Velka.	Ten klawisz służy już do poruszania się po Velce.
+{h} h {m} min	{h} h {m} min
+{m} min	{m} min
+{h} h	{h} h
+{h} h {m}	{h} h {m}
+{n} s	{n} s
+Connexion impossible	Brak połączenia
+Vérifiez votre connexion. Ce qui est déjà installé est gardé.	Sprawdź połączenie. To, co już zainstalowano, zostaje zachowane.
+Installation impossible	Instalacja nie powiodła się
+C'est prêt	Wszystko gotowe
+Velka s'ouvre.	Velka się otwiera.
+Accès aux lives	Dostęp do transmisji
+Lecteur vidéo	Odtwarzacz wideo
+À installer	Do zainstalowania
+Un composant n'est plus disponible au téléchargement. Installez la dernière version de Velka.	Jednego ze składników nie można już pobrać. Zainstaluj najnowszą wersję Velki.
+Le lecteur ne répond pas. Le son de l'ordinateur est peut-être bloqué : redémarrez l'ordinateur, puis réessayez.	Odtwarzacz nie odpowiada. Dźwięk komputera mógł się zablokować: uruchom komputer ponownie i spróbuj jeszcze raz.
+Message épinglé	Przypięta wiadomość
+Épinglé par {nom}	Przypięte przez {nom}
+Afficher le message épinglé	Pokaż przypiętą wiadomość
+Replier le message épinglé	Zwiń przypiętą wiadomość
+Lire le message épinglé en entier	Przeczytaj całą przypiętą wiadomość

@@ -18,7 +18,8 @@ dynamic library that the user can replace in Settings > Advanced and System > Cu
 
 * libmpv (mpv), build LGPL (compilé avec -Dgpl=false) - licence GNU LGPL version 2.1 ou ultérieure.
   Sources de mpv : https://github.com/mpv-player/mpv
-  Compilation et références exactes des sources : https://github.com/zhongfly/mpv-winbuild
+  Compilation et références des sources : https://github.com/zhongfly/mpv-winbuild (archive inchangée et
+  sources conservées sur https://github.com/Keeyzn/velka-composants-windows)
 * FFmpeg (bibliothèques intégrées à libmpv) - licence GNU LGPL version 2.1 ou ultérieure (build sans --enable-gpl).
   Sources : https://ffmpeg.org/download.html
 * Streamlink - licence BSD 2-Clause (Copyright (c) 2011-2016 Christopher Rosell, (c) 2016-2026 Streamlink Team).

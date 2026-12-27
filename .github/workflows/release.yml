@@ -25,6 +25,17 @@ jobs:
     steps:
       # Actions épinglées par empreinte de commit (une étiquette mobile pourrait être redirigée vers du code modifié).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Mode essai (src/essai.rs) : données à part, ni instance unique ni mise à jour. Publié, il ferait paraître chaque
+      # utilisateur déconnecté : une étiquette est refusée ; un lancement manuel continue avec un avertissement.
+      - name: Mode essai retiré
+        shell: pwsh
+        run: |
+          if (Test-Path src/essai.rs) {
+            if ($env:GITHUB_REF_TYPE -eq "tag") { Write-Error "src/essai.rs existe encore : le retirer avant de publier"; exit 1 }
+            Write-Output "::warning::src/essai.rs existe encore : cette compilation est une version d'essai, à ne pas publier"
+          }
+
       - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # branche stable
         with:
           toolchain: stable

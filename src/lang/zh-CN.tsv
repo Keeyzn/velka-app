@@ -1,4 +1,3 @@
-Aide	帮助
 Réduire	最小化
 Agrandir	最大化
 Restaurer	还原
@@ -33,23 +32,15 @@ Annuler	取消
 spectateurs	位观众
 Hors ligne	离线
 Cette chaîne n'existe pas.	此频道不存在。
-Statut indisponible, vous pouvez quand même essayer.	状态不可用，你仍然可以尝试。
 Accueil	首页
 En direct	直播中
 chaînes	个频道
-Favoris	收藏
-Spectateurs	观众
-au total	合计
-Résultat	结果
 Vérification…	正在检查…
 Regarder	观看
-Nom de chaîne invalide.	频道名称无效。
-En direct parmi vos favoris	收藏中正在直播
 Aucun favori en direct pour le moment.	目前没有收藏的频道在直播。
 Récents	最近
 Retirer de l'historique	从历史记录中移除
 Rechercher	搜索
-Plateforme	平台
 Réglages	设置
 Quitter le PiP	退出画中画
 Pause	暂停
@@ -70,6 +61,8 @@ Lecture vidéo	视频播放
 Qualité par défaut	默认画质
 Faible latence	低延迟
 Désactiver pour un flux plus stable	关闭可让直播流更稳定
+Ouverture rapide des lives	快速打开直播
+Jusqu'à 1,5 s de gagné au clic, pour 40 à 90 Mo de mémoire en plus.	点击后最多快 1.5 秒，多占用 40 至 90 MB 内存。
 Codecs avancés (jusqu'à 1440p)	高级编解码器（最高 1440p）
 H.265 et AV1, sur les chaînes qui les diffusent. Au prochain live.	H.265 和 AV1，适用于使用它们直播的频道。下次直播时生效。
 Réduire la barre latérale	收起侧边栏
@@ -90,10 +83,6 @@ Vous pouvez écrire dans le chat.	你可以在聊天中发言。
 chaînes suivies sur Twitch chargées.	个已关注的 Twitch 频道已加载。
 Impossible de charger vos chaînes suivies pour le moment.	暂时无法加载你关注的频道。
 Chargement de vos chaînes suivies…	正在加载你关注的频道…
-En direct parmi vos chaînes suivies sur Twitch	你关注的 Twitch 频道中正在直播
-Suivies sur Twitch	Twitch 上的关注
-Prévient quand un favori passe en direct	收藏的频道开播时通知你
-Activé : vos favoris sont vérifiés toutes les minutes en arrière-plan, même pendant un live. Cela utilise un peu plus d'internet et de mémoire.	开启：即使在观看直播时，也会每分钟在后台检查你的收藏。这会多用一点网络和内存。
 Chaînes dans la barre latérale	侧边栏中的频道
 Chaînes sur l'accueil	首页上的频道
 Qualité utilisée à l'ouverture d'un live. « Source » est la qualité maximale de la chaîne ; « Audio » ne joue que le son.	打开直播时使用的画质。“Source”是频道的最高画质；“Audio”只播放声音。
@@ -121,15 +110,12 @@ Nombre de chaînes proposées quand un live est hors ligne ou terminé.	直播�
 Les boutons latéraux de la souris changent de page, comme dans un navigateur. Alt + flèche gauche ou droite fait pareil.	鼠标侧键可以切换页面，就像在浏览器中一样。Alt + 左方向键或右方向键也可以。
 Le pointeur devient une main au-dessus des boutons et des cartes.	鼠标指针在按钮和卡片上方时变成手形。
 Complet : fondus, glissements, cascades et compteurs animés. Réduit : fondus et changements de couleur seulement, sans déplacement. Désactivé : aucune animation (utile sur un ordinateur lent). Le réglage d'animations de Windows n'est pas pris en compte.	完整：淡入淡出、滑动、依次出现和动态计数器。减少：仅保留淡入淡出和颜色变化，不含位移。关闭：无任何动画（适合较慢的电脑）。不会参考 Windows 的动画设置。
-Affiche une notification Windows quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	收藏的频道开播时显示 Windows 通知。应用需要保持打开（可以最小化）。
 Lance Velka automatiquement quand vous ouvrez votre session Windows.	登录 Windows 时自动启动 Velka。
 Photos de profil et émotes déjà téléchargées. Les vider libère de la place ; elles se retéléchargent au besoin.	已下载的头像和表情。清空可释放空间；需要时会重新下载。
 Notifications Windows	Windows 通知
-Prévient quand un favori passe en direct. Vérifie vos favoris toutes les minutes, même pendant un live : utilise un peu plus d'internet et de mémoire.	收藏的频道开播时提醒你。即使在观看直播时也会每分钟检查收藏：会多用一点网络和内存。
 Envoyer une notification de test	发送测试通知
 est en direct	正在直播
 Notification de test : tout fonctionne.	测试通知：一切正常。
-Volume et lecteur	音量和播放器
 Démarrer en muet	启动时静音
 Volume fixe au lancement	启动时固定音量
 Sinon : le dernier volume utilisé	否则：使用上次的音量
@@ -154,7 +140,7 @@ Images perdues au décodage	解码丢帧
 Mémoire tampon	缓冲
 Format vidéo	视频格式
 Décodage	解码
-Arrête le live automatiquement après la durée choisie, à partir du moment où vous changez ce réglage. Une minute avant, un compte à rebours s'affiche sur la vidéo. Le minuteur revient sur Désactivé à chaque nouveau live et à chaque lancement de l'application.	在所选时长后自动停止直播，从你更改此设置的时刻开始计时。提前一分钟会在视频上显示倒计时。每次打开新直播和每次启动应用时，定时器都会恢复为“已禁用”。
+Arrête le live automatiquement après la durée choisie, à partir du moment où vous changez ce réglage. Une minute avant, un compte à rebours s'affiche sur la vidéo. Le minuteur continue d'un live à l'autre, et revient sur Désactivé à chaque lancement de l'application.	在所选时长后自动停止直播，从你更改此设置的时刻开始计时。提前一分钟会在视频上显示倒计时。切换到其他直播时，定时器会继续计时；每次启动应用时会恢复为“关闭”。
 Émotes 7TV, BTTV et FFZ	7TV、BTTV 和 FFZ 表情
 Émotes animées	动态表情
 Badges du chat	聊天徽章
@@ -180,6 +166,7 @@ Notifications	通知
 Avancé et Système	高级与系统
 Stockage et configuration	存储与配置
 Émotes et badges	表情和徽章
+1,5 s	1.5 秒
 2,5 s	2.5 秒
 Mo	MB
 Ko	KB
@@ -196,8 +183,6 @@ Aperçus des lives	直播预览
 Images du direct sur les cartes	卡片上的直播画面
 Chaînes suivies sur Twitch	Twitch 上关注的频道
 Dans la barre latérale, sur l'accueil et dans les recommandations	在侧边栏、首页和推荐中
-Dans la barre latérale	在侧边栏中
-Sur l'accueil	在首页上
 Se souvenir du jeu choisi	记住所选游戏
 Clic sur une carte	点击卡片
 Ouvrir	打开
@@ -205,7 +190,7 @@ Taille du texte	文字大小
 Masquer les bots	隐藏机器人
 Horodatage des messages	消息时间
 Mots surlignés	高亮词语
-mot, pseudo… (séparés par des virgules)	词语、昵称…（用逗号分隔）
+mot, pseudo… (séparés par des virgules)	词语，昵称…（用逗号分隔）
 Recommandations	推荐
 Recommandations de chaînes	频道推荐
 Proposer des chaînes quand un live est hors ligne ou terminé	直播离线或结束时推荐频道
@@ -244,7 +229,6 @@ Flèche bas	下方向键
 Flèche gauche	左方向键
 Flèche droite	右方向键
 Entrée	回车
-Jeux en direct	直播中的游戏
 Aucun live pour ce jeu en ce moment.	这个游戏目前没有直播。
 Chaînes recommandées	推荐频道
 Ajouter aux favoris	添加到收藏
@@ -282,7 +266,6 @@ Ouvrir le dossier du journal	打开日志文件夹
 Connexion au chat…	正在连接聊天…
 Reconnexion du chat	正在重新连接聊天
 Envoyer un message	发送消息
-Jeton requis pour écrire (Réglages)	发言需要令牌（设置）
 Revenir en bas	回到底部
 Réponse de Twitch inattendue pour ce jeton.	Twitch 对此令牌的响应异常。
 Jeton refusé par Twitch (expiré ou invalide).	Twitch 拒绝了令牌（已过期或无效）。
@@ -300,7 +283,6 @@ Préparation…	正在准备…
 Le rendu OpenGL n'est pas disponible.	OpenGL 渲染不可用。
 Impossible de joindre GitHub :	无法连接 GitHub：
 Réponse GitHub illisible :	无法读取 GitHub 的响应：
-Aucune archive compatible dans la dernière version.	最新版本中没有兼容的压缩包。
 Téléchargement impossible :	下载失败：
 Écriture impossible :	写入失败：
 Téléchargement interrompu :	下载中断：
@@ -324,20 +306,12 @@ Contraste élevé	高对比度
 Automatique	自动
 Activé	开
 Focus clavier renforcé	加强键盘焦点
-Couleurs	颜色
-Code couleur	颜色代码
-Couleur non appliquée : le contraste est trop faible.	未应用该颜色：对比度过低。
-Couleur conforme la plus proche :	最接近的合规颜色：
-Utiliser cette couleur	使用此颜色
 Mises à jour	更新
 À jour	已是最新
-Mise à jour disponible	有可用更新
 Chemin personnalisé	自定义路径
 Version inconnue	版本未知
 Installée :	已安装：
 Disponible :	可用版本：
-Mise à jour en cours…	正在更新…
-Redémarrage nécessaire	需要重启
 Impossible de vérifier les mises à jour :	无法检查更新：
 Échec de la mise à jour, version précédente conservée :	更新失败，已保留之前的版本：
 Versions des composants non validées par l'éditeur.	组件版本未经发布者验证。
@@ -359,18 +333,16 @@ Propriété du lecteur refusée :	播放器拒绝了属性：
 Commande du lecteur refusée :	播放器拒绝了命令：
 Se connecter	登录
 Replier le chat	收起聊天
-Chat du live	直播聊天
 Changer le côté du chat	将聊天移到另一侧
 Afficher le chat	显示聊天
-Qualité maximale proposée par la chaîne, sans réduction.	频道提供的最高画质，不做缩减。
 Fenêtre PiP au format de la vidéo	画中画窗口匹配视频比例
 En mini-fenêtre PiP, la fenêtre prend le format du live pour supprimer les bandes noires.	在画中画小窗口中，窗口采用直播的画面比例，以消除黑边。
-spectateur	观众
+spectateur	位观众
 Actualisation en cours	正在刷新…
 Qualité	画质
 Redémarrer l'application	重启应用
 Passer	跳过
-Suivant	下一步
+Suivant	下一个
 C'est parti	开始吧
 Chat avec émotes	带表情的聊天
 Mini-lecteur et PiP	迷你播放器和画中画
@@ -391,20 +363,16 @@ Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux
 Retirer des favoris	从收藏中移除
 Connexion en cours	正在连接
 Audio du live uniquement	仅直播音频
-Dans la fenêtre principale, l'image prend exactement le format du live (coins arrondis, sans bandes autour) et reste centrée.	在主窗口中，画面完全采用直播的比例（圆角，无黑边）并居中显示。
 Taille et place d'origine	原始大小和位置
 Chaîne ouverte au démarrage	启动时打开的频道
 Démarrage et fenêtre	启动和窗口
-Son live s'ouvre au lancement si elle est en direct. Sinon, l'accueil s'affiche normalement.	如果该频道正在直播，启动时会直接打开其直播。否则照常显示主页。
+Son live s'ouvre au lancement si elle est en direct. Sinon, l'accueil s'affiche normalement.	如果该频道正在直播，启动时会直接打开其直播。否则照常显示首页。
 Nom de la chaîne	频道名称
-Au lancement, si cette chaîne est en direct, son live s'ouvre directement dans le lecteur. Hors ligne ou introuvable, l'accueil s'affiche normalement.	启动时如果该频道正在直播，会直接在播放器中打开。离线或找不到时照常显示主页。
-Enregistrée	已保存
+Au lancement, si cette chaîne est en direct, son live s'ouvre directement dans le lecteur. Hors ligne ou introuvable, l'accueil s'affiche normalement.	启动时如果该频道正在直播，会直接在播放器中打开。离线或找不到时照常显示首页。
 En attente de messages…	正在等待消息…
 Confirmer la déconnexion	确认退出登录
 Affiche d'abord les lives qui ont le plus de spectateurs.	优先显示观众最多的直播。
 Affiche d'abord les lives qui ont le moins de spectateurs.	优先显示观众最少的直播。
-Spectateurs : décroissant	观众：降序
-Spectateurs : croissant	观众：升序
 5 s	5 秒
 10 s	10 秒
 Pour charger vos chaînes suivies, déconnectez-vous puis reconnectez-vous.	要加载你关注的频道，请先退出登录再重新登录。
@@ -419,8 +387,6 @@ Ce jeton n'a pas le droit d'écrire dans le chat (chat:edit).	此令牌无权在
 Ils sont installés dans votre dossier utilisateur, sans droits administrateur.	它们安装在你的用户文件夹中，无需管理员权限。
 libmpv est introuvable. Réinstallez les outils depuis les réglages.	找不到 libmpv。请在设置中重新安装工具。
 Streamlink est introuvable. Réinstallez les outils depuis les réglages.	找不到 Streamlink。请在设置中重新安装工具。
-Afficher le menu	显示菜单
-Masquer le menu	隐藏菜单
 Chat réservé aux followers	仅限关注者的聊天
 Échec de la connexion.	连接失败。
 Connexion annulée	连接已取消
@@ -436,19 +402,19 @@ Réduit	减少
 Ouvre le dossier du journal, copie le diagnostic (version, Windows, carte graphique, composants) ou le rapport de plantage local pour le support. Rien n'est envoyé automatiquement.	打开日志文件夹，并复制诊断信息（版本、Windows、显卡、组件）或本地崩溃报告以供支持使用。不会自动发送任何内容。
 À propos	关于
 Version de l'application	应用版本
-Décodage vidéo matériel (GPU)	硬件视频解码(GPU)
-Utile si la vidéo saccade ou si le processeur chauffe. « Automatique » : réglage d'origine de l'application. « Activé » : la carte graphique décode la vidéo, avec retour automatique au décodage normal si elle n'y arrive pas. « Désactivé » : décodage normal par le processeur. Le changement s'applique tout de suite : le live en cours est relancé.	视频卡顿或处理器发热时很有用。“自动”:应用的原始设置。“开启”:由显卡解码视频,失败时自动回退到常规解码。“关闭”:由处理器进行常规解码。更改立即生效:正在进行的直播将重新启动。
+Décodage vidéo matériel (GPU)	硬件视频解码（GPU）
+Utile si la vidéo saccade ou si le processeur chauffe. « Automatique » : réglage d'origine de l'application. « Activé » : la carte graphique décode la vidéo, avec retour automatique au décodage normal si elle n'y arrive pas. « Désactivé » : décodage normal par le processeur. Le changement s'applique tout de suite : le live en cours est relancé.	视频卡顿或处理器发热时很有用。“自动”：应用的原始设置。“开”：由显卡解码视频，失败时自动回退到常规解码。“关闭”：由处理器进行常规解码。更改立即生效：正在进行的直播将重新启动。
 Périphérique de sortie	输出设备
 Périphérique par défaut du système	系统默认设备
-Choisit le casque ou les enceintes pour le son des lives, sans changer le son de Windows. « Périphérique par défaut du système » suit le choix de Windows. Le changement s'applique tout de suite. Si le périphérique choisi disparaît (casque débranché), l'application revient au choix par défaut.	为直播声音选择耳机或扬声器,而不更改 Windows 的声音设置。“系统默认设备”跟随 Windows 的选择。更改立即生效。如果所选设备消失(耳机被拔出),应用会回到默认选择。
-Le périphérique audio choisi n'est plus disponible : retour au périphérique par défaut.	所选音频设备已不可用:已返回系统默认设备。
-Captures d'écran	屏幕截图
+Choisit le casque ou les enceintes pour le son des lives, sans changer le son de Windows. « Périphérique par défaut du système » suit le choix de Windows. Le changement s'applique tout de suite. Si le périphérique choisi disparaît (casque débranché), l'application revient au choix par défaut.	为直播声音选择耳机或扬声器，而不更改 Windows 的声音设置。“系统默认设备”跟随 Windows 的选择。更改立即生效。如果所选设备消失（耳机被拔出），应用会回到默认选择。
+Le périphérique audio choisi n'est plus disponible : retour au périphérique par défaut.	所选音频设备已不可用：已返回系统默认设备。
+Captures d'écran	截图
 Dossier d'enregistrement	保存文件夹
 Parcourir…	浏览…
 Ouvrir le dossier	打开文件夹
-Dossier où la touche S enregistre les captures d'écran. Par défaut : le dossier « Velka » de vos Images. Le dossier choisi doit accepter l'écriture ; s'il disparaît (disque débranché, dossier supprimé), l'application revient au dossier par défaut. Le changement s'applique à la prochaine capture.	按 S 键保存屏幕截图的文件夹。默认:“图片”中的“Velka”文件夹。所选文件夹必须允许写入;如果它消失(磁盘被拔出、文件夹被删除),应用会回到默认文件夹。更改将在下一次截图时生效。
-Le dossier des captures n'est plus disponible : retour au dossier par défaut.	截图文件夹已不可用:已返回默认文件夹。
-Ce dossier n'accepte pas l'écriture : choisissez-en un autre.	此文件夹不允许写入:请选择其他文件夹。
+Dossier où la touche S enregistre les captures d'écran. Par défaut : le dossier « Velka » de vos Images. Le dossier choisi doit accepter l'écriture ; s'il disparaît (disque débranché, dossier supprimé), l'application revient au dossier par défaut. Le changement s'applique à la prochaine capture.	按 S 键保存截图的文件夹。默认：“图片”中的“Velka”文件夹。所选文件夹必须允许写入；如果它消失（磁盘被拔出、文件夹被删除），应用会回到默认文件夹。更改将在下一次截图时生效。
+Le dossier des captures n'est plus disponible : retour au dossier par défaut.	截图文件夹已不可用：已返回默认文件夹。
+Ce dossier n'accepte pas l'écriture : choisissez-en un autre.	此文件夹不允许写入：请选择其他文件夹。
 Aucun	无
 Effacer un raccourci	清除快捷键
 Réduire dans la zone de notification à la fermeture	关闭时最小化到通知区域
@@ -485,8 +451,6 @@ Lance Velka automatiquement quand vous ouvrez votre session macOS.	登录 macOS 
 Lance Velka automatiquement quand vous ouvrez votre session Linux.	登录 Linux 时自动启动 Velka。
 Notifications macOS	macOS 通知
 Notifications Linux	Linux 通知
-Affiche une notification macOS quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	收藏的频道开播时显示 macOS 通知。应用需要保持打开（可以最小化）。
-Affiche une notification Linux quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	收藏的频道开播时显示 Linux 通知。应用需要保持打开（可以最小化）。
 Multistream	多路直播
 Regardez jusqu'à 4 lives en même temps.	最多同时观看 4 个直播。
 Ajouter une chaîne	添加频道
@@ -512,7 +476,6 @@ Signaler un bug	报告问题
 La connexion Twitch n'a pas pu être enregistrée de façon sécurisée (trousseau du système indisponible) : elle sera perdue à la fermeture de Velka.	无法安全保存 Twitch 登录（系统钥匙串不可用）：关闭 Velka 后登录将丢失。
 Velka est gratuit et le restera. Si l'application vous plaît, un petit don aide à la faire vivre.	Velka 免费，并将一直免费。如果你喜欢这个应用，一点小小的捐助能帮助它持续发展。
 Plus tard	稍后
-En direct maintenant	正在直播
 Tous	全部
 Couleur	颜色
 Thème et couleur de l'application.	应用的主题和颜色。
@@ -526,18 +489,15 @@ Bleu	蓝色
 Cyan	青色
 Sarcelle	蓝绿色
 Vert	绿色
-Récent en direct	最近直播
 Filtrer les langues	筛选语言
 Aucune langue trouvée.	未找到语言。
-Remplir la fenêtre	填满窗口
-Revenir à la page	返回页面
 Lueur du lecteur	播放器光晕
 Aucune	无
 Statique	静态
 Vidéo	视频
 VOD	回放
 Abonnés	订阅者
-Ajoutez des favoris ou connectez votre compte Twitch pour voir les rediffusions de vos chaînes.	添加收藏或连接 Twitch 账号，即可查看频道的往期直播。
+Ajoutez des favoris ou connectez votre compte Twitch pour voir les rediffusions de vos chaînes.	添加收藏或连接 Twitch 账户，即可查看频道的往期直播。
 Aujourd'hui	今天
 Cette chaîne n'a aucune rediffusion.	此频道没有往期直播。
 Hier	昨天
@@ -545,19 +505,186 @@ Il y a {n} jours	{n} 天前
 Impossible de charger les rediffusions.	无法加载往期直播。
 Cette vidéo est réservée aux abonnés.	此视频仅限订阅者观看。
 Cette vidéo n'est plus disponible.	此视频已不可用。
-Position dans la vidéo	视频中的位置
+Cette vidéo n'a pas pu être lue.	无法播放此视频。
 Aucune chaîne trouvée.	未找到频道。
 Vidéos	视频
 Clips	剪辑
 Impossible de charger les clips.	无法加载剪辑。
-Aucun clip sur cette chaîne ces 30 derniers jours.	该频道最近 30 天没有剪辑。
 Revenir au Multistream	返回多路直播
 Son coupé	已静音
 Répondre	回复
 Réponse à	回复
 Annuler la réponse	取消回复
 Ajouté aux favoris	已添加到收藏
-Retiré des favoris	已从收藏中移除
 Revenez plus tard, ou regardez une autre chaîne en direct.	稍后再来，或观看其他正在直播的频道。
 Chargement de la VOD en cours	正在加载回放
 Chargement du clip en cours	正在加载剪辑
+Suivre le son	跟随声音
+Plus d'actions	更多操作
+Message non envoyé : mode lent, vous pourrez écrire dans {n} s.	消息未发送：慢速模式，{n} 秒后可再次发言。
+Message non envoyé : mode lent, attendez avant d'écrire à nouveau.	消息未发送：慢速模式，请稍候再发言。
+Message non envoyé : identique à votre message précédent.	消息未发送：与你上一条消息相同。
+Message non envoyé : ce chat refuse les messages déjà écrits par quelqu'un.	消息未发送：此聊天室不接受他人已发过的消息。
+Message non envoyé : chat réservé aux abonnés.	消息未发送：仅限订阅者的聊天。
+Message non envoyé : chat réservé aux emotes.	消息未发送：仅限表情的聊天。
+Message non envoyé : chat réservé aux followers.	消息未发送：仅限关注者的聊天。
+Message non envoyé : vous êtes exclu temporairement de ce chat.	消息未发送：你在此聊天室被暂时禁言。
+Message non envoyé : vous êtes banni de ce chat.	消息未发送：你已被此聊天室封禁。
+Message non envoyé : trop de messages, patientez un peu.	消息未发送：发送过于频繁，请稍候。
+Message non envoyé : ce chat demande un compte vérifié (téléphone ou e-mail).	消息未发送：此聊天室需要已验证的账户（手机或电子邮件）。
+Message non envoyé : retenu par la modération automatique.	消息未发送：已被自动管理拦截。
+Message non envoyé : refusé par Twitch.	消息未发送：被 Twitch 拒绝。
+Message supprimé par la modération	消息已被管理员删除
+Mode lent : un message toutes les {n} s	慢速模式：每 {n} 秒一条消息
+Chat réservé aux emotes	仅限表情的聊天
+Chat réservé aux abonnés	仅限订阅者的聊天
+Abonnements et raids dans le chat	在聊天中显示订阅和突袭
+Affiche dans le chat les abonnements, les abonnements offerts, les raids et les annonces des modérateurs.	在聊天中显示订阅、赠送订阅、突袭和管理员公告。
+Ouvrir ce lien ?	打开此链接？
+Ce lien mène hors de Twitch, vers :	此链接将离开 Twitch，前往：
+Populaires en ce moment	当前热门
+Installer ({taille})	安装（{taille}）
+Détails	详细信息
+Se connecter pour écrire	登录后发言
+Dernières VOD	最新回放
+Pseudos ignorés	已忽略的用户
+pseudo, pseudo… (séparés par des virgules)	用户，用户…（用逗号分隔）
+Les messages de ces comptes ne s'affichent plus dans le chat de Velka. Ils ne sont pas bloqués sur Twitch.	这些账户的消息不再显示在 Velka 的聊天中。它们不会在 Twitch 上被屏蔽。
+Ouvrir sa chaîne	打开其频道
+Copier le pseudo	复制用户名
+Ignorer ce pseudo	忽略此用户
+Emotes	表情
+Vitesse	速度
+Vitesse des VOD	回放速度
+Vitesse de lecture des VOD et des clips, gardée d'une vidéo à l'autre. Le live est toujours lu à vitesse normale.	回放和剪辑的播放速度，切换视频时保持不变。直播始终以正常速度播放。
+Tout	全部
+24 h	24 小时
+7 jours	7 天
+30 jours	30 天
+Temps fort	精彩片段
+Vidéo importée	上传的视频
+Afficher plus	显示更多
+Aucun clip sur cette chaîne pour cette période.	此频道在该时间段内没有剪辑。
+Chat rejoué	聊天回放
+Parcourir	浏览
+Catégories	分类
+Ma langue	我的语言
+Toutes les langues	所有语言
+Impossible de charger les lives de cette catégorie.	无法加载此分类的直播。
+Aucun live dans cette catégorie pour cette langue.	此语言下该分类暂无直播。
+Impossible de charger les catégories.	无法加载分类。
+Me prévenir quand elle passe en direct	开播时通知我
+Vos chaînes en direct	正在直播的频道
+Choisissez jusqu'à {n} lives.	最多选择 {n} 个直播。
+Ajouter ({n})	添加（{n}）
+Annonce	公告
+son activé	声音已开启
+Planning	日程
+Ajoutez des favoris ou connectez votre compte Twitch pour voir le planning de vos chaînes.	添加收藏或连接 Twitch 账户，即可查看你的频道日程。
+Impossible de charger le planning.	无法加载日程。
+Aucun live prévu cette semaine par vos chaînes.	你的频道本周都没有安排直播。
+Demain	明天
+Lundi	星期一
+Mardi	星期二
+Mercredi	星期三
+Jeudi	星期四
+Vendredi	星期五
+Samedi	星期六
+Dimanche	星期日
+Groupes	分组
+Retirer le groupe	删除分组
+Nom du groupe	分组名称
+Enregistrer	保存
+Enregistrer ce groupe	保存此分组
+Groupe {n}	分组 {n}
+{de} part en raid chez {vers} avec {n} spectateurs.	{de} 正带着 {n} 名观众突袭 {vers}。
+Raid vers {nom}	突袭 {nom}
+Suivre le raid	跟随突袭
+Vérifie au démarrage, puis toutes les 6 heures, si une nouvelle version est disponible. Velka ne s'installe jamais sans votre clic ; Streamlink, qui ouvre les lives, se met à jour tout seul.	启动时检查新版本，之后每 6 小时检查一次。未经你点击，Velka 绝不会安装；用于打开直播的 Streamlink 会自动更新。
+Rediffusion	回放
+Clip	剪辑
+La plus regardée	观看人数最多
+Voir les lives	查看直播
+Les plus regardées ensuite	其次热门
+Toutes les catégories	所有分类
+Autres lives	其他直播
+Toutes	全部
+Précédent	上一个
+Ajouter au Multistream	添加到多路直播
+Connexion perdue. Reprise…	连接已断开。正在重新连接…
+Son rétabli	声音已开启
+Tapez le nom d'une chaîne.	输入频道名称。
+Recherche…	正在搜索…
+{nom} retiré des favoris	已从收藏中移除 {nom}
+{nom} retiré	已移除 {nom}
+{nom} arrêté	已停止 {nom}
+Nouvel essai…	正在重试…
+Volume général	总音量
+Volume de ce live	此直播的音量
+Prochain live dans {durée}	距下一场直播 {durée}
+Prochain live	下一场直播
+{n} lives	{n} 场直播
+{n} live	{n} 场直播
+Me prévenir	通知我
+Notification activée	已开启通知
+janvier	1月
+février	2月
+mars	3月
+avril	4月
+mai	5月
+juin	6月
+juillet	7月
+août	8月
+septembre	9月
+octobre	10月
+novembre	11月
+décembre	12月
+Lun.	周一
+Mar.	周二
+Mer.	周三
+Jeu.	周四
+Ven.	周五
+Sam.	周六
+Dim.	周日
+{jour} {mois}	{mois}{jour}日
+{semaine} {jour} {mois}	{mois}{jour}日 {semaine}
+{semaine} {jour}	{semaine} {jour}日
+{de} part en raid chez {vers} avec {n} spectateur.	{de} 正带着 {n} 名观众突袭 {vers}。
+Cette semaine	本周
+Avant	更早
+Les plus vus	观看最多
+Il reste {durée}	剩余 {durée}
+Reprendre	继续观看
+Revenir	返回
+En lecture	正在播放
+Réservée aux abonnés de la chaîne	仅限频道订阅者
+Entrée pour voir ses vidéos	按回车键查看视频
+Vos réglages n'ont pas pu être lus : vos changements ne seront pas enregistrés. Fermez Velka, puis rouvrez-le.	无法读取你的设置，因此你的更改不会被保存。请关闭 Velka，然后重新打开。
+Prévient quand un favori, ou une chaîne dont la cloche est activée, passe en direct	收藏的频道或已开启铃铛的频道开播时通知你
+Velka doit rester ouvert, il peut être réduit. Les chaînes sont vérifiées toutes les minutes, même pendant un live : cela utilise un peu plus d'internet et de mémoire.	Velka 需要保持打开，可以最小化。即使正在看直播，也会每分钟检查一次频道：会多用一点网络和内存。
+Essayez un autre mot, comme « son » ou « chat ».	请换一个词，例如“音量”或“聊天”。
+À l'essai	试用中
+Effacer la recherche	清除搜索
+Fichier introuvable.	找不到文件。
+La version de Velka est utilisée à la place.	将改用 Velka 自带的版本。
+Cette touche sert déjà à se déplacer dans Velka.	此按键已用于在 Velka 中移动。
+{h} h {m} min	{h} 小时 {m} 分钟
+{m} min	{m} 分钟
+{h} h	{h} 小时
+{h} h {m}	{h} 小时 {m} 分钟
+{n} s	{n} 秒
+Connexion impossible	无法连接
+Vérifiez votre connexion. Ce qui est déjà installé est gardé.	请检查你的网络连接。已安装的内容会保留。
+Installation impossible	安装失败
+C'est prêt	准备就绪
+Velka s'ouvre.	正在打开 Velka。
+Accès aux lives	直播访问
+Lecteur vidéo	视频播放器
+À installer	待安装
+Un composant n'est plus disponible au téléchargement. Installez la dernière version de Velka.	有一个组件已无法下载。请安装最新版本的 Velka。
+Le lecteur ne répond pas. Le son de l'ordinateur est peut-être bloqué : redémarrez l'ordinateur, puis réessayez.	播放器没有响应。电脑的声音可能已卡住：请重启电脑，然后重试。
+Message épinglé	置顶消息
+Épinglé par {nom}	由 {nom} 置顶
+Afficher le message épinglé	显示置顶消息
+Replier le message épinglé	收起置顶消息
+Lire le message épinglé en entier	阅读完整的置顶消息

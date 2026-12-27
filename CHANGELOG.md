@@ -3,6 +3,65 @@
 Changements visibles de chaque version publiée. Notes complètes (français et anglais) et fichiers à télécharger :
 [Releases](https://github.com/Keeyzn/velka-app/releases).
 
+## 4.0.0 (27/12/2026)
+
+Interface entièrement refaite. Compte, favoris, historique et réglages sont gardés.
+
+**Nouvelle interface**
+- Tous les écrans ont été redessinés : le live prend plus de place et les boutons s'effacent quand vous regardez.
+- Les contrôles du lecteur se masquent plus vite.
+- Un écran d'installation vous accueille au premier lancement.
+- La recherche s'ouvre au milieu de l'écran, sur toutes les pages (Ctrl + K). Elle trouve les chaînes et les jeux. Les noms qui commencent par ce que vous tapez passent en premier.
+- Les Réglages s'ouvrent dans une fenêtre, par-dessus le live qui continue.
+- Mini-lecteur : agrandir, mettre en pause et fermer se font directement sur l'image.
+
+**Deux nouvelles pages**
+- **Parcourir** : les catégories les plus regardées et leurs lives, dans votre langue ou dans toutes.
+- **Planning** : les lives prévus cette semaine par vos chaînes, avec le temps restant avant le prochain. Une cloche vous prévient quand la chaîne passe en direct.
+
+**VOD et clips**
+- Une vidéo reprend là où vous l'aviez laissée, même après avoir fermé Velka.
+- Le chat d'origine défile avec la vidéo.
+- Vitesse de lecture de 0,5× à 2×.
+- Les temps forts et les vidéos importées sont là aussi. Les clips se trient par période : 24 h, 7 jours, 30 jours ou tout.
+
+**Multistream**
+- Le chat s'affiche à côté des lives et peut suivre celui que vous écoutez.
+- Enregistrez un groupe de chaînes et relancez-le d'un clic.
+- Le volume choisi pour une chaîne est retenu.
+- Pour commencer, cochez les lives à regarder ensemble.
+- En fond, un mini-écran dans le menu de gauche montre les lives : un clic pour y revenir, une croix pour tout arrêter.
+
+**Chat**
+- Clic droit sur un pseudo : répondre, ouvrir sa chaîne, copier son nom ou l'ignorer.
+- La touche Tab complète les emotes et les @pseudos. Un bouton ouvre la liste des emotes.
+- Le chat s'arrête de défiler quand la souris est dessus.
+- Un message refusé est expliqué (mode lent, réservé aux abonnés…). Un message supprimé par la modération est signalé.
+- Les abonnements, les annonces et les raids s'affichent, avec un bouton pour suivre le raid.
+- Le message épinglé d'une chaîne s'affiche, et « Rediffusion » apparaît sous la vidéo quand le live en est une.
+- Des lignes grises patientent pendant le chargement du chat.
+- Velka demande confirmation avant d'ouvrir un lien qui sort de Twitch.
+
+**Améliorations**
+- Plus fluide pendant les lives.
+- Les lives s'ouvrent plus vite, pour un peu plus de mémoire. Ce réglage, dans Lecture vidéo, est activé par défaut.
+- Après une coupure d'Internet, les lives du multistream repartent tout seuls.
+- Streamlink, l'outil qui ouvre les lives, peut être mis à jour sans attendre une nouvelle version de Velka.
+- Accueil : des lives populaires sont proposés quand aucun de vos favoris n'est en direct.
+- Notifications : une cloche par chaîne, pour choisir celles qui vous préviennent.
+- Linux : la carte graphique décode la vidéo quand elle le permet, et un clic sur une notification ouvre la chaîne.
+- Traductions corrigées dans 24 langues.
+
+**Corrections**
+- Choisir 480p, 720p ou 1080p pouvait lancer la meilleure qualité à la place.
+- « Réinitialiser » déconnecte vraiment le compte.
+- L'historique et les réglages ne sont plus perdus si un autre programme bloque leur fichier au démarrage.
+- Linux : les VOD et les clips fonctionnent. Si Velka est déjà installé, mettez à jour libmpv dans Réglages > Avancé et Système.
+- Titres et chat : retirer un emoji ne colle plus les mots.
+- Windows : Velka peut de nouveau s'installer sur un ordinateur neuf.
+- Corrections aussi pour la fermeture quand Velka est réduite, la mémoire utilisée par les emotes du chat et les lives au ralenti sur un ordinateur sans sortie audio.
+- Mises à jour : la seconde signature, post-quantique (ML-DSA-65), est désormais exigée.
+
 ## 3.2.0 (18/12/2026)
 
 **Sécurité**

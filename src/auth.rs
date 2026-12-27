@@ -379,6 +379,16 @@ pub fn fetch_login(access_token: &str) -> Option<String> {
     fetch_identity(access_token).map(|i| i.login)
 }
 
+/// `f`, au plus `fois`, avec une pause entre deux essais.
+fn insister<T>(fois: u32, pause: Duration, f: impl Fn() -> Option<T>) -> Option<T> {
+    (0..fois).find_map(|i| {
+        if i > 0 {
+            std::thread::sleep(pause);
+        }
+        f()
+    })
+}
+
 /// Déroule toute la connexion dans le thread courant. `cancel` permet d'abandonner.
 pub fn run_device_flow(cancel: &Arc<AtomicBool>, notify: &dyn Fn(AuthEvent)) {
     let device = match request_device() {
@@ -405,7 +415,16 @@ pub fn run_device_flow(cancel: &Arc<AtomicBool>, notify: &dyn Fn(AuthEvent)) {
             Ok(PollResult::Pending) => {}
             Ok(PollResult::SlowDown) => interval += 5,
             Ok(PollResult::Done(tokens)) => {
-                let login = fetch_login(&tokens.access_token).unwrap_or_default();
+                let nom = || {
+                    crate::net::reprendre(crate::net::Service::Id);
+                    fetch_login(&tokens.access_token)
+                };
+                let Some(login) = insister(5, Duration::from_secs(2), nom) else {
+                    // Sans nom, le compte paraîtrait déconnecté sans dire pourquoi.
+                    revoke(&tokens.access_token);
+                    let e = "Impossible de joindre Twitch. Vérifiez votre connexion.";
+                    return notify(AuthEvent::Failed(e.into()));
+                };
                 return notify(AuthEvent::Done { tokens, login });
             }
             Ok(PollResult::Failed(m)) => return notify(AuthEvent::Failed(m)),
@@ -415,6 +434,7 @@ pub fn run_device_flow(cancel: &Arc<AtomicBool>, notify: &dyn Fn(AuthEvent)) {
     notify(AuthEvent::Failed("Le code a expiré, recommencez.".into()));
 }
 
+#[allow(clippy::disallowed_methods)] // fils des essais
 #[cfg(test)]
 mod tests {
     /// Réponses de connexion abîmées ou au hasard : jamais de panique ; la page ouverte dans le navigateur reste une
@@ -513,6 +533,19 @@ mod tests {
 
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn nouveaux_essais_apres_une_coupure() {
+        let n = std::cell::Cell::new(0);
+        let au = |k| {
+            n.set(n.get() + 1);
+            (n.get() == k).then_some("moi")
+        };
+        assert_eq!(insister(5, Duration::ZERO, || au(3)), Some("moi"));
+        n.set(0);
+        assert_eq!(insister(5, Duration::ZERO, || au(9)), None);
+        assert_eq!(n.get(), 5);
+    }
 
     #[test]
     fn encodage_formulaire() {

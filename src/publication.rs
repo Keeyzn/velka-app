@@ -13,8 +13,7 @@ pub fn public_key_pq() -> Option<Vec<u8>> {
     commun::pq_public_key_from_hex(include_str!("../assets/publication-pq.pub"))
 }
 
-/// Transition en deux temps. Tant que ce réglage est faux, une mise à jour sans signature post-quantique est encore
-/// acceptée (une signature présente est toujours vérifiée) : les versions qui embarquent la clé PQ se répandent.
-/// À passer à `true` dans une version suivante, une fois au moins une Release signée avec les deux clés publiée : dès
-/// lors, une mise à jour sans signature post-quantique valide est refusée (docs/RELEASE.md).
-pub const PQ_REQUISE: bool = false;
+/// Seconde signature exigée depuis la 4.0.0 (la 3.2.0, signée avec les deux clés, a fait la transition) : une mise à jour
+/// sans signature post-quantique valide est refusée. Chaque Release doit donc être signée avec les deux clés
+/// (docs/RELEASE.md).
+pub const PQ_REQUISE: bool = true;

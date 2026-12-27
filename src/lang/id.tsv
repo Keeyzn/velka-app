@@ -1,4 +1,3 @@
-Aide	Bantuan
 Réduire	Perkecil
 Agrandir	Perbesar
 Restaurer	Pulihkan
@@ -33,23 +32,15 @@ Annuler	Batal
 spectateurs	penonton
 Hors ligne	Offline
 Cette chaîne n'existe pas.	Kanal ini tidak ada.
-Statut indisponible, vous pouvez quand même essayer.	Status tidak tersedia, Anda tetap bisa mencoba.
 Accueil	Beranda
 En direct	Siaran langsung
 chaînes	kanal
-Favoris	Favorit
-Spectateurs	Penonton
-au total	total
-Résultat	Hasil
 Vérification…	Memeriksa…
 Regarder	Tonton
-Nom de chaîne invalide.	Nama kanal tidak valid.
-En direct parmi vos favoris	Sedang live dari favorit Anda
 Aucun favori en direct pour le moment.	Belum ada favorit yang sedang live.
 Récents	Terbaru
 Retirer de l'historique	Hapus dari riwayat
 Rechercher	Cari
-Plateforme	Platform
 Réglages	Pengaturan
 Quitter le PiP	Keluar dari PiP
 Pause	Jeda
@@ -65,13 +56,15 @@ Couper le son	Bisukan
 Chat	Obrolan
 Changement de qualité…	Mengganti kualitas…
 Réessayer	Coba lagi
-depuis	sejak
+depuis	selama
 Lecture vidéo	Pemutaran video
 Qualité par défaut	Kualitas bawaan
 Faible latence	Latensi rendah
 Désactiver pour un flux plus stable	Matikan agar siaran lebih stabil
+Ouverture rapide des lives	Buka siaran dengan cepat
+Jusqu'à 1,5 s de gagné au clic, pour 40 à 90 Mo de mémoire en plus.	Hingga 1,5 dtk lebih cepat setelah klik, dengan tambahan memori 40 hingga 90 MB.
 Codecs avancés (jusqu'à 1440p)	Codec lanjutan (hingga 1440p)
-H.265 et AV1, sur les chaînes qui les diffusent. Au prochain live.	H.265 dan AV1, di saluran yang menyiarkannya. Berlaku pada siaran langsung berikutnya.
+H.265 et AV1, sur les chaînes qui les diffusent. Au prochain live.	H.265 dan AV1, di kanal yang menyiarkannya. Berlaku pada siaran langsung berikutnya.
 Réduire la barre latérale	Ciutkan bilah samping
 Agrandir la barre latérale	Bentangkan bilah samping
 Chat à gauche de la vidéo	Obrolan di kiri video
@@ -90,10 +83,6 @@ Vous pouvez écrire dans le chat.	Anda bisa menulis di obrolan.
 chaînes suivies sur Twitch chargées.	kanal Twitch yang diikuti dimuat.
 Impossible de charger vos chaînes suivies pour le moment.	Kanal yang Anda ikuti belum bisa dimuat saat ini.
 Chargement de vos chaînes suivies…	Memuat kanal yang Anda ikuti…
-En direct parmi vos chaînes suivies sur Twitch	Sedang live dari kanal Twitch yang Anda ikuti
-Suivies sur Twitch	Diikuti di Twitch
-Prévient quand un favori passe en direct	Memberi tahu saat favorit mulai live
-Activé : vos favoris sont vérifiés toutes les minutes en arrière-plan, même pendant un live. Cela utilise un peu plus d'internet et de mémoire.	Aktif: favorit Anda diperiksa setiap menit di latar belakang, bahkan saat menonton. Ini memakai sedikit lebih banyak internet dan memori.
 Chaînes dans la barre latérale	Kanal di bilah samping
 Chaînes sur l'accueil	Kanal di beranda
 Qualité utilisée à l'ouverture d'un live. « Source » est la qualité maximale de la chaîne ; « Audio » ne joue que le son.	Kualitas yang dipakai saat membuka siaran. "Source" adalah kualitas tertinggi kanal; "Audio" hanya memutar suara.
@@ -102,7 +91,7 @@ Garde la fenêtre devant toutes les autres applications.	Menjaga jendela tetap d
 Affiche le chat par-dessus la vidéo quand vous êtes en plein écran.	Menampilkan obrolan di atas video saat layar penuh.
 Faire rouler la molette au-dessus de la vidéo monte ou baisse le volume.	Memutar roda mouse di atas video menaikkan atau menurunkan volume.
 Un clic sur la vidéo met en pause ou relance la lecture.	Klik pada video menjeda atau melanjutkan pemutaran.
-Garde un niveau sonore régulier (normalisation du son) : relève les passages faibles et atténue les passages forts, d'une chaîne à l'autre et au sein d'un même live.	Menjaga tingkat suara tetap rata (normalisasi suara): menaikkan bagian pelan dan meredam bagian keras, antar saluran maupun dalam satu siaran.
+Garde un niveau sonore régulier (normalisation du son) : relève les passages faibles et atténue les passages forts, d'une chaîne à l'autre et au sein d'un même live.	Menjaga tingkat suara tetap rata (normalisasi suara): menaikkan bagian pelan dan meredam bagian keras, antar kanal maupun dalam satu siaran.
 Vitesse de la molette dans les listes et dans le chat. À 1,0 ×, un cran de molette fait défiler 3 lignes de 75 px, de façon fluide.	Kecepatan roda mouse di daftar dan di obrolan. Pada 1,0 ×, satu putaran roda menggulir 3 baris 75 px dengan mulus.
 À chaque lancement, l'application démarre avec le volume choisi ci-dessous, au lieu du dernier volume réglé.	Setiap kali dibuka, aplikasi memakai volume yang dipilih di bawah, bukan volume terakhir.
 100 % = volume normal. 130 % permet d'amplifier une chaîne trop silencieuse, mais le son peut saturer.	100 % = volume normal. 130 % menguatkan kanal yang terlalu pelan, tetapi suara bisa pecah.
@@ -121,15 +110,12 @@ Nombre de chaînes proposées quand un live est hors ligne ou terminé.	Jumlah k
 Les boutons latéraux de la souris changent de page, comme dans un navigateur. Alt + flèche gauche ou droite fait pareil.	Tombol samping mouse berpindah halaman, seperti di peramban. Alt + panah kiri atau kanan juga bisa.
 Le pointeur devient une main au-dessus des boutons et des cartes.	Penunjuk berubah menjadi tangan di atas tombol dan kartu.
 Complet : fondus, glissements, cascades et compteurs animés. Réduit : fondus et changements de couleur seulement, sans déplacement. Désactivé : aucune animation (utile sur un ordinateur lent). Le réglage d'animations de Windows n'est pas pris en compte.	Penuh: transisi pudar, gerakan geser, kemunculan bertahap, dan penghitung beranimasi. Dikurangi: hanya transisi pudar dan perubahan warna, tanpa gerakan. Nonaktif: tanpa animasi (berguna di komputer yang lambat). Pengaturan animasi Windows tidak diperhitungkan.
-Affiche une notification Windows quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	Menampilkan notifikasi Windows saat salah satu favorit Anda mulai live. Aplikasi harus tetap terbuka (boleh diperkecil).
 Lance Velka automatiquement quand vous ouvrez votre session Windows.	Membuka Velka otomatis saat Anda masuk ke Windows.
 Photos de profil et émotes déjà téléchargées. Les vider libère de la place ; elles se retéléchargent au besoin.	Foto profil dan emote yang sudah diunduh. Mengosongkannya membebaskan ruang; akan diunduh lagi bila perlu.
 Notifications Windows	Notifikasi Windows
-Prévient quand un favori passe en direct. Vérifie vos favoris toutes les minutes, même pendant un live : utilise un peu plus d'internet et de mémoire.	Memberi tahu saat favorit mulai live. Memeriksa favorit Anda setiap menit, bahkan saat menonton: memakai sedikit lebih banyak internet dan memori.
 Envoyer une notification de test	Kirim notifikasi uji
 est en direct	sedang live
 Notification de test : tout fonctionne.	Notifikasi uji: semuanya berfungsi.
-Volume et lecteur	Volume dan pemutar
 Démarrer en muet	Mulai tanpa suara
 Volume fixe au lancement	Volume tetap saat dibuka
 Sinon : le dernier volume utilisé	Jika tidak: volume terakhir yang dipakai
@@ -154,7 +140,7 @@ Images perdues au décodage	Bingkai hilang saat dekode
 Mémoire tampon	Buffer
 Format vidéo	Format video
 Décodage	Dekode
-Arrête le live automatiquement après la durée choisie, à partir du moment où vous changez ce réglage. Une minute avant, un compte à rebours s'affiche sur la vidéo. Le minuteur revient sur Désactivé à chaque nouveau live et à chaque lancement de l'application.	Menghentikan siaran langsung secara otomatis setelah durasi yang dipilih, dihitung sejak Anda mengubah pengaturan ini. Satu menit sebelumnya, hitung mundur muncul di atas video. Pengatur waktu kembali ke Nonaktif pada setiap siaran baru dan setiap kali aplikasi dijalankan.
+Arrête le live automatiquement après la durée choisie, à partir du moment où vous changez ce réglage. Une minute avant, un compte à rebours s'affiche sur la vidéo. Le minuteur continue d'un live à l'autre, et revient sur Désactivé à chaque lancement de l'application.	Menghentikan siaran langsung secara otomatis setelah durasi yang dipilih, dihitung sejak Anda mengubah pengaturan ini. Satu menit sebelumnya, hitung mundur muncul di atas video. Pengatur waktu terus berjalan dari satu siaran ke siaran lain, dan kembali ke Nonaktif setiap kali aplikasi dijalankan.
 Émotes 7TV, BTTV et FFZ	Emote 7TV, BTTV, dan FFZ
 Émotes animées	Emote animasi
 Badges du chat	Lencana obrolan
@@ -175,11 +161,12 @@ Qualité et flux	Kualitas dan aliran
 Audio	Suara
 Lecteur et comportement	Pemutar dan perilaku
 Affichage et lisibilité	Tampilan dan keterbacaan
-Filtrage et alertes	Penyaringan dan pemberitahuan
+Filtrage et alertes	Penyaringan dan notifikasi
 Notifications	Notifikasi
 Avancé et Système	Lanjutan dan sistem
 Stockage et configuration	Penyimpanan dan konfigurasi
 Émotes et badges	Emote dan lencana
+1,5 s	1,5 dtk
 2,5 s	2,5 dtk
 Mo	MB
 Ko	KB
@@ -196,8 +183,6 @@ Aperçus des lives	Pratinjau siaran
 Images du direct sur les cartes	Gambar siaran di kartu
 Chaînes suivies sur Twitch	Kanal Twitch yang diikuti
 Dans la barre latérale, sur l'accueil et dans les recommandations	Di bilah samping, di beranda, dan di rekomendasi
-Dans la barre latérale	Di bilah samping
-Sur l'accueil	Di beranda
 Se souvenir du jeu choisi	Ingat game yang dipilih
 Clic sur une carte	Klik pada kartu
 Ouvrir	Buka
@@ -225,7 +210,7 @@ Appuyez sur une touche…	Tekan sebuah tombol…
 Rétablir les raccourcis	Atur ulang pintasan
 Raccourcis non modifiables	Pintasan tetap
 Quitter le plein écran, le PiP ou le live	Keluar dari layar penuh, PiP, atau siaran langsung
-Rechercher une chaîne	Cari saluran
+Rechercher une chaîne	Cari kanal
 Zoom de l'interface	Zoom antarmuka
 Page précédente / suivante	Halaman sebelumnya / berikutnya
 Pause / lecture	Jeda / putar
@@ -244,7 +229,6 @@ Flèche bas	Panah bawah
 Flèche gauche	Panah kiri
 Flèche droite	Panah kanan
 Entrée	Enter
-Jeux en direct	Game yang sedang live
 Aucun live pour ce jeu en ce moment.	Tidak ada siaran untuk game ini sekarang.
 Chaînes recommandées	Kanal yang direkomendasikan
 Ajouter aux favoris	Tambahkan ke favorit
@@ -264,13 +248,13 @@ Composants externes	Komponen eksternal
 Non installé	Belum terpasang
 Prêt	Siap
 Installer	Pasang
-Chemins personnalisés (facultatif)	Jalur khusus (opsional)
+Chemins personnalisés (facultatif)	Jalur kustom (opsional)
 Journaux et diagnostic	Log dan diagnostik
 Volume	Volume
 Molette de la souris sur la vidéo = volume	Roda mouse di atas video = volume
 Clic sur la vidéo = pause	Klik pada video = jeda
 Volume stable	Volume stabil
-Limite les écarts de volume entre les chaînes	Mengurangi selisih volume antar saluran
+Limite les écarts de volume entre les chaînes	Mengurangi selisih volume antar kanal
 Vitesse de défilement	Kecepatan gulir
 Résultats	Hasil
 Zone de réinitialisation	Zona pengaturan ulang
@@ -282,7 +266,6 @@ Ouvrir le dossier du journal	Buka folder log
 Connexion au chat…	Menghubungkan ke obrolan…
 Reconnexion du chat	Menghubungkan ulang obrolan
 Envoyer un message	Kirim pesan
-Jeton requis pour écrire (Réglages)	Perlu token untuk menulis (Pengaturan)
 Revenir en bas	Kembali ke bawah
 Réponse de Twitch inattendue pour ce jeton.	Respons Twitch tidak terduga untuk token ini.
 Jeton refusé par Twitch (expiré ou invalide).	Token ditolak oleh Twitch (kedaluwarsa atau tidak valid).
@@ -300,7 +283,6 @@ Préparation…	Menyiapkan…
 Le rendu OpenGL n'est pas disponible.	Rendering OpenGL tidak tersedia.
 Impossible de joindre GitHub :	GitHub tidak dapat dijangkau:
 Réponse GitHub illisible :	Respons GitHub tidak terbaca:
-Aucune archive compatible dans la dernière version.	Tidak ada arsip yang cocok di versi terbaru.
 Téléchargement impossible :	Unduhan gagal:
 Écriture impossible :	Penulisan gagal:
 Téléchargement interrompu :	Unduhan terputus:
@@ -324,26 +306,18 @@ Contraste élevé	Kontras tinggi
 Automatique	Otomatis
 Activé	Aktif
 Focus clavier renforcé	Fokus keyboard yang diperkuat
-Couleurs	Warna
-Code couleur	Kode warna
-Couleur non appliquée : le contraste est trop faible.	Warna tidak diterapkan: kontrasnya terlalu rendah.
-Couleur conforme la plus proche :	Warna sesuai terdekat:
-Utiliser cette couleur	Gunakan warna ini
 Mises à jour	Pembaruan
 À jour	Terbaru
-Mise à jour disponible	Pembaruan tersedia
 Chemin personnalisé	Jalur kustom
 Version inconnue	Versi tidak diketahui
 Installée :	Terpasang:
 Disponible :	Tersedia:
-Mise à jour en cours…	Memperbarui…
-Redémarrage nécessaire	Perlu dimulai ulang
 Impossible de vérifier les mises à jour :	Gagal memeriksa pembaruan:
 Échec de la mise à jour, version précédente conservée :	Pembaruan gagal, versi sebelumnya dipertahankan:
 Versions des composants non validées par l'éditeur.	Versi komponen belum disetujui oleh penerbit.
 Archive validée introuvable sur GitHub.	Arsip yang disetujui tidak ditemukan di GitHub.
 Adresse de téléchargement inattendue.	Alamat unduhan tidak terduga.
-Empreinte du fichier téléchargé incorrecte.	Checksum file yang diunduh tidak cocok.
+Empreinte du fichier téléchargé incorrecte.	Checksum berkas yang diunduh tidak cocok.
 Téléchargement refusé par le serveur.	Server menolak unduhan.
 Fichier reçu invalide (taille ou empreinte différente).	Berkas yang diterima tidak valid (ukuran atau checksum tidak cocok).
 Serveur injoignable :	Server tidak dapat dijangkau:
@@ -359,10 +333,8 @@ Propriété du lecteur refusée :	Pemutar menolak properti:
 Commande du lecteur refusée :	Pemutar menolak perintah:
 Se connecter	Masuk
 Replier le chat	Ciutkan obrolan
-Chat du live	Chat siaran
-Changer le côté du chat	Pindahkan chat ke sisi lain
+Changer le côté du chat	Pindahkan obrolan ke sisi lain
 Afficher le chat	Tampilkan obrolan
-Qualité maximale proposée par la chaîne, sans réduction.	Kualitas tertinggi yang ditawarkan kanal, tanpa pengurangan.
 Fenêtre PiP au format de la vidéo	Jendela PiP sesuai rasio video
 En mini-fenêtre PiP, la fenêtre prend le format du live pour supprimer les bandes noires.	Di jendela mini PiP, jendela mengikuti rasio aspek siaran langsung agar tidak ada bilah hitam.
 spectateur	penonton
@@ -387,52 +359,46 @@ Agrandit ou réduit le texte des messages du chat.	Memperbesar atau memperkecil 
 Affiche l'heure devant chaque message du chat.	Menampilkan jam di depan setiap pesan obrolan.
 Place le chat à gauche de la vidéo au lieu de la droite.	Menempatkan obrolan di sebelah kiri video, bukan kanan.
 Favori	Favorit
-Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux favoris ».	Belum ada favorit. Cari saluran, lalu pilih “Tambahkan ke favorit”.
+Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux favoris ».	Belum ada favorit. Cari kanal, lalu pilih “Tambahkan ke favorit”.
 Retirer des favoris	Hapus dari favorit
 Connexion en cours	Menghubungkan
 Audio du live uniquement	Hanya audio siaran langsung
-Dans la fenêtre principale, l'image prend exactement le format du live (coins arrondis, sans bandes autour) et reste centrée.	Di jendela utama, gambar mengikuti rasio siaran langsung secara tepat (sudut membulat, tanpa bilah) dan tetap di tengah.
 Taille et place d'origine	Ukuran dan posisi asli
-Chaîne ouverte au démarrage	Saluran yang dibuka saat mulai
+Chaîne ouverte au démarrage	Kanal yang dibuka saat mulai
 Démarrage et fenêtre	Memulai dan jendela
-Son live s'ouvre au lancement si elle est en direct. Sinon, l'accueil s'affiche normalement.	Siaran langsungnya terbuka saat mulai jika saluran sedang live. Jika tidak, beranda tampil seperti biasa.
-Nom de la chaîne	Nama saluran
-Au lancement, si cette chaîne est en direct, son live s'ouvre directement dans le lecteur. Hors ligne ou introuvable, l'accueil s'affiche normalement.	Jika saluran live saat aplikasi dibuka, siarannya langsung terbuka di pemutar. Offline atau tidak ditemukan: beranda tampil biasa.
-Enregistrée	Disimpan
+Son live s'ouvre au lancement si elle est en direct. Sinon, l'accueil s'affiche normalement.	Siaran langsungnya terbuka saat mulai jika kanal sedang live. Jika tidak, beranda tampil seperti biasa.
+Nom de la chaîne	Nama kanal
+Au lancement, si cette chaîne est en direct, son live s'ouvre directement dans le lecteur. Hors ligne ou introuvable, l'accueil s'affiche normalement.	Jika kanal live saat aplikasi dibuka, siarannya langsung terbuka di pemutar. Offline atau tidak ditemukan: beranda tampil biasa.
 En attente de messages…	Menunggu pesan…
 Confirmer la déconnexion	Konfirmasi keluar
 Affiche d'abord les lives qui ont le plus de spectateurs.	Menampilkan siaran dengan penonton terbanyak lebih dulu.
 Affiche d'abord les lives qui ont le moins de spectateurs.	Menampilkan siaran dengan penonton tersedikit lebih dulu.
-Spectateurs : décroissant	Penonton: menurun
-Spectateurs : croissant	Penonton: naik
 5 s	5 dtk
 10 s	10 dtk
 Pour charger vos chaînes suivies, déconnectez-vous puis reconnectez-vous.	Untuk memuat kanal yang Anda ikuti, keluar lalu masuk lagi.
 Reconnectez-vous dans Réglages pour afficher vos chaînes suivies sur Twitch.	Masuk lagi di Pengaturan untuk menampilkan kanal yang Anda ikuti di Twitch.
 Une page Twitch s'est ouverte. Vérifiez ce code, puis cliquez sur « Autoriser » :	Halaman Twitch telah terbuka. Periksa kode ini, lalu klik “Otorisasi”:
 Utilisée en ce moment : redémarrez l'application pour la mettre à jour.	Sedang digunakan: mulai ulang aplikasi untuk memperbaruinya.
-Réinitialiser remet les réglages, les favoris et l'historique à zéro. Les outils restent installés.	Setel ulang mengembalikan pengaturan, favorit, dan riwayat ke nol. Alat tetap terpasang.
+Réinitialiser remet les réglages, les favoris et l'historique à zéro. Les outils restent installés.	Atur ulang menghapus pengaturan, favorit, dan riwayat. Alat tetap terpasang.
 Désinstaller supprime les outils, les réglages, l'historique et le cache, puis ferme l'application.	Copot pemasangan menghapus alat, pengaturan, riwayat, dan cache, lalu menutup aplikasi.
-Tout remettre à zéro ? Réglages, favoris et historique seront perdus.	Setel ulang semuanya? Pengaturan, favorit, dan riwayat akan hilang.
+Tout remettre à zéro ? Réglages, favoris et historique seront perdus.	Atur ulang semuanya? Pengaturan, favorit, dan riwayat akan hilang.
 Tout supprimer ? Outils, réglages, historique et cache seront effacés définitivement.	Hapus semuanya? Alat, pengaturan, riwayat, dan cache akan dihapus secara permanen.
 Ce jeton n'a pas le droit d'écrire dans le chat (chat:edit).	Token ini tidak diizinkan menulis di obrolan (chat:edit).
 Ils sont installés dans votre dossier utilisateur, sans droits administrateur.	Komponen dipasang di folder pengguna Anda, tanpa hak administrator.
 libmpv est introuvable. Réinstallez les outils depuis les réglages.	libmpv tidak ditemukan. Pasang ulang alat dari pengaturan.
 Streamlink est introuvable. Réinstallez les outils depuis les réglages.	Streamlink tidak ditemukan. Pasang ulang alat dari pengaturan.
-Afficher le menu	Tampilkan menu
-Masquer le menu	Sembunyikan menu
-Chat réservé aux followers	Chat khusus pengikut
+Chat réservé aux followers	Obrolan khusus pengikut
 Échec de la connexion.	Koneksi gagal.
 Connexion annulée	Koneksi dibatalkan
 Rapport de la dernière fermeture inattendue, sans donnée personnelle. Rien n'est envoyé automatiquement.	Laporan penutupan tak terduga terakhir, tanpa data pribadi. Tidak ada yang dikirim secara otomatis.
-Copier le rapport de plantage	Salin laporan kerusakan
+Copier le rapport de plantage	Salin laporan crash
 Rapport copié.	Laporan disalin.
 Copier le diagnostic	Salin diagnostik
 Diagnostic copié.	Diagnostik disalin.
 Adresse copiée.	Alamat disalin.
 Complet	Penuh
 Réduit	Dikurangi
-État et version de Streamlink et de libmpv, mise à jour, et chemins personnalisés (facultatifs) vers streamlink.exe et libmpv-2.dll.	Status dan versi Streamlink dan libmpv, pembaruan, serta jalur khusus opsional ke streamlink.exe dan libmpv-2.dll.
+État et version de Streamlink et de libmpv, mise à jour, et chemins personnalisés (facultatifs) vers streamlink.exe et libmpv-2.dll.	Status dan versi Streamlink dan libmpv, pembaruan, serta jalur kustom opsional ke streamlink.exe dan libmpv-2.dll.
 Ouvre le dossier du journal, copie le diagnostic (version, Windows, carte graphique, composants) ou le rapport de plantage local pour le support. Rien n'est envoyé automatiquement.	Membuka folder log, menyalin diagnostik (versi, Windows, kartu grafis, komponen) atau laporan crash lokal untuk dukungan. Tidak ada yang dikirim secara otomatis.
 À propos	Tentang
 Version de l'application	Versi aplikasi
@@ -453,7 +419,7 @@ Aucun	Tidak ada
 Effacer un raccourci	Hapus pintasan
 Réduire dans la zone de notification à la fermeture	Ciutkan ke area notifikasi saat ditutup
 L'application reste active en fond pour les notifications	Aplikasi tetap berjalan di latar belakang untuk notifikasi
-La croix de fermeture cache la fenêtre dans la zone de notification (près de l'horloge) au lieu de quitter ; le live en cours est arrêté. Clic gauche sur l'icône : rouvrir. Clic droit : Ouvrir ou Quitter. Pour être prévenu quand un favori passe en direct, activez aussi « Notifications Windows ».	Tombol tutup menyembunyikan jendela di area notifikasi (dekat jam) alih-alih keluar; siaran yang sedang diputar dihentikan. Klik kiri pada ikon: buka kembali. Klik kanan: Buka atau Keluar. Aktifkan juga „Notifikasi Windows” agar diberi tahu saat favorit mulai live.
+La croix de fermeture cache la fenêtre dans la zone de notification (près de l'horloge) au lieu de quitter ; le live en cours est arrêté. Clic gauche sur l'icône : rouvrir. Clic droit : Ouvrir ou Quitter. Pour être prévenu quand un favori passe en direct, activez aussi « Notifications Windows ».	Tombol tutup menyembunyikan jendela di area notifikasi (dekat jam) alih-alih keluar; siaran yang sedang diputar dihentikan. Klik kiri pada ikon: buka kembali. Klik kanan: Buka atau Keluar. Aktifkan juga “Notifikasi Windows” agar diberi tahu saat favorit mulai live.
 Ouvrir Velka	Buka Velka
 Quitter	Keluar
 Velka reste actif dans la zone de notification. Clic droit sur l'icône pour quitter.	Velka masih berjalan di area notifikasi. Klik kanan ikon untuk keluar.
@@ -485,8 +451,6 @@ Lance Velka automatiquement quand vous ouvrez votre session macOS.	Membuka Velka
 Lance Velka automatiquement quand vous ouvrez votre session Linux.	Membuka Velka otomatis saat Anda masuk ke Linux.
 Notifications macOS	Notifikasi macOS
 Notifications Linux	Notifikasi Linux
-Affiche une notification macOS quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	Menampilkan notifikasi macOS saat salah satu favorit Anda mulai live. Aplikasi harus tetap terbuka (boleh diperkecil).
-Affiche une notification Linux quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	Menampilkan notifikasi Linux saat salah satu favorit Anda mulai live. Aplikasi harus tetap terbuka (boleh diperkecil).
 Multistream	Multistream
 Regardez jusqu'à 4 lives en même temps.	Tonton hingga 4 siaran langsung sekaligus.
 Ajouter une chaîne	Tambah kanal
@@ -509,10 +473,9 @@ Application non affiliée à Twitch.	Aplikasi tidak berafiliasi dengan Twitch.
 Code source sur GitHub	Kode sumber di GitHub
 Soutenir le projet	Dukung proyek ini
 Signaler un bug	Laporkan bug
-La connexion Twitch n'a pas pu être enregistrée de façon sécurisée (trousseau du système indisponible) : elle sera perdue à la fermeture de Velka.	Login Twitch tidak dapat disimpan dengan aman (gantungan kunci sistem tidak tersedia): login akan hilang saat Velka ditutup.
+La connexion Twitch n'a pas pu être enregistrée de façon sécurisée (trousseau du système indisponible) : elle sera perdue à la fermeture de Velka.	Login Twitch tidak dapat disimpan dengan aman (keychain sistem tidak tersedia): login akan hilang saat Velka ditutup.
 Velka est gratuit et le restera. Si l'application vous plaît, un petit don aide à la faire vivre.	Velka gratis dan akan tetap gratis. Jika Anda menyukai aplikasinya, donasi kecil membantu menjaganya tetap berjalan.
 Plus tard	Nanti
-En direct maintenant	Live sekarang
 Tous	Semua
 Couleur	Warna
 Thème et couleur de l'application.	Tema dan warna aplikasi.
@@ -526,38 +489,202 @@ Bleu	Biru
 Cyan	Sian
 Sarcelle	Hijau toska
 Vert	Hijau
-Récent en direct	Baru saja live
 Filtrer les langues	Saring bahasa
 Aucune langue trouvée.	Bahasa tidak ditemukan.
-Remplir la fenêtre	Isi jendela
-Revenir à la page	Kembali ke halaman
-Lueur du lecteur	Cahaya pemutar
+Lueur du lecteur	Cahaya di sekitar pemutar
 Aucune	Tidak ada
 Statique	Statis
 Vidéo	Video
 VOD	VOD
 Abonnés	Pelanggan
-Ajoutez des favoris ou connectez votre compte Twitch pour voir les rediffusions de vos chaînes.	Tambahkan favorit atau hubungkan akun Twitch untuk melihat siaran lampau saluran Anda.
+Ajoutez des favoris ou connectez votre compte Twitch pour voir les rediffusions de vos chaînes.	Tambahkan favorit atau hubungkan akun Twitch untuk melihat siaran lampau kanal Anda.
 Aujourd'hui	Hari ini
-Cette chaîne n'a aucune rediffusion.	Saluran ini tidak punya siaran lampau.
+Cette chaîne n'a aucune rediffusion.	Kanal ini tidak punya siaran lampau.
 Hier	Kemarin
 Il y a {n} jours	{n} hari lalu
 Impossible de charger les rediffusions.	Tidak dapat memuat siaran lampau.
 Cette vidéo est réservée aux abonnés.	Video ini hanya untuk pelanggan.
 Cette vidéo n'est plus disponible.	Video ini sudah tidak tersedia.
-Position dans la vidéo	Posisi dalam video
+Cette vidéo n'a pas pu être lue.	Video ini tidak dapat diputar.
 Aucune chaîne trouvée.	Kanal tidak ditemukan.
 Vidéos	Video
 Clips	Klip
 Impossible de charger les clips.	Tidak dapat memuat klip.
-Aucun clip sur cette chaîne ces 30 derniers jours.	Tidak ada klip di kanal ini dalam 30 hari terakhir.
 Revenir au Multistream	Kembali ke Multistream
 Son coupé	Suara mati
 Répondre	Balas
 Réponse à	Membalas
 Annuler la réponse	Batalkan balasan
 Ajouté aux favoris	Ditambahkan ke favorit
-Retiré des favoris	Dihapus dari favorit
-Revenez plus tard, ou regardez une autre chaîne en direct.	Kembali lagi nanti, atau tonton saluran lain yang sedang live.
+Revenez plus tard, ou regardez une autre chaîne en direct.	Kembali lagi nanti, atau tonton kanal lain yang sedang live.
 Chargement de la VOD en cours	Memuat VOD
 Chargement du clip en cours	Memuat klip
+Suivre le son	Ikuti suara
+Plus d'actions	Tindakan lainnya
+Message non envoyé : mode lent, vous pourrez écrire dans {n} s.	Pesan tidak terkirim: mode lambat, Anda bisa menulis lagi dalam {n} dtk.
+Message non envoyé : mode lent, attendez avant d'écrire à nouveau.	Pesan tidak terkirim: mode lambat, tunggu sebelum menulis lagi.
+Message non envoyé : identique à votre message précédent.	Pesan tidak terkirim: sama dengan pesan Anda sebelumnya.
+Message non envoyé : ce chat refuse les messages déjà écrits par quelqu'un.	Pesan tidak terkirim: obrolan ini menolak pesan yang sudah ditulis orang lain.
+Message non envoyé : chat réservé aux abonnés.	Pesan tidak terkirim: obrolan khusus pelanggan.
+Message non envoyé : chat réservé aux emotes.	Pesan tidak terkirim: obrolan khusus emote.
+Message non envoyé : chat réservé aux followers.	Pesan tidak terkirim: obrolan khusus pengikut.
+Message non envoyé : vous êtes exclu temporairement de ce chat.	Pesan tidak terkirim: Anda sedang diskors sementara dari obrolan ini.
+Message non envoyé : vous êtes banni de ce chat.	Pesan tidak terkirim: Anda diblokir dari obrolan ini.
+Message non envoyé : trop de messages, patientez un peu.	Pesan tidak terkirim: terlalu banyak pesan, tunggu sebentar.
+Message non envoyé : ce chat demande un compte vérifié (téléphone ou e-mail).	Pesan tidak terkirim: obrolan ini memerlukan akun terverifikasi (telepon atau email).
+Message non envoyé : retenu par la modération automatique.	Pesan tidak terkirim: ditahan oleh moderasi otomatis.
+Message non envoyé : refusé par Twitch.	Pesan tidak terkirim: ditolak oleh Twitch.
+Message supprimé par la modération	Pesan dihapus oleh moderator
+Mode lent : un message toutes les {n} s	Mode lambat: satu pesan setiap {n} dtk
+Chat réservé aux emotes	Obrolan khusus emote
+Chat réservé aux abonnés	Obrolan khusus pelanggan
+Abonnements et raids dans le chat	Langganan dan raid di obrolan
+Affiche dans le chat les abonnements, les abonnements offerts, les raids et les annonces des modérateurs.	Menampilkan langganan, langganan hadiah, raid, dan pengumuman moderator di obrolan.
+Ouvrir ce lien ?	Buka tautan ini?
+Ce lien mène hors de Twitch, vers :	Tautan ini menuju ke luar Twitch, ke:
+Populaires en ce moment	Populer saat ini
+Installer ({taille})	Pasang ({taille})
+Détails	Detail
+Se connecter pour écrire	Masuk untuk menulis
+Dernières VOD	VOD terbaru
+Pseudos ignorés	Pengguna yang diabaikan
+pseudo, pseudo… (séparés par des virgules)	pengguna, pengguna… (dipisahkan koma)
+Les messages de ces comptes ne s'affichent plus dans le chat de Velka. Ils ne sont pas bloqués sur Twitch.	Pesan dari akun-akun ini tidak lagi muncul di obrolan Velka. Akun tersebut tidak diblokir di Twitch.
+Ouvrir sa chaîne	Buka kanalnya
+Copier le pseudo	Salin nama
+Ignorer ce pseudo	Abaikan pengguna ini
+Emotes	Emote
+Vitesse	Kecepatan
+Vitesse des VOD	Kecepatan VOD
+Vitesse de lecture des VOD et des clips, gardée d'une vidéo à l'autre. Le live est toujours lu à vitesse normale.	Kecepatan putar VOD dan klip, tetap dari satu video ke video berikutnya. Siaran langsung selalu diputar dengan kecepatan normal.
+Tout	Semua
+24 h	24 jam
+7 jours	7 hari
+30 jours	30 hari
+Temps fort	Sorotan
+Vidéo importée	Video unggahan
+Afficher plus	Tampilkan lainnya
+Aucun clip sur cette chaîne pour cette période.	Tidak ada klip di kanal ini untuk periode ini.
+Chat rejoué	Putar ulang obrolan
+Parcourir	Jelajahi
+Catégories	Kategori
+Ma langue	Bahasa saya
+Toutes les langues	Semua bahasa
+Impossible de charger les lives de cette catégorie.	Tidak dapat memuat siaran langsung kategori ini.
+Aucun live dans cette catégorie pour cette langue.	Tidak ada siaran langsung di kategori ini untuk bahasa ini.
+Impossible de charger les catégories.	Tidak dapat memuat kategori.
+Me prévenir quand elle passe en direct	Beri tahu saya saat siaran langsung dimulai
+Vos chaînes en direct	Kanal Anda yang sedang live
+Choisissez jusqu'à {n} lives.	Pilih hingga {n} siaran.
+Ajouter ({n})	Tambah ({n})
+Annonce	Pengumuman
+son activé	suara aktif
+Planning	Jadwal
+Ajoutez des favoris ou connectez votre compte Twitch pour voir le planning de vos chaînes.	Tambahkan favorit atau hubungkan akun Twitch Anda untuk melihat jadwal kanal Anda.
+Impossible de charger le planning.	Tidak dapat memuat jadwal.
+Aucun live prévu cette semaine par vos chaînes.	Tidak ada kanal Anda yang menjadwalkan siaran minggu ini.
+Demain	Besok
+Lundi	Senin
+Mardi	Selasa
+Mercredi	Rabu
+Jeudi	Kamis
+Vendredi	Jumat
+Samedi	Sabtu
+Dimanche	Minggu
+Groupes	Grup
+Retirer le groupe	Hapus grup
+Nom du groupe	Nama grup
+Enregistrer	Simpan
+Enregistrer ce groupe	Simpan grup ini
+Groupe {n}	Grup {n}
+{de} part en raid chez {vers} avec {n} spectateurs.	{de} melakukan raid ke {vers} dengan {n} penonton.
+Raid vers {nom}	Raid ke {nom}
+Suivre le raid	Ikuti raid
+Vérifie au démarrage, puis toutes les 6 heures, si une nouvelle version est disponible. Velka ne s'installe jamais sans votre clic ; Streamlink, qui ouvre les lives, se met à jour tout seul.	Memeriksa versi baru saat dimulai, lalu setiap 6 jam. Velka tidak pernah dipasang tanpa klik Anda; Streamlink, yang membuka siaran, memperbarui dirinya sendiri.
+Rediffusion	Siaran ulang
+Clip	Klip
+La plus regardée	Paling banyak ditonton
+Voir les lives	Lihat siaran
+Les plus regardées ensuite	Terbanyak ditonton berikutnya
+Toutes les catégories	Semua kategori
+Autres lives	Siaran lainnya
+Toutes	Semua
+Précédent	Sebelumnya
+Ajouter au Multistream	Tambahkan ke Multistream
+Connexion perdue. Reprise…	Koneksi terputus. Menyambung ulang…
+Son rétabli	Suara aktif
+Tapez le nom d'une chaîne.	Ketik nama kanal.
+Recherche…	Mencari…
+{nom} retiré des favoris	{nom} dihapus dari favorit
+{nom} retiré	{nom} dihapus
+{nom} arrêté	{nom} dihentikan
+Nouvel essai…	Mencoba lagi…
+Volume général	Volume keseluruhan
+Volume de ce live	Volume siaran ini
+Prochain live dans {durée}	Siaran berikutnya dalam {durée}
+Prochain live	Siaran berikutnya
+{n} lives	{n} siaran
+{n} live	{n} siaran
+Me prévenir	Beri tahu saya
+Notification activée	Notifikasi aktif
+janvier	Januari
+février	Februari
+mars	Maret
+avril	April
+mai	Mei
+juin	Juni
+juillet	Juli
+août	Agustus
+septembre	September
+octobre	Oktober
+novembre	November
+décembre	Desember
+Lun.	Sen
+Mar.	Sel
+Mer.	Rab
+Jeu.	Kam
+Ven.	Jum
+Sam.	Sab
+Dim.	Min
+{jour} {mois}	{jour} {mois}
+{semaine} {jour} {mois}	{semaine}, {jour} {mois}
+{semaine} {jour}	{semaine} {jour}
+{de} part en raid chez {vers} avec {n} spectateur.	{de} melakukan raid ke {vers} dengan {n} penonton.
+Cette semaine	Minggu ini
+Avant	Sebelumnya
+Les plus vus	Paling banyak ditonton
+Il reste {durée}	Sisa {durée}
+Reprendre	Lanjutkan
+Revenir	Kembali
+En lecture	Sedang diputar
+Réservée aux abonnés de la chaîne	Khusus pelanggan kanal
+Entrée pour voir ses vidéos	Tekan Enter untuk melihat videonya
+Vos réglages n'ont pas pu être lus : vos changements ne seront pas enregistrés. Fermez Velka, puis rouvrez-le.	Pengaturan Anda tidak dapat dibaca, jadi perubahan Anda tidak akan disimpan. Tutup Velka, lalu buka lagi.
+Prévient quand un favori, ou une chaîne dont la cloche est activée, passe en direct	Memberi tahu saat favorit, atau kanal yang loncengnya aktif, mulai live
+Velka doit rester ouvert, il peut être réduit. Les chaînes sont vérifiées toutes les minutes, même pendant un live : cela utilise un peu plus d'internet et de mémoire.	Velka harus tetap terbuka, tetapi boleh diperkecil. Kanal diperiksa setiap menit, bahkan saat menonton live: ini memakai sedikit lebih banyak internet dan memori.
+Essayez un autre mot, comme « son » ou « chat ».	Coba kata lain, seperti “Volume” atau “Obrolan”.
+À l'essai	Sedang diuji
+Effacer la recherche	Hapus pencarian
+Fichier introuvable.	Berkas tidak ditemukan.
+La version de Velka est utilisée à la place.	Versi milik Velka dipakai sebagai gantinya.
+Cette touche sert déjà à se déplacer dans Velka.	Tombol ini sudah dipakai untuk berpindah di Velka.
+{h} h {m} min	{h} jam {m} mnt
+{m} min	{m} mnt
+{h} h	{h} jam
+{h} h {m}	{h} jam {m} mnt
+{n} s	{n} dtk
+Connexion impossible	Tidak dapat terhubung
+Vérifiez votre connexion. Ce qui est déjà installé est gardé.	Periksa koneksi Anda. Yang sudah terpasang tetap disimpan.
+Installation impossible	Pemasangan gagal
+C'est prêt	Semua siap
+Velka s'ouvre.	Velka sedang dibuka.
+Accès aux lives	Akses ke siaran
+Lecteur vidéo	Pemutar video
+À installer	Perlu dipasang
+Un composant n'est plus disponible au téléchargement. Installez la dernière version de Velka.	Salah satu komponen tidak lagi tersedia untuk diunduh. Pasang versi terbaru Velka.
+Le lecteur ne répond pas. Le son de l'ordinateur est peut-être bloqué : redémarrez l'ordinateur, puis réessayez.	Pemutar tidak merespons. Suara komputer mungkin macet: mulai ulang komputer, lalu coba lagi.
+Message épinglé	Pesan yang disematkan
+Épinglé par {nom}	Disematkan oleh {nom}
+Afficher le message épinglé	Tampilkan pesan yang disematkan
+Replier le message épinglé	Ciutkan pesan yang disematkan
+Lire le message épinglé en entier	Baca seluruh pesan yang disematkan

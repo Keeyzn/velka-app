@@ -1,4 +1,3 @@
-Aide	Yardım
 Réduire	Simge durumuna küçült
 Agrandir	Ekranı kapla
 Restaurer	Önceki boyut
@@ -33,23 +32,15 @@ Annuler	İptal
 spectateurs	izleyici
 Hors ligne	Çevrimdışı
 Cette chaîne n'existe pas.	Bu kanal yok.
-Statut indisponible, vous pouvez quand même essayer.	Durum bilinmiyor, yine de deneyebilirsiniz.
 Accueil	Ana sayfa
 En direct	Canlı
 chaînes	kanal
-Favoris	Favoriler
-Spectateurs	İzleyiciler
-au total	toplam
-Résultat	Sonuç
 Vérification…	Denetleniyor…
 Regarder	İzle
-Nom de chaîne invalide.	Geçersiz kanal adı.
-En direct parmi vos favoris	Favorilerinizden canlı yayındakiler
 Aucun favori en direct pour le moment.	Şu anda canlı yayında favori yok.
 Récents	Son izlenenler
 Retirer de l'historique	Geçmişten kaldır
 Rechercher	Ara
-Plateforme	Platform
 Réglages	Ayarlar
 Quitter le PiP	PiP'ten çık
 Pause	Duraklat
@@ -65,11 +56,13 @@ Couper le son	Sesi kapat
 Chat	Sohbet
 Changement de qualité…	Kalite değiştiriliyor…
 Réessayer	Yeniden dene
-depuis	süredir
+depuis	yayın süresi
 Lecture vidéo	Video oynatma
 Qualité par défaut	Varsayılan kalite
 Faible latence	Düşük gecikme
 Désactiver pour un flux plus stable	Daha kararlı bir yayın için kapatın
+Ouverture rapide des lives	Yayınları hızlı aç
+Jusqu'à 1,5 s de gagné au clic, pour 40 à 90 Mo de mémoire en plus.	Tıkladıktan sonra 1,5 sn'ye kadar daha hızlı; 40 ila 90 MB daha fazla bellek kullanır.
 Codecs avancés (jusqu'à 1440p)	Gelişmiş codec'ler (1440p'ye kadar)
 H.265 et AV1, sur les chaînes qui les diffusent. Au prochain live.	Bunlarla yayın yapan kanallarda H.265 ve AV1. Bir sonraki canlı yayından itibaren.
 Réduire la barre latérale	Kenar çubuğunu daralt
@@ -90,10 +83,6 @@ Vous pouvez écrire dans le chat.	Sohbete yazabilirsiniz.
 chaînes suivies sur Twitch chargées.	takip edilen Twitch kanalı yüklendi.
 Impossible de charger vos chaînes suivies pour le moment.	Takip ettiğiniz kanallar şu anda yüklenemiyor.
 Chargement de vos chaînes suivies…	Takip ettiğiniz kanallar yükleniyor…
-En direct parmi vos chaînes suivies sur Twitch	Twitch'te takip ettiğiniz kanallardan canlı yayındakiler
-Suivies sur Twitch	Twitch'te takip edilenler
-Prévient quand un favori passe en direct	Bir favori yayına başladığında bildirir
-Activé : vos favoris sont vérifiés toutes les minutes en arrière-plan, même pendant un live. Cela utilise un peu plus d'internet et de mémoire.	Açık: favorileriniz arka planda her dakika denetlenir, yayın izlerken bile. Bu biraz daha fazla internet ve bellek kullanır.
 Chaînes dans la barre latérale	Kenar çubuğundaki kanallar
 Chaînes sur l'accueil	Ana sayfadaki kanallar
 Qualité utilisée à l'ouverture d'un live. « Source » est la qualité maximale de la chaîne ; « Audio » ne joue que le son.	Bir yayın açılırken kullanılan kalite. "Source" kanalın en yüksek kalitesidir; "Audio" yalnızca sesi çalar.
@@ -114,22 +103,19 @@ Les chaînes que vous suivez sur votre compte Twitch (il faut être connecté da
 Nombre maximum de chaînes Twitch en direct listées dans la barre de gauche (ce n'est pas un délai).	Sol çubukta listelenen canlı Twitch kanallarının en fazla sayısı (bu bir süre değildir).
 Nombre maximum de chaînes Twitch en direct affichées sur la page d'accueil (ce n'est pas un délai).	Ana sayfada gösterilen canlı Twitch kanallarının en fazla sayısı (bu bir süre değildir).
 Garde le jeu sélectionné dans la barre « Jeux en direct » au prochain lancement.	"Canlı oyunlar" çubuğunda seçilen oyunu bir sonraki açılışta korur.
-Ouvrir : le live s'affiche en grand. PiP : il s'ouvre directement dans une petite fenêtre flottante.	Aç: yayın büyük gösterilir. PiP: doğrudan küçük, yüzen bir pencerede açılır.
+Ouvrir : le live s'affiche en grand. PiP : il s'ouvre directement dans une petite fenêtre flottante.	Aç: yayın büyük gösterilir. PiP: doğrudan küçük, kayan bir pencerede açılır.
 Les messages qui contiennent un de ces mots (séparés par des virgules) sont surlignés en jaune dans le chat.	Bu kelimelerden birini (virgülle ayrılmış) içeren mesajlar sohbette sarıyla vurgulanır.
 Quand une chaîne est hors ligne ou que son live se termine, propose d'autres lives : vos chaînes suivies du même jeu d'abord.	Bir kanal çevrimdışıysa veya yayını bittiyse başka yayınlar önerir: önce aynı oyundaki takip ettiğiniz kanallar.
 Nombre de chaînes proposées quand un live est hors ligne ou terminé.	Bir yayın çevrimdışıyken veya bittiğinde önerilen kanal sayısı.
 Les boutons latéraux de la souris changent de page, comme dans un navigateur. Alt + flèche gauche ou droite fait pareil.	Farenin yan düğmeleri, tarayıcıdaki gibi sayfa değiştirir. Alt + sol veya sağ ok da aynısını yapar.
 Le pointeur devient une main au-dessus des boutons et des cartes.	İşaretçi, düğmelerin ve kartların üstünde ele dönüşür.
 Complet : fondus, glissements, cascades et compteurs animés. Réduit : fondus et changements de couleur seulement, sans déplacement. Désactivé : aucune animation (utile sur un ordinateur lent). Le réglage d'animations de Windows n'est pas pris en compte.	Tam: geçiş efektleri, kaymalar, art arda beliren öğeler ve animasyonlu sayaçlar. Azaltılmış: yalnızca geçiş efektleri ve renk değişimleri, hareket yok. Kapalı: animasyon yok (yavaş bir bilgisayarda işe yarar). Windows’un animasyon ayarı dikkate alınmaz.
-Affiche une notification Windows quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	Favorilerinizden biri canlı yayına başlayınca bir Windows bildirimi gösterir. Uygulama açık kalmalıdır (simge durumunda olabilir).
-Lance Velka automatiquement quand vous ouvrez votre session Windows.	Windows oturumunuzu açtığınızda Velka'i otomatik başlatır.
+Lance Velka automatiquement quand vous ouvrez votre session Windows.	Windows oturumunuzu açtığınızda Velka'yı otomatik başlatır.
 Photos de profil et émotes déjà téléchargées. Les vider libère de la place ; elles se retéléchargent au besoin.	Zaten indirilmiş profil fotoğrafları ve emote'lar. Temizlemek yer açar; gerektiğinde yeniden indirilirler.
 Notifications Windows	Windows bildirimleri
-Prévient quand un favori passe en direct. Vérifie vos favoris toutes les minutes, même pendant un live : utilise un peu plus d'internet et de mémoire.	Bir favori canlı yayına başlayınca haber verir. Favorilerinizi her dakika denetler, yayın izlerken bile: biraz daha fazla internet ve bellek kullanır.
 Envoyer une notification de test	Deneme bildirimi gönder
 est en direct	canlı yayında
 Notification de test : tout fonctionne.	Deneme bildirimi: her şey çalışıyor.
-Volume et lecteur	Ses ve oynatıcı
 Démarrer en muet	Sessiz başlat
 Volume fixe au lancement	Açılışta sabit ses
 Sinon : le dernier volume utilisé	Aksi halde: son kullanılan ses
@@ -154,7 +140,7 @@ Images perdues au décodage	Kod çözmede kaybolan kareler
 Mémoire tampon	Arabellek
 Format vidéo	Video biçimi
 Décodage	Kod çözme
-Arrête le live automatiquement après la durée choisie, à partir du moment où vous changez ce réglage. Une minute avant, un compte à rebours s'affiche sur la vidéo. Le minuteur revient sur Désactivé à chaque nouveau live et à chaque lancement de l'application.	Seçilen süre sonunda yayını otomatik olarak durdurur; süre, bu ayarı değiştirdiğiniz andan itibaren sayılır. Bir dakika önce videonun üzerinde geri sayım görünür. Zamanlayıcı, her yeni yayında ve uygulama her başladığında Devre dışı konumuna döner.
+Arrête le live automatiquement après la durée choisie, à partir du moment où vous changez ce réglage. Une minute avant, un compte à rebours s'affiche sur la vidéo. Le minuteur continue d'un live à l'autre, et revient sur Désactivé à chaque lancement de l'application.	Seçilen süre sonunda yayını otomatik olarak durdurur; süre, bu ayarı değiştirdiğiniz andan itibaren sayılır. Bir dakika önce videonun üzerinde geri sayım görünür. Zamanlayıcı bir yayından diğerine geçince devam eder ve uygulama her başladığında “Kapalı” konumuna döner.
 Émotes 7TV, BTTV et FFZ	7TV, BTTV ve FFZ emote'ları
 Émotes animées	Hareketli emote'lar
 Badges du chat	Sohbet rozetleri
@@ -180,6 +166,7 @@ Notifications	Bildirimler
 Avancé et Système	Gelişmiş ve sistem
 Stockage et configuration	Depolama ve yapılandırma
 Émotes et badges	Emote'lar ve rozetler
+1,5 s	1,5 sn
 2,5 s	2,5 sn
 Mo	MB
 Ko	KB
@@ -196,8 +183,6 @@ Aperçus des lives	Yayın önizlemeleri
 Images du direct sur les cartes	Kartlarda canlı görüntüler
 Chaînes suivies sur Twitch	Twitch'te takip edilen kanallar
 Dans la barre latérale, sur l'accueil et dans les recommandations	Kenar çubuğunda, ana sayfada ve önerilerde
-Dans la barre latérale	Kenar çubuğunda
-Sur l'accueil	Ana sayfada
 Se souvenir du jeu choisi	Seçilen oyunu hatırla
 Clic sur une carte	Karta tıklama
 Ouvrir	Aç
@@ -224,7 +209,7 @@ Raccourcis clavier	Klavye kısayolları
 Appuyez sur une touche…	Bir tuşa basın…
 Rétablir les raccourcis	Kısayolları sıfırla
 Raccourcis non modifiables	Sabit kısayollar
-Quitter le plein écran, le PiP ou le live	Tam ekrandan, PiP'den veya yayından çık
+Quitter le plein écran, le PiP ou le live	Tam ekrandan, PiP'ten veya yayından çık
 Rechercher une chaîne	Kanal ara
 Zoom de l'interface	Arayüz yakınlaştırma
 Page précédente / suivante	Önceki / sonraki sayfa
@@ -244,7 +229,6 @@ Flèche bas	Aşağı ok
 Flèche gauche	Sol ok
 Flèche droite	Sağ ok
 Entrée	Enter
-Jeux en direct	Canlı oyunlar
 Aucun live pour ce jeu en ce moment.	Şu anda bu oyunda canlı yayın yok.
 Chaînes recommandées	Önerilen kanallar
 Ajouter aux favoris	Favorilere ekle
@@ -282,12 +266,11 @@ Ouvrir le dossier du journal	Günlük klasörünü aç
 Connexion au chat…	Sohbete bağlanılıyor…
 Reconnexion du chat	Sohbet yeniden bağlanıyor
 Envoyer un message	Mesaj gönder
-Jeton requis pour écrire (Réglages)	Yazmak için jeton gerekli (Ayarlar)
 Revenir en bas	Aşağıya dön
 Réponse de Twitch inattendue pour ce jeton.	Bu jeton için Twitch'ten beklenmeyen yanıt.
 Jeton refusé par Twitch (expiré ou invalide).	Twitch jetonu reddetti (süresi dolmuş veya geçersiz).
 Connexion refusée avec ce jeton.	Bu jetonla bağlantı reddedildi.
-Bienvenue dans Velka	Velka'e hoş geldiniz
+Bienvenue dans Velka	Velka'ya hoş geldiniz
 Tout installer	Tümünü yükle
 Installation en cours…	Yükleniyor…
 La chaîne est hors ligne.	Kanal çevrimdışı.
@@ -300,7 +283,6 @@ Préparation…	Hazırlanıyor…
 Le rendu OpenGL n'est pas disponible.	OpenGL görüntüleme kullanılamıyor.
 Impossible de joindre GitHub :	GitHub'a ulaşılamıyor:
 Réponse GitHub illisible :	GitHub yanıtı okunamadı:
-Aucune archive compatible dans la dernière version.	Son sürümde uyumlu arşiv yok.
 Téléchargement impossible :	İndirme başarısız:
 Écriture impossible :	Yazma başarısız:
 Téléchargement interrompu :	İndirme kesildi:
@@ -324,20 +306,12 @@ Contraste élevé	Yüksek karşıtlık
 Automatique	Otomatik
 Activé	Açık
 Focus clavier renforcé	Güçlendirilmiş klavye odağı
-Couleurs	Renkler
-Code couleur	Renk kodu
-Couleur non appliquée : le contraste est trop faible.	Renk uygulanmadı: karşıtlık çok düşük.
-Couleur conforme la plus proche :	En yakın uygun renk:
-Utiliser cette couleur	Bu rengi kullan
 Mises à jour	Güncellemeler
 À jour	Güncel
-Mise à jour disponible	Güncelleme var
 Chemin personnalisé	Özel yol
 Version inconnue	Bilinmeyen sürüm
 Installée :	Yüklü:
 Disponible :	Mevcut:
-Mise à jour en cours…	Güncelleniyor…
-Redémarrage nécessaire	Yeniden başlatma gerekli
 Impossible de vérifier les mises à jour :	Güncellemeler denetlenemedi:
 Échec de la mise à jour, version précédente conservée :	Güncelleme başarısız, önceki sürüm korundu:
 Versions des composants non validées par l'éditeur.	Bileşen sürümleri yayıncı tarafından onaylanmadı.
@@ -359,10 +333,8 @@ Propriété du lecteur refusée :	Oynatıcı özelliği reddedildi:
 Commande du lecteur refusée :	Oynatıcı komutu reddedildi:
 Se connecter	Oturum aç
 Replier le chat	Sohbeti daralt
-Chat du live	Yayın sohbeti
 Changer le côté du chat	Sohbeti diğer tarafa taşı
 Afficher le chat	Sohbeti göster
-Qualité maximale proposée par la chaîne, sans réduction.	Kanalın sunduğu en yüksek kalite, küçültme olmadan.
 Fenêtre PiP au format de la vidéo	PiP penceresi video biçiminde
 En mini-fenêtre PiP, la fenêtre prend le format du live pour supprimer les bandes noires.	PiP mini penceresinde pencere, siyah bantları kaldırmak için yayının en boy oranını alır.
 spectateur	izleyici
@@ -370,7 +342,7 @@ Actualisation en cours	Yenileniyor…
 Qualité	Kalite
 Redémarrer l'application	Uygulamayı yeniden başlat
 Passer	Atla
-Suivant	İleri
+Suivant	Sonraki
 C'est parti	Başlayalım
 Chat avec émotes	Emote'lu sohbet
 Mini-lecteur et PiP	Mini oynatıcı ve PiP
@@ -391,36 +363,30 @@ Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux
 Retirer des favoris	Favorilerden kaldır
 Connexion en cours	Bağlanılıyor
 Audio du live uniquement	Yalnızca canlı yayının sesi
-Dans la fenêtre principale, l'image prend exactement le format du live (coins arrondis, sans bandes autour) et reste centrée.	Ana pencerede görüntü, yayının biçimini tam olarak alır (yuvarlak köşeler, şeritsiz) ve ortalanmış kalır.
 Taille et place d'origine	Özgün boyut ve konum
 Chaîne ouverte au démarrage	Açılışta açılan kanal
 Démarrage et fenêtre	Başlangıç ve pencere
 Son live s'ouvre au lancement si elle est en direct. Sinon, l'accueil s'affiche normalement.	Kanal canlıysa yayını açılışta açılır. Değilse ana sayfa her zamanki gibi görünür.
 Nom de la chaîne	Kanal adı
 Au lancement, si cette chaîne est en direct, son live s'ouvre directement dans le lecteur. Hors ligne ou introuvable, l'accueil s'affiche normalement.	Kanal açılışta canlıysa yayını doğrudan oynatıcıda açılır. Çevrimdışı veya bulunamazsa ana sayfa normal görünür.
-Enregistrée	Kaydedildi
 En attente de messages…	Mesajlar bekleniyor…
 Confirmer la déconnexion	Oturumu kapatmayı onayla
 Affiche d'abord les lives qui ont le plus de spectateurs.	Önce en çok izleyicisi olan yayınları gösterir.
 Affiche d'abord les lives qui ont le moins de spectateurs.	Önce en az izleyicisi olan yayınları gösterir.
-Spectateurs : décroissant	İzleyiciler: azalan
-Spectateurs : croissant	İzleyiciler: artan
 5 s	5 sn
 10 s	10 sn
-Pour charger vos chaînes suivies, déconnectez-vous puis reconnectez-vous.	Takip ettiğin kanalları yüklemek için oturumu kapatıp yeniden aç.
-Reconnectez-vous dans Réglages pour afficher vos chaînes suivies sur Twitch.	Twitch'te takip ettiğin kanalları göstermek için Ayarlar bölümünde yeniden oturum aç.
-Une page Twitch s'est ouverte. Vérifiez ce code, puis cliquez sur « Autoriser » :	Bir Twitch sayfası açıldı. Bu kodu kontrol et, ardından “Yetkilendir” düğmesine tıkla:
-Utilisée en ce moment : redémarrez l'application pour la mettre à jour.	Şu anda kullanılıyor: güncellemek için uygulamayı yeniden başlat.
-Réinitialiser remet les réglages, les favoris et l'historique à zéro. Les outils restent installés.	Sıfırlama; ayarları, favorileri ve geçmişi sıfırlar. Araçlar yüklü kalır.
+Pour charger vos chaînes suivies, déconnectez-vous puis reconnectez-vous.	Takip ettiğiniz kanalları yüklemek için oturumu kapatıp yeniden açın.
+Reconnectez-vous dans Réglages pour afficher vos chaînes suivies sur Twitch.	Twitch'te takip ettiğiniz kanalları göstermek için Ayarlar bölümünde yeniden oturum açın.
+Une page Twitch s'est ouverte. Vérifiez ce code, puis cliquez sur « Autoriser » :	Bir Twitch sayfası açıldı. Bu kodu kontrol edin, ardından “Yetkilendir” düğmesine tıklayın:
+Utilisée en ce moment : redémarrez l'application pour la mettre à jour.	Şu anda kullanılıyor: güncellemek için uygulamayı yeniden başlatın.
+Réinitialiser remet les réglages, les favoris et l'historique à zéro. Les outils restent installés.	Sıfırlama; ayarları, favorileri ve geçmişi siler. Araçlar yüklü kalır.
 Désinstaller supprime les outils, les réglages, l'historique et le cache, puis ferme l'application.	Kaldırma; araçları, ayarları, geçmişi ve önbelleği siler, sonra uygulamayı kapatır.
 Tout remettre à zéro ? Réglages, favoris et historique seront perdus.	Her şey sıfırlansın mı? Ayarlar, favoriler ve geçmiş kaybolacak.
 Tout supprimer ? Outils, réglages, historique et cache seront effacés définitivement.	Her şey silinsin mi? Araçlar, ayarlar, geçmiş ve önbellek kalıcı olarak silinecek.
-Ce jeton n'a pas le droit d'écrire dans le chat (chat:edit).	Bu belirtecin sohbete yazma izni yok (chat:edit).
+Ce jeton n'a pas le droit d'écrire dans le chat (chat:edit).	Bu jetonun sohbete yazma izni yok (chat:edit).
 Ils sont installés dans votre dossier utilisateur, sans droits administrateur.	Yönetici hakları olmadan kullanıcı klasörüne yüklenirler.
-libmpv est introuvable. Réinstallez les outils depuis les réglages.	libmpv bulunamadı. Araçları ayarlardan yeniden yükle.
-Streamlink est introuvable. Réinstallez les outils depuis les réglages.	Streamlink bulunamadı. Araçları ayarlardan yeniden yükle.
-Afficher le menu	Menüyü göster
-Masquer le menu	Menüyü gizle
+libmpv est introuvable. Réinstallez les outils depuis les réglages.	libmpv bulunamadı. Araçları ayarlardan yeniden yükleyin.
+Streamlink est introuvable. Réinstallez les outils depuis les réglages.	Streamlink bulunamadı. Araçları ayarlardan yeniden yükleyin.
 Chat réservé aux followers	Yalnızca takipçilere açık sohbet
 Échec de la connexion.	Bağlantı başarısız oldu.
 Connexion annulée	Bağlantı iptal edildi
@@ -454,7 +420,7 @@ Effacer un raccourci	Kısayolu temizle
 Réduire dans la zone de notification à la fermeture	Kapatırken bildirim alanına küçült
 L'application reste active en fond pour les notifications	Uygulama bildirimler için arka planda çalışmaya devam eder
 La croix de fermeture cache la fenêtre dans la zone de notification (près de l'horloge) au lieu de quitter ; le live en cours est arrêté. Clic gauche sur l'icône : rouvrir. Clic droit : Ouvrir ou Quitter. Pour être prévenu quand un favori passe en direct, activez aussi « Notifications Windows ».	Kapatma düğmesi uygulamadan çıkmak yerine pencereyi bildirim alanına (saatin yanına) gizler; devam eden yayın durdurulur. Simgeye sol tık: yeniden aç. Sağ tık: Aç veya Çık. Bir favori yayına başladığında haberdar olmak için “Windows bildirimleri”ni de açın.
-Ouvrir Velka	Velka'i aç
+Ouvrir Velka	Velka'yı aç
 Quitter	Çık
 Velka reste actif dans la zone de notification. Clic droit sur l'icône pour quitter.	Velka bildirim alanında çalışmaya devam ediyor. Çıkmak için simgeye sağ tıklayın.
 Rechercher des mises à jour	Güncellemeleri denetle
@@ -471,22 +437,20 @@ Perso	Özel
 Durée personnalisée	Özel süre
 Ajuster uniquement la taille du texte du chat	Yalnızca sohbet metni boyutunu ayarla
 Ajuster la taille globale de l'interface	Arayüzün genel boyutunu ayarla
-Connectez-vous à Twitch pour activer	Etkinleştirmek için Twitch'e giriş yapın
+Connectez-vous à Twitch pour activer	Etkinleştirmek için Twitch'te oturum açın
 Pas de connexion Internet.	İnternet bağlantısı yok.
 La connexion Internet s'est coupée.	İnternet bağlantısı kesildi.
 Licences des composants	Bileşen lisansları
 Le lecteur vidéo utilise libmpv (mpv) et FFmpeg, sous licence LGPL version 2.1 ou ultérieure. Vous pouvez remplacer libmpv par votre propre version dans {section}.	Video oynatıcı, LGPL 2.1 veya üzeri sürüm lisanslı libmpv (mpv) ve FFmpeg kullanır. libmpv'yi {section} bölümünde kendi sürümünüzle değiştirebilirsiniz.
 Code source et compilation	Kaynak kod ve derleme betikleri
-Velka n'a pas pu ouvrir sa fenêtre : la carte graphique ou son pilote ne prend pas en charge OpenGL 3.0. Mettez à jour le pilote de la carte graphique, puis relancez Velka. Sur un bureau à distance ou une machine virtuelle, l'affichage peut ne pas être pris en charge.	Velka penceresini açamadı: ekran kartı veya sürücüsü OpenGL 3.0'ı desteklemiyor. Ekran kartı sürücüsünü güncelleyin, ardından Velka'i yeniden başlatın. Uzak masaüstünde veya sanal makinede görüntü desteklenmeyebilir.
+Velka n'a pas pu ouvrir sa fenêtre : la carte graphique ou son pilote ne prend pas en charge OpenGL 3.0. Mettez à jour le pilote de la carte graphique, puis relancez Velka. Sur un bureau à distance ou une machine virtuelle, l'affichage peut ne pas être pris en charge.	Velka penceresini açamadı: ekran kartı veya sürücüsü OpenGL 3.0'ı desteklemiyor. Ekran kartı sürücüsünü güncelleyin, ardından Velka'yı yeniden başlatın. Uzak masaüstünde veya sanal makinede görüntü desteklenmeyebilir.
 La carte graphique n'annonce pas OpenGL 3.0 : la vidéo peut rester noire. Mettez à jour le pilote de la carte graphique. Sur un bureau à distance ou une machine virtuelle, l'affichage peut ne pas être pris en charge.	Ekran kartı OpenGL 3.0 bildirmiyor: video siyah kalabilir. Ekran kartı sürücüsünü güncelleyin. Uzak masaüstünde veya sanal makinede görüntü desteklenmeyebilir.
 Démarrer avec macOS	macOS ile başlat
 Démarrer avec Linux	Linux ile başlat
-Lance Velka automatiquement quand vous ouvrez votre session macOS.	macOS oturumunuzu açtığınızda Velka'i otomatik başlatır.
-Lance Velka automatiquement quand vous ouvrez votre session Linux.	Linux oturumunuzu açtığınızda Velka'i otomatik başlatır.
+Lance Velka automatiquement quand vous ouvrez votre session macOS.	macOS oturumunuzu açtığınızda Velka'yı otomatik başlatır.
+Lance Velka automatiquement quand vous ouvrez votre session Linux.	Linux oturumunuzu açtığınızda Velka'yı otomatik başlatır.
 Notifications macOS	macOS bildirimleri
 Notifications Linux	Linux bildirimleri
-Affiche une notification macOS quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	Favorilerinizden biri canlı yayına başlayınca bir macOS bildirimi gösterir. Uygulama açık kalmalıdır (simge durumunda olabilir).
-Affiche une notification Linux quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	Favorilerinizden biri canlı yayına başlayınca bir Linux bildirimi gösterir. Uygulama açık kalmalıdır (simge durumunda olabilir).
 Multistream	Çoklu yayın
 Regardez jusqu'à 4 lives en même temps.	Aynı anda en fazla 4 canlı yayın izleyin.
 Ajouter une chaîne	Kanal ekle
@@ -512,7 +476,6 @@ Signaler un bug	Hata bildir
 La connexion Twitch n'a pas pu être enregistrée de façon sécurisée (trousseau du système indisponible) : elle sera perdue à la fermeture de Velka.	Twitch oturumu güvenli şekilde kaydedilemedi (sistem anahtar zinciri kullanılamıyor): Velka kapandığında kaybolacak.
 Velka est gratuit et le restera. Si l'application vous plaît, un petit don aide à la faire vivre.	Velka ücretsizdir ve öyle kalacak. Uygulamayı beğendiyseniz küçük bir bağış onu yaşatmaya yardımcı olur.
 Plus tard	Daha sonra
-En direct maintenant	Şimdi canlı
 Tous	Tümü
 Couleur	Renk
 Thème et couleur de l'application.	Uygulamanın teması ve rengi.
@@ -526,11 +489,8 @@ Bleu	Mavi
 Cyan	Camgöbeği
 Sarcelle	Deniz mavisi
 Vert	Yeşil
-Récent en direct	Son canlı yayınlar
 Filtrer les langues	Dilleri filtrele
 Aucune langue trouvée.	Dil bulunamadı.
-Remplir la fenêtre	Pencereyi doldur
-Revenir à la page	Sayfaya dön
 Lueur du lecteur	Oynatıcı parıltısı
 Aucune	Yok
 Statique	Sabit
@@ -545,19 +505,186 @@ Il y a {n} jours	{n} gün önce
 Impossible de charger les rediffusions.	Geçmiş yayınlar yüklenemedi.
 Cette vidéo est réservée aux abonnés.	Bu video yalnızca abonelere açık.
 Cette vidéo n'est plus disponible.	Bu video artık mevcut değil.
-Position dans la vidéo	Videodaki konum
+Cette vidéo n'a pas pu être lue.	Bu video oynatılamadı.
 Aucune chaîne trouvée.	Kanal bulunamadı.
 Vidéos	Videolar
 Clips	Klipler
 Impossible de charger les clips.	Klipler yüklenemedi.
-Aucun clip sur cette chaîne ces 30 derniers jours.	Bu kanalda son 30 günde klip yok.
 Revenir au Multistream	Çoklu yayına dön
 Son coupé	Ses kapalı
 Répondre	Yanıtla
 Réponse à	Yanıtlanan:
 Annuler la réponse	Yanıtı iptal et
 Ajouté aux favoris	Favorilere eklendi
-Retiré des favoris	Favorilerden kaldırıldı
 Revenez plus tard, ou regardez une autre chaîne en direct.	Daha sonra tekrar gelin ya da yayında olan başka bir kanalı izleyin.
 Chargement de la VOD en cours	Yayın kaydı yükleniyor
 Chargement du clip en cours	Klip yükleniyor
+Suivre le son	Sesi takip et
+Plus d'actions	Diğer işlemler
+Message non envoyé : mode lent, vous pourrez écrire dans {n} s.	Mesaj gönderilmedi: yavaş mod, {n} sn sonra yeniden yazabilirsiniz.
+Message non envoyé : mode lent, attendez avant d'écrire à nouveau.	Mesaj gönderilmedi: yavaş mod, yeniden yazmadan önce bekleyin.
+Message non envoyé : identique à votre message précédent.	Mesaj gönderilmedi: önceki mesajınızla aynı.
+Message non envoyé : ce chat refuse les messages déjà écrits par quelqu'un.	Mesaj gönderilmedi: bu sohbet başkasının zaten yazdığı mesajları kabul etmiyor.
+Message non envoyé : chat réservé aux abonnés.	Mesaj gönderilmedi: yalnızca abonelere açık sohbet.
+Message non envoyé : chat réservé aux emotes.	Mesaj gönderilmedi: yalnızca emote'a açık sohbet.
+Message non envoyé : chat réservé aux followers.	Mesaj gönderilmedi: yalnızca takipçilere açık sohbet.
+Message non envoyé : vous êtes exclu temporairement de ce chat.	Mesaj gönderilmedi: bu sohbetten geçici olarak uzaklaştırıldınız.
+Message non envoyé : vous êtes banni de ce chat.	Mesaj gönderilmedi: bu sohbetten yasaklandınız.
+Message non envoyé : trop de messages, patientez un peu.	Mesaj gönderilmedi: çok fazla mesaj, biraz bekleyin.
+Message non envoyé : ce chat demande un compte vérifié (téléphone ou e-mail).	Mesaj gönderilmedi: bu sohbet doğrulanmış bir hesap istiyor (telefon veya e-posta).
+Message non envoyé : retenu par la modération automatique.	Mesaj gönderilmedi: otomatik moderasyon tarafından tutuldu.
+Message non envoyé : refusé par Twitch.	Mesaj gönderilmedi: Twitch tarafından reddedildi.
+Message supprimé par la modération	Moderasyon tarafından silinen mesaj
+Mode lent : un message toutes les {n} s	Yavaş mod: her {n} sn'de bir mesaj
+Chat réservé aux emotes	Yalnızca emote'a açık sohbet
+Chat réservé aux abonnés	Yalnızca abonelere açık sohbet
+Abonnements et raids dans le chat	Sohbette abonelikler ve baskınlar
+Affiche dans le chat les abonnements, les abonnements offerts, les raids et les annonces des modérateurs.	Sohbette abonelikleri, hediye abonelikleri, baskınları ve moderatör duyurularını gösterir.
+Ouvrir ce lien ?	Bu bağlantı açılsın mı?
+Ce lien mène hors de Twitch, vers :	Bu bağlantı Twitch dışına, şuraya gidiyor:
+Populaires en ce moment	Şu anda popüler
+Installer ({taille})	Yükle ({taille})
+Détails	Ayrıntılar
+Se connecter pour écrire	Yazmak için oturum aç
+Dernières VOD	Son yayın kayıtları
+Pseudos ignorés	Yok sayılan kullanıcılar
+pseudo, pseudo… (séparés par des virgules)	kullanıcı, kullanıcı… (virgülle ayrılmış)
+Les messages de ces comptes ne s'affichent plus dans le chat de Velka. Ils ne sont pas bloqués sur Twitch.	Bu hesapların mesajları artık Velka sohbetinde görünmez. Twitch'te engellenmezler.
+Ouvrir sa chaîne	Kanalını aç
+Copier le pseudo	Kullanıcı adını kopyala
+Ignorer ce pseudo	Bu kullanıcıyı yok say
+Emotes	Emote'lar
+Vitesse	Hız
+Vitesse des VOD	Yayın kaydı hızı
+Vitesse de lecture des VOD et des clips, gardée d'une vidéo à l'autre. Le live est toujours lu à vitesse normale.	Yayın kayıtlarının ve kliplerin oynatma hızı, videodan videoya korunur. Canlı yayın her zaman normal hızda oynatılır.
+Tout	Tümü
+24 h	24 sa
+7 jours	7 gün
+30 jours	30 gün
+Temps fort	Öne çıkan
+Vidéo importée	Yüklenen video
+Afficher plus	Daha fazla göster
+Aucun clip sur cette chaîne pour cette période.	Bu kanalda bu dönemde klip yok.
+Chat rejoué	Sohbet tekrarı
+Parcourir	Göz at
+Catégories	Kategoriler
+Ma langue	Benim dilim
+Toutes les langues	Tüm diller
+Impossible de charger les lives de cette catégorie.	Bu kategorinin yayınları yüklenemedi.
+Aucun live dans cette catégorie pour cette langue.	Bu dilde bu kategoride yayın yok.
+Impossible de charger les catégories.	Kategoriler yüklenemedi.
+Me prévenir quand elle passe en direct	Yayına başladığında bana haber ver
+Vos chaînes en direct	Yayındaki kanallarınız
+Choisissez jusqu'à {n} lives.	En fazla {n} yayın seçin.
+Ajouter ({n})	Ekle ({n})
+Annonce	Duyuru
+son activé	ses açık
+Planning	Program
+Ajoutez des favoris ou connectez votre compte Twitch pour voir le planning de vos chaînes.	Kanallarınızın programını görmek için favori ekleyin veya Twitch hesabınızı bağlayın.
+Impossible de charger le planning.	Program yüklenemedi.
+Aucun live prévu cette semaine par vos chaînes.	Kanallarınızın hiçbirinin bu hafta planlanmış yayını yok.
+Demain	Yarın
+Lundi	Pazartesi
+Mardi	Salı
+Mercredi	Çarşamba
+Jeudi	Perşembe
+Vendredi	Cuma
+Samedi	Cumartesi
+Dimanche	Pazar
+Groupes	Gruplar
+Retirer le groupe	Grubu kaldır
+Nom du groupe	Grup adı
+Enregistrer	Kaydet
+Enregistrer ce groupe	Bu grubu kaydet
+Groupe {n}	Grup {n}
+{de} part en raid chez {vers} avec {n} spectateurs.	{de}, {n} izleyiciyle {vers} kanalına baskın yapıyor.
+Raid vers {nom}	{nom} kanalına baskın
+Suivre le raid	Baskına katıl
+Vérifie au démarrage, puis toutes les 6 heures, si une nouvelle version est disponible. Velka ne s'installe jamais sans votre clic ; Streamlink, qui ouvre les lives, se met à jour tout seul.	Başlangıçta ve ardından her 6 saatte bir yeni sürüm olup olmadığını denetler. Velka siz tıklamadan asla yüklenmez; yayınları açan Streamlink kendini günceller.
+Rediffusion	Yayın tekrarı
+Clip	Klip
+La plus regardée	En çok izlenen
+Voir les lives	Yayınları gör
+Les plus regardées ensuite	Sonraki en çok izlenenler
+Toutes les catégories	Tüm kategoriler
+Autres lives	Diğer yayınlar
+Toutes	Tümü
+Précédent	Önceki
+Ajouter au Multistream	Çoklu yayına ekle
+Connexion perdue. Reprise…	Bağlantı koptu. Yeniden bağlanılıyor…
+Son rétabli	Ses açık
+Tapez le nom d'une chaîne.	Bir kanal adı yazın.
+Recherche…	Aranıyor…
+{nom} retiré des favoris	{nom} favorilerden kaldırıldı
+{nom} retiré	{nom} kaldırıldı
+{nom} arrêté	{nom} durduruldu
+Nouvel essai…	Yeniden deneniyor…
+Volume général	Genel ses
+Volume de ce live	Bu yayının sesi
+Prochain live dans {durée}	Sonraki yayına {durée}
+Prochain live	Sonraki yayın
+{n} lives	{n} yayın
+{n} live	{n} yayın
+Me prévenir	Bana haber ver
+Notification activée	Bildirim açık
+janvier	Ocak
+février	Şubat
+mars	Mart
+avril	Nisan
+mai	Mayıs
+juin	Haziran
+juillet	Temmuz
+août	Ağustos
+septembre	Eylül
+octobre	Ekim
+novembre	Kasım
+décembre	Aralık
+Lun.	Pzt
+Mar.	Sal
+Mer.	Çar
+Jeu.	Per
+Ven.	Cum
+Sam.	Cmt
+Dim.	Paz
+{jour} {mois}	{jour} {mois}
+{semaine} {jour} {mois}	{jour} {mois} {semaine}
+{semaine} {jour}	{jour} {semaine}
+{de} part en raid chez {vers} avec {n} spectateur.	{de}, {n} izleyiciyle {vers} kanalına baskın yapıyor.
+Cette semaine	Bu hafta
+Avant	Daha önce
+Les plus vus	En çok izlenenler
+Il reste {durée}	{durée} kaldı
+Reprendre	Devam et
+Revenir	Geri dön
+En lecture	Oynatılıyor
+Réservée aux abonnés de la chaîne	Yalnızca kanal aboneleri için
+Entrée pour voir ses vidéos	Videoları görmek için Enter
+Vos réglages n'ont pas pu être lus : vos changements ne seront pas enregistrés. Fermez Velka, puis rouvrez-le.	Ayarlarınız okunamadı, bu yüzden değişiklikleriniz kaydedilmeyecek. Velka'yı kapatıp yeniden açın.
+Prévient quand un favori, ou une chaîne dont la cloche est activée, passe en direct	Bir favori ya da zili açık bir kanal yayına başladığında bildirir
+Velka doit rester ouvert, il peut être réduit. Les chaînes sont vérifiées toutes les minutes, même pendant un live : cela utilise un peu plus d'internet et de mémoire.	Velka açık kalmalıdır, simge durumuna küçültülebilir. Kanallar yayın sırasında bile her dakika denetlenir: bu biraz daha fazla internet ve bellek kullanır.
+Essayez un autre mot, comme « son » ou « chat ».	Başka bir kelime deneyin, örneğin “Ses” veya “Sohbet”.
+À l'essai	Deneniyor
+Effacer la recherche	Aramayı temizle
+Fichier introuvable.	Dosya bulunamadı.
+La version de Velka est utilisée à la place.	Bunun yerine Velka'nın sürümü kullanılıyor.
+Cette touche sert déjà à se déplacer dans Velka.	Bu tuş zaten Velka'da gezinmek için kullanılıyor.
+{h} h {m} min	{h} sa {m} dk
+{m} min	{m} dk
+{h} h	{h} sa
+{h} h {m}	{h} sa {m} dk
+{n} s	{n} sn
+Connexion impossible	Bağlanılamıyor
+Vérifiez votre connexion. Ce qui est déjà installé est gardé.	Bağlantınızı denetleyin. Zaten yüklenmiş olanlar korunur.
+Installation impossible	Yükleme başarısız
+C'est prêt	Her şey hazır
+Velka s'ouvre.	Velka açılıyor.
+Accès aux lives	Yayınlara erişim
+Lecteur vidéo	Video oynatıcı
+À installer	Yüklenecek
+Un composant n'est plus disponible au téléchargement. Installez la dernière version de Velka.	Bir bileşen artık indirilemiyor. Velka'nın en son sürümünü yükleyin.
+Le lecteur ne répond pas. Le son de l'ordinateur est peut-être bloqué : redémarrez l'ordinateur, puis réessayez.	Oynatıcı yanıt vermiyor. Bilgisayarın sesi takılmış olabilir: bilgisayarı yeniden başlatıp tekrar deneyin.
+Message épinglé	Sabitlenmiş mesaj
+Épinglé par {nom}	Sabitleyen: {nom}
+Afficher le message épinglé	Sabitlenmiş mesajı göster
+Replier le message épinglé	Sabitlenmiş mesajı daralt
+Lire le message épinglé en entier	Sabitlenmiş mesajın tamamını oku

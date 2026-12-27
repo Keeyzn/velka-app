@@ -1,4 +1,3 @@
-Aide	Hjälp
 Réduire	Minimera
 Agrandir	Maximera
 Restaurer	Återställ
@@ -33,23 +32,15 @@ Annuler	Avbryt
 spectateurs	tittare
 Hors ligne	Offline
 Cette chaîne n'existe pas.	Den här kanalen finns inte.
-Statut indisponible, vous pouvez quand même essayer.	Status saknas, du kan ändå försöka.
 Accueil	Start
 En direct	Live
 chaînes	kanaler
-Favoris	Favoriter
-Spectateurs	Tittare
-au total	totalt
-Résultat	Resultat
 Vérification…	Kontrollerar…
 Regarder	Titta
-Nom de chaîne invalide.	Ogiltigt kanalnamn.
-En direct parmi vos favoris	Live bland dina favoriter
 Aucun favori en direct pour le moment.	Ingen favorit sänder just nu.
 Récents	Senaste
 Retirer de l'historique	Ta bort från historiken
 Rechercher	Sök
-Plateforme	Plattform
 Réglages	Inställningar
 Quitter le PiP	Avsluta PiP
 Pause	Pausa
@@ -65,11 +56,13 @@ Couper le son	Stäng av ljud
 Chat	Chatt
 Changement de qualité…	Byter kvalitet…
 Réessayer	Försök igen
-depuis	sedan
+depuis	i
 Lecture vidéo	Videouppspelning
 Qualité par défaut	Standardkvalitet
 Faible latence	Låg fördröjning
 Désactiver pour un flux plus stable	Stäng av för en stabilare sändning
+Ouverture rapide des lives	Snabb öppning av sändningar
+Jusqu'à 1,5 s de gagné au clic, pour 40 à 90 Mo de mémoire en plus.	Upp till 1,5 s snabbare efter ett klick, mot 40 till 90 MB mer minne.
 Codecs avancés (jusqu'à 1440p)	Avancerade codecs (upp till 1440p)
 H.265 et AV1, sur les chaînes qui les diffusent. Au prochain live.	H.265 och AV1 på kanaler som sänder med dem. Från nästa livesändning.
 Réduire la barre latérale	Fäll ihop sidofältet
@@ -90,10 +83,6 @@ Vous pouvez écrire dans le chat.	Du kan skriva i chatten.
 chaînes suivies sur Twitch chargées.	följda Twitch-kanaler inlästa.
 Impossible de charger vos chaînes suivies pour le moment.	Dina följda kanaler kan inte läsas in just nu.
 Chargement de vos chaînes suivies…	Läser in dina följda kanaler…
-En direct parmi vos chaînes suivies sur Twitch	Live bland dina följda Twitch-kanaler
-Suivies sur Twitch	Följda på Twitch
-Prévient quand un favori passe en direct	Meddelar när en favorit går live
-Activé : vos favoris sont vérifiés toutes les minutes en arrière-plan, même pendant un live. Cela utilise un peu plus d'internet et de mémoire.	På: dina favoriter kontrolleras varje minut i bakgrunden, även när du tittar. Det använder lite mer internet och minne.
 Chaînes dans la barre latérale	Kanaler i sidofältet
 Chaînes sur l'accueil	Kanaler på startsidan
 Qualité utilisée à l'ouverture d'un live. « Source » est la qualité maximale de la chaîne ; « Audio » ne joue que le son.	Kvalitet när en sändning öppnas. ”Source” är kanalens högsta kvalitet; ”Audio” spelar bara ljudet.
@@ -121,15 +110,12 @@ Nombre de chaînes proposées quand un live est hors ligne ou terminé.	Antal f�
 Les boutons latéraux de la souris changent de page, comme dans un navigateur. Alt + flèche gauche ou droite fait pareil.	Musens sidoknappar byter sida, som i en webbläsare. Alt + vänster- eller högerpil gör samma sak.
 Le pointeur devient une main au-dessus des boutons et des cartes.	Pekaren blir en hand över knappar och kort.
 Complet : fondus, glissements, cascades et compteurs animés. Réduit : fondus et changements de couleur seulement, sans déplacement. Désactivé : aucune animation (utile sur un ordinateur lent). Le réglage d'animations de Windows n'est pas pris en compte.	Full: toningar, glidande rörelser, kaskader och animerade räknare. Reducerad: bara toningar och färgbyten, utan rörelse. Av: inga animationer (bra på en långsam dator). Windows inställning för animationer beaktas inte.
-Affiche une notification Windows quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	Visar en Windows-avisering när en av dina favoriter börjar sända. Appen måste vara öppen (den kan vara minimerad).
 Lance Velka automatiquement quand vous ouvrez votre session Windows.	Startar Velka automatiskt när du loggar in i Windows.
 Photos de profil et émotes déjà téléchargées. Les vider libère de la place ; elles se retéléchargent au besoin.	Profilbilder och emotes som redan laddats ner. Att tömma frigör utrymme; de laddas ner igen vid behov.
 Notifications Windows	Windows-aviseringar
-Prévient quand un favori passe en direct. Vérifie vos favoris toutes les minutes, même pendant un live : utilise un peu plus d'internet et de mémoire.	Meddelar när en favorit börjar sända. Kontrollerar dina favoriter varje minut, även när du tittar: använder lite mer internet och minne.
 Envoyer une notification de test	Skicka en testavisering
 est en direct	sänder live
 Notification de test : tout fonctionne.	Testavisering: allt fungerar.
-Volume et lecteur	Volym och spelare
 Démarrer en muet	Starta ljudlöst
 Volume fixe au lancement	Fast volym vid start
 Sinon : le dernier volume utilisé	Annars: den senast använda volymen
@@ -154,7 +140,7 @@ Images perdues au décodage	Bilder tappade vid avkodning
 Mémoire tampon	Buffert
 Format vidéo	Videoformat
 Décodage	Avkodning
-Arrête le live automatiquement après la durée choisie, à partir du moment où vous changez ce réglage. Une minute avant, un compte à rebours s'affiche sur la vidéo. Le minuteur revient sur Désactivé à chaque nouveau live et à chaque lancement de l'application.	Stoppar livesändningen automatiskt efter vald tid, räknat från det att du ändrar inställningen. En minut innan visas en nedräkning över videon. Timern går tillbaka till Av vid varje ny sändning och varje gång appen startas.
+Arrête le live automatiquement après la durée choisie, à partir du moment où vous changez ce réglage. Une minute avant, un compte à rebours s'affiche sur la vidéo. Le minuteur continue d'un live à l'autre, et revient sur Désactivé à chaque lancement de l'application.	Stoppar livesändningen automatiskt efter vald tid, räknat från det att du ändrar inställningen. En minut innan visas en nedräkning över videon. Timern fortsätter från en sändning till nästa och går tillbaka till Av varje gång appen startas.
 Émotes 7TV, BTTV et FFZ	Emotes från 7TV, BTTV och FFZ
 Émotes animées	Animerade emotes
 Badges du chat	Chattmärken
@@ -171,7 +157,7 @@ Image plus fine en 480p et 720p	Finare bild i 480p och 720p
 Renforce les contours de l'image (calculé par la carte graphique). Utile sur un flux flou ; trop fort, l'image paraît granuleuse.	Förstärker bildens konturer (beräknas av grafikkortet). Bra vid en suddig sändning; för stark ger en kornig bild.
 Utilise un filtre d'agrandissement plus fin quand la vidéo est plus petite que la fenêtre (480p, 720p). Demande davantage à la carte graphique.	Använder ett finare uppskalningsfilter när videon är mindre än fönstret (480p, 720p). Kräver mer av grafikkortet.
 Compte	Konto
-Qualité et flux	Kvalitet och ström
+Qualité et flux	Kvalitet och sändning
 Audio	Ljud
 Lecteur et comportement	Spelare och beteende
 Affichage et lisibilité	Visning och läsbarhet
@@ -180,6 +166,7 @@ Notifications	Aviseringar
 Avancé et Système	Avancerat och system
 Stockage et configuration	Lagring och konfiguration
 Émotes et badges	Emotes och märken
+1,5 s	1,5 s
 2,5 s	2,5 s
 Mo	MB
 Ko	kB
@@ -196,8 +183,6 @@ Aperçus des lives	Förhandsvisningar
 Images du direct sur les cartes	Livebilder på korten
 Chaînes suivies sur Twitch	Följda Twitch-kanaler
 Dans la barre latérale, sur l'accueil et dans les recommandations	I sidofältet, på startsidan och i rekommendationerna
-Dans la barre latérale	I sidofältet
-Sur l'accueil	På startsidan
 Se souvenir du jeu choisi	Kom ihåg valt spel
 Clic sur une carte	Klick på ett kort
 Ouvrir	Öppna
@@ -223,7 +208,7 @@ Animations	Animationer
 Raccourcis clavier	Kortkommandon
 Appuyez sur une touche…	Tryck på en tangent…
 Rétablir les raccourcis	Återställ kortkommandon
-Raccourcis non modifiables	Fasta genvägar
+Raccourcis non modifiables	Fasta kortkommandon
 Quitter le plein écran, le PiP ou le live	Lämna helskärm, PiP eller livesändningen
 Rechercher une chaîne	Sök efter en kanal
 Zoom de l'interface	Zoom för gränssnittet
@@ -244,7 +229,6 @@ Flèche bas	Nedåtpil
 Flèche gauche	Vänsterpil
 Flèche droite	Högerpil
 Entrée	Retur
-Jeux en direct	Spel som sänds
 Aucun live pour ce jeu en ce moment.	Ingen sändning för det här spelet just nu.
 Chaînes recommandées	Rekommenderade kanaler
 Ajouter aux favoris	Lägg till i favoriter
@@ -282,7 +266,6 @@ Ouvrir le dossier du journal	Öppna loggmappen
 Connexion au chat…	Ansluter till chatten…
 Reconnexion du chat	Chatten ansluter igen
 Envoyer un message	Skicka ett meddelande
-Jeton requis pour écrire (Réglages)	Token krävs för att skriva (Inställningar)
 Revenir en bas	Tillbaka längst ner
 Réponse de Twitch inattendue pour ce jeton.	Oväntat svar från Twitch för den här token.
 Jeton refusé par Twitch (expiré ou invalide).	Twitch nekade token (utgången eller ogiltig).
@@ -300,7 +283,6 @@ Préparation…	Förbereder…
 Le rendu OpenGL n'est pas disponible.	OpenGL-rendering är inte tillgänglig.
 Impossible de joindre GitHub :	Kan inte nå GitHub:
 Réponse GitHub illisible :	Oläsligt svar från GitHub:
-Aucune archive compatible dans la dernière version.	Inget passande arkiv i senaste versionen.
 Téléchargement impossible :	Nedladdningen misslyckades:
 Écriture impossible :	Skrivningen misslyckades:
 Téléchargement interrompu :	Nedladdningen avbröts:
@@ -324,20 +306,12 @@ Contraste élevé	Hög kontrast
 Automatique	Automatiskt
 Activé	På
 Focus clavier renforcé	Förstärkt tangentbordsfokus
-Couleurs	Färger
-Code couleur	Färgkod
-Couleur non appliquée : le contraste est trop faible.	Färgen har inte tillämpats: kontrasten är för låg.
-Couleur conforme la plus proche :	Närmaste färg som uppfyller kravet:
-Utiliser cette couleur	Använd den här färgen
 Mises à jour	Uppdateringar
 À jour	Uppdaterad
-Mise à jour disponible	Uppdatering tillgänglig
 Chemin personnalisé	Anpassad sökväg
 Version inconnue	Okänd version
 Installée :	Installerad:
 Disponible :	Tillgänglig:
-Mise à jour en cours…	Uppdaterar…
-Redémarrage nécessaire	Omstart krävs
 Impossible de vérifier les mises à jour :	Det gick inte att söka efter uppdateringar:
 Échec de la mise à jour, version précédente conservée :	Uppdateringen misslyckades, tidigare version behölls:
 Versions des composants non validées par l'éditeur.	Komponentversionerna är inte godkända av utgivaren.
@@ -359,10 +333,8 @@ Propriété du lecteur refusée :	Spelaren avvisade egenskapen:
 Commande du lecteur refusée :	Spelaren avvisade kommandot:
 Se connecter	Logga in
 Replier le chat	Fäll ihop chatten
-Chat du live	Livechatt
 Changer le côté du chat	Flytta chatten till andra sidan
 Afficher le chat	Visa chatten
-Qualité maximale proposée par la chaîne, sans réduction.	Högsta kvalitet som kanalen erbjuder, utan nedskalning.
 Fenêtre PiP au format de la vidéo	PiP-fönster i videons format
 En mini-fenêtre PiP, la fenêtre prend le format du live pour supprimer les bandes noires.	I PiP-minifönstret får fönstret livesändningens bildförhållande så att de svarta kanterna försvinner.
 spectateur	tittare
@@ -391,27 +363,23 @@ Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux
 Retirer des favoris	Ta bort från favoriter
 Connexion en cours	Ansluter
 Audio du live uniquement	Endast ljud från livesändningen
-Dans la fenêtre principale, l'image prend exactement le format du live (coins arrondis, sans bandes autour) et reste centrée.	I huvudfönstret får bilden exakt livesändningens format (rundade hörn, inga fält) och är centrerad.
 Taille et place d'origine	Ursprunglig storlek och placering
 Chaîne ouverte au démarrage	Kanal som öppnas vid start
 Démarrage et fenêtre	Start och fönster
 Son live s'ouvre au lancement si elle est en direct. Sinon, l'accueil s'affiche normalement.	Dess livesändning öppnas vid start om kanalen är live. Annars visas startsidan som vanligt.
 Nom de la chaîne	Kanalnamn
 Au lancement, si cette chaîne est en direct, son live s'ouvre directement dans le lecteur. Hors ligne ou introuvable, l'accueil s'affiche normalement.	Om kanalen är live vid start öppnas sändningen direkt i spelaren. Offline eller hittades inte: vanlig startsida.
-Enregistrée	Sparad
 En attente de messages…	Väntar på meddelanden…
 Confirmer la déconnexion	Bekräfta utloggning
 Affiche d'abord les lives qui ont le plus de spectateurs.	Visar först sändningarna med flest tittare.
 Affiche d'abord les lives qui ont le moins de spectateurs.	Visar först sändningarna med minst tittare.
-Spectateurs : décroissant	Tittare: fallande
-Spectateurs : croissant	Tittare: stigande
 5 s	5 s
 10 s	10 s
 Pour charger vos chaînes suivies, déconnectez-vous puis reconnectez-vous.	För att läsa in kanalerna du följer, logga ut och in igen.
 Reconnectez-vous dans Réglages pour afficher vos chaînes suivies sur Twitch.	Logga in igen under Inställningar för att visa kanalerna du följer på Twitch.
 Une page Twitch s'est ouverte. Vérifiez ce code, puis cliquez sur « Autoriser » :	En Twitch-sida har öppnats. Kontrollera den här koden och klicka på ”Godkänn”:
 Utilisée en ce moment : redémarrez l'application pour la mettre à jour.	Används just nu: starta om appen för att uppdatera den.
-Réinitialiser remet les réglages, les favoris et l'historique à zéro. Les outils restent installés.	Återställ nollställer inställningar, favoriter och historik. Verktygen förblir installerade.
+Réinitialiser remet les réglages, les favoris et l'historique à zéro. Les outils restent installés.	Återställ raderar inställningar, favoriter och historik. Verktygen förblir installerade.
 Désinstaller supprime les outils, les réglages, l'historique et le cache, puis ferme l'application.	Avinstallera tar bort verktyg, inställningar, historik och cache och stänger sedan appen.
 Tout remettre à zéro ? Réglages, favoris et historique seront perdus.	Återställa allt? Inställningar, favoriter och historik går förlorade.
 Tout supprimer ? Outils, réglages, historique et cache seront effacés définitivement.	Ta bort allt? Verktyg, inställningar, historik och cache raderas permanent.
@@ -419,8 +387,6 @@ Ce jeton n'a pas le droit d'écrire dans le chat (chat:edit).	Den här token få
 Ils sont installés dans votre dossier utilisateur, sans droits administrateur.	De installeras i din användarmapp, utan administratörsrättigheter.
 libmpv est introuvable. Réinstallez les outils depuis les réglages.	libmpv hittades inte. Installera om verktygen från inställningarna.
 Streamlink est introuvable. Réinstallez les outils depuis les réglages.	Streamlink hittades inte. Installera om verktygen från inställningarna.
-Afficher le menu	Visa meny
-Masquer le menu	Dölj meny
 Chat réservé aux followers	Chatt endast för följare
 Échec de la connexion.	Anslutningen misslyckades.
 Connexion annulée	Anslutningen avbröts
@@ -437,16 +403,16 @@ Ouvre le dossier du journal, copie le diagnostic (version, Windows, carte graphi
 À propos	Om
 Version de l'application	Appversion
 Décodage vidéo matériel (GPU)	Hårdvaruavkodning av video (GPU)
-Utile si la vidéo saccade ou si le processeur chauffe. « Automatique » : réglage d'origine de l'application. « Activé » : la carte graphique décode la vidéo, avec retour automatique au décodage normal si elle n'y arrive pas. « Désactivé » : décodage normal par le processeur. Le changement s'applique tout de suite : le live en cours est relancé.	Hjälper om videon hackar eller processorn blir varm. ”Automatisk”: programmets ursprungliga inställning. ”På”: grafikkortet avkodar videon, med automatisk återgång till vanlig avkodning om det misslyckas. ”Av”: vanlig avkodning med processorn. Ändringen gäller direkt: den pågående livesändningen startas om.
+Utile si la vidéo saccade ou si le processeur chauffe. « Automatique » : réglage d'origine de l'application. « Activé » : la carte graphique décode la vidéo, avec retour automatique au décodage normal si elle n'y arrive pas. « Désactivé » : décodage normal par le processeur. Le changement s'applique tout de suite : le live en cours est relancé.	Hjälper om videon hackar eller processorn blir varm. ”Automatiskt”: appens ursprungliga inställning. ”På”: grafikkortet avkodar videon, med automatisk återgång till vanlig avkodning om det misslyckas. ”Av”: vanlig avkodning med processorn. Ändringen gäller direkt: den pågående sändningen startas om.
 Périphérique de sortie	Utgångsenhet
 Périphérique par défaut du système	Systemets standardenhet
-Choisit le casque ou les enceintes pour le son des lives, sans changer le son de Windows. « Périphérique par défaut du système » suit le choix de Windows. Le changement s'applique tout de suite. Si le périphérique choisi disparaît (casque débranché), l'application revient au choix par défaut.	Väljer hörlurar eller högtalare för ljudet från livesändningar, utan att ändra Windows-ljudet. ”Systemets standardenhet” följer Windows val. Ändringen gäller direkt. Om den valda enheten försvinner (hörlurar urkopplade) går programmet tillbaka till standardvalet.
+Choisit le casque ou les enceintes pour le son des lives, sans changer le son de Windows. « Périphérique par défaut du système » suit le choix de Windows. Le changement s'applique tout de suite. Si le périphérique choisi disparaît (casque débranché), l'application revient au choix par défaut.	Väljer hörlurar eller högtalare för ljudet från livesändningar, utan att ändra Windows-ljudet. ”Systemets standardenhet” följer Windows val. Ändringen gäller direkt. Om den valda enheten försvinner (hörlurar urkopplade) går appen tillbaka till standardvalet.
 Le périphérique audio choisi n'est plus disponible : retour au périphérique par défaut.	Den valda ljudenheten är inte längre tillgänglig: tillbaka till standardenheten.
 Captures d'écran	Skärmbilder
 Dossier d'enregistrement	Sparmapp
 Parcourir…	Bläddra…
 Ouvrir le dossier	Öppna mappen
-Dossier où la touche S enregistre les captures d'écran. Par défaut : le dossier « Velka » de vos Images. Le dossier choisi doit accepter l'écriture ; s'il disparaît (disque débranché, dossier supprimé), l'application revient au dossier par défaut. Le changement s'applique à la prochaine capture.	Mappen där S-tangenten sparar skärmbilder. Standard: mappen ”Velka” i Bilder. Den valda mappen måste tillåta skrivning; om den försvinner (enhet urkopplad, mapp raderad) går programmet tillbaka till standardmappen. Ändringen gäller från nästa skärmbild.
+Dossier où la touche S enregistre les captures d'écran. Par défaut : le dossier « Velka » de vos Images. Le dossier choisi doit accepter l'écriture ; s'il disparaît (disque débranché, dossier supprimé), l'application revient au dossier par défaut. Le changement s'applique à la prochaine capture.	Mappen där S-tangenten sparar skärmbilder. Standard: mappen ”Velka” i Bilder. Den valda mappen måste tillåta skrivning; om den försvinner (enhet urkopplad, mapp raderad) går appen tillbaka till standardmappen. Ändringen gäller från nästa skärmbild.
 Le dossier des captures n'est plus disponible : retour au dossier par défaut.	Skärmbildsmappen är inte längre tillgänglig: tillbaka till standardmappen.
 Ce dossier n'accepte pas l'écriture : choisissez-en un autre.	Den här mappen tillåter inte skrivning: välj en annan.
 Aucun	Ingen
@@ -471,7 +437,7 @@ Perso	Egen
 Durée personnalisée	Egen längd
 Ajuster uniquement la taille du texte du chat	Justera bara textstorleken i chatten
 Ajuster la taille globale de l'interface	Justera gränssnittets övergripande storlek
-Connectez-vous à Twitch pour activer	Logga in på Twitch för att aktivera
+Connectez-vous à Twitch pour activer	Logga in på Twitch för att aktivera detta
 Pas de connexion Internet.	Ingen internetanslutning.
 La connexion Internet s'est coupée.	Internetanslutningen bröts.
 Licences des composants	Komponentlicenser
@@ -485,8 +451,6 @@ Lance Velka automatiquement quand vous ouvrez votre session macOS.	Startar Velka
 Lance Velka automatiquement quand vous ouvrez votre session Linux.	Startar Velka automatiskt när du loggar in i Linux.
 Notifications macOS	macOS-aviseringar
 Notifications Linux	Linux-aviseringar
-Affiche une notification macOS quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	Visar en macOS-avisering när en av dina favoriter börjar sända. Appen måste vara öppen (den kan vara minimerad).
-Affiche une notification Linux quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	Visar en Linux-avisering när en av dina favoriter börjar sända. Appen måste vara öppen (den kan vara minimerad).
 Multistream	Multistream
 Regardez jusqu'à 4 lives en même temps.	Titta på upp till 4 livesändningar samtidigt.
 Ajouter une chaîne	Lägg till en kanal
@@ -512,7 +476,6 @@ Signaler un bug	Rapportera ett fel
 La connexion Twitch n'a pas pu être enregistrée de façon sécurisée (trousseau du système indisponible) : elle sera perdue à la fermeture de Velka.	Twitch-inloggningen kunde inte sparas säkert (systemets nyckelring är inte tillgänglig): den försvinner när Velka stängs.
 Velka est gratuit et le restera. Si l'application vous plaît, un petit don aide à la faire vivre.	Velka är gratis och förblir gratis. Gillar du appen hjälper en liten donation till att hålla den vid liv.
 Plus tard	Senare
-En direct maintenant	Live nu
 Tous	Alla
 Couleur	Färg
 Thème et couleur de l'application.	Appens tema och färg.
@@ -526,11 +489,8 @@ Bleu	Blå
 Cyan	Cyan
 Sarcelle	Blågrön
 Vert	Grön
-Récent en direct	Nyligen live
 Filtrer les langues	Filtrera språk
 Aucune langue trouvée.	Inget språk hittades.
-Remplir la fenêtre	Fyll fönstret
-Revenir à la page	Tillbaka till sidan
 Lueur du lecteur	Spelarens sken
 Aucune	Inget
 Statique	Statiskt
@@ -545,19 +505,186 @@ Il y a {n} jours	För {n} dagar sedan
 Impossible de charger les rediffusions.	Det gick inte att läsa in tidigare sändningar.
 Cette vidéo est réservée aux abonnés.	Den här videon är endast för prenumeranter.
 Cette vidéo n'est plus disponible.	Den här videon är inte längre tillgänglig.
-Position dans la vidéo	Position i videon
+Cette vidéo n'a pas pu être lue.	Den här videon kunde inte spelas upp.
 Aucune chaîne trouvée.	Ingen kanal hittades.
 Vidéos	Videor
 Clips	Klipp
 Impossible de charger les clips.	Det gick inte att läsa in klippen.
-Aucun clip sur cette chaîne ces 30 derniers jours.	Inga klipp på den här kanalen de senaste 30 dagarna.
 Revenir au Multistream	Tillbaka till Multistream
 Son coupé	Ljud av
 Répondre	Svara
 Réponse à	Svarar
 Annuler la réponse	Avbryt svar
 Ajouté aux favoris	Tillagd i favoriter
-Retiré des favoris	Borttagen från favoriter
 Revenez plus tard, ou regardez une autre chaîne en direct.	Kom tillbaka senare eller titta på en annan kanal live.
 Chargement de la VOD en cours	Läser in VOD
 Chargement du clip en cours	Läser in klipp
+Suivre le son	Följ ljudet
+Plus d'actions	Fler åtgärder
+Message non envoyé : mode lent, vous pourrez écrire dans {n} s.	Meddelandet skickades inte: långsamt läge, du kan skriva igen om {n} s.
+Message non envoyé : mode lent, attendez avant d'écrire à nouveau.	Meddelandet skickades inte: långsamt läge, vänta innan du skriver igen.
+Message non envoyé : identique à votre message précédent.	Meddelandet skickades inte: identiskt med ditt föregående meddelande.
+Message non envoyé : ce chat refuse les messages déjà écrits par quelqu'un.	Meddelandet skickades inte: den här chatten avvisar meddelanden som någon redan har skrivit.
+Message non envoyé : chat réservé aux abonnés.	Meddelandet skickades inte: chatt endast för prenumeranter.
+Message non envoyé : chat réservé aux emotes.	Meddelandet skickades inte: chatt endast med emotes.
+Message non envoyé : chat réservé aux followers.	Meddelandet skickades inte: chatt endast för följare.
+Message non envoyé : vous êtes exclu temporairement de ce chat.	Meddelandet skickades inte: du är tillfälligt avstängd från den här chatten.
+Message non envoyé : vous êtes banni de ce chat.	Meddelandet skickades inte: du är bannlyst från den här chatten.
+Message non envoyé : trop de messages, patientez un peu.	Meddelandet skickades inte: för många meddelanden, vänta lite.
+Message non envoyé : ce chat demande un compte vérifié (téléphone ou e-mail).	Meddelandet skickades inte: den här chatten kräver ett verifierat konto (telefon eller e-post).
+Message non envoyé : retenu par la modération automatique.	Meddelandet skickades inte: stoppat av den automatiska modereringen.
+Message non envoyé : refusé par Twitch.	Meddelandet skickades inte: avvisat av Twitch.
+Message supprimé par la modération	Meddelandet raderades av modereringen
+Mode lent : un message toutes les {n} s	Långsamt läge: ett meddelande per {n} s
+Chat réservé aux emotes	Chatt endast med emotes
+Chat réservé aux abonnés	Chatt endast för prenumeranter
+Abonnements et raids dans le chat	Prenumerationer och raider i chatten
+Affiche dans le chat les abonnements, les abonnements offerts, les raids et les annonces des modérateurs.	Visar prenumerationer, gåvoprenumerationer, raider och moderatorernas tillkännagivanden i chatten.
+Ouvrir ce lien ?	Öppna den här länken?
+Ce lien mène hors de Twitch, vers :	Den här länken leder utanför Twitch, till:
+Populaires en ce moment	Populärt just nu
+Installer ({taille})	Installera ({taille})
+Détails	Detaljer
+Se connecter pour écrire	Logga in för att skriva
+Dernières VOD	Senaste VOD:er
+Pseudos ignorés	Ignorerade användare
+pseudo, pseudo… (séparés par des virgules)	användare, användare… (separerade med kommatecken)
+Les messages de ces comptes ne s'affichent plus dans le chat de Velka. Ils ne sont pas bloqués sur Twitch.	Meddelanden från dessa konton visas inte längre i Velkas chatt. De blockeras inte på Twitch.
+Ouvrir sa chaîne	Öppna kanalen
+Copier le pseudo	Kopiera användarnamn
+Ignorer ce pseudo	Ignorera användaren
+Emotes	Emotes
+Vitesse	Hastighet
+Vitesse des VOD	VOD-hastighet
+Vitesse de lecture des VOD et des clips, gardée d'une vidéo à l'autre. Le live est toujours lu à vitesse normale.	Uppspelningshastighet för VOD:er och klipp, behålls från video till video. Livesändningar spelas alltid i normal hastighet.
+Tout	Alltid
+24 h	24 h
+7 jours	7 dagar
+30 jours	30 dagar
+Temps fort	Höjdpunkt
+Vidéo importée	Uppladdad video
+Afficher plus	Visa fler
+Aucun clip sur cette chaîne pour cette période.	Inga klipp på den här kanalen under perioden.
+Chat rejoué	Chattrepris
+Parcourir	Bläddra
+Catégories	Kategorier
+Ma langue	Mitt språk
+Toutes les langues	Alla språk
+Impossible de charger les lives de cette catégorie.	Kunde inte läsa in livesändningar i den här kategorin.
+Aucun live dans cette catégorie pour cette langue.	Inga livesändningar i den här kategorin på det här språket.
+Impossible de charger les catégories.	Kunde inte läsa in kategorierna.
+Me prévenir quand elle passe en direct	Meddela mig när kanalen går live
+Vos chaînes en direct	Dina kanaler live
+Choisissez jusqu'à {n} lives.	Välj upp till {n} sändningar.
+Ajouter ({n})	Lägg till ({n})
+Annonce	Tillkännagivande
+son activé	ljud på
+Planning	Schema
+Ajoutez des favoris ou connectez votre compte Twitch pour voir le planning de vos chaînes.	Lägg till favoriter eller anslut ditt Twitch-konto för att se dina kanalers schema.
+Impossible de charger le planning.	Det gick inte att läsa in schemat.
+Aucun live prévu cette semaine par vos chaînes.	Ingen av dina kanaler har en sändning planerad den här veckan.
+Demain	I morgon
+Lundi	Måndag
+Mardi	Tisdag
+Mercredi	Onsdag
+Jeudi	Torsdag
+Vendredi	Fredag
+Samedi	Lördag
+Dimanche	Söndag
+Groupes	Grupper
+Retirer le groupe	Ta bort gruppen
+Nom du groupe	Gruppens namn
+Enregistrer	Spara
+Enregistrer ce groupe	Spara den här gruppen
+Groupe {n}	Grupp {n}
+{de} part en raid chez {vers} avec {n} spectateurs.	{de} raidar {vers} med {n} tittare.
+Raid vers {nom}	Raid till {nom}
+Suivre le raid	Följ med i raiden
+Vérifie au démarrage, puis toutes les 6 heures, si une nouvelle version est disponible. Velka ne s'installe jamais sans votre clic ; Streamlink, qui ouvre les lives, se met à jour tout seul.	Söker efter en ny version vid start och sedan var 6:e timme. Velka installeras aldrig utan ditt klick; Streamlink, som öppnar sändningarna, uppdaterar sig självt.
+Rediffusion	Repris
+Clip	Klipp
+La plus regardée	Mest sedd
+Voir les lives	Visa sändningar
+Les plus regardées ensuite	Därefter mest sedda
+Toutes les catégories	Alla kategorier
+Autres lives	Andra sändningar
+Toutes	Alla
+Précédent	Föregående
+Ajouter au Multistream	Lägg till i Multistream
+Connexion perdue. Reprise…	Anslutningen bröts. Återansluter…
+Son rétabli	Ljud på
+Tapez le nom d'une chaîne.	Skriv namnet på en kanal.
+Recherche…	Söker…
+{nom} retiré des favoris	{nom} borttagen från favoriter
+{nom} retiré	{nom} borttagen
+{nom} arrêté	{nom} stoppad
+Nouvel essai…	Försöker igen…
+Volume général	Total volym
+Volume de ce live	Den här sändningens volym
+Prochain live dans {durée}	Nästa sändning om {durée}
+Prochain live	Nästa sändning
+{n} lives	{n} sändningar
+{n} live	{n} sändning
+Me prévenir	Meddela mig
+Notification activée	Avisering på
+janvier	januari
+février	februari
+mars	mars
+avril	april
+mai	maj
+juin	juni
+juillet	juli
+août	augusti
+septembre	september
+octobre	oktober
+novembre	november
+décembre	december
+Lun.	Mån
+Mar.	Tis
+Mer.	Ons
+Jeu.	Tors
+Ven.	Fre
+Sam.	Lör
+Dim.	Sön
+{jour} {mois}	{jour} {mois}
+{semaine} {jour} {mois}	{semaine} {jour} {mois}
+{semaine} {jour}	{semaine} {jour}
+{de} part en raid chez {vers} avec {n} spectateur.	{de} raidar {vers} med {n} tittare.
+Cette semaine	Den här veckan
+Avant	Tidigare
+Les plus vus	Mest visade
+Il reste {durée}	{durée} kvar
+Reprendre	Fortsätt
+Revenir	Gå tillbaka
+En lecture	Spelas upp
+Réservée aux abonnés de la chaîne	Endast för kanalens prenumeranter
+Entrée pour voir ses vidéos	Tryck på Retur för att se videorna
+Vos réglages n'ont pas pu être lus : vos changements ne seront pas enregistrés. Fermez Velka, puis rouvrez-le.	Dina inställningar kunde inte läsas, så dina ändringar sparas inte. Stäng Velka och öppna det igen.
+Prévient quand un favori, ou une chaîne dont la cloche est activée, passe en direct	Meddelar när en favorit, eller en kanal med klockan på, går live
+Velka doit rester ouvert, il peut être réduit. Les chaînes sont vérifiées toutes les minutes, même pendant un live : cela utilise un peu plus d'internet et de mémoire.	Velka måste vara öppet, men kan vara minimerat. Kanalerna kontrolleras varje minut, även under en sändning: det använder lite mer internet och minne.
+Essayez un autre mot, comme « son » ou « chat ».	Prova ett annat ord, till exempel ”Volym” eller ”Chatt”.
+À l'essai	På prov
+Effacer la recherche	Rensa sökningen
+Fichier introuvable.	Filen hittades inte.
+La version de Velka est utilisée à la place.	Velkas egen version används i stället.
+Cette touche sert déjà à se déplacer dans Velka.	Den här tangenten används redan för att förflytta sig i Velka.
+{h} h {m} min	{h} h {m} min
+{m} min	{m} min
+{h} h	{h} h
+{h} h {m}	{h} h {m}
+{n} s	{n} s
+Connexion impossible	Det går inte att ansluta
+Vérifiez votre connexion. Ce qui est déjà installé est gardé.	Kontrollera din anslutning. Det som redan är installerat behålls.
+Installation impossible	Installationen misslyckades
+C'est prêt	Allt är klart
+Velka s'ouvre.	Velka öppnas.
+Accès aux lives	Åtkomst till sändningar
+Lecteur vidéo	Videospelare
+À installer	Ska installeras
+Un composant n'est plus disponible au téléchargement. Installez la dernière version de Velka.	En komponent går inte längre att ladda ner. Installera den senaste versionen av Velka.
+Le lecteur ne répond pas. Le son de l'ordinateur est peut-être bloqué : redémarrez l'ordinateur, puis réessayez.	Spelaren svarar inte. Datorns ljud kan ha låst sig: starta om datorn och försök sedan igen.
+Message épinglé	Fäst meddelande
+Épinglé par {nom}	Fäst av {nom}
+Afficher le message épinglé	Visa det fästa meddelandet
+Replier le message épinglé	Fäll ihop det fästa meddelandet
+Lire le message épinglé en entier	Läs hela det fästa meddelandet

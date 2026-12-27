@@ -74,6 +74,8 @@ pub enum Publication {
     /// Même chose, liée aussi à la plateforme et au nom du fichier (`update_target_text`) : un fichier signé pour
     /// une plateforme ne peut pas être resservi à une autre. Seule signature lue depuis la 3.0.1.
     MiseAJourCiblee,
+    /// Version de Streamlink proposée sans nouvelle version de Velka (`outils::texte_signe`).
+    Composant,
 }
 
 impl Publication {
@@ -81,6 +83,7 @@ impl Publication {
         match self {
             Publication::MiseAJour => b"velka-maj-v1",
             Publication::MiseAJourCiblee => b"velka-maj-v2",
+            Publication::Composant => b"velka-composant-v1",
         }
     }
 }

@@ -37,6 +37,24 @@ pub(in crate::app) fn effective_interval(
     })
 }
 
+/// Demander les statuts maintenant ? `saisie` : un nom tapé attend le sien. En plein recul (`permis` faux), Twitch n'est pas interrogé et la
+/// réponse, vide, revient aussitôt : redemander pour la saisie tournait sans fin, à chaque image.
+fn a_demander(periodique: bool, saisie: bool, permis: bool) -> bool {
+    periodique || (saisie && permis)
+}
+
+/// La chaîne était hors ligne, et la voilà en direct. Entre les deux, une réponse manquante (coupure, réveil du PC) ne compte pas.
+fn passe_en_direct(hors_ligne: &mut HashSet<String>, login: &str, st: &LiveStatus) -> bool {
+    match st {
+        LiveStatus::Offline => {
+            hors_ligne.insert(login.to_owned());
+            false
+        }
+        LiveStatus::Live { .. } => hors_ligne.remove(login),
+        LiveStatus::Unknown | LiveStatus::Missing => false,
+    }
+}
+
 impl VelkaApp {
     /// Intervalle d'actualisation pour l'état actuel de la fenêtre.
     pub(in crate::app) fn poll_interval(&self, ctx: &egui::Context) -> Option<Duration> {
@@ -72,7 +90,7 @@ impl VelkaApp {
         if !crate::auth::identity_due(&token) {
             return;
         }
-        std::thread::spawn(move || {
+        crate::fils::lancer(move || {
             if crate::auth::cached_identity(&token).is_none() {
                 crate::logging::log("Compte Twitch : validation horaire du jeton impossible");
             }
@@ -83,14 +101,14 @@ impl VelkaApp {
     /// le nombre de spectateurs d'un live déjà affiché n'est renouvelé qu'une fois par minute.
     pub(in crate::app) fn set_status(&mut self, login: String, mut st: LiveStatus) {
         let now = Instant::now();
-        // Un favori qui passe de « hors ligne » à « en direct » : notification (jamais au premier relevé).
-        if self.settings.notify_live
-            && self.settings.favorites.contains(&login)
-            && matches!(
-                self.status_cache.get(&login),
-                Some((_, LiveStatus::Offline))
-            )
+        // Une chaîne choisie (`previent`) qui passe de « hors ligne » à « en direct » : notification (jamais au premier relevé).
+        if passe_en_direct(&mut self.vues_hors_ligne, &login, &st)
+            && self.previent(&login)
             && self.watching_login() != Some(login.as_str())
+            && !self
+                .multi
+                .iter()
+                .any(|s| s.login == login && s.erreur().is_none())
         {
             if let LiveStatus::Live { game, title, .. } = &st {
                 let head = format!("{} {}", login, crate::i18n::tr("est en direct"));
@@ -115,6 +133,13 @@ impl VelkaApp {
                 }
             }
         }
+        // Live ouvert pendant une coupure : ses informations arrivent maintenant.
+        if let Some(w) = self.watch.as_mut().filter(|w| w.login == login) {
+            let inconnu = matches!(w.status, None | Some(LiveStatus::Unknown));
+            if inconnu && w.vod.is_none() && matches!(st, LiveStatus::Live { .. }) {
+                w.status = Some(st.clone());
+            }
+        }
         self.status_cache.insert(login, (now, st));
     }
 
@@ -123,27 +148,82 @@ impl VelkaApp {
         self.watch.as_ref().map(|w| w.login.as_str())
     }
 
-    /// Notifications actives hors de l'accueil : relevé des favoris au plus une fois par minute.
+    /// Notifications actives et actualisation manuelle : relevé des chaînes qui préviennent, une fois par minute, accueil compris. Sinon
+    /// `tick_status` les relève déjà ; ce relevé-ci passait avant lui et les chaînes récentes n'étaient plus jamais actualisées.
     pub(in crate::app) fn tick_notify_poll(&mut self, ctx: &egui::Context) {
-        if !self.settings.notify_live || self.settings.favorites.is_empty() || self.status_inflight
+        const CHAQUE: Duration = Duration::from_secs(60);
+        if !self.settings.notify_live
+            || self.settings.refresh_interval().is_some()
+            || self.status_inflight
         {
             return;
         }
-        let every = self
-            .poll_interval(ctx)
-            .unwrap_or(Duration::from_secs(60))
-            .max(Duration::from_secs(60));
-        if self.last_status_req.is_none_or(|t| t.elapsed() >= every) {
-            self.request_statuses(ctx, self.settings.favorites.clone());
+        if self.last_status_req.is_none_or(|t| t.elapsed() >= CHAQUE) {
+            let s = &self.settings;
+            let chaines = s.favorites.iter().chain(&s.notify_autres);
+            let chaines = chaines.cloned().collect();
+            self.request_statuses(ctx, chaines);
         }
     }
 
-    /// Demande les chaînes qui commencent comme la saisie, 250 ms après la dernière touche.
+    /// Twitch injoignable : on regarde souvent s'il répond de nouveau, sans attendre la fin du recul des requêtes.
+    pub(in crate::app) fn tick_injoignable(&mut self, ctx: &egui::Context) {
+        const PAS: Duration = Duration::from_secs(5);
+        let (prochaine, en_cours) = self.sonde_twitch;
+        if !self.twitch_injoignable {
+            self.sonde_twitch.0 = None;
+            return;
+        }
+        if en_cours {
+            return;
+        }
+        let maintenant = Instant::now();
+        let prochaine = *self
+            .sonde_twitch
+            .0
+            .insert(prochaine.unwrap_or(maintenant + PAS));
+        if maintenant < prochaine {
+            ctx.request_repaint_after(prochaine - maintenant);
+            return;
+        }
+        self.sonde_twitch = (Some(maintenant + PAS), true);
+        let (tx, ctx) = (self.tx.clone(), ctx.clone());
+        crate::fils::lancer(move || {
+            let _ = tx.send(Msg::TwitchRevenu(crate::net::internet_up()));
+            ctx.request_repaint();
+        });
+    }
+
+    /// « Réessayer » : la sonde part tout de suite.
+    pub(in crate::app) fn sonder_twitch_maintenant(&mut self) {
+        self.sonde_twitch.0 = Some(Instant::now());
+    }
+
+    /// Tout ce qui a échoué pendant la coupure est redemandé.
+    pub(in crate::app) fn redemander_a_twitch(&mut self, ctx: &egui::Context) {
+        crate::net::reprendre(crate::net::Service::Gql);
+        self.last_status_req = None;
+        self.follows_at = None;
+        self.avatars.redemander(Duration::ZERO);
+        if self.planning_echec {
+            self.planning_at = None;
+        }
+        if matches!(self.parcourir.categories, Some((_, None))) {
+            self.parcourir.categories = None;
+        }
+        self.parcourir.lives.retain(|_, (_, l)| l.is_some());
+        for (cle, liste) in &self.vods {
+            if matches!(liste, Some(None)) {
+                self.vods_at.remove(cle);
+            }
+        }
+        self.lancer_populaires(ctx);
+    }
+
+    /// Demande les chaînes qui commencent comme la saisie, `SUGGEST_DEBOUNCE` après la dernière touche.
     pub(in crate::app) fn tick_suggest(&mut self, ctx: &egui::Context) {
         let source = if self.startup_editing {
             &self.startup_draft
-        } else if self.multi_editing {
-            &self.multi_input
         } else {
             &self.input
         };
@@ -169,12 +249,13 @@ impl VelkaApp {
         self.suggest_for = fragment.clone();
         self.suggest_inflight = true;
         let (tx, ctx) = (self.tx.clone(), ctx.clone());
-        std::thread::spawn(move || {
-            let _ = tx.send(Msg::Suggest(
-                fragment.clone(),
-                twitch::fetch_suggestions(&fragment),
-            ));
-            ctx.request_repaint();
+        crate::fils::lancer(move || {
+            let envoyer = |liste, finie| {
+                let _ = tx.send(Msg::Suggest(fragment.clone(), liste, finie));
+                ctx.request_repaint();
+            };
+            let liste = twitch::fetch_suggestions(&fragment, |l| envoyer(l, false));
+            envoyer(liste, true);
         });
     }
 
@@ -189,7 +270,7 @@ impl VelkaApp {
             .refresh_interval()
             .map_or(Duration::ZERO, |iv| crate::net::random_delay(iv / 10));
         let (tx, ctx) = (self.tx.clone(), ctx.clone());
-        std::thread::spawn(move || {
+        crate::fils::lancer(move || {
             let _ = tx.send(Msg::Statuses(twitch::fetch_status(&logins)));
             ctx.request_repaint();
         });
@@ -220,6 +301,7 @@ impl VelkaApp {
             .settings
             .favorites
             .iter()
+            .chain(&self.settings.notify_autres)
             .chain(self.history.items.iter())
         {
             if !wanted.contains(l) {
@@ -229,6 +311,22 @@ impl VelkaApp {
         if let Some(t) = &typed {
             if !wanted.contains(t) {
                 wanted.push(t.clone());
+            }
+        }
+        // Live ouvert dont on ne sait encore rien.
+        let sans_infos =
+            |w: &&Watch| w.vod.is_none() && matches!(w.status, None | Some(LiveStatus::Unknown));
+        if let Some(w) = self.watch.as_ref().filter(sans_infos) {
+            if !wanted.contains(&w.login) {
+                wanted.push(w.login.clone());
+            }
+        }
+        // Lives proposés par la recherche : leur titre et leur jeu.
+        let mut proposes = false;
+        for s in self.suggestions.iter().filter(|s| s.viewers.is_some()) {
+            if !self.status_cache.contains_key(&s.login) && !wanted.contains(&s.login) {
+                wanted.push(s.login.clone());
+                proposes = true;
             }
         }
         let since_input = now.duration_since(self.input_changed);
@@ -241,7 +339,8 @@ impl VelkaApp {
                     .map(|(at, _)| at.elapsed() > CACHE_TTL)
                     .unwrap_or(true)
             })
-            .unwrap_or(false);
+            .unwrap_or(false)
+            || proposes;
         let since_req = self.last_status_req.map(|t| now.duration_since(t));
         let interval = self.poll_interval(ctx).map(|iv| iv + self.poll_jitter);
         let started = now >= self.status_start;
@@ -253,10 +352,13 @@ impl VelkaApp {
             ctx.request_repaint_after(self.status_start - now);
         }
 
-        if (periodic || (typed_stale && debounced)) && !self.status_inflight {
+        let permis = crate::net::allowed(crate::net::Service::Gql);
+        if a_demander(periodic, typed_stale && debounced, permis) && !self.status_inflight {
             self.request_statuses(ctx, wanted);
         } else if typed_stale && !debounced {
             ctx.request_repaint_after(DEBOUNCE - since_input);
+        } else if typed_stale && !permis {
+            ctx.request_repaint_after(Duration::from_secs(1));
         }
         if let (Some(d), Some(iv)) = (since_req, interval) {
             ctx.request_repaint_after(iv.saturating_sub(d).max(Duration::from_millis(200)));
@@ -276,6 +378,35 @@ mod tests {
         for _ in 0..50 {
             assert!(first_status_delay(true) <= Duration::from_secs(4));
         }
+    }
+
+    #[test]
+    fn pas_de_demande_en_boucle_pendant_un_recul() {
+        assert!(!a_demander(false, true, false));
+        assert!(a_demander(false, true, true));
+        assert!(
+            a_demander(true, false, false),
+            "la périodique suit son rythme"
+        );
+        assert!(!a_demander(false, false, true));
+    }
+
+    #[test]
+    fn previent_malgre_une_coupure() {
+        let mut vues = HashSet::new();
+        let live = LiveStatus::Live {
+            viewers: 1,
+            game: String::new(),
+            title: String::new(),
+            started_at: None,
+        };
+        let mut va = |st: &LiveStatus| passe_en_direct(&mut vues, "a", st);
+        assert!(!va(&live), "déjà en direct au premier relevé");
+        assert!(!va(&LiveStatus::Offline));
+        assert!(!va(&LiveStatus::Unknown), "coupure");
+        assert!(va(&live));
+        assert!(!va(&LiveStatus::Unknown));
+        assert!(!va(&live), "une seule fois");
     }
 
     #[test]

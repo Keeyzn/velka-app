@@ -1,4 +1,3 @@
-Aide	Trợ giúp
 Réduire	Thu nhỏ
 Agrandir	Phóng to
 Restaurer	Khôi phục
@@ -33,23 +32,15 @@ Annuler	Hủy
 spectateurs	người xem
 Hors ligne	Ngoại tuyến
 Cette chaîne n'existe pas.	Kênh này không tồn tại.
-Statut indisponible, vous pouvez quand même essayer.	Không có trạng thái, bạn vẫn có thể thử.
 Accueil	Trang chủ
 En direct	Đang phát trực tiếp
 chaînes	kênh
-Favoris	Yêu thích
-Spectateurs	Người xem
-au total	tổng cộng
-Résultat	Kết quả
 Vérification…	Đang kiểm tra…
 Regarder	Xem
-Nom de chaîne invalide.	Tên kênh không hợp lệ.
-En direct parmi vos favoris	Đang trực tiếp trong mục yêu thích
 Aucun favori en direct pour le moment.	Hiện chưa có kênh yêu thích nào đang trực tiếp.
 Récents	Gần đây
 Retirer de l'historique	Xóa khỏi lịch sử
 Rechercher	Tìm kiếm
-Plateforme	Nền tảng
 Réglages	Cài đặt
 Quitter le PiP	Thoát PiP
 Pause	Tạm dừng
@@ -62,21 +53,23 @@ Plein écran	Toàn màn hình
 Lecture	Phát
 Réactiver le son	Bật tiếng
 Couper le son	Tắt tiếng
-Chat	Trò chuyện
+Chat	Chat
 Changement de qualité…	Đang đổi chất lượng…
 Réessayer	Thử lại
-depuis	từ
+depuis	được
 Lecture vidéo	Phát video
 Qualité par défaut	Chất lượng mặc định
 Faible latence	Độ trễ thấp
 Désactiver pour un flux plus stable	Tắt để luồng phát ổn định hơn
+Ouverture rapide des lives	Mở nhanh buổi trực tiếp
+Jusqu'à 1,5 s de gagné au clic, pour 40 à 90 Mo de mémoire en plus.	Nhanh hơn tới 1,5 giây sau khi nhấp, dùng thêm 40 đến 90 MB bộ nhớ.
 Codecs avancés (jusqu'à 1440p)	Codec nâng cao (tối đa 1440p)
 H.265 et AV1, sur les chaînes qui les diffusent. Au prochain live.	H.265 và AV1, trên các kênh phát bằng chúng. Áp dụng từ buổi live tiếp theo.
 Réduire la barre latérale	Thu gọn thanh bên
 Agrandir la barre latérale	Mở rộng thanh bên
-Chat à gauche de la vidéo	Trò chuyện bên trái video
+Chat à gauche de la vidéo	Chat bên trái video
 Toujours au premier plan	Luôn ở trên cùng
-Chat en surimpression en plein écran	Trò chuyện trên video khi toàn màn hình
+Chat en surimpression en plein écran	Chat trên video khi toàn màn hình
 Apparence	Giao diện
 Général	Chung
 Thème	Chủ đề
@@ -86,24 +79,20 @@ Dark	Tối
 Clair	Sáng
 Compte Twitch	Tài khoản Twitch
 Connecté en tant que	Đã đăng nhập là
-Vous pouvez écrire dans le chat.	Bạn có thể viết trong trò chuyện.
+Vous pouvez écrire dans le chat.	Bạn có thể viết trong chat.
 chaînes suivies sur Twitch chargées.	kênh Twitch đang theo dõi đã được tải.
 Impossible de charger vos chaînes suivies pour le moment.	Hiện không thể tải các kênh bạn theo dõi.
 Chargement de vos chaînes suivies…	Đang tải các kênh bạn theo dõi…
-En direct parmi vos chaînes suivies sur Twitch	Đang trực tiếp trong các kênh Twitch bạn theo dõi
-Suivies sur Twitch	Theo dõi trên Twitch
-Prévient quand un favori passe en direct	Báo khi một kênh yêu thích bắt đầu phát trực tiếp
-Activé : vos favoris sont vérifiés toutes les minutes en arrière-plan, même pendant un live. Cela utilise un peu plus d'internet et de mémoire.	Bật: mục yêu thích được kiểm tra mỗi phút ở chế độ nền, kể cả khi đang xem. Việc này dùng thêm một chút internet và bộ nhớ.
 Chaînes dans la barre latérale	Kênh trong thanh bên
 Chaînes sur l'accueil	Kênh trên trang chủ
 Qualité utilisée à l'ouverture d'un live. « Source » est la qualité maximale de la chaîne ; « Audio » ne joue que le son.	Chất lượng dùng khi mở một buổi trực tiếp. "Source" là chất lượng cao nhất của kênh; "Audio" chỉ phát âm thanh.
 Réduit le retard entre le streamer et vous. Désactivez-le si la vidéo saccade ou se coupe.	Giảm độ trễ so với streamer. Hãy tắt nếu video bị giật hoặc ngắt.
 Garde la fenêtre devant toutes les autres applications.	Giữ cửa sổ luôn ở trước mọi ứng dụng khác.
-Affiche le chat par-dessus la vidéo quand vous êtes en plein écran.	Hiện trò chuyện đè lên video khi ở chế độ toàn màn hình.
+Affiche le chat par-dessus la vidéo quand vous êtes en plein écran.	Hiện chat đè lên video khi ở chế độ toàn màn hình.
 Faire rouler la molette au-dessus de la vidéo monte ou baisse le volume.	Lăn chuột trên video để tăng hoặc giảm âm lượng.
 Un clic sur la vidéo met en pause ou relance la lecture.	Nhấp vào video để tạm dừng hoặc phát tiếp.
 Garde un niveau sonore régulier (normalisation du son) : relève les passages faibles et atténue les passages forts, d'une chaîne à l'autre et au sein d'un même live.	Giữ mức âm thanh đều (chuẩn hóa âm thanh): nâng đoạn nhỏ và giảm đoạn lớn, giữa các kênh và trong cùng một buổi phát.
-Vitesse de la molette dans les listes et dans le chat. À 1,0 ×, un cran de molette fait défiler 3 lignes de 75 px, de façon fluide.	Tốc độ lăn chuột trong danh sách và trò chuyện. Ở 1,0 ×, mỗi nấc lăn cuộn mượt 3 dòng 75 px.
+Vitesse de la molette dans les listes et dans le chat. À 1,0 ×, un cran de molette fait défiler 3 lignes de 75 px, de façon fluide.	Tốc độ lăn chuột trong danh sách và chat. Ở 1,0 ×, mỗi nấc lăn cuộn mượt 3 dòng 75 px.
 À chaque lancement, l'application démarre avec le volume choisi ci-dessous, au lieu du dernier volume réglé.	Mỗi lần mở, ứng dụng dùng âm lượng chọn bên dưới thay vì âm lượng chỉnh gần nhất.
 100 % = volume normal. 130 % permet d'amplifier une chaîne trop silencieuse, mais le son peut saturer.	100 % = âm lượng bình thường. 130 % giúp khuếch đại kênh quá nhỏ, nhưng âm thanh có thể bị rè.
 Temps sans bouger la souris avant que les boutons posés sur la vidéo disparaissent.	Thời gian không di chuột trước khi các nút trên video biến mất.
@@ -115,21 +104,18 @@ Nombre maximum de chaînes Twitch en direct listées dans la barre de gauche (ce
 Nombre maximum de chaînes Twitch en direct affichées sur la page d'accueil (ce n'est pas un délai).	Số kênh Twitch đang trực tiếp tối đa trên trang chủ (không phải thời gian).
 Garde le jeu sélectionné dans la barre « Jeux en direct » au prochain lancement.	Ghi nhớ trò chơi đã chọn trong thanh "Trò chơi đang trực tiếp" cho lần mở sau.
 Ouvrir : le live s'affiche en grand. PiP : il s'ouvre directement dans une petite fenêtre flottante.	Mở: buổi trực tiếp hiện lớn. PiP: mở ngay trong một cửa sổ nổi nhỏ.
-Les messages qui contiennent un de ces mots (séparés par des virgules) sont surlignés en jaune dans le chat.	Tin nhắn chứa một trong các từ này (cách nhau bằng dấu phẩy) được tô vàng trong trò chuyện.
+Les messages qui contiennent un de ces mots (séparés par des virgules) sont surlignés en jaune dans le chat.	Tin nhắn chứa một trong các từ này (cách nhau bằng dấu phẩy) được tô vàng trong chat.
 Quand une chaîne est hors ligne ou que son live se termine, propose d'autres lives : vos chaînes suivies du même jeu d'abord.	Khi một kênh ngoại tuyến hoặc buổi trực tiếp kết thúc, đề xuất buổi khác: ưu tiên các kênh bạn theo dõi cùng trò chơi.
 Nombre de chaînes proposées quand un live est hors ligne ou terminé.	Số kênh được đề xuất khi một buổi trực tiếp ngoại tuyến hoặc đã kết thúc.
 Les boutons latéraux de la souris changent de page, comme dans un navigateur. Alt + flèche gauche ou droite fait pareil.	Các nút bên của chuột chuyển trang, như trong trình duyệt. Alt + mũi tên trái hoặc phải cũng vậy.
 Le pointeur devient une main au-dessus des boutons et des cartes.	Con trỏ thành bàn tay khi ở trên nút và thẻ.
 Complet : fondus, glissements, cascades et compteurs animés. Réduit : fondus et changements de couleur seulement, sans déplacement. Désactivé : aucune animation (utile sur un ordinateur lent). Le réglage d'animations de Windows n'est pas pris en compte.	Đầy đủ: hiệu ứng mờ dần, trượt, xuất hiện lần lượt và bộ đếm động. Giảm bớt: chỉ có hiệu ứng mờ dần và đổi màu, không chuyển động. Tắt: không có hiệu ứng nào (hữu ích trên máy tính chậm). Cài đặt hiệu ứng của Windows không được tính đến.
-Affiche une notification Windows quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	Hiện thông báo Windows khi một kênh yêu thích bắt đầu trực tiếp. Ứng dụng phải luôn mở (có thể thu nhỏ).
 Lance Velka automatiquement quand vous ouvrez votre session Windows.	Tự khởi động Velka khi bạn đăng nhập Windows.
 Photos de profil et émotes déjà téléchargées. Les vider libère de la place ; elles se retéléchargent au besoin.	Ảnh đại diện và emote đã tải. Xóa để giải phóng dung lượng; chúng sẽ được tải lại khi cần.
 Notifications Windows	Thông báo Windows
-Prévient quand un favori passe en direct. Vérifie vos favoris toutes les minutes, même pendant un live : utilise un peu plus d'internet et de mémoire.	Báo khi một kênh yêu thích bắt đầu trực tiếp. Kiểm tra mục yêu thích mỗi phút, kể cả khi đang xem: dùng thêm một chút internet và bộ nhớ.
 Envoyer une notification de test	Gửi thông báo thử
 est en direct	đang trực tiếp
 Notification de test : tout fonctionne.	Thông báo thử: mọi thứ đều hoạt động.
-Volume et lecteur	Âm lượng và trình phát
 Démarrer en muet	Mở ở chế độ tắt tiếng
 Volume fixe au lancement	Âm lượng cố định khi mở
 Sinon : le dernier volume utilisé	Nếu không: âm lượng dùng gần nhất
@@ -154,12 +140,12 @@ Images perdues au décodage	Khung hình mất khi giải mã
 Mémoire tampon	Bộ đệm
 Format vidéo	Định dạng video
 Décodage	Giải mã
-Arrête le live automatiquement après la durée choisie, à partir du moment où vous changez ce réglage. Une minute avant, un compte à rebours s'affiche sur la vidéo. Le minuteur revient sur Désactivé à chaque nouveau live et à chaque lancement de l'application.	Tự động dừng buổi phát sau khoảng thời gian đã chọn, tính từ lúc bạn đổi cài đặt này. Một phút trước đó, đồng hồ đếm ngược hiện trên video. Bộ hẹn giờ trở về Tắt mỗi khi mở buổi phát mới và mỗi khi khởi động ứng dụng.
+Arrête le live automatiquement après la durée choisie, à partir du moment où vous changez ce réglage. Une minute avant, un compte à rebours s'affiche sur la vidéo. Le minuteur continue d'un live à l'autre, et revient sur Désactivé à chaque lancement de l'application.	Tự động dừng buổi phát sau khoảng thời gian đã chọn, tính từ lúc bạn đổi cài đặt này. Một phút trước đó, đồng hồ đếm ngược hiện trên video. Bộ hẹn giờ vẫn chạy khi chuyển sang buổi phát khác và trở về Tắt mỗi khi khởi động ứng dụng.
 Émotes 7TV, BTTV et FFZ	Emote 7TV, BTTV và FFZ
 Émotes animées	Emote động
-Badges du chat	Huy hiệu trò chuyện
+Badges du chat	Huy hiệu chat
 Affiche les émotes des extensions 7TV, BetterTTV et FrankerFaceZ (globales et propres à la chaîne). Elles sont chargées à l'ouverture du live.	Hiện emote của các tiện ích 7TV, BetterTTV và FrankerFaceZ (chung và riêng của kênh). Chúng được tải khi mở buổi trực tiếp.
-Anime les émotes qui le sont (Twitch et extensions). Utilise un peu plus le processeur quand le chat en affiche.	Cho emote động chuyển động (Twitch và tiện ích). Dùng bộ xử lý nhiều hơn một chút khi trò chuyện hiển thị chúng.
+Anime les émotes qui le sont (Twitch et extensions). Utilise un peu plus le processeur quand le chat en affiche.	Cho emote động chuyển động (Twitch và tiện ích). Dùng bộ xử lý nhiều hơn một chút khi chat hiển thị chúng.
 Affiche les badges (abonné, modérateur, VIP…) devant les pseudos.	Hiện huy hiệu (người đăng ký, người điều hành, VIP…) trước tên.
 Netteté de l'image	Độ nét hình ảnh
 Agrandissement de haute qualité	Phóng to chất lượng cao
@@ -180,6 +166,7 @@ Notifications	Thông báo
 Avancé et Système	Nâng cao và hệ thống
 Stockage et configuration	Lưu trữ và cấu hình
 Émotes et badges	Emote và huy hiệu
+1,5 s	1,5 giây
 2,5 s	2,5 giây
 Mo	MB
 Ko	KB
@@ -196,8 +183,6 @@ Aperçus des lives	Xem trước buổi trực tiếp
 Images du direct sur les cartes	Ảnh trực tiếp trên thẻ
 Chaînes suivies sur Twitch	Kênh Twitch đang theo dõi
 Dans la barre latérale, sur l'accueil et dans les recommandations	Trong thanh bên, trên trang chủ và trong đề xuất
-Dans la barre latérale	Trong thanh bên
-Sur l'accueil	Trên trang chủ
 Se souvenir du jeu choisi	Nhớ trò chơi đã chọn
 Clic sur une carte	Nhấp vào thẻ
 Ouvrir	Mở
@@ -231,7 +216,7 @@ Page précédente / suivante	Trang trước / sau
 Pause / lecture	Tạm dừng / phát
 Volume +	Âm lượng +
 Volume -	Âm lượng -
-Afficher / masquer le chat	Hiện / ẩn trò chuyện
+Afficher / masquer le chat	Hiện / ẩn chat
 Image dans l'image	Hình trong hình
 Système	Hệ thống
 Démarrer avec Windows	Khởi động cùng Windows
@@ -244,7 +229,6 @@ Flèche bas	Mũi tên xuống
 Flèche gauche	Mũi tên trái
 Flèche droite	Mũi tên phải
 Entrée	Enter
-Jeux en direct	Trò chơi đang trực tiếp
 Aucun live pour ce jeu en ce moment.	Hiện không có buổi trực tiếp nào cho trò chơi này.
 Chaînes recommandées	Kênh đề xuất
 Ajouter aux favoris	Thêm vào yêu thích
@@ -252,7 +236,7 @@ Se déconnecter	Đăng xuất
 En attente de votre accord sur Twitch…	Đang chờ bạn đồng ý trên Twitch…
 Rouvrir la page Twitch	Mở lại trang Twitch
 Connexion à Twitch…	Đang kết nối với Twitch…
-Connectez-vous pour écrire dans le chat.	Hãy đăng nhập để viết trong trò chuyện.
+Connectez-vous pour écrire dans le chat.	Hãy đăng nhập để viết trong chat.
 Se connecter avec Twitch	Đăng nhập bằng Twitch
 La connexion Twitch n'est pas disponible dans cette version.	Đăng nhập bằng Twitch không khả dụng trong phiên bản này.
 Connexion refusée sur Twitch.	Twitch đã từ chối đăng nhập.
@@ -279,14 +263,13 @@ Désinstaller	Gỡ cài đặt
 Oui, réinitialiser	Có, đặt lại
 Oui, désinstaller	Có, gỡ cài đặt
 Ouvrir le dossier du journal	Mở thư mục nhật ký
-Connexion au chat…	Đang kết nối trò chuyện…
-Reconnexion du chat	Đang kết nối lại trò chuyện
+Connexion au chat…	Đang kết nối chat…
+Reconnexion du chat	Đang kết nối lại chat
 Envoyer un message	Gửi tin nhắn
-Jeton requis pour écrire (Réglages)	Cần mã để viết (Cài đặt)
 Revenir en bas	Về cuối
-Réponse de Twitch inattendue pour ce jeton.	Twitch phản hồi bất thường với mã này.
-Jeton refusé par Twitch (expiré ou invalide).	Twitch từ chối mã (hết hạn hoặc không hợp lệ).
-Connexion refusée avec ce jeton.	Kết nối bằng mã này bị từ chối.
+Réponse de Twitch inattendue pour ce jeton.	Twitch phản hồi bất thường với mã truy cập này.
+Jeton refusé par Twitch (expiré ou invalide).	Twitch từ chối mã truy cập (hết hạn hoặc không hợp lệ).
+Connexion refusée avec ce jeton.	Kết nối bằng mã truy cập này bị từ chối.
 Bienvenue dans Velka	Chào mừng đến với Velka
 Tout installer	Cài đặt tất cả
 Installation en cours…	Đang cài đặt…
@@ -300,7 +283,6 @@ Préparation…	Đang chuẩn bị…
 Le rendu OpenGL n'est pas disponible.	Không có kết xuất OpenGL.
 Impossible de joindre GitHub :	Không thể kết nối GitHub:
 Réponse GitHub illisible :	Phản hồi GitHub không đọc được:
-Aucune archive compatible dans la dernière version.	Không có tệp nén phù hợp trong phiên bản mới nhất.
 Téléchargement impossible :	Tải xuống thất bại:
 Écriture impossible :	Ghi thất bại:
 Téléchargement interrompu :	Tải xuống bị gián đoạn:
@@ -324,20 +306,12 @@ Contraste élevé	Độ tương phản cao
 Automatique	Tự động
 Activé	Bật
 Focus clavier renforcé	Tô đậm tiêu điểm bàn phím
-Couleurs	Màu sắc
-Code couleur	Mã màu
-Couleur non appliquée : le contraste est trop faible.	Chưa áp dụng màu: độ tương phản quá thấp.
-Couleur conforme la plus proche :	Màu đạt chuẩn gần nhất:
-Utiliser cette couleur	Dùng màu này
 Mises à jour	Cập nhật
 À jour	Mới nhất
-Mise à jour disponible	Có bản cập nhật
 Chemin personnalisé	Đường dẫn tùy chỉnh
 Version inconnue	Không rõ phiên bản
 Installée :	Đã cài:
 Disponible :	Mới nhất:
-Mise à jour en cours…	Đang cập nhật…
-Redémarrage nécessaire	Cần khởi động lại
 Impossible de vérifier les mises à jour :	Không thể kiểm tra cập nhật:
 Échec de la mise à jour, version précédente conservée :	Cập nhật thất bại, giữ lại phiên bản trước:
 Versions des composants non validées par l'éditeur.	Phiên bản thành phần chưa được nhà phát hành phê duyệt.
@@ -358,11 +332,9 @@ Option du lecteur refusée :	Trình phát từ chối tùy chọn:
 Propriété du lecteur refusée :	Trình phát từ chối thuộc tính:
 Commande du lecteur refusée :	Trình phát từ chối lệnh:
 Se connecter	Đăng nhập
-Replier le chat	Thu gọn trò chuyện
-Chat du live	Trò chuyện trực tiếp
+Replier le chat	Thu gọn chat
 Changer le côté du chat	Chuyển khung chat sang bên kia
-Afficher le chat	Hiện trò chuyện
-Qualité maximale proposée par la chaîne, sans réduction.	Chất lượng cao nhất mà kênh cung cấp, không giảm.
+Afficher le chat	Hiện chat
 Fenêtre PiP au format de la vidéo	Cửa sổ PiP theo tỷ lệ video
 En mini-fenêtre PiP, la fenêtre prend le format du live pour supprimer les bandes noires.	Trong cửa sổ PiP nhỏ, cửa sổ lấy tỷ lệ khung hình của buổi phát trực tiếp để loại bỏ viền đen.
 spectateur	người xem
@@ -383,28 +355,24 @@ Ne ratez plus vos streamers préférés.	Không bỏ lỡ streamer yêu thích c
 Ultra légère et optimisée, parfaite pour jouer en même temps.	Siêu nhẹ và được tối ưu, rất hợp để vừa chơi game vừa xem.
 Revoir le didacticiel	Xem lại phần hướng dẫn
 Le live démarre sans le son ; vous le réactivez quand vous voulez.	Buổi phát trực tiếp bắt đầu không có âm thanh; bạn bật lại bất cứ lúc nào.
-Agrandit ou réduit le texte des messages du chat.	Phóng to hoặc thu nhỏ chữ của tin nhắn trò chuyện.
-Affiche l'heure devant chaque message du chat.	Hiển thị giờ trước mỗi tin nhắn trò chuyện.
-Place le chat à gauche de la vidéo au lieu de la droite.	Đặt khung trò chuyện ở bên trái video thay vì bên phải.
+Agrandit ou réduit le texte des messages du chat.	Phóng to hoặc thu nhỏ chữ của tin nhắn chat.
+Affiche l'heure devant chaque message du chat.	Hiển thị giờ trước mỗi tin nhắn chat.
+Place le chat à gauche de la vidéo au lieu de la droite.	Đặt khung chat ở bên trái video thay vì bên phải.
 Favori	Yêu thích
 Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux favoris ».	Chưa có kênh yêu thích. Hãy tìm một kênh rồi chọn “Thêm vào yêu thích”.
 Retirer des favoris	Xóa khỏi yêu thích
 Connexion en cours	Đang kết nối
 Audio du live uniquement	Chỉ âm thanh của buổi phát trực tiếp
-Dans la fenêtre principale, l'image prend exactement le format du live (coins arrondis, sans bandes autour) et reste centrée.	Ở cửa sổ chính, hình ảnh có đúng tỷ lệ của buổi phát (góc bo tròn, không có dải) và nằm giữa.
 Taille et place d'origine	Kích thước và vị trí ban đầu
 Chaîne ouverte au démarrage	Kênh mở khi khởi động
 Démarrage et fenêtre	Khởi động và cửa sổ
 Son live s'ouvre au lancement si elle est en direct. Sinon, l'accueil s'affiche normalement.	Buổi phát trực tiếp của kênh sẽ mở khi khởi động nếu kênh đang live. Nếu không, trang chủ hiện như thường.
 Nom de la chaîne	Tên kênh
-Au lancement, si cette chaîne est en direct, son live s'ouvre directement dans le lecteur. Hors ligne ou introuvable, l'accueil s'affiche normalement.	Nếu kênh đang live khi khởi động, buổi phát mở thẳng trong trình phát. Offline hoặc không tìm thấy: trang chủ hiện bình thường.
-Enregistrée	Đã lưu
+Au lancement, si cette chaîne est en direct, son live s'ouvre directement dans le lecteur. Hors ligne ou introuvable, l'accueil s'affiche normalement.	Nếu kênh đang live khi khởi động, buổi phát mở thẳng trong trình phát. Ngoại tuyến hoặc không tìm thấy: trang chủ hiện bình thường.
 En attente de messages…	Đang chờ tin nhắn…
 Confirmer la déconnexion	Xác nhận đăng xuất
 Affiche d'abord les lives qui ont le plus de spectateurs.	Hiển thị trước các buổi phát có nhiều người xem nhất.
 Affiche d'abord les lives qui ont le moins de spectateurs.	Hiển thị trước các buổi phát có ít người xem nhất.
-Spectateurs : décroissant	Người xem: giảm dần
-Spectateurs : croissant	Người xem: tăng dần
 5 s	5 giây
 10 s	10 giây
 Pour charger vos chaînes suivies, déconnectez-vous puis reconnectez-vous.	Để tải các kênh bạn theo dõi, hãy đăng xuất rồi đăng nhập lại.
@@ -415,12 +383,10 @@ Réinitialiser remet les réglages, les favoris et l'historique à zéro. Les ou
 Désinstaller supprime les outils, les réglages, l'historique et le cache, puis ferme l'application.	Gỡ cài đặt sẽ xóa công cụ, cài đặt, lịch sử và bộ nhớ đệm rồi đóng ứng dụng.
 Tout remettre à zéro ? Réglages, favoris et historique seront perdus.	Đặt lại tất cả? Cài đặt, mục yêu thích và lịch sử sẽ bị mất.
 Tout supprimer ? Outils, réglages, historique et cache seront effacés définitivement.	Xóa tất cả? Công cụ, cài đặt, lịch sử và bộ nhớ đệm sẽ bị xóa vĩnh viễn.
-Ce jeton n'a pas le droit d'écrire dans le chat (chat:edit).	Mã thông báo này không có quyền viết trong chat (chat:edit).
+Ce jeton n'a pas le droit d'écrire dans le chat (chat:edit).	Mã truy cập này không có quyền viết trong chat (chat:edit).
 Ils sont installés dans votre dossier utilisateur, sans droits administrateur.	Chúng được cài vào thư mục người dùng của bạn, không cần quyền quản trị.
 libmpv est introuvable. Réinstallez les outils depuis les réglages.	Không tìm thấy libmpv. Hãy cài lại các công cụ từ phần cài đặt.
 Streamlink est introuvable. Réinstallez les outils depuis les réglages.	Không tìm thấy Streamlink. Hãy cài lại các công cụ từ phần cài đặt.
-Afficher le menu	Hiện menu
-Masquer le menu	Ẩn menu
 Chat réservé aux followers	Chat chỉ dành cho người theo dõi
 Échec de la connexion.	Kết nối thất bại.
 Connexion annulée	Đã hủy kết nối
@@ -453,7 +419,7 @@ Aucun	Không có
 Effacer un raccourci	Xóa phím tắt
 Réduire dans la zone de notification à la fermeture	Thu nhỏ vào khu vực thông báo khi đóng
 L'application reste active en fond pour les notifications	Ứng dụng vẫn chạy nền để gửi thông báo
-La croix de fermeture cache la fenêtre dans la zone de notification (près de l'horloge) au lieu de quitter ; le live en cours est arrêté. Clic gauche sur l'icône : rouvrir. Clic droit : Ouvrir ou Quitter. Pour être prévenu quand un favori passe en direct, activez aussi « Notifications Windows ».	Nút đóng sẽ ẩn cửa sổ vào khu vực thông báo (cạnh đồng hồ) thay vì thoát; buổi phát đang xem sẽ dừng. Nhấp trái vào biểu tượng để mở lại, nhấp phải để chọn Mở hoặc Thoát. Hãy bật cả „Thông báo Windows” để được báo khi kênh yêu thích lên sóng.
+La croix de fermeture cache la fenêtre dans la zone de notification (près de l'horloge) au lieu de quitter ; le live en cours est arrêté. Clic gauche sur l'icône : rouvrir. Clic droit : Ouvrir ou Quitter. Pour être prévenu quand un favori passe en direct, activez aussi « Notifications Windows ».	Nút đóng sẽ ẩn cửa sổ vào khu vực thông báo (cạnh đồng hồ) thay vì thoát; buổi phát đang xem sẽ dừng. Nhấp trái vào biểu tượng để mở lại, nhấp phải để chọn Mở hoặc Thoát. Hãy bật cả “Thông báo Windows” để được báo khi kênh yêu thích lên sóng.
 Ouvrir Velka	Mở Velka
 Quitter	Thoát
 Velka reste actif dans la zone de notification. Clic droit sur l'icône pour quitter.	Velka vẫn đang chạy trong khu vực thông báo. Nhấp phải vào biểu tượng để thoát.
@@ -485,8 +451,6 @@ Lance Velka automatiquement quand vous ouvrez votre session macOS.	Tự khởi �
 Lance Velka automatiquement quand vous ouvrez votre session Linux.	Tự khởi động Velka khi bạn đăng nhập Linux.
 Notifications macOS	Thông báo macOS
 Notifications Linux	Thông báo Linux
-Affiche une notification macOS quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	Hiện thông báo macOS khi một kênh yêu thích bắt đầu trực tiếp. Ứng dụng phải luôn mở (có thể thu nhỏ).
-Affiche une notification Linux quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	Hiện thông báo Linux khi một kênh yêu thích bắt đầu trực tiếp. Ứng dụng phải luôn mở (có thể thu nhỏ).
 Multistream	Đa luồng
 Regardez jusqu'à 4 lives en même temps.	Xem tối đa 4 buổi phát trực tiếp cùng lúc.
 Ajouter une chaîne	Thêm kênh
@@ -512,7 +476,6 @@ Signaler un bug	Báo lỗi
 La connexion Twitch n'a pas pu être enregistrée de façon sécurisée (trousseau du système indisponible) : elle sera perdue à la fermeture de Velka.	Không thể lưu đăng nhập Twitch một cách an toàn (chuỗi khóa hệ thống không khả dụng): đăng nhập sẽ mất khi đóng Velka.
 Velka est gratuit et le restera. Si l'application vous plaît, un petit don aide à la faire vivre.	Velka miễn phí và sẽ luôn như vậy. Nếu bạn thích ứng dụng, một khoản ủng hộ nhỏ giúp duy trì nó.
 Plus tard	Để sau
-En direct maintenant	Đang phát trực tiếp
 Tous	Tất cả
 Couleur	Màu
 Thème et couleur de l'application.	Chủ đề và màu của ứng dụng.
@@ -526,12 +489,9 @@ Bleu	Xanh dương
 Cyan	Lục lam
 Sarcelle	Xanh mòng két
 Vert	Xanh lá
-Récent en direct	Đang trực tiếp gần đây
 Filtrer les langues	Lọc ngôn ngữ
 Aucune langue trouvée.	Không tìm thấy ngôn ngữ.
-Remplir la fenêtre	Lấp đầy cửa sổ
-Revenir à la page	Quay lại trang
-Lueur du lecteur	Ánh sáng trình phát
+Lueur du lecteur	Ánh sáng quanh trình phát
 Aucune	Không
 Statique	Tĩnh
 Vidéo	Video
@@ -545,19 +505,186 @@ Il y a {n} jours	{n} ngày trước
 Impossible de charger les rediffusions.	Không tải được các buổi phát trước.
 Cette vidéo est réservée aux abonnés.	Video này chỉ dành cho người đăng ký.
 Cette vidéo n'est plus disponible.	Video này không còn nữa.
-Position dans la vidéo	Vị trí trong video
+Cette vidéo n'a pas pu être lue.	Không thể phát video này.
 Aucune chaîne trouvée.	Không tìm thấy kênh nào.
 Vidéos	Video
 Clips	Clip
 Impossible de charger les clips.	Không thể tải clip.
-Aucun clip sur cette chaîne ces 30 derniers jours.	Kênh này không có clip nào trong 30 ngày qua.
 Revenir au Multistream	Quay lại Đa luồng
 Son coupé	Đã tắt tiếng
 Répondre	Trả lời
 Réponse à	Đang trả lời
 Annuler la réponse	Hủy trả lời
-Ajouté aux favoris	Đã thêm vào mục yêu thích
-Retiré des favoris	Đã xóa khỏi mục yêu thích
+Ajouté aux favoris	Đã thêm vào yêu thích
 Revenez plus tard, ou regardez une autre chaîne en direct.	Quay lại sau, hoặc xem một kênh khác đang phát trực tiếp.
 Chargement de la VOD en cours	Đang tải VOD
 Chargement du clip en cours	Đang tải clip
+Suivre le son	Theo âm thanh
+Plus d'actions	Thao tác khác
+Message non envoyé : mode lent, vous pourrez écrire dans {n} s.	Tin nhắn chưa được gửi: chế độ chậm, bạn có thể viết lại sau {n} giây.
+Message non envoyé : mode lent, attendez avant d'écrire à nouveau.	Tin nhắn chưa được gửi: chế độ chậm, hãy đợi trước khi viết lại.
+Message non envoyé : identique à votre message précédent.	Tin nhắn chưa được gửi: giống hệt tin nhắn trước của bạn.
+Message non envoyé : ce chat refuse les messages déjà écrits par quelqu'un.	Tin nhắn chưa được gửi: chat này từ chối tin nhắn đã có người viết.
+Message non envoyé : chat réservé aux abonnés.	Tin nhắn chưa được gửi: chat chỉ dành cho người đăng ký.
+Message non envoyé : chat réservé aux emotes.	Tin nhắn chưa được gửi: chat chỉ dùng emote.
+Message non envoyé : chat réservé aux followers.	Tin nhắn chưa được gửi: chat chỉ dành cho người theo dõi.
+Message non envoyé : vous êtes exclu temporairement de ce chat.	Tin nhắn chưa được gửi: bạn đang bị cấm tạm thời trong chat này.
+Message non envoyé : vous êtes banni de ce chat.	Tin nhắn chưa được gửi: bạn đã bị cấm khỏi chat này.
+Message non envoyé : trop de messages, patientez un peu.	Tin nhắn chưa được gửi: quá nhiều tin nhắn, hãy đợi một chút.
+Message non envoyé : ce chat demande un compte vérifié (téléphone ou e-mail).	Tin nhắn chưa được gửi: chat này yêu cầu tài khoản đã xác minh (điện thoại hoặc email).
+Message non envoyé : retenu par la modération automatique.	Tin nhắn chưa được gửi: bị kiểm duyệt tự động giữ lại.
+Message non envoyé : refusé par Twitch.	Tin nhắn chưa được gửi: bị Twitch từ chối.
+Message supprimé par la modération	Tin nhắn đã bị kiểm duyệt viên xóa
+Mode lent : un message toutes les {n} s	Chế độ chậm: một tin nhắn mỗi {n} giây
+Chat réservé aux emotes	Chat chỉ dùng emote
+Chat réservé aux abonnés	Chat chỉ dành cho người đăng ký
+Abonnements et raids dans le chat	Đăng ký và raid trong chat
+Affiche dans le chat les abonnements, les abonnements offerts, les raids et les annonces des modérateurs.	Hiển thị đăng ký, đăng ký tặng, raid và thông báo của người kiểm duyệt trong chat.
+Ouvrir ce lien ?	Mở liên kết này?
+Ce lien mène hors de Twitch, vers :	Liên kết này dẫn ra ngoài Twitch, tới:
+Populaires en ce moment	Đang phổ biến
+Installer ({taille})	Cài đặt ({taille})
+Détails	Chi tiết
+Se connecter pour écrire	Đăng nhập để viết
+Dernières VOD	VOD mới nhất
+Pseudos ignorés	Người dùng bị bỏ qua
+pseudo, pseudo… (séparés par des virgules)	người dùng, người dùng… (cách nhau bằng dấu phẩy)
+Les messages de ces comptes ne s'affichent plus dans le chat de Velka. Ils ne sont pas bloqués sur Twitch.	Tin nhắn của các tài khoản này sẽ không còn hiện trong chat của Velka. Họ không bị chặn trên Twitch.
+Ouvrir sa chaîne	Mở kênh
+Copier le pseudo	Sao chép tên
+Ignorer ce pseudo	Bỏ qua người dùng này
+Emotes	Emote
+Vitesse	Tốc độ
+Vitesse des VOD	Tốc độ VOD
+Vitesse de lecture des VOD et des clips, gardée d'une vidéo à l'autre. Le live est toujours lu à vitesse normale.	Tốc độ phát VOD và clip, được giữ từ video này sang video khác. Live luôn phát ở tốc độ bình thường.
+Tout	Tất cả
+24 h	24 giờ
+7 jours	7 ngày
+30 jours	30 ngày
+Temps fort	Điểm nổi bật
+Vidéo importée	Video tải lên
+Afficher plus	Hiển thị thêm
+Aucun clip sur cette chaîne pour cette période.	Kênh này không có clip trong khoảng thời gian này.
+Chat rejoué	Phát lại chat
+Parcourir	Duyệt
+Catégories	Danh mục
+Ma langue	Ngôn ngữ của tôi
+Toutes les langues	Tất cả ngôn ngữ
+Impossible de charger les lives de cette catégorie.	Không tải được các buổi live của danh mục này.
+Aucun live dans cette catégorie pour cette langue.	Không có buổi live nào trong danh mục này bằng ngôn ngữ này.
+Impossible de charger les catégories.	Không tải được danh mục.
+Me prévenir quand elle passe en direct	Thông báo khi kênh bắt đầu live
+Vos chaînes en direct	Kênh của bạn đang phát trực tiếp
+Choisissez jusqu'à {n} lives.	Chọn tối đa {n} buổi phát.
+Ajouter ({n})	Thêm ({n})
+Annonce	Thông báo
+son activé	đang bật tiếng
+Planning	Lịch phát
+Ajoutez des favoris ou connectez votre compte Twitch pour voir le planning de vos chaînes.	Thêm kênh yêu thích hoặc kết nối tài khoản Twitch để xem lịch phát của các kênh.
+Impossible de charger le planning.	Không tải được lịch phát.
+Aucun live prévu cette semaine par vos chaînes.	Không kênh nào của bạn có lịch phát trong tuần này.
+Demain	Ngày mai
+Lundi	Thứ Hai
+Mardi	Thứ Ba
+Mercredi	Thứ Tư
+Jeudi	Thứ Năm
+Vendredi	Thứ Sáu
+Samedi	Thứ Bảy
+Dimanche	Chủ Nhật
+Groupes	Nhóm
+Retirer le groupe	Xóa nhóm
+Nom du groupe	Tên nhóm
+Enregistrer	Lưu
+Enregistrer ce groupe	Lưu nhóm này
+Groupe {n}	Nhóm {n}
+{de} part en raid chez {vers} avec {n} spectateurs.	{de} đang raid sang {vers} cùng {n} người xem.
+Raid vers {nom}	Raid sang {nom}
+Suivre le raid	Theo raid
+Vérifie au démarrage, puis toutes les 6 heures, si une nouvelle version est disponible. Velka ne s'installe jamais sans votre clic ; Streamlink, qui ouvre les lives, se met à jour tout seul.	Kiểm tra phiên bản mới khi khởi động, sau đó cứ 6 giờ một lần. Velka không bao giờ được cài đặt nếu bạn chưa nhấp; Streamlink, công cụ mở các buổi phát trực tiếp, tự cập nhật.
+Rediffusion	Phát lại
+Clip	Clip
+La plus regardée	Được xem nhiều nhất
+Voir les lives	Xem các buổi phát
+Les plus regardées ensuite	Được xem nhiều tiếp theo
+Toutes les catégories	Tất cả danh mục
+Autres lives	Các buổi phát khác
+Toutes	Tất cả
+Précédent	Trước
+Ajouter au Multistream	Thêm vào Đa luồng
+Connexion perdue. Reprise…	Mất kết nối. Đang kết nối lại…
+Son rétabli	Đã bật âm thanh
+Tapez le nom d'une chaîne.	Nhập tên một kênh.
+Recherche…	Đang tìm…
+{nom} retiré des favoris	Đã xóa {nom} khỏi yêu thích
+{nom} retiré	Đã xóa {nom}
+{nom} arrêté	Đã dừng {nom}
+Nouvel essai…	Đang thử lại…
+Volume général	Âm lượng chung
+Volume de ce live	Âm lượng của buổi phát này
+Prochain live dans {durée}	Buổi live tiếp theo sau {durée}
+Prochain live	Buổi live tiếp theo
+{n} lives	{n} buổi live
+{n} live	{n} buổi live
+Me prévenir	Thông báo cho tôi
+Notification activée	Đã bật thông báo
+janvier	tháng 1
+février	tháng 2
+mars	tháng 3
+avril	tháng 4
+mai	tháng 5
+juin	tháng 6
+juillet	tháng 7
+août	tháng 8
+septembre	tháng 9
+octobre	tháng 10
+novembre	tháng 11
+décembre	tháng 12
+Lun.	T2
+Mar.	T3
+Mer.	T4
+Jeu.	T5
+Ven.	T6
+Sam.	T7
+Dim.	CN
+{jour} {mois}	{jour} {mois}
+{semaine} {jour} {mois}	{semaine}, {jour} {mois}
+{semaine} {jour}	{semaine} {jour}
+{de} part en raid chez {vers} avec {n} spectateur.	{de} đang raid sang {vers} cùng {n} người xem.
+Cette semaine	Tuần này
+Avant	Trước đó
+Les plus vus	Xem nhiều nhất
+Il reste {durée}	Còn {durée}
+Reprendre	Xem tiếp
+Revenir	Quay lại
+En lecture	Đang phát
+Réservée aux abonnés de la chaîne	Chỉ dành cho người đăng ký kênh
+Entrée pour voir ses vidéos	Nhấn Enter để xem video
+Vos réglages n'ont pas pu être lus : vos changements ne seront pas enregistrés. Fermez Velka, puis rouvrez-le.	Không thể đọc cài đặt của bạn nên các thay đổi sẽ không được lưu. Hãy đóng Velka rồi mở lại.
+Prévient quand un favori, ou une chaîne dont la cloche est activée, passe en direct	Báo khi một kênh yêu thích, hoặc một kênh đã bật chuông, bắt đầu phát trực tiếp
+Velka doit rester ouvert, il peut être réduit. Les chaînes sont vérifiées toutes les minutes, même pendant un live : cela utilise un peu plus d'internet et de mémoire.	Velka phải luôn mở, nhưng có thể thu nhỏ. Các kênh được kiểm tra mỗi phút, kể cả khi đang xem trực tiếp: việc này dùng thêm một chút mạng và bộ nhớ.
+Essayez un autre mot, comme « son » ou « chat ».	Hãy thử một từ khác, như “Âm lượng” hoặc “Chat”.
+À l'essai	Đang thử
+Effacer la recherche	Xóa tìm kiếm
+Fichier introuvable.	Không tìm thấy tệp.
+La version de Velka est utilisée à la place.	Phiên bản của Velka được dùng thay thế.
+Cette touche sert déjà à se déplacer dans Velka.	Phím này đã được dùng để di chuyển trong Velka.
+{h} h {m} min	{h} giờ {m} phút
+{m} min	{m} phút
+{h} h	{h} giờ
+{h} h {m}	{h} giờ {m} phút
+{n} s	{n} giây
+Connexion impossible	Không thể kết nối
+Vérifiez votre connexion. Ce qui est déjà installé est gardé.	Hãy kiểm tra kết nối. Những gì đã cài đặt vẫn được giữ lại.
+Installation impossible	Cài đặt thất bại
+C'est prêt	Đã sẵn sàng
+Velka s'ouvre.	Velka đang mở.
+Accès aux lives	Truy cập buổi phát trực tiếp
+Lecteur vidéo	Trình phát video
+À installer	Cần cài đặt
+Un composant n'est plus disponible au téléchargement. Installez la dernière version de Velka.	Một thành phần không còn tải xuống được nữa. Hãy cài đặt phiên bản Velka mới nhất.
+Le lecteur ne répond pas. Le son de l'ordinateur est peut-être bloqué : redémarrez l'ordinateur, puis réessayez.	Trình phát không phản hồi. Âm thanh của máy tính có thể đang bị treo: hãy khởi động lại máy tính rồi thử lại.
+Message épinglé	Tin nhắn đã ghim
+Épinglé par {nom}	{nom} đã ghim
+Afficher le message épinglé	Hiện tin nhắn đã ghim
+Replier le message épinglé	Thu gọn tin nhắn đã ghim
+Lire le message épinglé en entier	Đọc toàn bộ tin nhắn đã ghim

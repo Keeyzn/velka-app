@@ -1,4 +1,3 @@
-Aide	Súgó
 Réduire	Kis méret
 Agrandir	Teljes méret
 Restaurer	Előző méret
@@ -33,23 +32,15 @@ Annuler	Mégse
 spectateurs	néző
 Hors ligne	Offline
 Cette chaîne n'existe pas.	Ez a csatorna nem létezik.
-Statut indisponible, vous pouvez quand même essayer.	Az állapot nem érhető el, de azért megpróbálhatod.
 Accueil	Kezdőlap
 En direct	Élő
 chaînes	csatorna
-Favoris	Kedvencek
-Spectateurs	Nézők
-au total	összesen
-Résultat	Eredmény
 Vérification…	Ellenőrzés…
 Regarder	Megnézem
-Nom de chaîne invalide.	Érvénytelen csatornanév.
-En direct parmi vos favoris	Élőben a kedvenceid közül
 Aucun favori en direct pour le moment.	Most egyik kedvenced sincs élőben.
 Récents	Legutóbbiak
 Retirer de l'historique	Eltávolítás az előzményekből
 Rechercher	Keresés
-Plateforme	Platform
 Réglages	Beállítások
 Quitter le PiP	Kilépés a PiP-ből
 Pause	Szünet
@@ -65,11 +56,13 @@ Couper le son	Némítás
 Chat	Chat
 Changement de qualité…	Minőség váltása…
 Réessayer	Újra
-depuis	óta
+depuis	már
 Lecture vidéo	Videólejátszás
 Qualité par défaut	Alapértelmezett minőség
 Faible latence	Alacsony késleltetés
 Désactiver pour un flux plus stable	Kapcsold ki a stabilabb streamért
+Ouverture rapide des lives	Streamek gyors megnyitása
+Jusqu'à 1,5 s de gagné au clic, pour 40 à 90 Mo de mémoire en plus.	Akár 1,5 mp-cel gyorsabb kattintás után, 40–90 MB-tal több memóriáért.
 Codecs avancés (jusqu'à 1440p)	Speciális kodekek (legfeljebb 1440p)
 H.265 et AV1, sur les chaînes qui les diffusent. Au prochain live.	H.265 és AV1 az ezeket sugárzó csatornákon. A következő élő adástól.
 Réduire la barre latérale	Oldalsáv összecsukása
@@ -90,10 +83,6 @@ Vous pouvez écrire dans le chat.	Írhatsz a chatbe.
 chaînes suivies sur Twitch chargées.	követett Twitch-csatorna betöltve.
 Impossible de charger vos chaînes suivies pour le moment.	A követett csatornáidat most nem sikerült betölteni.
 Chargement de vos chaînes suivies…	A követett csatornák betöltése…
-En direct parmi vos chaînes suivies sur Twitch	Élőben a követett Twitch-csatornáid közül
-Suivies sur Twitch	Követett a Twitchen
-Prévient quand un favori passe en direct	Szól, ha egy kedvenced élőzni kezd
-Activé : vos favoris sont vérifiés toutes les minutes en arrière-plan, même pendant un live. Cela utilise un peu plus d'internet et de mémoire.	Be: a kedvenceidet percenként ellenőrzi a háttérben, nézés közben is. Ez kicsit több internetet és memóriát használ.
 Chaînes dans la barre latérale	Csatornák az oldalsávban
 Chaînes sur l'accueil	Csatornák a kezdőlapon
 Qualité utilisée à l'ouverture d'un live. « Source » est la qualité maximale de la chaîne ; « Audio » ne joue que le son.	A stream megnyitásakor használt minőség. A „Source” a csatorna legjobb minősége; az „Audio” csak a hangot játssza le.
@@ -108,7 +97,7 @@ Vitesse de la molette dans les listes et dans le chat. À 1,0 ×, un cran de mol
 100 % = volume normal. 130 % permet d'amplifier une chaîne trop silencieuse, mais le son peut saturer.	100 % = normál hangerő. A 130 % felerősíti a túl halk csatornát, de a hang torzulhat.
 Temps sans bouger la souris avant que les boutons posés sur la vidéo disparaissent.	Ennyi idő egérmozgás nélkül, és eltűnnek a gombok a videóról.
 Quand vous quittez la page d'un live avec « Retour », il continue dans une petite fenêtre en bas à droite. Désactivé : il s'arrête.	Ha a „Vissza” gombbal elhagyod egy stream oldalát, egy kis ablakban folytatódik jobb lent. Ki: leáll.
-Fréquence à laquelle l'accueil vérifie quelles chaînes sont en direct. Plus c'est rapide, plus cela utilise internet. « Manuelle » : seulement avec le bouton Actualiser.	Milyen gyakran ellenőrzi a kezdőlap, mely csatornák élnek. Minél gyorsabb, annál több internetet használ. „Kézi”: csak a Frissítés gombbal.
+Fréquence à laquelle l'accueil vérifie quelles chaînes sont en direct. Plus c'est rapide, plus cela utilise internet. « Manuelle » : seulement avec le bouton Actualiser.	Milyen gyakran ellenőrzi a kezdőlap, mely csatornák vannak élőben. Minél gyorsabb, annál több internetet használ. „Kézi”: csak a Frissítés gombbal.
 Télécharge une image du direct pour chaque carte. Désactivez pour économiser des données.	Minden kártyához letölt egy képet a streamből. Kapcsold ki az adatforgalom kíméléséhez.
 Les chaînes que vous suivez sur votre compte Twitch (il faut être connecté dans la carte « Compte Twitch »).	A Twitch-fiókodban követett csatornák (be kell jelentkezned a „Twitch-fiók” kártyán).
 Nombre maximum de chaînes Twitch en direct listées dans la barre de gauche (ce n'est pas un délai).	A bal sávban listázott élő Twitch-csatornák legnagyobb száma (nem időtartam).
@@ -116,26 +105,23 @@ Nombre maximum de chaînes Twitch en direct affichées sur la page d'accueil (ce
 Garde le jeu sélectionné dans la barre « Jeux en direct » au prochain lancement.	A következő indításkor is megtartja az „Élő játékok” sávban választott játékot.
 Ouvrir : le live s'affiche en grand. PiP : il s'ouvre directement dans une petite fenêtre flottante.	Megnyitás: a stream nagyban jelenik meg. PiP: azonnal egy kis lebegő ablakban nyílik meg.
 Les messages qui contiennent un de ces mots (séparés par des virgules) sont surlignés en jaune dans le chat.	Az ezen szavak egyikét (vesszővel elválasztva) tartalmazó üzenetek sárgán kiemelve jelennek meg a chatben.
-Quand une chaîne est hors ligne ou que son live se termine, propose d'autres lives : vos chaînes suivies du même jeu d'abord.	Ha egy csatorna offline, vagy a streamje véget ér, más streameket ajánl: először az ugyanazzal a játékkal élő követett csatornákat.
+Quand une chaîne est hors ligne ou que son live se termine, propose d'autres lives : vos chaînes suivies du même jeu d'abord.	Ha egy csatorna offline, vagy a streamje véget ér, más streameket ajánl: először az ugyanazzal a játékkal élőben lévő követett csatornákat.
 Nombre de chaînes proposées quand un live est hors ligne ou terminé.	Az ajánlott csatornák száma, ha egy stream offline vagy véget ért.
 Les boutons latéraux de la souris changent de page, comme dans un navigateur. Alt + flèche gauche ou droite fait pareil.	Az egér oldalsó gombjai lapot váltanak, mint a böngészőben. Az Alt + bal vagy jobb nyíl ugyanezt teszi.
 Le pointeur devient une main au-dessus des boutons et des cartes.	A mutató kézzé változik a gombok és kártyák fölött.
-Complet : fondus, glissements, cascades et compteurs animés. Réduit : fondus et changements de couleur seulement, sans déplacement. Désactivé : aucune animation (utile sur un ordinateur lent). Le réglage d'animations de Windows n'est pas pris en compte.	Teljes: áttűnések, csúszó mozgások, lépcsőzetes megjelenések és animált számlálók. Csökkentett: csak áttűnések és színváltások, mozgás nélkül. Kikapcsolva: nincs animáció (lassú számítógépen hasznos). A Windows animációs beállítását az alkalmazás nem veszi figyelembe.
-Affiche une notification Windows quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	Windows-értesítést jelenít meg, ha egy kedvenced élőzni kezd. Az alkalmazásnak nyitva kell maradnia (lehet kis méretben).
-Lance Velka automatiquement quand vous ouvrez votre session Windows.	A Windowsba való bejelentkezéskor automatikusan elindítja a Velkaet.
+Complet : fondus, glissements, cascades et compteurs animés. Réduit : fondus et changements de couleur seulement, sans déplacement. Désactivé : aucune animation (utile sur un ordinateur lent). Le réglage d'animations de Windows n'est pas pris en compte.	Teljes: áttűnések, csúszó mozgások, lépcsőzetes megjelenések és animált számlálók. Csökkentett: csak áttűnések és színváltások, mozgás nélkül. Ki: nincs animáció (lassú számítógépen hasznos). A Windows animációs beállítását az alkalmazás nem veszi figyelembe.
+Lance Velka automatiquement quand vous ouvrez votre session Windows.	A Windowsba való bejelentkezéskor automatikusan elindítja a Velkát.
 Photos de profil et émotes déjà téléchargées. Les vider libère de la place ; elles se retéléchargent au besoin.	A már letöltött profilképek és emote-ok. Ürítéssel helyet szabadítasz fel; szükség esetén újra letöltődnek.
 Notifications Windows	Windows-értesítések
-Prévient quand un favori passe en direct. Vérifie vos favoris toutes les minutes, même pendant un live : utilise un peu plus d'internet et de mémoire.	Szól, ha egy kedvenced élőzni kezd. Percenként ellenőrzi a kedvenceidet, nézés közben is: kicsit több internetet és memóriát használ.
 Envoyer une notification de test	Próbaértesítés küldése
 est en direct	élőben van
 Notification de test : tout fonctionne.	Próbaértesítés: minden működik.
-Volume et lecteur	Hangerő és lejátszó
 Démarrer en muet	Indítás némítva
 Volume fixe au lancement	Rögzített hangerő induláskor
 Sinon : le dernier volume utilisé	Különben: az utoljára használt hangerő
 Volume au lancement	Hangerő induláskor
 Volume maximum	Legnagyobb hangerő
-Masquage des contrôles	Vezérlők elrejtése
+Masquage des contrôles	Vezérlők elrejtése ennyi idő után
 Jamais	Soha
 Capture d'écran	Képernyőkép
 Infos techniques	Műszaki adatok
@@ -154,7 +140,7 @@ Images perdues au décodage	Dekódoláskor elvesztett képkockák
 Mémoire tampon	Puffer
 Format vidéo	Videóformátum
 Décodage	Dekódolás
-Arrête le live automatiquement après la durée choisie, à partir du moment où vous changez ce réglage. Une minute avant, un compte à rebours s'affiche sur la vidéo. Le minuteur revient sur Désactivé à chaque nouveau live et à chaque lancement de l'application.	A kiválasztott idő elteltével automatikusan leállítja az élő adást, attól a pillanattól számítva, hogy módosítod ezt a beállítást. Egy perccel előtte visszaszámlálás jelenik meg a videón. Az időzítő minden új adásnál és az alkalmazás minden indításakor visszaáll Kikapcsolt állapotra.
+Arrête le live automatiquement après la durée choisie, à partir du moment où vous changez ce réglage. Une minute avant, un compte à rebours s'affiche sur la vidéo. Le minuteur continue d'un live à l'autre, et revient sur Désactivé à chaque lancement de l'application.	A kiválasztott idő elteltével automatikusan leállítja az élő adást, attól a pillanattól számítva, hogy módosítod ezt a beállítást. Egy perccel előtte visszaszámlálás jelenik meg a videón. Az időzítő egyik adásról a másikra is tovább fut, és az alkalmazás minden indításakor visszaáll a „Ki” állásra.
 Émotes 7TV, BTTV et FFZ	7TV-, BTTV- és FFZ-emote-ok
 Émotes animées	Animált emote-ok
 Badges du chat	Chatjelvények
@@ -180,6 +166,7 @@ Notifications	Értesítések
 Avancé et Système	Speciális és rendszer
 Stockage et configuration	Tárhely és konfiguráció
 Émotes et badges	Emote-ok és jelvények
+1,5 s	1,5 mp
 2,5 s	2,5 mp
 Mo	MB
 Ko	KB
@@ -196,8 +183,6 @@ Aperçus des lives	Stream-előnézetek
 Images du direct sur les cartes	Élő képek a kártyákon
 Chaînes suivies sur Twitch	Követett Twitch-csatornák
 Dans la barre latérale, sur l'accueil et dans les recommandations	Az oldalsávban, a kezdőlapon és az ajánlásokban
-Dans la barre latérale	Az oldalsávban
-Sur l'accueil	A kezdőlapon
 Se souvenir du jeu choisi	A választott játék megjegyzése
 Clic sur une carte	Kattintás egy kártyára
 Ouvrir	Megnyitás
@@ -224,7 +209,7 @@ Raccourcis clavier	Billentyűparancsok
 Appuyez sur une touche…	Nyomj meg egy billentyűt…
 Rétablir les raccourcis	Billentyűparancsok visszaállítása
 Raccourcis non modifiables	Nem módosítható billentyűparancsok
-Quitter le plein écran, le PiP ou le live	Kilépés a teljes képernyőből, PiP-ből vagy az élőből
+Quitter le plein écran, le PiP ou le live	Kilépés a teljes képernyőből, PiP-ből vagy az élő adásból
 Rechercher une chaîne	Csatorna keresése
 Zoom de l'interface	Felület nagyítása
 Page précédente / suivante	Előző / következő oldal
@@ -244,7 +229,6 @@ Flèche bas	Le nyíl
 Flèche gauche	Bal nyíl
 Flèche droite	Jobb nyíl
 Entrée	Enter
-Jeux en direct	Élő játékok
 Aucun live pour ce jeu en ce moment.	Ebből a játékból most nincs élő stream.
 Chaînes recommandées	Ajánlott csatornák
 Ajouter aux favoris	Hozzáadás a kedvencekhez
@@ -282,7 +266,6 @@ Ouvrir le dossier du journal	A naplómappa megnyitása
 Connexion au chat…	Csatlakozás a chathez…
 Reconnexion du chat	A chat újracsatlakozik
 Envoyer un message	Üzenet küldése
-Jeton requis pour écrire (Réglages)	Íráshoz token kell (Beállítások)
 Revenir en bas	Vissza az aljára
 Réponse de Twitch inattendue pour ce jeton.	Váratlan válasz a Twitchtől ehhez a tokenhez.
 Jeton refusé par Twitch (expiré ou invalide).	A Twitch elutasította a tokent (lejárt vagy érvénytelen).
@@ -300,7 +283,6 @@ Préparation…	Előkészítés…
 Le rendu OpenGL n'est pas disponible.	Az OpenGL-megjelenítés nem érhető el.
 Impossible de joindre GitHub :	A GitHub nem érhető el:
 Réponse GitHub illisible :	Olvashatatlan GitHub-válasz:
-Aucune archive compatible dans la dernière version.	A legújabb verzióban nincs megfelelő archívum.
 Téléchargement impossible :	A letöltés nem sikerült:
 Écriture impossible :	Az írás nem sikerült:
 Téléchargement interrompu :	A letöltés megszakadt:
@@ -324,20 +306,12 @@ Contraste élevé	Magas kontraszt
 Automatique	Automatikus
 Activé	Be
 Focus clavier renforcé	Erősített billentyűzetfókusz
-Couleurs	Színek
-Code couleur	Színkód
-Couleur non appliquée : le contraste est trop faible.	A szín nem lett alkalmazva: túl alacsony a kontraszt.
-Couleur conforme la plus proche :	Legközelebbi megfelelő szín:
-Utiliser cette couleur	Ennek a színnek a használata
 Mises à jour	Frissítések
 À jour	Naprakész
-Mise à jour disponible	Frissítés érhető el
 Chemin personnalisé	Egyéni útvonal
 Version inconnue	Ismeretlen verzió
 Installée :	Telepítve:
 Disponible :	Elérhető:
-Mise à jour en cours…	Frissítés…
-Redémarrage nécessaire	Újraindítás szükséges
 Impossible de vérifier les mises à jour :	Nem sikerült frissítéseket keresni:
 Échec de la mise à jour, version précédente conservée :	A frissítés sikertelen, a korábbi verzió megmaradt:
 Versions des composants non validées par l'éditeur.	Az összetevők verzióit a kiadó nem hagyta jóvá.
@@ -358,11 +332,9 @@ Option du lecteur refusée :	A lejátszó elutasította a beállítást:
 Propriété du lecteur refusée :	A lejátszó elutasította a tulajdonságot:
 Commande du lecteur refusée :	A lejátszó elutasította a parancsot:
 Se connecter	Bejelentkezés
-Replier le chat	Csevegés összecsukása
-Chat du live	Élő chat
+Replier le chat	Chat összecsukása
 Changer le côté du chat	Chat áthelyezése a másik oldalra
-Afficher le chat	Csevegés megjelenítése
-Qualité maximale proposée par la chaîne, sans réduction.	A csatorna által kínált legjobb minőség, kicsinyítés nélkül.
+Afficher le chat	Chat megjelenítése
 Fenêtre PiP au format de la vidéo	PiP-ablak a videó méretarányában
 En mini-fenêtre PiP, la fenêtre prend le format du live pour supprimer les bandes noires.	A PiP-miniablak felveszi az élő adás képarányát, így nincsenek fekete sávok.
 spectateur	néző
@@ -370,7 +342,7 @@ Actualisation en cours	Frissítés folyamatban…
 Qualité	Minőség
 Redémarrer l'application	Alkalmazás újraindítása
 Passer	Kihagyás
-Suivant	Tovább
+Suivant	Következő
 C'est parti	Kezdjük
 Chat avec émotes	Csevegés emote-okkal
 Mini-lecteur et PiP	Miniplayer és PiP
@@ -383,44 +355,38 @@ Ne ratez plus vos streamers préférés.	Soha többé ne maradj le a kedvenc str
 Ultra légère et optimisée, parfaite pour jouer en même temps.	Ultrakönnyű és optimalizált, tökéletes játék közben.
 Revoir le didacticiel	Bemutató újranézése
 Le live démarre sans le son ; vous le réactivez quand vous voulez.	Az adás hang nélkül indul; bármikor visszakapcsolhatod a hangot.
-Agrandit ou réduit le texte des messages du chat.	Nagyítja vagy kicsinyíti a csevegőüzenetek szövegét.
-Affiche l'heure devant chaque message du chat.	Kiírja az időpontot minden csevegőüzenet elé.
-Place le chat à gauche de la vidéo au lieu de la droite.	A csevegőt a videótól balra helyezi jobb oldal helyett.
+Agrandit ou réduit le texte des messages du chat.	Nagyítja vagy kicsinyíti a chatüzenetek szövegét.
+Affiche l'heure devant chaque message du chat.	Kiírja az időpontot minden chatüzenet elé.
+Place le chat à gauche de la vidéo au lieu de la droite.	A chatet a videótól jobbra helyett balra helyezi.
 Favori	Kedvenc
-Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux favoris ».	Még nincs kedvenc. Keressen egy csatornát, és válassza a „Hozzáadás a kedvencekhez” lehetőséget.
+Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux favoris ».	Még nincs kedvenc. Keress egy csatornát, és válaszd a „Hozzáadás a kedvencekhez” lehetőséget.
 Retirer des favoris	Eltávolítás a kedvencek közül
 Connexion en cours	Csatlakozás folyamatban
 Audio du live uniquement	Csak az élő adás hangja
-Dans la fenêtre principale, l'image prend exactement le format du live (coins arrondis, sans bandes autour) et reste centrée.	A főablakban a kép pontosan az élő adás képarányát kapja (lekerekített sarkok, sávok nélkül), és középen marad.
 Taille et place d'origine	Eredeti méret és hely
 Chaîne ouverte au démarrage	Induláskor megnyitott csatorna
 Démarrage et fenêtre	Indítás és ablak
 Son live s'ouvre au lancement si elle est en direct. Sinon, l'accueil s'affiche normalement.	Az élő adása induláskor megnyílik, ha a csatorna élőben van. Egyébként a kezdőlap jelenik meg.
 Nom de la chaîne	Csatorna neve
 Au lancement, si cette chaîne est en direct, son live s'ouvre directement dans le lecteur. Hors ligne ou introuvable, l'accueil s'affiche normalement.	Ha a csatorna induláskor élőben van, az adás közvetlenül a lejátszóban nyílik meg. Offline vagy nem található: a kezdőlap jelenik meg.
-Enregistrée	Mentve
 En attente de messages…	Várakozás üzenetekre…
 Confirmer la déconnexion	Kijelentkezés megerősítése
 Affiche d'abord les lives qui ont le plus de spectateurs.	Először a legtöbb nézővel rendelkező adásokat mutatja.
 Affiche d'abord les lives qui ont le moins de spectateurs.	Először a legkevesebb nézővel rendelkező adásokat mutatja.
-Spectateurs : décroissant	Nézők: csökkenő
-Spectateurs : croissant	Nézők: növekvő
 5 s	5 mp
 10 s	10 mp
 Pour charger vos chaînes suivies, déconnectez-vous puis reconnectez-vous.	A követett csatornák betöltéséhez jelentkezz ki, majd jelentkezz be újra.
-Reconnectez-vous dans Réglages pour afficher vos chaînes suivies sur Twitch.	Jelentkezz be újra a(z) Beállítások részben, hogy megjelenjenek a követett csatornáid a Twitchen.
-Une page Twitch s'est ouverte. Vérifiez ce code, puis cliquez sur « Autoriser » :	Megnyílt egy Twitch-oldal. Ellenőrizd ezt a kódot, majd kattints a(z) „Engedélyezés” gombra:
+Reconnectez-vous dans Réglages pour afficher vos chaînes suivies sur Twitch.	Jelentkezz be újra a Beállításokban, hogy megjelenjenek a Twitchen követett csatornáid.
+Une page Twitch s'est ouverte. Vérifiez ce code, puis cliquez sur « Autoriser » :	Megnyílt egy Twitch-oldal. Ellenőrizd ezt a kódot, majd kattints az „Engedélyezés” gombra:
 Utilisée en ce moment : redémarrez l'application pour la mettre à jour.	Jelenleg használatban van: indítsd újra az alkalmazást a frissítéshez.
-Réinitialiser remet les réglages, les favoris et l'historique à zéro. Les outils restent installés.	A visszaállítás nullázza a beállításokat, a kedvenceket és az előzményeket. Az eszközök telepítve maradnak.
+Réinitialiser remet les réglages, les favoris et l'historique à zéro. Les outils restent installés.	A visszaállítás törli a beállításokat, a kedvenceket és az előzményeket. Az eszközök telepítve maradnak.
 Désinstaller supprime les outils, les réglages, l'historique et le cache, puis ferme l'application.	Az eltávolítás törli az eszközöket, a beállításokat, az előzményeket és a gyorsítótárat, majd bezárja az alkalmazást.
-Tout remettre à zéro ? Réglages, favoris et historique seront perdus.	Mindent nullázol? A beállítások, a kedvencek és az előzmények elvesznek.
+Tout remettre à zéro ? Réglages, favoris et historique seront perdus.	Mindent visszaállítasz? A beállítások, a kedvencek és az előzmények elvesznek.
 Tout supprimer ? Outils, réglages, historique et cache seront effacés définitivement.	Mindent törölsz? Az eszközök, a beállítások, az előzmények és a gyorsítótár véglegesen törlődnek.
 Ce jeton n'a pas le droit d'écrire dans le chat (chat:edit).	Ez a token nem írhat a chatbe (chat:edit).
 Ils sont installés dans votre dossier utilisateur, sans droits administrateur.	A felhasználói mappádba települnek, rendszergazdai jogok nélkül.
 libmpv est introuvable. Réinstallez les outils depuis les réglages.	A libmpv nem található. Telepítsd újra az eszközöket a beállításokból.
 Streamlink est introuvable. Réinstallez les outils depuis les réglages.	A Streamlink nem található. Telepítsd újra az eszközöket a beállításokból.
-Afficher le menu	Menü megjelenítése
-Masquer le menu	Menü elrejtése
 Chat réservé aux followers	Csak követőknek szóló chat
 Échec de la connexion.	A csatlakozás sikertelen.
 Connexion annulée	Csatlakozás megszakítva
@@ -433,11 +399,11 @@ Adresse copiée.	Cím kimásolva.
 Complet	Teljes
 Réduit	Csökkentett
 État et version de Streamlink et de libmpv, mise à jour, et chemins personnalisés (facultatifs) vers streamlink.exe et libmpv-2.dll.	A Streamlink és a libmpv állapota és verziója, frissítés, valamint opcionális egyéni elérési utak a streamlink.exe és libmpv-2.dll fájlokhoz.
-Ouvre le dossier du journal, copie le diagnostic (version, Windows, carte graphique, composants) ou le rapport de plantage local pour le support. Rien n'est envoyé automatiquement.	Megnyitja a naplómappát, és a támogatáshoz kimásolja a diagnosztikát (verzió, Windows, videókártya, összetevők) vagy a helyi összeomlási jelentést. Semmi sem kerül automatikusan elküldésre.
+Ouvre le dossier du journal, copie le diagnostic (version, Windows, carte graphique, composants) ou le rapport de plantage local pour le support. Rien n'est envoyé automatiquement.	Megnyitja a naplómappát, és a támogatáshoz kimásolja a diagnosztikát (verzió, Windows, videokártya, összetevők) vagy a helyi összeomlási jelentést. Semmi sem kerül automatikusan elküldésre.
 À propos	Névjegy
 Version de l'application	Alkalmazás verziója
 Décodage vidéo matériel (GPU)	Hardveres videódekódolás (GPU)
-Utile si la vidéo saccade ou si le processeur chauffe. « Automatique » : réglage d'origine de l'application. « Activé » : la carte graphique décode la vidéo, avec retour automatique au décodage normal si elle n'y arrive pas. « Désactivé » : décodage normal par le processeur. Le changement s'applique tout de suite : le live en cours est relancé.	Segít, ha a videó akadozik vagy a processzor felmelegszik. „Automatikus”: az alkalmazás eredeti beállítása. „Be”: a videót a videókártya dekódolja, hiba esetén automatikusan visszavált a normál dekódolásra. „Ki”: normál dekódolás a processzorral. A módosítás azonnal érvénybe lép: a folyamatban lévő élő adás újraindul.
+Utile si la vidéo saccade ou si le processeur chauffe. « Automatique » : réglage d'origine de l'application. « Activé » : la carte graphique décode la vidéo, avec retour automatique au décodage normal si elle n'y arrive pas. « Désactivé » : décodage normal par le processeur. Le changement s'applique tout de suite : le live en cours est relancé.	Segít, ha a videó akadozik vagy a processzor felmelegszik. „Automatikus”: az alkalmazás eredeti beállítása. „Be”: a videót a videokártya dekódolja, hiba esetén automatikusan visszavált a normál dekódolásra. „Ki”: normál dekódolás a processzorral. A módosítás azonnal érvénybe lép: a folyamatban lévő élő adás újraindul.
 Périphérique de sortie	Kimeneti eszköz
 Périphérique par défaut du système	A rendszer alapértelmezett eszköze
 Choisit le casque ou les enceintes pour le son des lives, sans changer le son de Windows. « Périphérique par défaut du système » suit le choix de Windows. Le changement s'applique tout de suite. Si le périphérique choisi disparaît (casque débranché), l'application revient au choix par défaut.	Kiválasztja a fejhallgatót vagy a hangszórókat az élő adások hangjához, a Windows hangjának módosítása nélkül. „A rendszer alapértelmezett eszköze” a Windows választását követi. A módosítás azonnal érvénybe lép. Ha a kiválasztott eszköz eltűnik (kihúzott fejhallgató), az alkalmazás visszatér az alapértelmezett választáshoz.
@@ -448,7 +414,7 @@ Parcourir…	Tallózás…
 Ouvrir le dossier	Mappa megnyitása
 Dossier où la touche S enregistre les captures d'écran. Par défaut : le dossier « Velka » de vos Images. Le dossier choisi doit accepter l'écriture ; s'il disparaît (disque débranché, dossier supprimé), l'application revient au dossier par défaut. Le changement s'applique à la prochaine capture.	A mappa, ahová az S billentyű a képernyőképeket menti. Alapértelmezés: a Képek mappa „Velka” mappája. A kiválasztott mappának engednie kell az írást; ha eltűnik (kihúzott meghajtó, törölt mappa), az alkalmazás visszatér az alapértelmezett mappához. A módosítás a következő képernyőképnél lép érvénybe.
 Le dossier des captures n'est plus disponible : retour au dossier par défaut.	A képernyőképek mappája már nem érhető el: visszatérés az alapértelmezett mappához.
-Ce dossier n'accepte pas l'écriture : choisissez-en un autre.	Ebbe a mappába nem lehet írni: válasszon másikat.
+Ce dossier n'accepte pas l'écriture : choisissez-en un autre.	Ebbe a mappába nem lehet írni: válassz másikat.
 Aucun	Nincs
 Effacer un raccourci	Billentyűparancs törlése
 Réduire dans la zone de notification à la fermeture	Bezáráskor kicsinyítés az értesítési területre
@@ -475,18 +441,16 @@ Connectez-vous à Twitch pour activer	A bekapcsoláshoz jelentkezz be a Twitchre
 Pas de connexion Internet.	Nincs internetkapcsolat.
 La connexion Internet s'est coupée.	Megszakadt az internetkapcsolat.
 Licences des composants	Összetevők licencei
-Le lecteur vidéo utilise libmpv (mpv) et FFmpeg, sous licence LGPL version 2.1 ou ultérieure. Vous pouvez remplacer libmpv par votre propre version dans {section}.	A videólejátszó a libmpv (mpv) és az FFmpeg könyvtárat használja, LGPL 2.1-es vagy újabb verziójú licenccel. A libmpv-t saját verzióra cserélheti itt: {section}.
+Le lecteur vidéo utilise libmpv (mpv) et FFmpeg, sous licence LGPL version 2.1 ou ultérieure. Vous pouvez remplacer libmpv par votre propre version dans {section}.	A videólejátszó a libmpv (mpv) és az FFmpeg könyvtárat használja, LGPL 2.1-es vagy újabb verziójú licenccel. A libmpv-t saját verzióra cserélheted itt: {section}.
 Code source et compilation	Forráskód és fordítási szkriptek
-Velka n'a pas pu ouvrir sa fenêtre : la carte graphique ou son pilote ne prend pas en charge OpenGL 3.0. Mettez à jour le pilote de la carte graphique, puis relancez Velka. Sur un bureau à distance ou une machine virtuelle, l'affichage peut ne pas être pris en charge.	A Velka nem tudta megnyitni az ablakát: a videokártya vagy az illesztőprogramja nem támogatja az OpenGL 3.0-t. Frissítse a videokártya illesztőprogramját, majd indítsa újra a Velkaet. Távoli asztalon vagy virtuális gépen előfordulhat, hogy a megjelenítés nem támogatott.
-La carte graphique n'annonce pas OpenGL 3.0 : la vidéo peut rester noire. Mettez à jour le pilote de la carte graphique. Sur un bureau à distance ou une machine virtuelle, l'affichage peut ne pas être pris en charge.	A videokártya nem jelez OpenGL 3.0-t: a videó fekete maradhat. Frissítse a videokártya illesztőprogramját. Távoli asztalon vagy virtuális gépen előfordulhat, hogy a megjelenítés nem támogatott.
+Velka n'a pas pu ouvrir sa fenêtre : la carte graphique ou son pilote ne prend pas en charge OpenGL 3.0. Mettez à jour le pilote de la carte graphique, puis relancez Velka. Sur un bureau à distance ou une machine virtuelle, l'affichage peut ne pas être pris en charge.	A Velka nem tudta megnyitni az ablakát: a videokártya vagy az illesztőprogramja nem támogatja az OpenGL 3.0-t. Frissítsd a videokártya illesztőprogramját, majd indítsd újra a Velkát. Távoli asztalon vagy virtuális gépen előfordulhat, hogy a megjelenítés nem támogatott.
+La carte graphique n'annonce pas OpenGL 3.0 : la vidéo peut rester noire. Mettez à jour le pilote de la carte graphique. Sur un bureau à distance ou une machine virtuelle, l'affichage peut ne pas être pris en charge.	A videokártya nem jelez OpenGL 3.0-t: a videó fekete maradhat. Frissítsd a videokártya illesztőprogramját. Távoli asztalon vagy virtuális gépen előfordulhat, hogy a megjelenítés nem támogatott.
 Démarrer avec macOS	Indítás a macOS-szel
 Démarrer avec Linux	Indítás a Linuxszal
 Lance Velka automatiquement quand vous ouvrez votre session macOS.	A macOS-be való bejelentkezéskor automatikusan elindítja a Velkaet.
 Lance Velka automatiquement quand vous ouvrez votre session Linux.	A Linuxba való bejelentkezéskor automatikusan elindítja a Velkaet.
 Notifications macOS	macOS-értesítések
 Notifications Linux	Linux-értesítések
-Affiche une notification macOS quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	macOS-értesítést jelenít meg, ha egy kedvenced élőzni kezd. Az alkalmazásnak nyitva kell maradnia (lehet kis méretben).
-Affiche une notification Linux quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	Linux-értesítést jelenít meg, ha egy kedvenced élőzni kezd. Az alkalmazásnak nyitva kell maradnia (lehet kis méretben).
 Multistream	Multistream
 Regardez jusqu'à 4 lives en même temps.	Nézz akár 4 élő adást egyszerre.
 Ajouter une chaîne	Csatorna hozzáadása
@@ -512,7 +476,6 @@ Signaler un bug	Hiba bejelentése
 La connexion Twitch n'a pas pu être enregistrée de façon sécurisée (trousseau du système indisponible) : elle sera perdue à la fermeture de Velka.	A Twitch-bejelentkezést nem sikerült biztonságosan menteni (a rendszer kulcskarikája nem érhető el): a Velka bezárásakor elvész.
 Velka est gratuit et le restera. Si l'application vous plaît, un petit don aide à la faire vivre.	A Velka ingyenes, és az is marad. Ha tetszik az alkalmazás, egy kis adomány segít fenntartani.
 Plus tard	Később
-En direct maintenant	Most élőben
 Tous	Összes
 Couleur	Szín
 Thème et couleur de l'application.	Az alkalmazás témája és színe.
@@ -526,16 +489,13 @@ Bleu	Kék
 Cyan	Cián
 Sarcelle	Kékeszöld
 Vert	Zöld
-Récent en direct	Nemrég élőben
 Filtrer les langues	Nyelvek szűrése
 Aucune langue trouvée.	Nincs találat.
-Remplir la fenêtre	Ablak kitöltése
-Revenir à la page	Vissza az oldalra
-Lueur du lecteur	Lejátszó ragyogása
+Lueur du lecteur	Fény a lejátszó körül
 Aucune	Nincs
 Statique	Állandó
 Vidéo	Videó
-VOD	Videók
+VOD	VOD-ok
 Abonnés	Feliratkozók
 Ajoutez des favoris ou connectez votre compte Twitch pour voir les rediffusions de vos chaînes.	Adj hozzá kedvenceket, vagy kapcsold össze Twitch-fiókodat, hogy lásd csatornáid korábbi adásait.
 Aujourd'hui	Ma
@@ -545,19 +505,186 @@ Il y a {n} jours	{n} napja
 Impossible de charger les rediffusions.	Nem sikerült betölteni a korábbi adásokat.
 Cette vidéo est réservée aux abonnés.	Ez a videó csak feliratkozóknak érhető el.
 Cette vidéo n'est plus disponible.	Ez a videó már nem érhető el.
-Position dans la vidéo	Pozíció a videóban
+Cette vidéo n'a pas pu être lue.	Ezt a videót nem sikerült lejátszani.
 Aucune chaîne trouvée.	Nem található csatorna.
 Vidéos	Videók
 Clips	Klipek
 Impossible de charger les clips.	Nem sikerült betölteni a klipeket.
-Aucun clip sur cette chaîne ces 30 derniers jours.	Ezen a csatornán nincs klip az elmúlt 30 napban.
 Revenir au Multistream	Vissza a Multistreamhez
 Son coupé	Hang kikapcsolva
 Répondre	Válasz
 Réponse à	Válasz neki:
 Annuler la réponse	Válasz megszakítása
 Ajouté aux favoris	Hozzáadva a kedvencekhez
-Retiré des favoris	Eltávolítva a kedvencek közül
 Revenez plus tard, ou regardez une autre chaîne en direct.	Nézz vissza később, vagy nézz egy másik élő csatornát.
-Chargement de la VOD en cours	Videó betöltése
+Chargement de la VOD en cours	VOD betöltése
 Chargement du clip en cours	Klip betöltése
+Suivre le son	Hang követése
+Plus d'actions	További műveletek
+Message non envoyé : mode lent, vous pourrez écrire dans {n} s.	Az üzenet nem ment el: lassú mód, {n} mp múlva írhatsz újra.
+Message non envoyé : mode lent, attendez avant d'écrire à nouveau.	Az üzenet nem ment el: lassú mód, várj, mielőtt újra írsz.
+Message non envoyé : identique à votre message précédent.	Az üzenet nem ment el: megegyezik az előző üzeneteddel.
+Message non envoyé : ce chat refuse les messages déjà écrits par quelqu'un.	Az üzenet nem ment el: ez a chat elutasítja a valaki által már megírt üzeneteket.
+Message non envoyé : chat réservé aux abonnés.	Az üzenet nem ment el: csak feliratkozóknak szóló chat.
+Message non envoyé : chat réservé aux emotes.	Az üzenet nem ment el: csak emote-ok küldhetők a chatbe.
+Message non envoyé : chat réservé aux followers.	Az üzenet nem ment el: csak követőknek szóló chat.
+Message non envoyé : vous êtes exclu temporairement de ce chat.	Az üzenet nem ment el: ideiglenesen ki vagy tiltva ebből a chatből.
+Message non envoyé : vous êtes banni de ce chat.	Az üzenet nem ment el: ki vagy tiltva ebből a chatből.
+Message non envoyé : trop de messages, patientez un peu.	Az üzenet nem ment el: túl sok üzenet, várj egy kicsit.
+Message non envoyé : ce chat demande un compte vérifié (téléphone ou e-mail).	Az üzenet nem ment el: ez a chat ellenőrzött fiókot kér (telefon vagy e-mail).
+Message non envoyé : retenu par la modération automatique.	Az üzenet nem ment el: az automatikus moderálás visszatartotta.
+Message non envoyé : refusé par Twitch.	Az üzenet nem ment el: a Twitch elutasította.
+Message supprimé par la modération	Az üzenetet a moderátorok törölték
+Mode lent : un message toutes les {n} s	Lassú mód: {n} mp-enként egy üzenet
+Chat réservé aux emotes	Csak emote-okat fogadó chat
+Chat réservé aux abonnés	Csak feliratkozóknak szóló chat
+Abonnements et raids dans le chat	Feliratkozások és raidek a chatben
+Affiche dans le chat les abonnements, les abonnements offerts, les raids et les annonces des modérateurs.	Megjeleníti a chatben a feliratkozásokat, ajándék feliratkozásokat, raideket és a moderátorok bejelentéseit.
+Ouvrir ce lien ?	Megnyitod ezt a linket?
+Ce lien mène hors de Twitch, vers :	Ez a link a Twitchen kívülre vezet, ide:
+Populaires en ce moment	Most népszerű
+Installer ({taille})	Telepítés ({taille})
+Détails	Részletek
+Se connecter pour écrire	Jelentkezz be az íráshoz
+Dernières VOD	Legutóbbi VOD-ok
+Pseudos ignorés	Figyelmen kívül hagyott felhasználók
+pseudo, pseudo… (séparés par des virgules)	felhasználó, felhasználó… (vesszővel elválasztva)
+Les messages de ces comptes ne s'affichent plus dans le chat de Velka. Ils ne sont pas bloqués sur Twitch.	Ezeknek a fiókoknak az üzenetei már nem jelennek meg a Velka chatjében. A Twitchen nincsenek letiltva.
+Ouvrir sa chaîne	Csatorna megnyitása
+Copier le pseudo	Név másolása
+Ignorer ce pseudo	Felhasználó figyelmen kívül hagyása
+Emotes	Emote-ok
+Vitesse	Sebesség
+Vitesse des VOD	VOD-ok sebessége
+Vitesse de lecture des VOD et des clips, gardée d'une vidéo à l'autre. Le live est toujours lu à vitesse normale.	A VOD-ok és klipek lejátszási sebessége, videóról videóra megmarad. Az élő adás mindig normál sebességgel megy.
+Tout	Összes
+24 h	24 óra
+7 jours	7 nap
+30 jours	30 nap
+Temps fort	Kiemelés
+Vidéo importée	Feltöltött videó
+Afficher plus	Több megjelenítése
+Aucun clip sur cette chaîne pour cette période.	Ezen a csatornán nincs klip ebben az időszakban.
+Chat rejoué	Chat visszajátszása
+Parcourir	Böngészés
+Catégories	Kategóriák
+Ma langue	Saját nyelv
+Toutes les langues	Minden nyelv
+Impossible de charger les lives de cette catégorie.	Nem sikerült betölteni a kategória élő adásait.
+Aucun live dans cette catégorie pour cette langue.	Ebben a kategóriában nincs élő adás ezen a nyelven.
+Impossible de charger les catégories.	Nem sikerült betölteni a kategóriákat.
+Me prévenir quand elle passe en direct	Értesítés, amikor élő adásba kezd
+Vos chaînes en direct	Élő csatornáid
+Choisissez jusqu'à {n} lives.	Legfeljebb {n} élő adást választhatsz.
+Ajouter ({n})	Hozzáadás ({n})
+Annonce	Közlemény
+son activé	hang bekapcsolva
+Planning	Műsorrend
+Ajoutez des favoris ou connectez votre compte Twitch pour voir le planning de vos chaînes.	Adj hozzá kedvenceket, vagy kapcsold össze a Twitch-fiókodat, hogy lásd a csatornáid műsorrendjét.
+Impossible de charger le planning.	Nem sikerült betölteni a műsorrendet.
+Aucun live prévu cette semaine par vos chaînes.	Egyik csatornádnak sincs tervezett élő adása ezen a héten.
+Demain	Holnap
+Lundi	Hétfő
+Mardi	Kedd
+Mercredi	Szerda
+Jeudi	Csütörtök
+Vendredi	Péntek
+Samedi	Szombat
+Dimanche	Vasárnap
+Groupes	Csoportok
+Retirer le groupe	Csoport eltávolítása
+Nom du groupe	Csoport neve
+Enregistrer	Mentés
+Enregistrer ce groupe	Csoport mentése
+Groupe {n}	{n}. csoport
+{de} part en raid chez {vers} avec {n} spectateurs.	{de} raidet indít {vers} csatornájára {n} nézővel.
+Raid vers {nom}	Raid: {nom}
+Suivre le raid	Csatlakozás a raidhez
+Vérifie au démarrage, puis toutes les 6 heures, si une nouvelle version est disponible. Velka ne s'installe jamais sans votre clic ; Streamlink, qui ouvre les lives, se met à jour tout seul.	Indításkor, majd 6 óránként ellenőrzi, hogy van-e új verzió. A Velka soha nem települ a kattintásod nélkül; az élő adásokat megnyitó Streamlink magától frissül.
+Rediffusion	Visszajátszás
+Clip	Klip
+La plus regardée	Legnézettebb
+Voir les lives	Adások megtekintése
+Les plus regardées ensuite	A következő legnézettebbek
+Toutes les catégories	Minden kategória
+Autres lives	További adások
+Toutes	Mind
+Précédent	Előző
+Ajouter au Multistream	Hozzáadás a Multistreamhez
+Connexion perdue. Reprise…	Megszakadt a kapcsolat. Újracsatlakozás…
+Son rétabli	Hang bekapcsolva
+Tapez le nom d'une chaîne.	Írd be egy csatorna nevét.
+Recherche…	Keresés…
+{nom} retiré des favoris	{nom} eltávolítva a kedvencekből
+{nom} retiré	{nom} eltávolítva
+{nom} arrêté	{nom} leállítva
+Nouvel essai…	Újrapróbálkozás…
+Volume général	Általános hangerő
+Volume de ce live	Ennek az adásnak a hangereje
+Prochain live dans {durée}	Következő adás {durée} múlva
+Prochain live	Következő adás
+{n} lives	{n} adás
+{n} live	{n} adás
+Me prévenir	Értesítés kérése
+Notification activée	Értesítés bekapcsolva
+janvier	január
+février	február
+mars	március
+avril	április
+mai	május
+juin	június
+juillet	július
+août	augusztus
+septembre	szeptember
+octobre	október
+novembre	november
+décembre	december
+Lun.	H
+Mar.	K
+Mer.	Sze
+Jeu.	Cs
+Ven.	P
+Sam.	Szo
+Dim.	V
+{jour} {mois}	{mois} {jour}.
+{semaine} {jour} {mois}	{semaine}, {mois} {jour}.
+{semaine} {jour}	{semaine} {jour}.
+{de} part en raid chez {vers} avec {n} spectateur.	{de} raidet indít {vers} csatornájára {n} nézővel.
+Cette semaine	Ezen a héten
+Avant	Korábban
+Les plus vus	Legnézettebbek
+Il reste {durée}	Még {durée}
+Reprendre	Folytatás
+Revenir	Vissza
+En lecture	Lejátszás alatt
+Réservée aux abonnés de la chaîne	Csak a csatorna feliratkozóinak
+Entrée pour voir ses vidéos	Enter: videók megtekintése
+Vos réglages n'ont pas pu être lus : vos changements ne seront pas enregistrés. Fermez Velka, puis rouvrez-le.	A beállításaidat nem sikerült beolvasni, ezért a módosításaid nem lesznek mentve. Zárd be a Velkát, majd nyisd meg újra.
+Prévient quand un favori, ou une chaîne dont la cloche est activée, passe en direct	Szól, ha egy kedvenced vagy egy bekapcsolt csengőjű csatorna élőzni kezd
+Velka doit rester ouvert, il peut être réduit. Les chaînes sont vérifiées toutes les minutes, même pendant un live : cela utilise un peu plus d'internet et de mémoire.	A Velkának nyitva kell maradnia, de lehet kis méretben. A csatornákat percenként ellenőrzi, élő adás közben is: ez kicsit több internetet és memóriát használ.
+Essayez un autre mot, comme « son » ou « chat ».	Próbálj másik szót, például „Hangerő” vagy „Chat”.
+À l'essai	Próba alatt
+Effacer la recherche	Keresés törlése
+Fichier introuvable.	A fájl nem található.
+La version de Velka est utilisée à la place.	Helyette a Velka saját változata működik.
+Cette touche sert déjà à se déplacer dans Velka.	Ez a billentyű már a Velkában való mozgásra szolgál.
+{h} h {m} min	{h} ó {m} p
+{m} min	{m} p
+{h} h	{h} ó
+{h} h {m}	{h} ó {m} p
+{n} s	{n} mp
+Connexion impossible	Nem sikerült csatlakozni
+Vérifiez votre connexion. Ce qui est déjà installé est gardé.	Ellenőrizd a kapcsolatot. Ami már telepítve van, megmarad.
+Installation impossible	A telepítés nem sikerült
+C'est prêt	Minden kész
+Velka s'ouvre.	A Velka megnyílik.
+Accès aux lives	Hozzáférés a közvetítésekhez
+Lecteur vidéo	Videólejátszó
+À installer	Telepítésre vár
+Un composant n'est plus disponible au téléchargement. Installez la dernière version de Velka.	Az egyik összetevő már nem tölthető le. Telepítsd a Velka legújabb verzióját.
+Le lecteur ne répond pas. Le son de l'ordinateur est peut-être bloqué : redémarrez l'ordinateur, puis réessayez.	A lejátszó nem válaszol. Lehet, hogy elakadt a számítógép hangja: indítsd újra a számítógépet, majd próbáld újra.
+Message épinglé	Kitűzött üzenet
+Épinglé par {nom}	Kitűzte: {nom}
+Afficher le message épinglé	Kitűzött üzenet megjelenítése
+Replier le message épinglé	Kitűzött üzenet összecsukása
+Lire le message épinglé en entier	A teljes kitűzött üzenet elolvasása

@@ -6,31 +6,38 @@ mod app;
 mod auth;
 mod avatars;
 mod cache;
+mod cadre;
 mod chat;
 mod cli;
 mod config;
+mod couleurs;
 mod crash;
 mod diag;
+mod ecrivain;
+mod fils;
 mod follows;
 mod help;
 mod history;
 mod i18n;
+mod icone;
 mod logging;
 mod login;
 mod mpv;
 mod net;
-#[cfg(test)]
-mod nonreg;
+mod polices;
 mod procs;
+mod proximite;
 mod publication;
+mod rediffusion;
+mod reprises;
 mod smoke;
 mod stream;
+mod streamlink_maj;
 #[cfg(test)]
 mod testutil;
 mod thumbs;
 mod tools;
 mod twitch;
-mod ui;
 mod uninstall;
 mod update;
 
@@ -101,6 +108,12 @@ fn main() -> eframe::Result<()> {
     }
     #[cfg(target_os = "linux")]
     set_x11_scale();
+    // Décodage NVIDIA : une file de commandes par lecteur au lieu de 8, Velka n'en utilise qu'une. Environ 28 Mo de mémoire
+    // en moins par live (1 953 -> 1 843 Mo pour quatre, mesuré le 22/12/2026). Lue par le pilote au premier lecteur.
+    if std::env::var_os("CUDA_DEVICE_MAX_CONNECTIONS").is_none() {
+        // Avant tout fil d'exécution : la modification de l'environnement est sans risque.
+        std::env::set_var("CUDA_DEVICE_MAX_CONNECTIONS", "1");
+    }
     logging::init();
     crash::install();
     crash::prune();
@@ -138,9 +151,9 @@ fn main() -> eframe::Result<()> {
     }
     if !smoke::enabled() {
         // Nom et logo dans les notifications Windows (en arrière-plan : n'allonge pas le démarrage).
-        std::thread::spawn(procs::ensure_start_menu_shortcut);
+        fils::lancer(procs::ensure_start_menu_shortcut);
         // Cache d'images : fichiers de plus de 30 jours et dépassement de 100 Mo supprimés (puis toutes les heures).
-        std::thread::spawn(cache::prune_toutes_les_heures);
+        fils::lancer(cache::prune_toutes_les_heures);
     }
     let mut settings = config::Settings::load();
 
@@ -166,14 +179,12 @@ fn main() -> eframe::Result<()> {
                 .min(limit[i])
                 .max(config::MIN_WINDOW[i])
         }));
-    // Sans barre ni bordure Windows : l'application dessine sa barre de titre et ses boutons (app/fenetre.rs) ; sur
-    // macOS, cadre natif et boutons ronds du système, barre transparente (`theme::window_frame`).
-    let mut viewport = ui::theme::window_frame(eframe::egui::ViewportBuilder::default())
+    let mut viewport = cadre::fenetre(eframe::egui::ViewportBuilder::default())
         .with_title("Velka")
         .with_inner_size(size)
         .with_min_inner_size(config::MIN_WINDOW)
         .with_maximized(settings.window_maximized);
-    if let Some(icon) = ui::logo::window_icon() {
+    if let Some(icon) = icone::window_icon() {
         viewport = viewport.with_icon(icon);
     }
     // Linux : identifiant de la fenêtre (Wayland `app_id`, X11 `WM_CLASS`) ; le bureau s'en sert pour retrouver le

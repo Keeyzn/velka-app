@@ -41,20 +41,40 @@ pub fn build_query(logins: &[String]) -> String {
 /// Retire les emojis en couleur, que les polices ne savent pas dessiner (carrés vides), et les caractères invisibles
 /// de mise en forme qu'egui dessinerait en carré : sélecteurs de variante (le U+FE0F de « ❄️ »), espaces et
 /// liants de largeur nulle, marques de sens, étiquettes U+E0000 (ajoutées par le chat de Twitch pour répéter un
-/// message). Les symboles (❄ ❅ ★ ♥…) restent : les polices de symboles du système les dessinent (`ui::fonts`).
+/// message). Les symboles (❄ ❅ ★ ♥…) restent : les polices de symboles du système les dessinent (`polices`).
 /// Repère aussi le chinois, le japonais et le coréen, pour charger leur police à la demande.
 pub fn strip_emoji(s: &str) -> String {
-    s.chars()
-        .filter(|&c| {
-            crate::ui::fonts::note_char(c);
-            let n = c as u32;
-            !(n >= 0x1F000
-                || (0xFE00..=0xFE0F).contains(&n)
-                || (0x200B..=0x200F).contains(&n)
-                || (0x2060..=0x2064).contains(&n)
-                || n == 0xFEFF)
-        })
-        .collect()
+    let mut out = String::with_capacity(s.len());
+    // Emoji retiré : souvent un séparateur (« AGAIN🎄CLICK HERE »). Entre deux mots il laisse une espace, entre deux
+    // espaces il n'en laisse qu'une ; en début ou en fin de texte, rien.
+    let mut retire = false;
+    for c in s.chars() {
+        crate::polices::note_char(c);
+        let n = c as u32;
+        let invisible = (0xFE00..=0xFE0F).contains(&n)
+            || (0x200B..=0x200F).contains(&n)
+            || (0x2060..=0x2064).contains(&n)
+            || (0xE0000..=0xE007F).contains(&n)
+            || n == 0xFEFF;
+        if invisible {
+            continue;
+        }
+        if n >= 0x1F000 {
+            retire = true;
+            continue;
+        }
+        if std::mem::take(&mut retire) {
+            match out.chars().next_back() {
+                Some(a) if a.is_whitespace() && c.is_whitespace() => continue,
+                Some(a) if !a.is_whitespace() && !c.is_whitespace() => out.push(' '),
+                // « 🔥 TITRE » : pas d'espace en tête.
+                None if c.is_whitespace() => continue,
+                _ => {}
+            }
+        }
+        out.push(c);
+    }
+    out
 }
 
 /// Convertit `AAAA-MM-JJThh:mm:ssZ` en secondes depuis 1970 (UTC).
@@ -87,13 +107,13 @@ pub fn parse_rfc3339(s: &str) -> Option<u64> {
     u64::try_from(days * 86_400 + hh * 3600 + mm * 60 + ss).ok()
 }
 
-/// Formate une durée : « 2 h 14 min » ou « 35 min ».
+/// Formate une durée dans la langue courante : « 2 h 14 min » ou « 35 min ».
 pub fn format_duration(secs: u64) -> String {
     let (h, m) = (secs / 3600, (secs % 3600) / 60);
     if h > 0 {
-        format!("{h} h {m:02} min")
+        crate::i18n::heures_et_minutes(crate::i18n::tr("{h} h {m} min"), h, m)
     } else {
-        format!("{m} min")
+        crate::i18n::tr("{m} min").replace("{m}", &m.to_string())
     }
 }
 
@@ -159,7 +179,16 @@ fn post_query(query: &str) -> Result<Value, ureq::Error> {
     if code >= 400 {
         return Err(ureq::Error::StatusCode(code));
     }
-    r.body_mut().read_json::<Value>()
+    avec_donnees(r.body_mut().read_json()?)
+}
+
+/// Twitch refuse parfois avec un statut 200 et `"data":null` : c'est un échec, pas une liste vide.
+fn avec_donnees(corps: Value) -> Result<Value, ureq::Error> {
+    if corps.get("data").is_some_and(Value::is_object) {
+        Ok(corps)
+    } else {
+        Err(ureq::Error::Other("réponse de Twitch sans données".into()))
+    }
 }
 
 /// Interroge Twitch (bloquant : à appeler depuis un thread). Pendant un recul, rien n'est demandé et les statuts
@@ -178,17 +207,17 @@ const CHUNKS_AT_ONCE: usize = 4;
 /// Un appel de `f` par paquet de `MAX_ALIASES`, `CHUNKS_AT_ONCE` à la fois ; résultats dans l'ordre des paquets. Les
 /// paquets partaient l'un après l'autre : 35 favoris = 4 requêtes, l'accueil attendait leur somme (mesuré le
 /// 18/12/2026).
-fn by_chunks<T: Sync, R: Send>(items: &[T], f: impl Fn(&[T]) -> R + Sync) -> Vec<R> {
-    let f = &f;
+fn by_chunks<T, R>(items: &[T], f: impl Fn(&[T]) -> R + Send + Sync + 'static) -> Vec<R>
+where
+    T: Clone + Send + 'static,
+    R: Send + 'static,
+{
+    let f = std::sync::Arc::new(f);
     let mut out = Vec::new();
     for groupe in items.chunks(MAX_ALIASES * CHUNKS_AT_ONCE) {
-        std::thread::scope(|s| {
-            let fils: Vec<_> = groupe
-                .chunks(MAX_ALIASES)
-                .map(|c| s.spawn(move || f(c)))
-                .collect();
-            out.extend(fils.into_iter().filter_map(|h| h.join().ok()));
-        });
+        let f = f.clone();
+        let paquets: Vec<Vec<T>> = groupe.chunks(MAX_ALIASES).map(<[T]>::to_vec).collect();
+        out.extend(crate::fils::ensemble(paquets, move |c| f(&c)));
     }
     out
 }
@@ -209,13 +238,17 @@ fn fetch_status_chunk(chunk: &[String]) -> HashMap<String, LiveStatus> {
     }
 }
 
+/// Largeur des photos de profil : dans une liste, et en grand (deux tailles que Twitch prépare).
+const PHOTO: u32 = 70;
+const GRANDE_PHOTO: u32 = 300;
+
 /// Requête groupée des photos de profil (alias `u0`, `u1`, …). Les noms invalides sont ignorés.
-pub fn build_avatar_query(logins: &[String]) -> String {
+pub fn build_avatar_query(logins: &[String], largeur: u32) -> String {
     let mut q = String::from("query{");
     for (i, l) in logins.iter().enumerate() {
         if crate::login::normalize(l).as_deref() == Some(l.as_str()) {
             q.push_str(&format!(
-                "u{i}:user(login:\"{l}\"){{profileImageURL(width:70)}} "
+                "u{i}:user(login:\"{l}\"){{profileImageURL(width:{largeur})}} "
             ));
         }
     }
@@ -247,20 +280,32 @@ pub fn parse_avatar_response(logins: &[String], body: &Value) -> HashMap<String,
 pub const MAX_ALIASES: usize = 10;
 
 /// Interroge Twitch pour les photos de profil, par paquets de `MAX_ALIASES` chaînes (bloquant : à appeler depuis un
-/// thread). Un paquet qui échoue n'empêche pas les autres.
-pub fn fetch_avatar_urls(logins: &[String]) -> HashMap<String, String> {
-    by_chunks(logins, |chunk| {
-        match post_query(&build_avatar_query(chunk)) {
-            Ok(body) => parse_avatar_response(chunk, &body),
+/// thread). Un paquet qui échoue n'empêche pas les autres : ses chaînes sont rendues à part, à redemander.
+pub fn fetch_avatar_urls(logins: &[String]) -> (HashMap<String, String>, Vec<String>) {
+    let paquets = by_chunks(logins, |chunk| {
+        match post_query(&build_avatar_query(chunk, PHOTO)) {
+            Ok(body) => Ok(parse_avatar_response(chunk, &body)),
             Err(e) => {
                 crate::logging::log(&format!("Photos de profil indisponibles : {e}"));
-                HashMap::new()
+                Err(chunk.to_vec())
             }
         }
-    })
-    .into_iter()
-    .flatten()
-    .collect()
+    });
+    let (mut adresses, mut ratees) = (HashMap::new(), Vec::new());
+    for p in paquets {
+        match p {
+            Ok(a) => adresses.extend(a),
+            Err(l) => ratees.extend(l),
+        }
+    }
+    (adresses, ratees)
+}
+
+/// Adresse de la photo de profil en grand (bloquant : à appeler depuis un thread).
+pub fn fetch_grande_photo(login: &str) -> Option<String> {
+    let noms = [login.to_owned()];
+    let body = post_query(&build_avatar_query(&noms, GRANDE_PHOTO)).ok()?;
+    parse_avatar_response(&noms, &body).remove(login)
 }
 
 /// Chaîne proposée par l'autocomplétion de la recherche.
@@ -269,13 +314,33 @@ pub struct Suggestion {
     pub login: String,
     /// Spectateurs si la chaîne est en direct.
     pub viewers: Option<u64>,
+    /// Abonnés à la chaîne : ce qui distingue une grande chaîne hors ligne d'un homonyme.
+    pub abonnes: Option<u64>,
 }
 
-/// Fragment utilisable pour l'autocomplétion : 2 à 25 caractères `a-z 0-9 _` (minuscules).
+impl Suggestion {
+    fn lire(user: &Value) -> Option<Self> {
+        let login = user.get("login").and_then(Value::as_str)?;
+        (crate::login::normalize(login).as_deref() == Some(login)).then(|| Self {
+            login: login.to_owned(),
+            viewers: user.pointer("/stream/viewersCount").and_then(Value::as_u64),
+            abonnes: user
+                .pointer("/followers/totalCount")
+                .and_then(Value::as_u64),
+        })
+    }
+}
+
+/// Ce que `Suggestion::lire` attend d'une chaîne.
+const CHAMPS_SUGGESTION: &str = "login stream{viewersCount} followers{totalCount}";
+
+/// Fragment utilisable pour l'autocomplétion : 2 à 25 caractères `a-z 0-9 _` et espaces (minuscules). Twitch accepte les
+/// espaces et les petites fautes : « jl remmy » trouve `jlremy`.
 pub fn suggest_fragment(input: &str) -> Option<String> {
     let f = input.trim().trim_start_matches(['@', '#']).to_lowercase();
-    let ok =
-        (2..=25).contains(&f.len()) && f.chars().all(|c| c.is_ascii_alphanumeric() || c == '_');
+    let f = f.split_whitespace().collect::<Vec<_>>().join(" ");
+    let permis = |c: char| c.is_ascii_alphanumeric() || c == '_' || c == ' ';
+    let ok = (2..=25).contains(&f.len()) && f.chars().all(permis);
     ok.then_some(f)
 }
 
@@ -283,7 +348,7 @@ pub fn suggest_fragment(input: &str) -> Option<String> {
 pub fn build_suggest_query(fragment: &str) -> Option<String> {
     let f = suggest_fragment(fragment)?;
     Some(format!(
-        "query{{searchSuggestions(queryFragment:\"{f}\",requestID:\"velka\"){{edges{{node{{content{{__typename ... on SearchSuggestionChannel{{user{{login stream{{viewersCount}}}}}}}}}}}}}}}}"
+        "query{{searchSuggestions(queryFragment:\"{f}\",requestID:\"velka\"){{edges{{node{{text content{{__typename ... on SearchSuggestionChannel{{user{{{CHAMPS_SUGGESTION}}}}}}}}}}}}}}}"
     ))
 }
 
@@ -294,32 +359,88 @@ pub fn parse_suggestions(body: &Value) -> Vec<Suggestion> {
         .and_then(Value::as_array);
     let mut out: Vec<Suggestion> = Vec::new();
     for e in edges.into_iter().flatten() {
-        let Some(user) = e.pointer("/node/content/user") else {
-            continue;
-        };
-        let Some(login) = user.get("login").and_then(Value::as_str) else {
-            continue;
-        };
-        if crate::login::normalize(login).as_deref() != Some(login)
-            || out.iter().any(|s| s.login == login)
-        {
-            continue;
+        let lue = e.pointer("/node/content/user").and_then(Suggestion::lire);
+        if let Some(s) = lue.filter(|s| out.iter().all(|o| o.login != s.login)) {
+            out.push(s);
         }
-        out.push(Suggestion {
-            login: login.to_string(),
-            viewers: user.pointer("/stream/viewersCount").and_then(Value::as_u64),
-        });
     }
     out
 }
 
-/// Interroge Twitch pour l'autocomplétion (bloquant : à appeler depuis un thread).
-pub fn fetch_suggestions(fragment: &str) -> Vec<Suggestion> {
+/// Celles de ces chaînes qui existent. `noms` : des noms valides.
+fn build_noms_query(noms: &[String]) -> String {
+    let mut q = String::from("query{");
+    for (i, l) in noms.iter().enumerate() {
+        q.push_str(&format!("u{i}:user(login:\"{l}\"){{{CHAMPS_SUGGESTION}}} "));
+    }
+    q.push('}');
+    q
+}
+
+fn parse_noms(nombre: usize, body: &Value) -> Vec<Suggestion> {
+    (0..nombre)
+        .filter_map(|i| Suggestion::lire(body.pointer(&format!("/data/u{i}"))?))
+        .collect()
+}
+
+/// Noms que Twitch propose par leur texte seul, sans dire si c'est une chaîne : presque toutes celles hors ligne (« ZeratoR »
+/// pour « zerat »), et des recherches fréquentes. Ceux qui ressemblent à `fragment` et peuvent être un nom de chaîne.
+fn noms_a_verifier(fragment: &str, body: &Value) -> Vec<String> {
+    use crate::proximite::{proximite, Proximite};
+    let edges = body
+        .pointer("/data/searchSuggestions/edges")
+        .and_then(Value::as_array);
+    let connues = parse_suggestions(body);
+    let mut out: Vec<String> = Vec::new();
+    for e in edges.into_iter().flatten() {
+        if e.pointer("/node/content").is_some_and(|c| !c.is_null()) {
+            continue;
+        }
+        let texte = e.pointer("/node/text").and_then(Value::as_str);
+        let Some(nom) = texte.and_then(crate::login::normalize) else {
+            continue;
+        };
+        if proximite(fragment, &nom) != Proximite::Autre
+            && !out.contains(&nom)
+            && !connues.iter().any(|s| s.login == nom)
+        {
+            out.push(nom);
+        }
+    }
+    out.truncate(MAX_ALIASES);
+    out
+}
+
+/// Interroge Twitch pour l'autocomplétion (bloquant : à appeler depuis un thread). « zera tor » ne trouve rien, « zerator » si.
+/// `partiel` reçoit d'abord ce que la première réponse contient déjà : vérifier les noms hors ligne prend une demande de plus.
+pub fn fetch_suggestions(fragment: &str, partiel: impl Fn(Vec<Suggestion>)) -> Vec<Suggestion> {
+    let v = suggestions_de(fragment, &partiel);
+    if v.is_empty() && fragment.contains(' ') {
+        return suggestions_de(&fragment.replace(' ', ""), &partiel);
+    }
+    v
+}
+
+fn suggestions_de(fragment: &str, partiel: &impl Fn(Vec<Suggestion>)) -> Vec<Suggestion> {
     let Some(q) = build_suggest_query(fragment) else {
         return Vec::new();
     };
     match post_query(&q) {
-        Ok(body) => parse_suggestions(&body),
+        Ok(body) => {
+            let mut v = parse_suggestions(&body);
+            let noms = noms_a_verifier(fragment, &body);
+            if noms.is_empty() {
+                return v;
+            }
+            if !v.is_empty() {
+                partiel(v.clone());
+            }
+            match post_query(&build_noms_query(&noms)) {
+                Ok(b) => v.extend(parse_noms(noms.len(), &b)),
+                Err(e) => crate::logging::log(&format!("Chaînes hors ligne non vérifiées : {e}")),
+            }
+            v
+        }
         Err(e) => {
             crate::logging::log(&format!("Autocomplétion indisponible : {e}"));
             Vec::new()
@@ -409,6 +530,270 @@ pub fn parse_streams_list(body: &Value, game: Option<&str>) -> Vec<StreamRec> {
     out
 }
 
+/// Langue de diffusion Twitch (`broadcasterLanguages`) d'une langue de l'interface (`i18n::LANGUAGES`).
+pub fn langue_twitch(code: &str) -> Option<&'static str> {
+    Some(match code {
+        "fr" => "FR",
+        "en" => "EN",
+        "es" => "ES",
+        "pt-BR" => "PT",
+        "de" => "DE",
+        "it" => "IT",
+        "nl" => "NL",
+        "pl" => "PL",
+        "ru" => "RU",
+        "uk" => "UK",
+        "tr" => "TR",
+        "sv" => "SV",
+        "da" => "DA",
+        "nb" => "NO",
+        "fi" => "FI",
+        "cs" => "CS",
+        "hu" => "HU",
+        "el" => "EL",
+        "ro" => "RO",
+        "vi" => "VI",
+        "id" => "ID",
+        "ja" => "JA",
+        "ko" => "KO",
+        "zh-CN" | "zh-TW" => "ZH",
+        _ => return None,
+    })
+}
+
+/// Lives les plus regardés en ce moment, dans une langue de diffusion (`langue_twitch`) ou toutes langues.
+pub fn build_populaires_query(langue: Option<&str>) -> String {
+    let options = match langue {
+        Some(l) if l.chars().all(|c| c.is_ascii_uppercase() || c == '_') => {
+            format!(",options:{{broadcasterLanguages:[{l}]}}")
+        }
+        _ => String::new(),
+    };
+    format!(
+        "query{{streams(first:{POPULAIRES_MAX}{options}){{edges{{node{{viewersCount title createdAt game{{displayName}} broadcaster{{login}}}}}}}}}}"
+    )
+}
+
+/// Nombre de lives populaires demandés à Twitch (accueil d'un nouvel utilisateur).
+pub const POPULAIRES_MAX: usize = 24;
+
+pub fn parse_populaires(body: &Value) -> Vec<(String, LiveStatus)> {
+    parse_lives(body, "/data/streams/edges")
+}
+
+/// Lives d'une liste de la réponse (`chemin` vers ses `edges`), avec leur statut complet.
+fn parse_lives(body: &Value, chemin: &str) -> Vec<(String, LiveStatus)> {
+    let mut out: Vec<(String, LiveStatus)> = Vec::new();
+    for node in body
+        .pointer(chemin)
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|e| e.get("node"))
+    {
+        let Some(login) = node.pointer("/broadcaster/login").and_then(Value::as_str) else {
+            continue;
+        };
+        if crate::login::normalize(login).as_deref() != Some(login)
+            || out.iter().any(|(l, _)| l == login)
+        {
+            continue;
+        }
+        let texte = |p: &str| node.pointer(p).and_then(Value::as_str).unwrap_or_default();
+        out.push((
+            login.to_string(),
+            LiveStatus::Live {
+                viewers: node
+                    .get("viewersCount")
+                    .and_then(Value::as_u64)
+                    .unwrap_or(0),
+                game: texte("/game/displayName").to_string(),
+                title: strip_emoji(texte("/title")),
+                started_at: parse_rfc3339(texte("/createdAt")),
+            },
+        ));
+    }
+    out
+}
+
+/// Lives populaires dans la langue de l'interface ; trop peu (langue peu diffusée) : toutes langues. `None` : pas de réponse.
+pub fn fetch_populaires(langue: Option<&str>) -> Option<Vec<(String, LiveStatus)>> {
+    let demander = |l: Option<&str>| match post_query(&build_populaires_query(l)) {
+        Ok(body) => Some(parse_populaires(&body)),
+        Err(e) => {
+            crate::logging::log(&format!("Lives populaires indisponibles : {e}"));
+            None
+        }
+    };
+    let v = demander(langue)?;
+    if langue.is_some() && v.len() < 8 {
+        let mut tous = demander(None).unwrap_or_default();
+        tous.retain(|(l, _)| !v.iter().any(|(x, _)| x == l));
+        return Some(v.into_iter().chain(tous).take(POPULAIRES_MAX).collect());
+    }
+    Some(v)
+}
+
+/// Catégorie (jeu) de la page « Parcourir ».
+#[derive(Debug, Clone, PartialEq)]
+pub struct Categorie {
+    /// Nom exact, pour les requêtes.
+    pub nom: String,
+    /// Nom affiché.
+    pub affiche: String,
+    pub spectateurs: u64,
+    /// Jaquette 285 × 380 (https), vide si absente.
+    pub jaquette: String,
+}
+
+/// Les 100 catégories les plus regardées en ce moment. Twitch n'en donne pas plus d'un coup, et refuse la suite sans compte
+/// (`after` : « failed integrity check »).
+pub const CATEGORIES_REQUETE: &str = "query{games(first:100){edges{node{name displayName viewersCount boxArtURL(width:285,height:380)}}}}";
+
+pub fn parse_categories(body: &Value) -> Vec<Categorie> {
+    body.pointer("/data/games/edges")
+        .or_else(|| body.pointer("/data/searchCategories/edges"))
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|e| {
+            let n = e.get("node")?;
+            let nom = n.get("name")?.as_str()?;
+            if !safe_game_name(nom) {
+                return None;
+            }
+            Some(Categorie {
+                nom: nom.to_string(),
+                affiche: n
+                    .get("displayName")
+                    .and_then(Value::as_str)
+                    .filter(|d| !d.is_empty())
+                    .unwrap_or(nom)
+                    .to_string(),
+                spectateurs: n.get("viewersCount").and_then(Value::as_u64).unwrap_or(0),
+                jaquette: https_url(n.get("boxArtURL")),
+            })
+        })
+        .collect()
+}
+
+/// Catégories les plus regardées (bloquant). `None` = erreur réseau.
+pub fn fetch_categories() -> Option<Vec<Categorie>> {
+    match post_query(CATEGORIES_REQUETE) {
+        Ok(b) => Some(parse_categories(&b)),
+        Err(e) => {
+            crate::logging::log(&format!("Catégories indisponibles : {e}"));
+            None
+        }
+    }
+}
+
+/// Texte à chercher parmi les catégories : au moins deux caractères, sans rien qui casse la requête.
+pub fn jeu_cherche(saisie: &str) -> Option<String> {
+    let t = saisie.trim().to_lowercase();
+    (t.chars().count() >= 2 && safe_game_name(&t)).then_some(t)
+}
+
+pub fn build_jeux_query(saisie: &str) -> Option<String> {
+    let t = jeu_cherche(saisie)?;
+    Some(format!("query{{searchCategories(query:\"{t}\",first:20){{edges{{node{{name displayName viewersCount boxArtURL(width:285,height:380)}}}}}}}}"))
+}
+
+/// Catégories dont le nom ressemble à `saisie`, les plus regardées d'abord. Vide aussi en cas d'erreur.
+pub fn fetch_jeux(saisie: &str) -> Vec<Categorie> {
+    let Some(q) = build_jeux_query(saisie) else {
+        return Vec::new();
+    };
+    match post_query(&q) {
+        Ok(b) => {
+            let mut v = parse_categories(&b);
+            // Une catégorie que personne ne diffuse n'a rien à montrer.
+            v.retain(|c| c.spectateurs > 0);
+            v.sort_by_key(|c| std::cmp::Reverse(c.spectateurs));
+            v
+        }
+        Err(e) => {
+            crate::logging::log(&format!("Recherche de catégories indisponible : {e}"));
+            Vec::new()
+        }
+    }
+}
+
+/// Les 100 lives les plus regardés d'une catégorie (même limite que `CATEGORIES_REQUETE`), dans une langue de diffusion
+/// (`langue_twitch`) ou toutes.
+pub fn build_lives_categorie_query(jeu: &str, langue: Option<&str>) -> Option<String> {
+    if !safe_game_name(jeu) {
+        return None;
+    }
+    let options = match langue {
+        Some(l) if l.chars().all(|c| c.is_ascii_uppercase() || c == '_') => {
+            format!(",options:{{broadcasterLanguages:[{l}]}}")
+        }
+        _ => String::new(),
+    };
+    Some(format!(
+        "query{{game(name:\"{jeu}\"){{streams(first:100{options}){{edges{{node{{viewersCount title createdAt game{{displayName}} broadcaster{{login}}}}}}}}}}}}"
+    ))
+}
+
+/// Lives d'une catégorie (bloquant). `None` = erreur réseau.
+pub fn fetch_lives_categorie(jeu: &str, langue: Option<&str>) -> Option<Vec<(String, LiveStatus)>> {
+    match post_query(&build_lives_categorie_query(jeu, langue)?) {
+        Ok(b) => {
+            let mut v = parse_lives(&b, "/data/game/streams/edges");
+            // Catégorie sans jeu dans la réponse : son nom, pour la ligne « jeu ● spectateurs ».
+            for (_, st) in &mut v {
+                if let LiveStatus::Live { game, .. } = st {
+                    if game.is_empty() {
+                        *game = jeu.to_string();
+                    }
+                }
+            }
+            Some(v)
+        }
+        Err(e) => {
+            crate::logging::log(&format!("Lives de la catégorie indisponibles : {e}"));
+            None
+        }
+    }
+}
+
+/// Ce que le chat d'une chaîne montre en plus de ses messages : le message épinglé et les étiquettes du live.
+#[derive(Debug, PartialEq)]
+pub struct AutourDuChat {
+    pub epingle: Option<crate::chat::epingle::Epingle>,
+    pub etiquettes: Vec<String>,
+}
+
+pub fn build_autour_du_chat_query(login: &str) -> Option<String> {
+    crate::login::normalize(login).map(|login| {
+        format!(
+            "query{{user(login:\"{login}\"){{stream{{freeformTags{{name}}}} channel{{pinnedChatMessages{{edges{{node{{id type pinnedBy{{displayName}} pinnedMessage{{content{{fragments{{text content{{... on Emote{{id}}}}}}}} sender{{displayName chatColor}}}}}}}}}}}}}}}}"
+        )
+    })
+}
+
+/// `None` : cette partie de la réponse manque ou a changé de forme.
+pub fn parse_autour_du_chat(body: &Value) -> Option<AutourDuChat> {
+    let epingles = body.pointer("/data/user/channel/pinnedChatMessages");
+    let etiquettes = body
+        .pointer("/data/user/stream/freeformTags")
+        .and_then(Value::as_array);
+    Some(AutourDuChat {
+        epingle: crate::chat::epingle::lire(epingles).ok()?,
+        etiquettes: etiquettes
+            .into_iter()
+            .flatten()
+            .filter_map(|e| Some(e.get("name")?.as_str()?.to_owned()))
+            .collect(),
+    })
+}
+
+/// Sans compte, comme toutes les demandes d'ici.
+pub fn fetch_autour_du_chat(login: &str) -> Option<AutourDuChat> {
+    parse_autour_du_chat(&post_query(&build_autour_du_chat_query(login)?).ok()?)
+}
+
 /// Identifiant de la chaîne, badges de la chaîne et badges globaux (pour le chat).
 pub fn build_badges_query(login: &str) -> Option<String> {
     (crate::login::normalize(login).as_deref() == Some(login)).then(|| {
@@ -476,6 +861,88 @@ pub fn rank_recommendations(
     out
 }
 
+/// Live prévu par une chaîne dans son planning Twitch (page « Planning »).
+#[derive(Debug, Clone, PartialEq)]
+pub struct Prevu {
+    pub login: String,
+    /// Début prévu (secondes depuis 1970, UTC).
+    pub debut: u64,
+    pub titre: String,
+    pub categorie: String,
+}
+
+/// Lives prévus au plus loin : une semaine.
+pub const PLANNING_HORIZON: u64 = 7 * 86_400;
+
+/// Requête groupée des plannings (alias `u0`, `u1`, …). Les noms invalides sont ignorés.
+pub fn build_planning_query(logins: &[String]) -> String {
+    let mut q = String::from("query{");
+    for (i, l) in logins.iter().enumerate() {
+        if crate::login::normalize(l).as_deref() == Some(l.as_str()) {
+            q.push_str(&format!(
+                "u{i}:user(login:\"{l}\"){{channel{{schedule{{segments{{startAt title isCancelled categories{{displayName}}}}}}}}}} "
+            ));
+        }
+    }
+    q.push('}');
+    q
+}
+
+/// Lives prévus entre `maintenant` et une semaine plus tard, annulés retirés. `None` : réponse inattendue.
+pub fn parse_planning(logins: &[String], body: &Value, maintenant: u64) -> Option<Vec<Prevu>> {
+    let data = body.get("data")?;
+    let mut out = Vec::new();
+    for (i, l) in logins.iter().enumerate() {
+        let segments = data
+            .pointer(&format!("/u{i}/channel/schedule/segments"))
+            .and_then(Value::as_array);
+        for s in segments.into_iter().flatten() {
+            let Some(debut) = s
+                .get("startAt")
+                .and_then(Value::as_str)
+                .and_then(parse_rfc3339)
+            else {
+                continue;
+            };
+            if s.get("isCancelled").and_then(Value::as_bool) == Some(true)
+                || debut < maintenant
+                || debut > maintenant + PLANNING_HORIZON
+            {
+                continue;
+            }
+            out.push(Prevu {
+                login: l.clone(),
+                debut,
+                titre: strip_emoji(s.get("title").and_then(Value::as_str).unwrap_or(""))
+                    .trim()
+                    .to_string(),
+                categorie: s
+                    .pointer("/categories/0/displayName")
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .to_string(),
+            });
+        }
+    }
+    Some(out)
+}
+
+/// Plannings des chaînes (bloquant : à appeler depuis un thread), triés par heure. `None` si aucun paquet n'a
+/// répondu (erreur affichée avec « Réessayer ») ; un paquet en échec n'empêche pas les autres.
+pub fn fetch_planning(logins: &[String]) -> Option<Vec<Prevu>> {
+    let maintenant = u64::from(commun::now_secs());
+    let paquets = by_chunks(logins, move |c| {
+        let body = post_query(&build_planning_query(c)).ok()?;
+        parse_planning(c, &body, maintenant)
+    });
+    if !logins.is_empty() && paquets.iter().all(Option::is_none) {
+        return None;
+    }
+    let mut tout: Vec<Prevu> = paquets.into_iter().flatten().flatten().collect();
+    tout.sort_by(|a, b| (a.debut, &a.login).cmp(&(b.debut, &b.login)));
+    Some(tout)
+}
+
 /// Ancien live (VOD) ou clip d'une chaîne, tel qu'affiché dans l'onglet « VOD ».
 #[derive(Debug, Clone, PartialEq)]
 pub struct Vod {
@@ -489,6 +956,8 @@ pub struct Vod {
     /// Réservée aux abonnés : Velka ne peut pas la lire (le jeton du compte n'est jamais donné à Streamlink).
     pub subs_only: bool,
     pub clip: bool,
+    /// Sorte de vidéo : 0 = rediffusion d'un live (ou clip), 1 = temps fort, 2 = vidéo importée.
+    pub sorte: u8,
 }
 
 impl Vod {
@@ -510,13 +979,44 @@ fn https_url(v: Option<&Value>) -> String {
         .to_string()
 }
 
-/// Les 30 derniers lives archivés d'une chaîne, du plus récent au plus ancien.
+/// Vidéos ou clips demandés : le plus que Twitch donne en une fois. Il refuse la page suivante à qui n'est pas son site.
+const AU_PLUS: u8 = 100;
+
+/// Vidéos d'une chaîne (rediffusions, temps forts, vidéos importées), de la plus récente à la plus ancienne.
 pub fn build_videos_query(login: &str) -> Option<String> {
     (crate::login::normalize(login).as_deref() == Some(login)).then(|| {
         format!(
-            "query{{user(login:\"{login}\"){{videos(first:30,type:ARCHIVE,sort:TIME){{edges{{node{{id title lengthSeconds createdAt previewThumbnailURL(width:640,height:360)}}}}}}}}}}"
+            "query{{user(login:\"{login}\"){{videos(first:{AU_PLUS},types:[ARCHIVE,HIGHLIGHT,UPLOAD],sort:TIME){{edges{{node{{id title lengthSeconds createdAt broadcastType previewThumbnailURL(width:640,height:360)}}}}}}}}}}"
         )
     })
+}
+
+/// Réponse pour la page « VOD ».
+pub enum Vods {
+    Liste(Vec<Vod>),
+    ChaineInconnue,
+}
+
+impl Vods {
+    pub fn liste(self) -> Vec<Vod> {
+        match self {
+            Self::Liste(l) => l,
+            Self::ChaineInconnue => Vec::new(),
+        }
+    }
+
+    /// `quoi` : `videos` ou `clips`. `None` : Twitch a refusé de répondre.
+    fn lire(body: &Value, quoi: &str, lire: impl Fn(&Value) -> Vec<Vod>) -> Option<Self> {
+        let refuse = body
+            .get("errors")
+            .and_then(Value::as_array)
+            .is_some_and(|e| !e.is_empty());
+        match body.pointer("/data/user")? {
+            Value::Null if !refuse => Some(Self::ChaineInconnue),
+            u if u.get(quoi).is_some_and(|l| !l.is_null()) => Some(Self::Liste(lire(body))),
+            _ => None,
+        }
+    }
 }
 
 /// Vidéos lisibles de la réponse ; un nœud sans identifiant numérique ou sans date est ignoré.
@@ -544,16 +1044,25 @@ pub fn parse_videos(body: &Value) -> Vec<Vod> {
                 thumb_url: thumb,
                 subs_only: false,
                 clip: false,
+                sorte: match n.get("broadcastType").and_then(Value::as_str) {
+                    Some("HIGHLIGHT") => 1,
+                    Some("UPLOAD") => 2,
+                    _ => 0,
+                },
             })
         })
         .collect()
 }
 
-/// Les 30 clips les plus vus de la chaîne sur les 30 derniers jours.
-pub fn build_clips_query(login: &str) -> Option<String> {
+/// Périodes des clips proposées (rang de `VelkaApp::vod_periode`) : dernier jour, semaine, mois, depuis toujours.
+pub const PERIODES_CLIPS: [&str; 4] = ["LAST_DAY", "LAST_WEEK", "LAST_MONTH", "ALL_TIME"];
+
+/// Les clips les plus vus de la chaîne sur la période (`PERIODES_CLIPS[periode]`).
+pub fn build_clips_query(login: &str, periode: usize) -> Option<String> {
+    let periode = PERIODES_CLIPS.get(periode)?;
     (crate::login::normalize(login).as_deref() == Some(login)).then(|| {
         format!(
-            "query{{user(login:\"{login}\"){{clips(first:30,criteria:{{period:LAST_MONTH,sort:VIEWS_DESC}}){{edges{{node{{slug title durationSeconds createdAt thumbnailURL}}}}}}}}}}"
+            "query{{user(login:\"{login}\"){{clips(first:{AU_PLUS},criteria:{{period:{periode},sort:VIEWS_DESC}}){{edges{{node{{slug title durationSeconds createdAt thumbnailURL}}}}}}}}}}"
         )
     })
 }
@@ -591,17 +1100,129 @@ pub fn parse_clips(body: &Value) -> Vec<Vod> {
                 thumb_url: https_url(n.get("thumbnailURL")).replace("-1920x1080.", "-640x360."),
                 subs_only: false,
                 clip: true,
+                sorte: 0,
             })
         })
         .collect()
 }
 
-/// Clips d'une chaîne (bloquant : à appeler depuis un thread). `None` = erreur réseau ; liste vide = aucun clip.
-pub fn fetch_clips(login: &str) -> Option<Vec<Vod>> {
-    match post_query(&build_clips_query(login)?) {
-        Ok(b) => Some(parse_clips(&b)),
+/// Clips d'une chaîne (bloquant : à appeler depuis un thread). `None` = erreur réseau, ou Twitch refuse.
+pub fn fetch_clips(login: &str, periode: usize) -> Option<Vods> {
+    match post_query(&build_clips_query(login, periode)?) {
+        Ok(b) => Vods::lire(&b, "clips", parse_clips),
         Err(e) => {
             crate::logging::log(&format!("Clips indisponibles : {e}"));
+            None
+        }
+    }
+}
+
+/// Messages du chat d'une VOD autour de `offset` (secondes depuis le début) : le chat rejoué. Environ 60 messages par
+/// réponse, à partir d'un peu avant `offset`.
+pub fn build_commentaires_query(video: &str, offset: u64) -> Option<String> {
+    (!video.is_empty() && video.len() <= 20 && video.chars().all(|c| c.is_ascii_digit())).then(|| {
+        format!(
+            "query{{video(id:\"{video}\"){{comments(contentOffsetSeconds:{offset}){{edges{{node{{id contentOffsetSeconds commenter{{login displayName}} message{{userColor fragments{{text emote{{emoteID}}}} userBadges{{setID version}}}}}}}}}}}}}}"
+        )
+    })
+}
+
+fn build_video_query(video: &str) -> Option<String> {
+    let ok = !video.is_empty() && video.len() <= 20 && video.bytes().all(|b| b.is_ascii_digit());
+    ok.then(|| format!("query{{video(id:\"{video}\"){{id}}}}"))
+}
+
+/// Twitch connaît toujours cette vidéo (bloquant). Faux aussi si on n'a pas pu le demander.
+pub fn video_existe(video: &str) -> bool {
+    let reponse = build_video_query(video).and_then(|q| post_query(&q).ok());
+    reponse.is_some_and(|r| {
+        r.pointer("/data/video/id")
+            .is_some_and(|id| id.as_str() == Some(video))
+    })
+}
+
+/// Messages lisibles de la réponse, avec leur instant dans la VOD (secondes) ; triés par instant.
+pub fn parse_commentaires(body: &Value) -> Vec<(u64, crate::chat::parse::ChatMessage)> {
+    use crate::chat::parse::{parse_color, ChatMessage, Segment};
+    let mut out: Vec<(u64, ChatMessage)> = body
+        .pointer("/data/video/comments/edges")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|e| {
+            let n = e.get("node")?;
+            let offset = n.get("contentOffsetSeconds")?.as_u64()?;
+            let login = n.pointer("/commenter/login")?.as_str()?;
+            crate::login::normalize(login).filter(|l| l == login)?;
+            let user = n
+                .pointer("/commenter/displayName")
+                .and_then(Value::as_str)
+                .filter(|d| !d.is_empty())
+                .unwrap_or(login);
+            let mut segments: Vec<Segment> = Vec::new();
+            for f in n.pointer("/message/fragments")?.as_array()? {
+                let texte = f.get("text").and_then(Value::as_str).unwrap_or_default();
+                let emote = f
+                    .pointer("/emote/emoteID")
+                    .and_then(Value::as_str)
+                    .filter(|id| {
+                        !id.is_empty()
+                            && id.len() <= 64
+                            && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+                    });
+                match emote {
+                    Some(id) => segments.push(Segment::Emote {
+                        id: id.to_string(),
+                        name: texte.to_string(),
+                    }),
+                    None => segments.extend(crate::chat::parse::build_segments(texte, &[])),
+                }
+            }
+            let badges = n
+                .pointer("/message/userBadges")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .filter_map(|b| {
+                    let (set, v) = (b.get("setID")?.as_str()?, b.get("version")?.as_str()?);
+                    (!set.is_empty()).then(|| format!("{set}/{v}"))
+                })
+                .take(6)
+                .collect();
+            Some((
+                offset,
+                ChatMessage {
+                    id: n
+                        .get("id")
+                        .and_then(Value::as_str)
+                        .unwrap_or_default()
+                        .to_string(),
+                    user: user.to_string(),
+                    login: login.to_string(),
+                    color: n
+                        .pointer("/message/userColor")
+                        .and_then(Value::as_str)
+                        .and_then(parse_color),
+                    segments,
+                    badges,
+                    ..Default::default()
+                },
+            ))
+        })
+        .collect();
+    out.sort_by_key(|(o, _)| *o);
+    out
+}
+
+/// Chat rejoué d'une VOD (bloquant : à appeler depuis un thread). `None` = erreur réseau.
+pub fn fetch_commentaires(
+    video: &str,
+    offset: u64,
+) -> Option<Vec<(u64, crate::chat::parse::ChatMessage)>> {
+    match post_query(&build_commentaires_query(video, offset)?) {
+        Ok(b) => Some(parse_commentaires(&b)),
+        Err(e) => {
+            crate::logging::log(&format!("Chat de la VOD indisponible : {e}"));
             None
         }
     }
@@ -642,9 +1263,9 @@ pub fn parse_restrictions(ids: &[String], body: &Value) -> std::collections::Has
     out
 }
 
-/// VOD d'une chaîne (bloquant : à appeler depuis un thread). `None` = erreur réseau ; liste vide = aucune VOD.
+/// VOD d'une chaîne (bloquant : à appeler depuis un thread). `None` = erreur réseau, ou Twitch refuse.
 /// Une vérification d'abonnement qui échoue laisse la VOD lisible (la lecture dira alors pourquoi elle échoue).
-pub fn fetch_videos(login: &str) -> Option<Vec<Vod>> {
+pub fn fetch_videos(login: &str) -> Option<Vods> {
     let body = match post_query(&build_videos_query(login)?) {
         Ok(b) => b,
         Err(e) => {
@@ -652,7 +1273,9 @@ pub fn fetch_videos(login: &str) -> Option<Vec<Vod>> {
             return None;
         }
     };
-    let mut vods = parse_videos(&body);
+    let Vods::Liste(mut vods) = Vods::lire(&body, "videos", parse_videos)? else {
+        return Some(Vods::ChaineInconnue);
+    };
     let ids: Vec<String> = vods.iter().map(|v| v.id.clone()).collect();
     let restreintes = by_chunks(&ids, |chunk| {
         match post_query(&build_restriction_query(chunk)) {
@@ -668,13 +1291,68 @@ pub fn fetch_videos(login: &str) -> Option<Vec<Vod>> {
             v.subs_only = true;
         }
     }
-    Some(vods)
+    Some(Vods::Liste(vods))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn message_epingle_et_etiquettes() {
+        assert_eq!(build_autour_du_chat_query("a\"b"), None);
+        assert!(build_autour_du_chat_query("Lune")
+            .unwrap()
+            .contains("(login:\"lune\")"));
+        let corps = json!({"data": {"user": {
+            "stream": {"freeformTags": [{"name": "Français"}, {"name": "Rerun"}, {}]},
+            "channel": {"pinnedChatMessages": {"edges": []}}
+        }}});
+        let x = parse_autour_du_chat(&corps).unwrap();
+        assert_eq!(
+            (x.epingle, x.etiquettes),
+            (None, vec!["Français".into(), "Rerun".into()])
+        );
+        // Hors ligne : pas d'étiquettes. Twitch refuse, ou répond autrement : un échec, pas « rien d'épinglé ».
+        let hors_ligne = json!({"data": {"user": {"stream": null, "channel": {"pinnedChatMessages": {"edges": []}}}}});
+        assert_eq!(
+            parse_autour_du_chat(&hors_ligne).unwrap().etiquettes,
+            Vec::<String>::new()
+        );
+        let refus = json!({"errors": [{"message": "x"}], "data": {"user": null}});
+        assert_eq!(parse_autour_du_chat(&refus), None);
+    }
+
+    #[test]
+    fn planning_semaine_sans_annules() {
+        let logins = vec![
+            "caedrel".to_string(),
+            "gotaga".to_string(),
+            "absent".to_string(),
+        ];
+        let maintenant = parse_rfc3339("2026-12-20T10:00:00Z").unwrap();
+        let body = json!({"data": {
+            "u0": {"channel": {"schedule": {"segments": [
+                {"startAt": "2026-12-20T13:00:00Z", "title": " LEC ", "isCancelled": false,
+                 "categories": [{"displayName": "League of Legends"}]},
+                {"startAt": "2026-12-21T13:00:00Z", "title": "Annulé", "isCancelled": true, "categories": []},
+                {"startAt": "2026-12-20T09:00:00Z", "title": "Déjà passé", "isCancelled": false, "categories": []},
+                {"startAt": "2026-12-28T13:00:00Z", "title": "Trop loin", "isCancelled": false, "categories": []},
+                {"startAt": "pas une date", "title": "Abîmé"}
+            ]}}},
+            "u1": {"channel": {"schedule": {"segments": null}}},
+            "u2": null
+        }});
+        let p = parse_planning(&logins, &body, maintenant).unwrap();
+        assert_eq!(p.len(), 1);
+        assert_eq!(p[0].login, "caedrel");
+        assert_eq!(p[0].titre, "LEC");
+        assert_eq!(p[0].categorie, "League of Legends");
+        assert_eq!(p[0].debut, maintenant + 3 * 3600);
+        assert!(parse_planning(&logins, &json!({"errors": []}), maintenant).is_none());
+        assert!(build_planning_query(&["Pas un nom!".to_string()]) == "query{}");
+    }
 
     /// Réponses de Twitch abîmées ou au hasard, pour chaque analyseur : jamais de panique, et ce qui est gardé reste
     /// sûr (noms de chaînes valides, adresses en https sans espace, identifiants de VOD en chiffres, noms de clips
@@ -792,19 +1470,19 @@ mod tests {
         assert_eq!(r, vec![(10, 0), (10, 10), (5, 20)]);
         assert!(by_chunks(&[] as &[u32], |c| c.len()).is_empty());
         // 95 chaînes : 10 paquets, jamais plus de `CHUNKS_AT_ONCE` en même temps.
-        let en_cours = std::sync::atomic::AtomicUsize::new(0);
-        let pic = std::sync::atomic::AtomicUsize::new(0);
+        static EN_COURS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+        static PIC: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         let items: Vec<u32> = (0..95).collect();
         let r = by_chunks(&items, |c| {
             use std::sync::atomic::Ordering::SeqCst;
-            let n = en_cours.fetch_add(1, SeqCst) + 1;
-            pic.fetch_max(n, SeqCst);
+            let n = EN_COURS.fetch_add(1, SeqCst) + 1;
+            PIC.fetch_max(n, SeqCst);
             std::thread::sleep(std::time::Duration::from_millis(20));
-            en_cours.fetch_sub(1, SeqCst);
+            EN_COURS.fetch_sub(1, SeqCst);
             c[0]
         });
         assert_eq!(r, (0..10).map(|i| i * 10).collect::<Vec<u32>>());
-        assert!(pic.into_inner() <= CHUNKS_AT_ONCE);
+        assert!(PIC.load(std::sync::atomic::Ordering::SeqCst) <= CHUNKS_AT_ONCE);
     }
 
     #[test]
@@ -827,6 +1505,18 @@ mod tests {
         );
         assert_eq!(strip_emoji("gg \u{E0000}"), "gg ");
         assert_eq!(strip_emoji("a\u{200D}b\u{200B}c\u{FEFF}"), "abc");
+        // Emoji séparateur : les mots ne se collent pas, et pas d'espace double (titre réel du 18/12/2026).
+        assert_eq!(
+            strip_emoji("\u{1F384}BUILDING AGAIN\u{1F384}CLICK HERE\u{1F384}DAY 1/7\u{1F384}"),
+            "BUILDING AGAIN CLICK HERE DAY 1/7"
+        );
+        assert_eq!(
+            strip_emoji("80K RECAUDADOS \u{1F525} PAQUETE"),
+            "80K RECAUDADOS PAQUETE"
+        );
+        assert_eq!(strip_emoji("GG \u{1F389}\u{1F389} bien"), "GG bien");
+        assert_eq!(strip_emoji("ok \u{1F44D}\u{FE0F}"), "ok ");
+        assert_eq!(strip_emoji("\u{1F525} LES WINTER"), "LES WINTER");
     }
 
     #[test]
@@ -871,13 +1561,27 @@ mod tests {
         let tailles: Vec<usize> = logins.chunks(MAX_ALIASES).map(|c| c.len()).collect();
         assert_eq!(tailles, vec![10, 10, 5]);
         for c in logins.chunks(MAX_ALIASES) {
-            assert!(build_avatar_query(c).matches("profileImageURL").count() <= MAX_ALIASES);
+            assert!(
+                build_avatar_query(c, PHOTO)
+                    .matches("profileImageURL")
+                    .count()
+                    <= MAX_ALIASES
+            );
         }
     }
 
     #[test]
+    fn refus_sans_donnees() {
+        assert!(avec_donnees(json!({"errors":[{"message":"x"}],"data":null})).is_err());
+        assert!(avec_donnees(json!({"errors":[]})).is_err());
+        assert!(avec_donnees(json!([1])).is_err());
+        assert!(avec_donnees(json!({"data":{"u0":null}})).is_ok());
+    }
+
+    #[test]
     fn requete_photos() {
-        let q = build_avatar_query(&["xqc".into(), "Mauvais Nom".into(), "a_b".into()]);
+        let noms = ["xqc".into(), "Mauvais Nom".into(), "a_b".into()];
+        let q = build_avatar_query(&noms, PHOTO);
         assert!(q.contains("u0:user(login:\"xqc\"){profileImageURL(width:70)}"));
         assert!(!q.contains("u1:"));
         assert!(q.contains("u2:user(login:\"a_b\")"));
@@ -908,12 +1612,16 @@ mod tests {
         assert!(q.contains("queryFragment:\"xq\""));
         assert!(build_suggest_query("x").is_none());
         assert!(build_suggest_query("a\"b").is_none());
+        let q = build_suggest_query(" JL   Remmy ").unwrap();
+        assert!(q.contains("queryFragment:\"jl remmy\""));
+        let nombre = |c: char| q.matches(c).count();
+        assert_eq!(nombre('{'), nombre('}'), "{q}");
     }
 
     #[test]
     fn reponse_autocompletion() {
         let body = json!({"data": {"searchSuggestions": {"edges": [
-            {"node": {"content": {"__typename": "SearchSuggestionChannel", "user": {"login": "chaine_test", "stream": {"viewersCount": 41519}}}}},
+            {"node": {"content": {"__typename": "SearchSuggestionChannel", "user": {"login": "chaine_test", "stream": {"viewersCount": 41519}, "followers": {"totalCount": 7}}}}},
             {"node": {"content": {"__typename": "SearchSuggestionChannel", "user": {"login": "xqc247", "stream": null}}}},
             {"node": {"content": {"__typename": "SearchSuggestionGame"}}},
             {"node": {"content": {"__typename": "SearchSuggestionChannel", "user": {"login": "chaine_test", "stream": null}}}}
@@ -924,11 +1632,47 @@ mod tests {
             r[0],
             Suggestion {
                 login: "chaine_test".into(),
-                viewers: Some(41519)
+                viewers: Some(41519),
+                abonnes: Some(7),
             }
         );
-        assert_eq!(r[1].viewers, None);
+        assert_eq!((r[1].viewers, r[1].abonnes), (None, None));
         assert!(parse_suggestions(&json!({"errors": []})).is_empty());
+    }
+
+    #[test]
+    fn video_demandee_par_son_numero() {
+        let q = build_video_query("2404404").unwrap();
+        assert_eq!(q, "query{video(id:\"2404404\"){id}}");
+        for faux in ["", "12\"){id}", "abc", "123456789012345678901"] {
+            assert_eq!(build_video_query(faux), None, "{faux}");
+        }
+    }
+
+    /// Les chaînes hors ligne n'arrivent que par leur texte.
+    #[test]
+    fn noms_sans_chaine_a_verifier() {
+        let texte = |t: &str| json!({"node": {"text": t, "content": null}});
+        let body = json!({"data": {"searchSuggestions": {"edges": [
+            {"node": {"text": "ZeratoR_247", "content": {"__typename": "SearchSuggestionChannel", "user": {"login": "zerator_247", "stream": {"viewersCount": 5}}}}},
+            {"node": {"text": "Zeraora", "content": {"__typename": "SearchSuggestionCategory"}}},
+            texte("ZeratoR"), texte("zerator"), texte("zerator_247"), texte("zerator 247"), texte("KaiCenat"), texte("제라")
+        ]}}});
+        assert_eq!(noms_a_verifier("zera", &body), ["zerator"]);
+        let q = build_noms_query(&["zerator".into(), "zeraa".into()]);
+        assert!(q.contains("u1:user(login:\"zeraa\"){login stream{viewersCount}"));
+        let body = json!({"data": {"u0": null, "u1": {"login": "zeraa", "stream": null, "followers": {"totalCount": 3}}}});
+        let trouvees = parse_noms(2, &body);
+        assert_eq!(
+            trouvees.len(),
+            1,
+            "une chaîne qui n'existe pas n'est pas proposée"
+        );
+        assert_eq!(
+            (trouvees[0].login.as_str(), trouvees[0].abonnes),
+            ("zeraa", Some(3))
+        );
+        assert!(noms_a_verifier("zera", &json!({"errors": []})).is_empty());
     }
 
     #[test]
@@ -1001,12 +1745,155 @@ mod tests {
     }
 
     #[test]
+    fn parcourir() {
+        let body = json!({"data":{"games":{"edges":[
+            {"node":{"name":"Just Chatting","displayName":"Just Chatting","viewersCount":374000,
+                "boxArtURL":"https://static-cdn.jtvnw.net/ttv-boxart/509658-144x192.jpg"}},
+            {"node":{"name":"a\"b","viewersCount":3}},
+            {"node":{"name":"Rocket League","displayName":"","viewersCount":5,"boxArtURL":"http://x"}}
+        ]}}});
+        let c = parse_categories(&body);
+        assert_eq!(c.len(), 2, "nom dangereux pour une requête : ignoré");
+        assert_eq!(
+            (c[0].spectateurs, c[0].jaquette.as_str()),
+            (
+                374000,
+                "https://static-cdn.jtvnw.net/ttv-boxart/509658-144x192.jpg"
+            )
+        );
+        assert_eq!(
+            (c[1].affiche.as_str(), c[1].jaquette.as_str()),
+            ("Rocket League", "")
+        );
+        let q = build_lives_categorie_query("Just Chatting", Some("FR")).unwrap();
+        assert!(q.contains(
+            "game(name:\"Just Chatting\"){streams(first:100,options:{broadcasterLanguages:[FR]})"
+        ));
+        assert!(!build_lives_categorie_query("Just Chatting", None)
+            .unwrap()
+            .contains("options"));
+        assert!(build_lives_categorie_query("a\"b", None).is_none());
+        let lives = json!({"data":{"game":{"streams":{"edges":[
+            {"node":{"viewersCount":1050,"title":"Repreneurs","createdAt":"2026-12-18T17:42:24Z","broadcaster":{"login":"chez_lex"}}}
+        ]}}}});
+        assert_eq!(parse_lives(&lives, "/data/game/streams/edges").len(), 1);
+    }
+
+    #[test]
+    fn lives_populaires() {
+        assert_eq!(langue_twitch("nb"), Some("NO"));
+        assert_eq!(langue_twitch("zh-TW"), Some("ZH"));
+        assert_eq!(langue_twitch("xx"), None);
+        for (code, _) in crate::i18n::LANGUAGES.iter().map(|l| (l.code, ())) {
+            assert!(
+                langue_twitch(code).is_some(),
+                "langue de diffusion pour {code}"
+            );
+        }
+        let q = build_populaires_query(Some("FR"));
+        assert!(q.contains("streams(first:24,options:{broadcasterLanguages:[FR]})"));
+        assert!(!build_populaires_query(Some("FR]){x}")).contains("options"));
+        assert!(build_populaires_query(None).starts_with("query{streams(first:24){"));
+        let body = json!({"data":{"streams":{"edges":[
+            {"node":{"viewersCount":45479,"title":"LE JOUR \u{1F389} DE GLOIRE","createdAt":"2026-12-18T15:00:00Z",
+                "game":{"displayName":"IRL"},"broadcaster":{"login":"youladecadd"}}},
+            {"node":{"viewersCount":3,"title":"doublon","broadcaster":{"login":"youladecadd"}}},
+            {"node":{"viewersCount":3,"title":"mauvais","broadcaster":{"login":"Pas Valide"}}},
+            {"node":{"viewersCount":7,"broadcaster":{"login":"sansjeu"}}}
+        ]}}});
+        let v = parse_populaires(&body);
+        assert_eq!(v.len(), 2);
+        assert_eq!(
+            v[0],
+            (
+                "youladecadd".to_string(),
+                LiveStatus::Live {
+                    viewers: 45479,
+                    game: "IRL".into(),
+                    title: "LE JOUR DE GLOIRE".into(),
+                    started_at: parse_rfc3339("2026-12-18T15:00:00Z"),
+                }
+            )
+        );
+        assert!(
+            matches!(&v[1].1, LiveStatus::Live { game, title, started_at: None, .. } if game.is_empty() && title.is_empty())
+        );
+    }
+
+    /// Essai réel (réseau) : `cargo test chat_rejoue_reel -- --ignored`. VOD publique de ZeratoR du 13/12/2026 ; si elle
+    /// a expiré, en prendre une autre (onglet VOD).
+    #[test]
+    #[ignore]
+    fn chat_rejoue_reel() {
+        let v = fetch_commentaires("2958725980", 600).expect("Twitch répond");
+        assert!(v.len() > 10, "{} messages", v.len());
+        assert!(v.windows(2).all(|w| w[0].0 <= w[1].0));
+        assert!(v.iter().any(|(o, _)| *o >= 600));
+    }
+
+    #[test]
+    fn chat_rejoue() {
+        assert!(build_commentaires_query("2958725980", 600)
+            .unwrap()
+            .contains("comments(contentOffsetSeconds:600)"));
+        assert!(
+            build_commentaires_query("12\"x", 0).is_none()
+                && build_commentaires_query("", 0).is_none()
+        );
+        let body = json!({"data":{"video":{"comments":{"edges":[
+            {"node":{"id":"b","contentOffsetSeconds":553,"commenter":{"login":"otrubs","displayName":"otrubs"},
+                "message":{"userColor":"#FF0000","fragments":[{"text":"qq https://x.test","emote":null}],
+                "userBadges":[{"setID":"","version":""},{"setID":"golden-iguana","version":"1"}]}}},
+            {"node":{"id":"a","contentOffsetSeconds":543,"commenter":{"login":"xarendal_","displayName":"Xarendal_"},
+                "message":{"userColor":null,"fragments":[{"text":"Riz eau ","emote":null},{"text":"LUL","emote":{"emoteID":"425618"}}],
+                "userBadges":[]}}},
+            {"node":{"id":"c","contentOffsetSeconds":560,"commenter":null,"message":{"fragments":[]}}},
+            {"node":{"id":"d","contentOffsetSeconds":561,"commenter":{"login":"Pas Valide"},"message":{"fragments":[]}}}
+        ]}}}});
+        let v = parse_commentaires(&body);
+        assert_eq!(
+            v.len(),
+            2,
+            "commentateur absent ou pseudo invalide : ignoré"
+        );
+        assert_eq!(v[0].0, 543, "triés par instant");
+        let (_, m) = &v[0];
+        assert_eq!(
+            (m.user.as_str(), m.login.as_str(), m.id.as_str()),
+            ("Xarendal_", "xarendal_", "a")
+        );
+        assert!(m.segments.contains(&crate::chat::parse::Segment::Emote {
+            id: "425618".into(),
+            name: "LUL".into()
+        }));
+        assert_eq!(v[1].1.color, Some((255, 0, 0)));
+        assert_eq!(v[1].1.badges, vec!["golden-iguana/1".to_string()]);
+        assert!(v[1]
+            .1
+            .segments
+            .contains(&crate::chat::parse::Segment::Link("https://x.test".into())));
+    }
+
+    #[test]
     fn requete_des_videos() {
         let q = build_videos_query("xqc").unwrap();
-        assert!(q.contains("user(login:\"xqc\")"));
-        assert!(q.contains("type:ARCHIVE"));
+        assert!(q.contains("user(login:\"xqc\")") && q.contains("videos(first:100,"));
+        assert!(q.contains("types:[ARCHIVE,HIGHLIGHT,UPLOAD]"));
         assert!(build_videos_query("Mauvais Nom").is_none());
         assert!(build_videos_query("a\"b").is_none());
+    }
+
+    #[test]
+    fn chaine_inconnue_ou_refus() {
+        let lire = |b: Value| Vods::lire(&b, "videos", parse_videos);
+        let inconnue = lire(json!({"data":{"user":null}}));
+        assert!(matches!(inconnue, Some(Vods::ChaineInconnue)));
+        let vide = lire(json!({"data":{"user":{"videos":{"edges":[]}}}}));
+        assert!(matches!(vide, Some(Vods::Liste(l)) if l.is_empty()));
+        // Contrôle refusé : ce n'est pas une liste vide.
+        let refus = json!({"errors":[{"message":"failed integrity check"}],"data":{"user":{"videos":null}}});
+        assert!(lire(refus).is_none());
+        assert!(lire(json!({"errors":[{"message":"x"}],"data":{"user":null}})).is_none());
     }
 
     #[test]
@@ -1020,7 +1907,7 @@ mod tests {
         let v = parse_videos(&body);
         assert_eq!(v.len(), 1);
         assert_eq!(v[0].id, "2948350880");
-        assert_eq!(v[0].title, "Soirée  ranked");
+        assert_eq!(v[0].title, "Soirée ranked");
         assert_eq!(v[0].length_secs, 11655);
         assert_eq!(
             v[0].created_at,
@@ -1033,9 +1920,11 @@ mod tests {
 
     #[test]
     fn clips() {
-        let q = build_clips_query("xqc").unwrap();
-        assert!(q.contains("user(login:\"xqc\")") && q.contains("clips(first:30"));
-        assert!(build_clips_query("a\"b").is_none());
+        let q = build_clips_query("xqc", 2).unwrap();
+        assert!(q.contains("user(login:\"xqc\")") && q.contains("clips(first:100,"));
+        assert!(q.contains("period:LAST_MONTH"));
+        assert!(build_clips_query("xqc", 9).is_none());
+        assert!(build_clips_query("a\"b", 2).is_none());
         let body = json!({"data":{"user":{"clips":{"edges":[
             {"node":{"slug":"VivaciousCallous-tcAg_2","title":"GTA 6","durationSeconds":33,
                 "createdAt":"2026-11-19T05:44:23Z",

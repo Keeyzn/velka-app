@@ -1,4 +1,3 @@
-Aide	Довідка
 Réduire	Згорнути
 Agrandir	Розгорнути
 Restaurer	Відновити
@@ -33,23 +32,15 @@ Annuler	Скасувати
 spectateurs	глядачів
 Hors ligne	Не в мережі
 Cette chaîne n'existe pas.	Такого каналу не існує.
-Statut indisponible, vous pouvez quand même essayer.	Статус недоступний, але можна спробувати.
 Accueil	Головна
 En direct	В ефірі
 chaînes	каналів
-Favoris	Обране
-Spectateurs	Глядачі
-au total	усього
-Résultat	Результат
 Vérification…	Перевірка…
 Regarder	Дивитися
-Nom de chaîne invalide.	Неприпустима назва каналу.
-En direct parmi vos favoris	В ефірі з обраного
 Aucun favori en direct pour le moment.	Зараз ніхто з обраного не в ефірі.
 Récents	Нещодавні
 Retirer de l'historique	Видалити з історії
 Rechercher	Пошук
-Plateforme	Платформа
 Réglages	Налаштування
 Quitter le PiP	Вийти з PiP
 Pause	Пауза
@@ -70,6 +61,8 @@ Lecture vidéo	Відтворення відео
 Qualité par défaut	Якість за замовчуванням
 Faible latence	Низька затримка
 Désactiver pour un flux plus stable	Вимкніть для стабільнішої трансляції
+Ouverture rapide des lives	Швидке відкриття трансляцій
+Jusqu'à 1,5 s de gagné au clic, pour 40 à 90 Mo de mémoire en plus.	До 1,5 с швидше після кліку, але на 40–90 МБ більше пам'яті.
 Codecs avancés (jusqu'à 1440p)	Розширені кодеки (до 1440p)
 H.265 et AV1, sur les chaînes qui les diffusent. Au prochain live.	H.265 і AV1 на каналах, які їх використовують. З наступної трансляції.
 Réduire la barre latérale	Згорнути бічну панель
@@ -90,10 +83,6 @@ Vous pouvez écrire dans le chat.	Ви можете писати в чат.
 chaînes suivies sur Twitch chargées.	відстежуваних каналів Twitch завантажено.
 Impossible de charger vos chaînes suivies pour le moment.	Зараз не вдається завантажити ваші відстежувані канали.
 Chargement de vos chaînes suivies…	Завантаження відстежуваних каналів…
-En direct parmi vos chaînes suivies sur Twitch	В ефірі з ваших каналів на Twitch
-Suivies sur Twitch	Відстежувані на Twitch
-Prévient quand un favori passe en direct	Повідомляє, коли обраний канал починає трансляцію
-Activé : vos favoris sont vérifiés toutes les minutes en arrière-plan, même pendant un live. Cela utilise un peu plus d'internet et de mémoire.	Увімкнено: обране перевіряється щохвилини у фоні, навіть під час перегляду. Це використовує трохи більше інтернету й пам'яті.
 Chaînes dans la barre latérale	Канали на бічній панелі
 Chaînes sur l'accueil	Канали на головній
 Qualité utilisée à l'ouverture d'un live. « Source » est la qualité maximale de la chaîne ; « Audio » ne joue que le son.	Якість під час відкриття трансляції. «Source» — максимальна якість каналу; «Audio» відтворює лише звук.
@@ -121,15 +110,12 @@ Nombre de chaînes proposées quand un live est hors ligne ou terminé.	Кіль
 Les boutons latéraux de la souris changent de page, comme dans un navigateur. Alt + flèche gauche ou droite fait pareil.	Бічні кнопки миші перемикають сторінки, як у браузері. Alt + стрілка ліворуч або праворуч робить те саме.
 Le pointeur devient une main au-dessus des boutons et des cartes.	Вказівник стає рукою над кнопками й картками.
 Complet : fondus, glissements, cascades et compteurs animés. Réduit : fondus et changements de couleur seulement, sans déplacement. Désactivé : aucune animation (utile sur un ordinateur lent). Le réglage d'animations de Windows n'est pas pris en compte.	Повні: плавні переходи, зсуви, каскадна поява та анімовані лічильники. Скорочені: лише плавні переходи й зміна кольору, без руху. Вимкнені: жодної анімації (корисно на повільному комп’ютері). Налаштування анімації Windows не враховується.
-Affiche une notification Windows quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	Показує сповіщення Windows, коли канал з обраного починає ефір. Застосунок має залишатися відкритим (можна згорнути).
 Lance Velka automatiquement quand vous ouvrez votre session Windows.	Запускає Velka автоматично під час входу в Windows.
 Photos de profil et émotes déjà téléchargées. Les vider libère de la place ; elles se retéléchargent au besoin.	Уже завантажені аватари й емоути. Очищення звільняє місце; за потреби вони завантажаться знову.
 Notifications Windows	Сповіщення Windows
-Prévient quand un favori passe en direct. Vérifie vos favoris toutes les minutes, même pendant un live : utilise un peu plus d'internet et de mémoire.	Повідомляє, коли канал з обраного починає ефір. Перевіряє обране щохвилини, навіть під час перегляду: використовує трохи більше інтернету й пам'яті.
 Envoyer une notification de test	Надіслати тестове сповіщення
 est en direct	в ефірі
 Notification de test : tout fonctionne.	Тестове сповіщення: усе працює.
-Volume et lecteur	Гучність і плеєр
 Démarrer en muet	Запускати без звуку
 Volume fixe au lancement	Фіксована гучність під час запуску
 Sinon : le dernier volume utilisé	Інакше: остання використана гучність
@@ -154,7 +140,7 @@ Images perdues au décodage	Кадри, втрачені під час деко�
 Mémoire tampon	Буфер
 Format vidéo	Формат відео
 Décodage	Декодування
-Arrête le live automatiquement après la durée choisie, à partir du moment où vous changez ce réglage. Une minute avant, un compte à rebours s'affiche sur la vidéo. Le minuteur revient sur Désactivé à chaque nouveau live et à chaque lancement de l'application.	Автоматично зупиняє трансляцію через вибраний час, відлік іде з моменту зміни цього налаштування. За хвилину до цього над відео з'являється зворотний відлік. Таймер повертається в стан «Вимкнено» при кожній новій трансляції та при кожному запуску застосунку.
+Arrête le live automatiquement après la durée choisie, à partir du moment où vous changez ce réglage. Une minute avant, un compte à rebours s'affiche sur la vidéo. Le minuteur continue d'un live à l'autre, et revient sur Désactivé à chaque lancement de l'application.	Автоматично зупиняє трансляцію через вибраний час, відлік іде з моменту зміни цього налаштування. За хвилину до цього над відео з'являється зворотний відлік. Таймер продовжує йти при переході від однієї трансляції до іншої та повертається в стан «Вимкнено» при кожному запуску застосунку.
 Émotes 7TV, BTTV et FFZ	Емоути 7TV, BTTV і FFZ
 Émotes animées	Анімовані емоути
 Badges du chat	Значки в чаті
@@ -180,6 +166,7 @@ Notifications	Сповіщення
 Avancé et Système	Додатково і система
 Stockage et configuration	Сховище і конфігурація
 Émotes et badges	Емоути й значки
+1,5 s	1,5 с
 2,5 s	2,5 с
 Mo	МБ
 Ko	КБ
@@ -196,8 +183,6 @@ Aperçus des lives	Попередній перегляд трансляцій
 Images du direct sur les cartes	Кадри трансляції на картках
 Chaînes suivies sur Twitch	Відстежувані канали Twitch
 Dans la barre latérale, sur l'accueil et dans les recommandations	На бічній панелі, на головній і в рекомендаціях
-Dans la barre latérale	На бічній панелі
-Sur l'accueil	На головній
 Se souvenir du jeu choisi	Запам'ятовувати вибрану гру
 Clic sur une carte	Клацання по картці
 Ouvrir	Відкрити
@@ -223,7 +208,7 @@ Animations	Анімації
 Raccourcis clavier	Сполучення клавіш
 Appuyez sur une touche…	Натисніть клавішу…
 Rétablir les raccourcis	Скинути сполучення
-Raccourcis non modifiables	Незмінні комбінації клавіш
+Raccourcis non modifiables	Незмінні сполучення
 Quitter le plein écran, le PiP ou le live	Вийти з повноекранного режиму, PiP або ефіру
 Rechercher une chaîne	Знайти канал
 Zoom de l'interface	Масштаб інтерфейсу
@@ -244,7 +229,6 @@ Flèche bas	Стрілка вниз
 Flèche gauche	Стрілка ліворуч
 Flèche droite	Стрілка праворуч
 Entrée	Enter
-Jeux en direct	Ігри в ефірі
 Aucun live pour ce jeu en ce moment.	Зараз немає трансляцій цієї гри.
 Chaînes recommandées	Рекомендовані канали
 Ajouter aux favoris	Додати в обране
@@ -281,8 +265,7 @@ Oui, désinstaller	Так, видалити
 Ouvrir le dossier du journal	Відкрити папку журналу
 Connexion au chat…	Під'єднання до чату…
 Reconnexion du chat	Повторне під'єднання чату
-Envoyer un message	Надіслати повідомлення
-Jeton requis pour écrire (Réglages)	Щоб писати, потрібен токен (Налаштування)
+Envoyer un message	Написати в чат
 Revenir en bas	Униз
 Réponse de Twitch inattendue pour ce jeton.	Неочікувана відповідь Twitch для цього токена.
 Jeton refusé par Twitch (expiré ou invalide).	Twitch відхилив токен (прострочений або недійсний).
@@ -300,7 +283,6 @@ Préparation…	Підготовка…
 Le rendu OpenGL n'est pas disponible.	Відображення OpenGL недоступне.
 Impossible de joindre GitHub :	Не вдається під'єднатися до GitHub:
 Réponse GitHub illisible :	Незрозуміла відповідь GitHub:
-Aucune archive compatible dans la dernière version.	В останній версії немає відповідного архіву.
 Téléchargement impossible :	Помилка завантаження:
 Écriture impossible :	Помилка запису:
 Téléchargement interrompu :	Завантаження перервано:
@@ -324,20 +306,12 @@ Contraste élevé	Висока контрастність
 Automatique	Автоматично
 Activé	Увімкнено
 Focus clavier renforcé	Посилений фокус клавіатури
-Couleurs	Кольори
-Code couleur	Код кольору
-Couleur non appliquée : le contraste est trop faible.	Колір не застосовано: контраст занадто низький.
-Couleur conforme la plus proche :	Найближчий відповідний колір:
-Utiliser cette couleur	Використати цей колір
 Mises à jour	Оновлення
 À jour	Актуально
-Mise à jour disponible	Доступне оновлення
 Chemin personnalisé	Власний шлях
 Version inconnue	Невідома версія
 Installée :	Встановлено:
 Disponible :	Доступно:
-Mise à jour en cours…	Оновлення…
-Redémarrage nécessaire	Потрібен перезапуск
 Impossible de vérifier les mises à jour :	Не вдалося перевірити оновлення:
 Échec de la mise à jour, version précédente conservée :	Не вдалося оновити, попередню версію збережено:
 Versions des composants non validées par l'éditeur.	Версії компонентів не схвалені видавцем.
@@ -351,18 +325,16 @@ Remplacement impossible :	Не вдалося замінити:
 Relance impossible :	Не вдалося перезапустити:
 Impossible de charger libmpv :	Не вдалося завантажити libmpv:
 Fonction libmpv manquante :	Відсутня функція libmpv:
-Le lecteur n'a pas pu démarrer.	Не вдалося запустити програвач.
-Initialisation du lecteur impossible :	Не вдалося ініціалізувати програвач:
+Le lecteur n'a pas pu démarrer.	Не вдалося запустити плеєр.
+Initialisation du lecteur impossible :	Не вдалося ініціалізувати плеєр:
 Rendu vidéo impossible :	Не вдалося показати відео:
-Option du lecteur refusée :	Програвач відхилив параметр:
-Propriété du lecteur refusée :	Програвач відхилив властивість:
-Commande du lecteur refusée :	Програвач відхилив команду:
+Option du lecteur refusée :	Плеєр відхилив параметр:
+Propriété du lecteur refusée :	Плеєр відхилив властивість:
+Commande du lecteur refusée :	Плеєр відхилив команду:
 Se connecter	Увійти
 Replier le chat	Згорнути чат
-Chat du live	Чат трансляції
 Changer le côté du chat	Перемістити чат на інший бік
 Afficher le chat	Показати чат
-Qualité maximale proposée par la chaîne, sans réduction.	Найвища якість, яку пропонує канал, без зменшення.
 Fenêtre PiP au format de la vidéo	Вікно PiP за форматом відео
 En mini-fenêtre PiP, la fenêtre prend le format du live pour supprimer les bandes noires.	У міні-вікні PiP вікно приймає співвідношення сторін трансляції, щоб прибрати чорні смуги.
 spectateur	глядач
@@ -386,25 +358,21 @@ Le live démarre sans le son ; vous le réactivez quand vous voulez.	Транс�
 Agrandit ou réduit le texte des messages du chat.	Збільшує або зменшує текст повідомлень у чаті.
 Affiche l'heure devant chaque message du chat.	Показує час перед кожним повідомленням у чаті.
 Place le chat à gauche de la vidéo au lieu de la droite.	Розміщує чат ліворуч від відео замість правої сторони.
-Favori	Вибране
-Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux favoris ».	Поки немає вибраного. Знайдіть канал і оберіть «Додати до вибраного».
-Retirer des favoris	Видалити з вибраного
+Favori	Обране
+Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux favoris ».	Поки немає обраного. Знайдіть канал і виберіть «Додати в обране».
+Retirer des favoris	Видалити з обраного
 Connexion en cours	Підключення
 Audio du live uniquement	Лише звук трансляції
-Dans la fenêtre principale, l'image prend exactement le format du live (coins arrondis, sans bandes autour) et reste centrée.	У головному вікні зображення точно відповідає формату трансляції (заокруглені кути, без смуг) і лишається по центру.
 Taille et place d'origine	Початковий розмір і положення
 Chaîne ouverte au démarrage	Канал, що відкривається під час запуску
 Démarrage et fenêtre	Запуск і вікно
 Son live s'ouvre au lancement si elle est en direct. Sinon, l'accueil s'affiche normalement.	Його трансляція відкриється під час запуску, якщо канал в ефірі. Інакше, як зазвичай, з'явиться головна сторінка.
 Nom de la chaîne	Назва каналу
-Au lancement, si cette chaîne est en direct, son live s'ouvre directement dans le lecteur. Hors ligne ou introuvable, l'accueil s'affiche normalement.	Якщо канал в ефірі під час запуску, його трансляція одразу відкриється в плеєрі. Офлайн або не знайдено: звичайна головна сторінка.
-Enregistrée	Збережено
+Au lancement, si cette chaîne est en direct, son live s'ouvre directement dans le lecteur. Hors ligne ou introuvable, l'accueil s'affiche normalement.	Якщо канал в ефірі під час запуску, його трансляція одразу відкриється в плеєрі. Не в мережі або не знайдено: звичайна головна сторінка.
 En attente de messages…	Очікування повідомлень…
 Confirmer la déconnexion	Підтвердити вихід
 Affiche d'abord les lives qui ont le plus de spectateurs.	Спочатку показує трансляції з найбільшою кількістю глядачів.
 Affiche d'abord les lives qui ont le moins de spectateurs.	Спочатку показує трансляції з найменшою кількістю глядачів.
-Spectateurs : décroissant	Глядачі: за спаданням
-Spectateurs : croissant	Глядачі: за зростанням
 5 s	5 с
 10 s	10 с
 Pour charger vos chaînes suivies, déconnectez-vous puis reconnectez-vous.	Щоб завантажити відстежувані канали, вийдіть і увійдіть знову.
@@ -419,9 +387,7 @@ Ce jeton n'a pas le droit d'écrire dans le chat (chat:edit).	Цей токен 
 Ils sont installés dans votre dossier utilisateur, sans droits administrateur.	Вони встановлюються у вашу папку користувача без прав адміністратора.
 libmpv est introuvable. Réinstallez les outils depuis les réglages.	libmpv не знайдено. Перевстановіть інструменти в налаштуваннях.
 Streamlink est introuvable. Réinstallez les outils depuis les réglages.	Streamlink не знайдено. Перевстановіть інструменти в налаштуваннях.
-Afficher le menu	Показати меню
-Masquer le menu	Сховати меню
-Chat réservé aux followers	Чат лише для підписників
+Chat réservé aux followers	Чат лише для фоловерів
 Échec de la connexion.	Не вдалося підключитися.
 Connexion annulée	Підключення скасовано
 Rapport de la dernière fermeture inattendue, sans donnée personnelle. Rien n'est envoyé automatiquement.	Звіт про останнє неочікуване завершення, без особистих даних. Нічого не надсилається автоматично.
@@ -437,7 +403,7 @@ Ouvre le dossier du journal, copie le diagnostic (version, Windows, carte graphi
 À propos	Про програму
 Version de l'application	Версія застосунку
 Décodage vidéo matériel (GPU)	Апаратне декодування відео (GPU)
-Utile si la vidéo saccade ou si le processeur chauffe. « Automatique » : réglage d'origine de l'application. « Activé » : la carte graphique décode la vidéo, avec retour automatique au décodage normal si elle n'y arrive pas. « Désactivé » : décodage normal par le processeur. Le changement s'applique tout de suite : le live en cours est relancé.	Допомагає, якщо відео гальмує або процесор перегрівається. «Авто»: початкове налаштування застосунку. «Увімкнено»: відео декодує відеокарта, а в разі збою відбувається автоматичне повернення до звичайного декодування. «Вимкнено»: звичайне декодування процесором. Зміна діє одразу: поточна трансляція перезапускається.
+Utile si la vidéo saccade ou si le processeur chauffe. « Automatique » : réglage d'origine de l'application. « Activé » : la carte graphique décode la vidéo, avec retour automatique au décodage normal si elle n'y arrive pas. « Désactivé » : décodage normal par le processeur. Le changement s'applique tout de suite : le live en cours est relancé.	Допомагає, якщо відео гальмує або процесор перегрівається. «Автоматично»: початкове налаштування застосунку. «Увімкнено»: відео декодує відеокарта, а в разі збою відбувається автоматичне повернення до звичайного декодування. «Вимкнено»: звичайне декодування процесором. Зміна діє одразу: поточна трансляція перезапускається.
 Périphérique de sortie	Пристрій виведення
 Périphérique par défaut du système	Пристрій за замовчуванням у системі
 Choisit le casque ou les enceintes pour le son des lives, sans changer le son de Windows. « Périphérique par défaut du système » suit le choix de Windows. Le changement s'applique tout de suite. Si le périphérique choisi disparaît (casque débranché), l'application revient au choix par défaut.	Вибирає навушники або колонки для звуку трансляцій, не змінюючи звук Windows. «Пристрій за замовчуванням у системі» слідує вибору Windows. Зміна діє одразу. Якщо вибраний пристрій зникне (навушники відключено), застосунок повернеться до вибору за замовчуванням.
@@ -453,7 +419,7 @@ Aucun	Немає
 Effacer un raccourci	Очистити сполучення
 Réduire dans la zone de notification à la fermeture	Згортати в область сповіщень при закритті
 L'application reste active en fond pour les notifications	Застосунок працюватиме у фоні заради сповіщень
-La croix de fermeture cache la fenêtre dans la zone de notification (près de l'horloge) au lieu de quitter ; le live en cours est arrêté. Clic gauche sur l'icône : rouvrir. Clic droit : Ouvrir ou Quitter. Pour être prévenu quand un favori passe en direct, activez aussi « Notifications Windows ».	Кнопка закриття ховає вікно в області сповіщень (біля годинника), а не завершує програму; поточну трансляцію зупиняється. Лівий клік по значку: відкрити знову. Правий клік: Відкрити або Вийти. Увімкніть також «Сповіщення Windows», щоб дізнаватися, коли улюблений канал почне трансляцію.
+La croix de fermeture cache la fenêtre dans la zone de notification (près de l'horloge) au lieu de quitter ; le live en cours est arrêté. Clic gauche sur l'icône : rouvrir. Clic droit : Ouvrir ou Quitter. Pour être prévenu quand un favori passe en direct, activez aussi « Notifications Windows ».	Кнопка закриття ховає вікно в області сповіщень (біля годинника), а не завершує програму; поточна трансляція зупиняється. Лівий клік по значку: відкрити знову. Правий клік: Відкрити або Вийти. Увімкніть також «Сповіщення Windows», щоб дізнаватися, коли обраний канал почне трансляцію.
 Ouvrir Velka	Відкрити Velka
 Quitter	Вийти
 Velka reste actif dans la zone de notification. Clic droit sur l'icône pour quitter.	Velka і далі працює в області сповіщень. Клацніть значок правою кнопкою, щоб вийти.
@@ -465,8 +431,8 @@ La recherche de mise à jour a échoué.	Не вдалося перевірит�
 Historique des chaînes	Історія каналів
 Effacer l'historique	Очистити історію
 Historique effacé.	Історію очищено.
-Ouvrir le dossier de configuration	Відкрити теку налаштувань
-Options du lecteur	Параметри програвача
+Ouvrir le dossier de configuration	Відкрити папку налаштувань
+Options du lecteur	Параметри плеєра
 Perso	Своє
 Durée personnalisée	Власна тривалість
 Ajuster uniquement la taille du texte du chat	Змінити лише розмір тексту чату
@@ -485,8 +451,6 @@ Lance Velka automatiquement quand vous ouvrez votre session macOS.	Запуск�
 Lance Velka automatiquement quand vous ouvrez votre session Linux.	Запускає Velka автоматично під час входу в Linux.
 Notifications macOS	Сповіщення macOS
 Notifications Linux	Сповіщення Linux
-Affiche une notification macOS quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	Показує сповіщення macOS, коли канал з обраного починає ефір. Застосунок має залишатися відкритим (можна згорнути).
-Affiche une notification Linux quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	Показує сповіщення Linux, коли канал з обраного починає ефір. Застосунок має залишатися відкритим (можна згорнути).
 Multistream	Мультистрим
 Regardez jusqu'à 4 lives en même temps.	Дивіться до 4 трансляцій одночасно.
 Ajouter une chaîne	Додати канал
@@ -512,7 +476,6 @@ Signaler un bug	Повідомити про помилку
 La connexion Twitch n'a pas pu être enregistrée de façon sécurisée (trousseau du système indisponible) : elle sera perdue à la fermeture de Velka.	Не вдалося надійно зберегти вхід у Twitch (системна в'язка ключів недоступна): його буде втрачено після закриття Velka.
 Velka est gratuit et le restera. Si l'application vous plaît, un petit don aide à la faire vivre.	Velka безкоштовна і такою залишиться. Якщо застосунок вам подобається, невеликий донат допомагає його розвивати.
 Plus tard	Пізніше
-En direct maintenant	Зараз в ефірі
 Tous	Усі
 Couleur	Колір
 Thème et couleur de l'application.	Тема й колір застосунку.
@@ -526,18 +489,15 @@ Bleu	Синій
 Cyan	Блакитний
 Sarcelle	Бірюзовий
 Vert	Зелений
-Récent en direct	Нещодавно в ефірі
 Filtrer les langues	Фільтр мов
 Aucune langue trouvée.	Мову не знайдено.
-Remplir la fenêtre	Заповнити вікно
-Revenir à la page	Повернутися на сторінку
-Lueur du lecteur	Сяйво плеєра
+Lueur du lecteur	Підсвітка навколо плеєра
 Aucune	Немає
 Statique	Статичне
 Vidéo	Відео
 VOD	Записи
 Abonnés	Підписники
-Ajoutez des favoris ou connectez votre compte Twitch pour voir les rediffusions de vos chaînes.	Додайте вибране або під’єднайте обліковий запис Twitch, щоб дивитися минулі трансляції своїх каналів.
+Ajoutez des favoris ou connectez votre compte Twitch pour voir les rediffusions de vos chaînes.	Додайте обране або під'єднайте обліковий запис Twitch, щоб дивитися минулі трансляції своїх каналів.
 Aujourd'hui	Сьогодні
 Cette chaîne n'a aucune rediffusion.	У цього каналу немає минулих трансляцій.
 Hier	Учора
@@ -545,19 +505,186 @@ Il y a {n} jours	{n} дн. тому
 Impossible de charger les rediffusions.	Не вдалося завантажити минулі трансляції.
 Cette vidéo est réservée aux abonnés.	Це відео лише для підписників.
 Cette vidéo n'est plus disponible.	Це відео більше недоступне.
-Position dans la vidéo	Позиція у відео
+Cette vidéo n'a pas pu être lue.	Не вдалося відтворити це відео.
 Aucune chaîne trouvée.	Канал не знайдено.
 Vidéos	Відео
 Clips	Кліпи
 Impossible de charger les clips.	Не вдалося завантажити кліпи.
-Aucun clip sur cette chaîne ces 30 derniers jours.	На цьому каналі немає кліпів за останні 30 днів.
 Revenir au Multistream	Повернутися до Мультистриму
 Son coupé	Звук вимкнено
 Répondre	Відповісти
 Réponse à	Відповідь для
 Annuler la réponse	Скасувати відповідь
-Ajouté aux favoris	Додано до обраного
-Retiré des favoris	Вилучено з обраного
+Ajouté aux favoris	Додано в обране
 Revenez plus tard, ou regardez une autre chaîne en direct.	Завітайте пізніше або перегляньте інший канал в ефірі.
 Chargement de la VOD en cours	Завантаження запису
 Chargement du clip en cours	Завантаження кліпу
+Suivre le son	Стежити за звуком
+Plus d'actions	Інші дії
+Message non envoyé : mode lent, vous pourrez écrire dans {n} s.	Повідомлення не надіслано: повільний режим, писати знову можна через {n} с.
+Message non envoyé : mode lent, attendez avant d'écrire à nouveau.	Повідомлення не надіслано: повільний режим, зачекайте, перш ніж писати знову.
+Message non envoyé : identique à votre message précédent.	Повідомлення не надіслано: таке саме, як ваше попереднє.
+Message non envoyé : ce chat refuse les messages déjà écrits par quelqu'un.	Повідомлення не надіслано: цей чат не приймає повідомлення, які вже хтось написав.
+Message non envoyé : chat réservé aux abonnés.	Повідомлення не надіслано: чат лише для платних підписників.
+Message non envoyé : chat réservé aux emotes.	Повідомлення не надіслано: у чаті лише емоути.
+Message non envoyé : chat réservé aux followers.	Повідомлення не надіслано: чат лише для фоловерів.
+Message non envoyé : vous êtes exclu temporairement de ce chat.	Повідомлення не надіслано: вам тимчасово заборонено писати в цьому чаті.
+Message non envoyé : vous êtes banni de ce chat.	Повідомлення не надіслано: вас заблоковано в цьому чаті.
+Message non envoyé : trop de messages, patientez un peu.	Повідомлення не надіслано: забагато повідомлень, трохи зачекайте.
+Message non envoyé : ce chat demande un compte vérifié (téléphone ou e-mail).	Повідомлення не надіслано: у цьому чаті потрібен підтверджений обліковий запис (телефон або e-mail).
+Message non envoyé : retenu par la modération automatique.	Повідомлення не надіслано: затримано автоматичною модерацією.
+Message non envoyé : refusé par Twitch.	Повідомлення не надіслано: відхилено Twitch.
+Message supprimé par la modération	Повідомлення видалено модерацією
+Mode lent : un message toutes les {n} s	Повільний режим: одне повідомлення раз на {n} с
+Chat réservé aux emotes	У чаті лише емоути
+Chat réservé aux abonnés	Чат лише для платних підписників
+Abonnements et raids dans le chat	Підписки та рейди в чаті
+Affiche dans le chat les abonnements, les abonnements offerts, les raids et les annonces des modérateurs.	Показує в чаті підписки, подаровані підписки, рейди та оголошення модераторів.
+Ouvrir ce lien ?	Відкрити це посилання?
+Ce lien mène hors de Twitch, vers :	Це посилання веде за межі Twitch, на:
+Populaires en ce moment	Популярне зараз
+Installer ({taille})	Встановити ({taille})
+Détails	Подробиці
+Se connecter pour écrire	Увійти, щоб писати
+Dernières VOD	Останні записи
+Pseudos ignorés	Ігноровані користувачі
+pseudo, pseudo… (séparés par des virgules)	користувач, користувач… (через кому)
+Les messages de ces comptes ne s'affichent plus dans le chat de Velka. Ils ne sont pas bloqués sur Twitch.	Повідомлення цих облікових записів більше не показуються в чаті Velka. На Twitch їх не заблоковано.
+Ouvrir sa chaîne	Відкрити канал
+Copier le pseudo	Копіювати нік
+Ignorer ce pseudo	Ігнорувати користувача
+Emotes	Емоути
+Vitesse	Швидкість
+Vitesse des VOD	Швидкість записів
+Vitesse de lecture des VOD et des clips, gardée d'une vidéo à l'autre. Le live est toujours lu à vitesse normale.	Швидкість відтворення записів і кліпів, зберігається від відео до відео. Прямий ефір завжди йде зі звичайною швидкістю.
+Tout	Увесь час
+24 h	24 год
+7 jours	7 днів
+30 jours	30 днів
+Temps fort	Найкращий момент
+Vidéo importée	Завантажене відео
+Afficher plus	Показати більше
+Aucun clip sur cette chaîne pour cette période.	На цьому каналі немає кліпів за цей період.
+Chat rejoué	Повтор чату
+Parcourir	Огляд
+Catégories	Категорії
+Ma langue	Моя мова
+Toutes les langues	Усі мови
+Impossible de charger les lives de cette catégorie.	Не вдалося завантажити трансляції цієї категорії.
+Aucun live dans cette catégorie pour cette langue.	У цій категорії немає трансляцій цією мовою.
+Impossible de charger les catégories.	Не вдалося завантажити категорії.
+Me prévenir quand elle passe en direct	Повідомляти, коли почнеться трансляція
+Vos chaînes en direct	Ваші канали в ефірі
+Choisissez jusqu'à {n} lives.	Виберіть до {n} трансляцій.
+Ajouter ({n})	Додати ({n})
+Annonce	Оголошення
+son activé	звук увімкнено
+Planning	Розклад
+Ajoutez des favoris ou connectez votre compte Twitch pour voir le planning de vos chaînes.	Додайте обране або під'єднайте обліковий запис Twitch, щоб бачити розклад своїх каналів.
+Impossible de charger le planning.	Не вдалося завантажити розклад.
+Aucun live prévu cette semaine par vos chaînes.	Жоден із ваших каналів не запланував трансляцій цього тижня.
+Demain	Завтра
+Lundi	Понеділок
+Mardi	Вівторок
+Mercredi	Середа
+Jeudi	Четвер
+Vendredi	П'ятниця
+Samedi	Субота
+Dimanche	Неділя
+Groupes	Групи
+Retirer le groupe	Видалити групу
+Nom du groupe	Назва групи
+Enregistrer	Зберегти
+Enregistrer ce groupe	Зберегти цю групу
+Groupe {n}	Група {n}
+{de} part en raid chez {vers} avec {n} spectateurs.	{de} відправляє рейд на {vers}, глядачів: {n}.
+Raid vers {nom}	Рейд на {nom}
+Suivre le raid	Перейти з рейдом
+Vérifie au démarrage, puis toutes les 6 heures, si une nouvelle version est disponible. Velka ne s'installe jamais sans votre clic ; Streamlink, qui ouvre les lives, se met à jour tout seul.	Перевіряє наявність нової версії під час запуску, а потім кожні 6 годин. Velka ніколи не встановлюється без вашого натискання; Streamlink, який відкриває трансляції, оновлюється сам.
+Rediffusion	Запис трансляції
+Clip	Кліп
+La plus regardée	Найпопулярніша
+Voir les lives	Переглянути трансляції
+Les plus regardées ensuite	Наступні за популярністю
+Toutes les catégories	Усі категорії
+Autres lives	Інші трансляції
+Toutes	Усі
+Précédent	Назад
+Ajouter au Multistream	Додати до Мультистриму
+Connexion perdue. Reprise…	З'єднання втрачено. Повторне підключення…
+Son rétabli	Звук увімкнено
+Tapez le nom d'une chaîne.	Введіть назву каналу.
+Recherche…	Пошук…
+{nom} retiré des favoris	{nom} видалено з обраного
+{nom} retiré	{nom} видалено
+{nom} arrêté	{nom} зупинено
+Nouvel essai…	Нова спроба…
+Volume général	Загальна гучність
+Volume de ce live	Гучність цієї трансляції
+Prochain live dans {durée}	Наступна трансляція через {durée}
+Prochain live	Наступна трансляція
+{n} lives	Трансляцій: {n}
+{n} live	Трансляцій: {n}
+Me prévenir	Повідомити мене
+Notification activée	Сповіщення ввімкнено
+janvier	січня
+février	лютого
+mars	березня
+avril	квітня
+mai	травня
+juin	червня
+juillet	липня
+août	серпня
+septembre	вересня
+octobre	жовтня
+novembre	листопада
+décembre	грудня
+Lun.	Пн
+Mar.	Вт
+Mer.	Ср
+Jeu.	Чт
+Ven.	Пт
+Sam.	Сб
+Dim.	Нд
+{jour} {mois}	{jour} {mois}
+{semaine} {jour} {mois}	{semaine}, {jour} {mois}
+{semaine} {jour}	{semaine} {jour}
+{de} part en raid chez {vers} avec {n} spectateur.	{de} відправляє рейд на {vers}, глядачів: {n}.
+Cette semaine	Цього тижня
+Avant	Раніше
+Les plus vus	Найпопулярніші
+Il reste {durée}	Залишилось {durée}
+Reprendre	Продовжити
+Revenir	Повернутися
+En lecture	Відтворюється
+Réservée aux abonnés de la chaîne	Лише для підписників каналу
+Entrée pour voir ses vidéos	Enter — переглянути відео
+Vos réglages n'ont pas pu être lus : vos changements ne seront pas enregistrés. Fermez Velka, puis rouvrez-le.	Не вдалося прочитати налаштування, тому зміни не буде збережено. Закрийте Velka і відкрийте знову.
+Prévient quand un favori, ou une chaîne dont la cloche est activée, passe en direct	Повідомляє, коли починає трансляцію обраний канал або канал з увімкненим дзвіночком
+Velka doit rester ouvert, il peut être réduit. Les chaînes sont vérifiées toutes les minutes, même pendant un live : cela utilise un peu plus d'internet et de mémoire.	Velka має залишатися відкритою, але її можна згорнути. Канали перевіряються щохвилини, навіть під час трансляції: це використовує трохи більше інтернету й пам'яті.
+Essayez un autre mot, comme « son » ou « chat ».	Спробуйте інше слово, наприклад «Гучність» або «Чат».
+À l'essai	Тестується
+Effacer la recherche	Очистити пошук
+Fichier introuvable.	Файл не знайдено.
+La version de Velka est utilisée à la place.	Замість нього використовується вбудована версія Velka.
+Cette touche sert déjà à se déplacer dans Velka.	Ця клавіша вже служить для переміщення по Velka.
+{h} h {m} min	{h} год {m} хв
+{m} min	{m} хв
+{h} h	{h} год
+{h} h {m}	{h} год {m} хв
+{n} s	{n} с
+Connexion impossible	Немає підключення
+Vérifiez votre connexion. Ce qui est déjà installé est gardé.	Перевірте підключення. Усе, що вже встановлено, збережеться.
+Installation impossible	Не вдалося встановити
+C'est prêt	Усе готово
+Velka s'ouvre.	Velka відкривається.
+Accès aux lives	Доступ до трансляцій
+Lecteur vidéo	Відеоплеєр
+À installer	Потрібно встановити
+Un composant n'est plus disponible au téléchargement. Installez la dernière version de Velka.	Один із компонентів більше недоступний для завантаження. Установіть останню версію Velka.
+Le lecteur ne répond pas. Le son de l'ordinateur est peut-être bloqué : redémarrez l'ordinateur, puis réessayez.	Програвач не відповідає. Можливо, завис звук комп'ютера: перезавантажте комп'ютер і спробуйте ще раз.
+Message épinglé	Закріплене повідомлення
+Épinglé par {nom}	Закріпив(-ла) {nom}
+Afficher le message épinglé	Показати закріплене повідомлення
+Replier le message épinglé	Згорнути закріплене повідомлення
+Lire le message épinglé en entier	Прочитати закріплене повідомлення повністю

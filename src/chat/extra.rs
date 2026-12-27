@@ -17,23 +17,22 @@ fn agent() -> ureq::Agent {
     crate::net::agent(Duration::from_secs(8))
 }
 
-fn get_json(agent: &ureq::Agent, url: &str) -> Option<Value> {
-    agent
-        .get(url)
-        .call()
-        .ok()?
-        .body_mut()
-        .read_json::<Value>()
-        .ok()
+/// `Ok(None)` : pas de liste à cette adresse (chaîne sans compte 7TV…). `Err` : pas de réponse, à redemander.
+fn get_json(agent: &ureq::Agent, url: &str) -> Result<Option<Value>, ()> {
+    match agent.get(url).call() {
+        Ok(mut r) => r.body_mut().read_json().map(Some).map_err(drop),
+        Err(ureq::Error::StatusCode(c)) if crate::net::refus_definitif(c) => Ok(None),
+        Err(_) => Err(()),
+    }
 }
 
-/// Identifiant d'image sans caractère dangereux (pas de chemin ni d'URL).
 /// Nom d'emote utilisable : non vide et sans espace (le chat est découpé en mots ; un nom vide aurait remplacé
 /// chaque espace double).
 fn nom(code: &str) -> Option<&str> {
     (!code.is_empty() && !code.contains(char::is_whitespace)).then_some(code)
 }
 
+/// Identifiant d'image sans caractère dangereux (pas de chemin ni d'URL).
 fn clean(id: &str) -> Option<String> {
     (!id.is_empty() && id.len() <= 64 && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-'))
         .then(|| id.to_string())
@@ -110,37 +109,55 @@ pub fn parse_badges(list: &Value, out: &mut HashMap<String, String>) {
     }
 }
 
-/// Charge les données d'une chaîne (bloquant : à appeler depuis un fil). Chaque source qui échoue est ignorée.
-pub fn fetch(login: &str, emotes: bool, badges: bool) -> ChatExtras {
+/// Listes globales (FFZ, BTTV, 7TV) : les mêmes pour toutes les chaînes, chargées une seule fois par session.
+static GLOBALES: std::sync::Mutex<Option<[Value; 3]>> = std::sync::Mutex::new(None);
+
+/// Charge les données d'une chaîne (bloquant : à appeler depuis un fil). Une source qui échoue est ignorée ; faux : il en manque, à
+/// redemander.
+pub fn fetch(login: &str, emotes: bool, badges: bool) -> (ChatExtras, bool) {
     let mut out = ChatExtras::default();
     let Some((user_id, global_badges, channel_badges)) = crate::twitch::fetch_badges(login) else {
-        return out;
+        return (out, false);
     };
     if badges {
         parse_badges(&global_badges, &mut out.badges);
         parse_badges(&channel_badges, &mut out.badges); // ceux de la chaîne remplacent les globaux
     }
     if !emotes || clean(&user_id).is_none() {
-        return out;
+        return (out, true);
     }
     // Les six listes sont demandées en même temps ; elles sont ensuite fusionnées dans un ordre fixe :
     // global puis chaîne, FFZ puis BTTV puis 7TV (la dernière l'emporte en cas de nom identique).
-    let urls = [
-        "https://api.betterttv.net/3/cached/frankerfacez/emotes/global".to_string(),
-        "https://api.betterttv.net/3/cached/emotes/global".to_string(),
-        "https://7tv.io/v3/emote-sets/global".to_string(),
+    let globales = GLOBALES.lock().ok().and_then(|g| g.clone());
+    let mut urls = Vec::new();
+    if globales.is_none() {
+        urls.extend([
+            "https://api.betterttv.net/3/cached/frankerfacez/emotes/global".to_string(),
+            "https://api.betterttv.net/3/cached/emotes/global".to_string(),
+            "https://7tv.io/v3/emote-sets/global".to_string(),
+        ]);
+    }
+    urls.extend([
         format!("https://api.betterttv.net/3/cached/frankerfacez/users/twitch/{user_id}"),
         format!("https://api.betterttv.net/3/cached/users/twitch/{user_id}"),
         format!("https://7tv.io/v3/users/twitch/{user_id}"),
-    ];
+    ]);
     let a = agent();
-    let lists: Vec<Option<Value>> = std::thread::scope(|s| {
-        let handles: Vec<_> = urls.iter().map(|u| s.spawn(|| get_json(&a, u))).collect();
-        handles
-            .into_iter()
-            .map(|h| h.join().ok().flatten())
-            .collect()
-    });
+    let reponses = crate::fils::ensemble(urls, move |u| get_json(&a, &u));
+    let complet = reponses.iter().all(Result::is_ok);
+    let recues: Vec<Option<Value>> = reponses.into_iter().map(|r| r.ok().flatten()).collect();
+    let lists: Vec<Option<Value>> = match globales {
+        Some(g) => g.into_iter().map(Some).chain(recues).collect(),
+        None => {
+            // Gardées seulement si les trois sont arrivées (sinon redemandées au prochain chat).
+            if let [Some(f), Some(b), Some(t), ..] = recues.as_slice() {
+                if let Ok(mut g) = GLOBALES.lock() {
+                    *g = Some([f.clone(), b.clone(), t.clone()]);
+                }
+            }
+            recues
+        }
+    };
     let mut map = HashMap::new();
     for (i, v) in lists.iter().enumerate() {
         let Some(v) = v else { continue };
@@ -159,7 +176,7 @@ pub fn fetch(login: &str, emotes: bool, badges: bool) -> ChatExtras {
         }
     }
     out.emotes = map;
-    out
+    (out, complet)
 }
 
 /// Remplace, dans les morceaux de texte, chaque mot qui est le nom d'une emote externe.

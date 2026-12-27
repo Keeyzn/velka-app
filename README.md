@@ -15,11 +15,27 @@ mini-lecteur et notifications. Logiciel libre et gratuit, sous licence GPL-3.0-o
 *English summary: Velka is a free and open-source lightweight Twitch player for Windows, macOS and Linux (video and
 chat in one window, multistream, mini-player, notifications). The interface is available in 25 languages.*
 
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/home-light.webp">
+  <img src="docs/images/home.webp" alt="Accueil de Velka : un live en grand et les chaînes en direct">
+</picture>
+
+| Lecteur et chat | Multistream |
+|---|---|
+| ![Un live et son chat](docs/images/player.webp) | ![Quatre lives et le chat](docs/images/multistream.webp) |
+| **Parcourir** | **VOD** |
+| ![Les catégories les plus regardées](docs/images/browse.webp) | ![Les vidéos d'une chaîne](docs/images/vods.webp) |
+
+*Images de démonstration : chaînes et messages fictifs.*
+
 ## Fonctionnalités
 
 - **Une seule fenêtre** : vidéo et chat côte à côte, chat à gauche ou à droite, repliable.
 - **Multistream** : jusqu'à 4 lives en même temps, en grille ou en disposition Focus (un live en grand), en plein
-  écran si vous le souhaitez.
+  écran si vous le souhaitez, avec le chat à côté et des groupes de chaînes à relancer d'un clic.
+- **Parcourir et Planning** : les catégories les plus regardées et leurs lives ; les lives prévus cette semaine par vos
+  chaînes.
+- **VOD et clips** : reprise là où vous vous étiez arrêté, chat d'origine, vitesse de lecture.
 - **Mini-lecteur et PiP** : la vidéo continue dans une petite fenêtre, toujours au premier plan si vous le souhaitez.
 - **Chat complet** : émotes Twitch, 7TV, BTTV et FFZ, badges, écriture dans le chat une fois connecté.
 - **Favoris et notifications** : vos chaînes favorites sur l'accueil, une notification quand l'une d'elles passe en
@@ -53,13 +69,12 @@ Téléchargez la dernière version dans les [Releases](https://github.com/Keeyzn
 Les exécutables ne sont pas signés par un certificat payant : voir [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md) pour
 les avertissements du système et la vérification des fichiers (`SHA256SUMS.txt`).
 
-Au premier lancement, cliquez sur **« Tout installer »** : Velka télécharge ses deux composants,
-[Streamlink](https://streamlink.github.io) et libmpv, depuis leurs dépôts officiels, après vérification de leur
+Au premier lancement, cliquez sur **« Installer »** : Velka télécharge ses deux composants,
+[Streamlink](https://streamlink.github.io) et libmpv, depuis GitHub, après vérification de leur
 empreinte. Tapez ensuite le nom d'une chaîne dans la recherche, ou ouvrez un live depuis l'accueil.
 
 **Mises à jour** : Velka les propose tout seul (Réglages > À propos). Chaque mise à jour est vérifiée par une
-signature Ed25519 avant d'être installée, et par une seconde signature, post-quantique (ML-DSA-65), quand la Release
-en porte une.
+signature Ed25519 et par une seconde signature, post-quantique (ML-DSA-65), avant d'être installée.
 
 **Désinstallation** : Réglages > Avancé et Système > « Désinstaller » (supprime l'application et ses données), ou par
 les outils habituels du système.

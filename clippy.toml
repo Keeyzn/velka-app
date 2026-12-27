@@ -1,0 +1,13 @@
+# Règle du système de design (DESIGN.md) : pas de composant d'egui brut dans un écran. Les couleurs et les mesures sont
+# contrôlées par le test `aucune_valeur_en_dur_dans_un_ecran` (`src/app/interface/mod.rs`). Les jetons sont dans
+# `src/app/interface/style.rs`, les composants dans `src/app/interface/composants/`.
+disallowed-methods = [
+    { path = "std::thread::spawn", reason = "un fil par tâche fuit de la mémoire (pilote NVIDIA) : crate::fils::lancer" },
+    { path = "egui::Ui::button", reason = "bouton d'egui : composants::bouton" },
+    { path = "egui::Ui::small_button", reason = "bouton d'egui : composants::bouton" },
+    { path = "egui::Ui::label", reason = "texte d'egui : composants::texte" },
+    { path = "egui::Ui::separator", reason = "séparateur d'egui : un espace, ou un composant" },
+    { path = "egui::Ui::spinner", reason = "roue d'attente : la forme de ce qui arrive, en gris" },
+    { path = "egui::RichText::size", reason = "taille en dur : style::Texte" },
+    { path = "egui::FontId::proportional", reason = "police en dur : style::Texte" },
+]

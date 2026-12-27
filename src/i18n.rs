@@ -7,6 +7,11 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicU8, Ordering};
 use std::sync::OnceLock;
 
+/// `n` s'accorde au singulier : 1, et 0 en français.
+pub fn un_seul(n: u64) -> bool {
+    n == 1 || (n == 0 && current().code == "fr")
+}
+
 /// Police à charger depuis Windows pour les écritures chinoise, japonaise et coréenne (absentes d'Inter).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Cjk {
@@ -325,11 +330,6 @@ pub mod os {
         "Notifications macOS",
         "Notifications Linux",
     );
-    pub const NOTIFY_HELP: &str = pick(
-        "Affiche une notification Windows quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).",
-        "Affiche une notification macOS quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).",
-        "Affiche une notification Linux quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).",
-    );
 }
 
 /// Virgule décimale dans la langue courante ?
@@ -345,6 +345,58 @@ pub fn decimal(v: f64, digits: usize) -> String {
     } else {
         s
     }
+}
+
+/// Séparateur des milliers de la langue courante.
+pub fn separateur_des_milliers() -> char {
+    match current().code {
+        "de" | "es" | "it" | "nl" | "pt-BR" | "tr" | "id" | "vi" | "da" | "el" | "ro" => '.',
+        _ if uses_comma() => '\u{a0}',
+        _ => ',',
+    }
+}
+
+/// Unités des nombres écrits en court, de la plus grande à la plus petite, avec leur nom dans cette langue. Un nom
+/// trop long (« тыс. », « Tsd. ») couperait celui des chaînes dans le menu : la lettre K, comprise partout, le remplace.
+pub fn unites_courtes(code: &str) -> &'static [(u64, &'static str)] {
+    const M: u64 = 1_000_000;
+    match code {
+        "en" => &[(M, "M"), (1000, "K")],
+        "es" => &[(M, "\u{a0}M"), (1000, "K")],
+        "pt-BR" => &[(M, "\u{a0}mi"), (1000, "K")],
+        "de" => &[(M, "\u{a0}Mio."), (1000, "K")],
+        "it" => &[(M, "\u{a0}Mln"), (1000, "K")],
+        "nl" => &[(M, "\u{a0}mln."), (1000, "K")],
+        "pl" => &[(M, "\u{a0}mln"), (1000, "K")],
+        "ru" => &[(M, "\u{a0}млн"), (1000, "К")],
+        "uk" => &[(M, "\u{a0}млн"), (1000, "К")],
+        "tr" => &[(M, "\u{a0}Mn"), (1000, "\u{a0}B")],
+        "vi" => &[(M, "\u{a0}Tr"), (1000, "\u{a0}N")],
+        "id" => &[(M, "\u{a0}jt"), (1000, "rb")],
+        "zh-CN" | "ja" => &[(10_000, "万")],
+        "zh-TW" => &[(10_000, "萬")],
+        "ko" => &[(10_000, "만")],
+        "cs" => &[(M, "\u{a0}mil."), (1000, "K")],
+        "ro" => &[(M, "\u{a0}mil."), (1000, "\u{a0}K")],
+        "hu" => &[(M, "\u{a0}M"), (1000, "\u{a0}E")],
+        "sv" => &[(M, "\u{a0}mn"), (1000, "k")],
+        "da" => &[(M, "\u{a0}mio."), (1000, "\u{a0}t")],
+        "nb" => &[(M, "\u{a0}mill."), (1000, "k")],
+        "fi" => &[(M, "\u{a0}milj."), (1000, "\u{a0}t.")],
+        "el" => &[(M, "\u{a0}εκ."), (1000, "K")],
+        _ => &[(M, "\u{a0}M"), (1000, "\u{a0}k")],
+    }
+}
+
+/// Heures et minutes dans un modèle déjà traduit (« {h} h {m} min »). Les minutes ont deux chiffres, sauf en chinois, en
+/// japonais et en coréen, où cela ne se fait pas.
+pub fn heures_et_minutes(modele: &str, h: u64, m: u64) -> String {
+    let m = if current().cjk.is_some() {
+        m.to_string()
+    } else {
+        format!("{m:02}")
+    };
+    modele.replace("{h}", &h.to_string()).replace("{m}", &m)
 }
 
 fn parse_table(data: &'static str) -> HashMap<&'static str, &'static str> {
@@ -383,7 +435,6 @@ pub fn tr(fr: &'static str) -> &'static str {
 pub(crate) fn english(fr: &str) -> Option<&'static str> {
     Some(match fr {
         // Accessibilité
-        "Aide" => "Help",
         // Fenêtre (barre de titre intégrée)
         "Réduire" => "Minimize",
         "Agrandir" => "Maximize",
@@ -424,11 +475,8 @@ pub(crate) fn english(fr: &str) -> Option<&'static str> {
         "spectateurs" => "viewers",
         "Hors ligne" => "Offline",
         "Cette chaîne n'existe pas." => "This channel doesn't exist.",
-        "Statut indisponible, vous pouvez quand même essayer." => "Status unavailable, you can still try.",
         "Accueil" => "Home",
         "En direct" => "Live",
-        "En direct maintenant" => "Live now",
-        "Récent en direct" => "Recently live",
         "Tous" => "All",
         // Multistream
         "Multistream" => "Multistream",
@@ -449,21 +497,14 @@ pub(crate) fn english(fr: &str) -> Option<&'static str> {
         "Un clic sur un live ajoute son son au lieu de le remplacer" => "Clicking a stream adds its sound instead of replacing it",
         "Sur la page Multistream, un clic sur un live fait entendre son son en plus de ceux déjà écoutés, jusqu'aux quatre lives. Le bouton du son de chaque live le coupe." => "On the Multistream page, clicking a stream plays its sound in addition to those already playing, up to all four streams. Each stream's sound button mutes it.",
         "chaînes" => "channels",
-        "Favoris" => "Favorites",
-        "Spectateurs" => "Viewers",
-        "au total" => "total",
-        "Résultat" => "Result",
         "Vérification…" => "Checking…",
         "Regarder" => "Watch",
         "spectateur" => "viewer",
-        "Nom de chaîne invalide." => "Invalid channel name.",
-        "En direct parmi vos favoris" => "Live among your favorites",
         "Aucun favori en direct pour le moment." => "No favorites live right now.",
         "Récents" => "Recent",
         "Retirer de l'historique" => "Remove from history",
         // Barre latérale
         "Rechercher" => "Search",
-        "Plateforme" => "Platform",
         "Réglages" => "Settings",
         "Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux favoris »." => "No favorites yet. Search for a channel, then choose Add to favorites.",
         // Lecteur
@@ -482,22 +523,20 @@ pub(crate) fn english(fr: &str) -> Option<&'static str> {
         "Changement de qualité…" => "Switching quality…",
         "Actualisation en cours" => "Refreshing…",
         "Qualité" => "Quality",
-        "Enregistrée" => "Saved",
         "Désactivée" => "Off",
         "Chaîne ouverte au démarrage" => "Channel opened at startup",
         "Démarrage et fenêtre" => "Startup and window",
-        "Son live s'ouvre au lancement si elle est en direct. Sinon, l'accueil s'affiche normalement." => "Its live opens at launch when it is online. Otherwise the home page appears as usual.",
+        "Son live s'ouvre au lancement si elle est en direct. Sinon, l'accueil s'affiche normalement." => "Its stream opens at launch if the channel is live. Otherwise, the home page appears as usual.",
         "Nom de la chaîne" => "Channel name",
-        "Au lancement, si cette chaîne est en direct, son live s'ouvre directement dans le lecteur. Hors ligne ou introuvable, l'accueil s'affiche normalement." => "At launch, if this channel is live, its stream opens straight in the player. If it is offline or not found, the home page appears normally.",
+        "Au lancement, si cette chaîne est en direct, son live s'ouvre directement dans le lecteur. Hors ligne ou introuvable, l'accueil s'affiche normalement." => "At launch, if this channel is live, its stream opens straight in the player. If it is offline or not found, the home page appears as usual.",
         "Taille et place d'origine" => "Original size and position",
-        "Dans la fenêtre principale, l'image prend exactement le format du live (coins arrondis, sans bandes autour) et reste centrée." => "In the main window, the picture takes exactly the live's aspect ratio (rounded corners, no bars around it) and stays centered.",
         "Connexion en cours" => "Connecting",
         "Chargement de la VOD en cours" => "Loading VOD",
         "Chargement du clip en cours" => "Loading clip",
-        "Audio du live uniquement" => "Live audio only",
+        "Audio du live uniquement" => "Stream audio only",
         "Retirer des favoris" => "Remove from favorites",
         "Favori" => "Favorite",
-        "Le live démarre sans le son ; vous le réactivez quand vous voulez." => "The live starts without sound; turn it back on whenever you like.",
+        "Le live démarre sans le son ; vous le réactivez quand vous voulez." => "The stream starts without sound; turn it back on whenever you like.",
         "Agrandit ou réduit le texte des messages du chat." => "Makes the chat message text larger or smaller.",
         "Affiche l'heure devant chaque message du chat." => "Shows the time before each chat message.",
         "Place le chat à gauche de la vidéo au lieu de la droite." => "Puts the chat on the left of the video instead of the right.",
@@ -539,24 +578,25 @@ pub(crate) fn english(fr: &str) -> Option<&'static str> {
         "Vidéos" => "Videos",
         "Clips" => "Clips",
         "Impossible de charger les clips." => "Couldn't load clips.",
-        "Aucun clip sur cette chaîne ces 30 derniers jours." => "No clips on this channel in the last 30 days.",
         "Cette vidéo est réservée aux abonnés." => "This video is for subscribers only.",
         "Cette vidéo n'est plus disponible." => "This video is no longer available.",
-        "Position dans la vidéo" => "Position in the video",
+        "Cette vidéo n'a pas pu être lue." => "This video could not be played.",
         "depuis" => "for",
         // Réglages
         "Lecture vidéo" => "Playback",
         "Qualité par défaut" => "Default quality",
         "Faible latence" => "Low latency",
         "Désactiver pour un flux plus stable" => "Turn off for a more stable stream",
+        "Ouverture rapide des lives" => "Fast stream opening",
+        "Jusqu'à 1,5 s de gagné au clic, pour 40 à 90 Mo de mémoire en plus." => "Up to 1.5 s faster after a click, for 40 to 90 MB more memory.",
         "Codecs avancés (jusqu'à 1440p)" => "Advanced codecs (up to 1440p)",
-        "H.265 et AV1, sur les chaînes qui les diffusent. Au prochain live." => "H.265 and AV1, on channels that stream with them. From the next live.",
+        "H.265 et AV1, sur les chaînes qui les diffusent. Au prochain live." => "H.265 and AV1, on channels that stream with them. From the next stream.",
         "Réduire la barre latérale" => "Collapse sidebar",
         "Agrandir la barre latérale" => "Expand sidebar",
         "Chat à gauche de la vidéo" => "Chat on the left of the video",
         "Toujours au premier plan" => "Always on top",
         "Fenêtre PiP au format de la vidéo" => "PiP window matches the video shape",
-        "En mini-fenêtre PiP, la fenêtre prend le format du live pour supprimer les bandes noires." => "In the PiP mini window, the window takes the live's aspect ratio to remove black bars.",
+        "En mini-fenêtre PiP, la fenêtre prend le format du live pour supprimer les bandes noires." => "In the PiP mini window, the window takes the stream's aspect ratio to remove black bars.",
         "Chat en surimpression en plein écran" => "Chat overlay in fullscreen",
         "Apparence" => "Appearance",
         "Général" => "General",
@@ -573,49 +613,42 @@ pub(crate) fn english(fr: &str) -> Option<&'static str> {
         "Vous pouvez écrire dans le chat." => "You can write in chat.",
         "chaînes suivies sur Twitch chargées." => "followed Twitch channels loaded.",
         "Pour charger vos chaînes suivies, déconnectez-vous puis reconnectez-vous." => {
-            "To load your followed channels, log out and log back in."
+            "To load your followed channels, sign out and sign back in."
         }
         "Impossible de charger vos chaînes suivies pour le moment." => "Unable to load your followed channels right now.",
         "Chargement de vos chaînes suivies…" => "Loading your followed channels…",
         "Reconnectez-vous dans Réglages pour afficher vos chaînes suivies sur Twitch." => {
-            "Log in again in Settings to show your followed Twitch channels."
+            "Sign in again in Settings to show your followed Twitch channels."
         }
-        "En direct parmi vos chaînes suivies sur Twitch" => "Live among your followed Twitch channels",
-        "Suivies sur Twitch" => "Followed on Twitch",
-        "Prévient quand un favori passe en direct" => "Notifies you when a favorite goes live",
-        "Activé : vos favoris sont vérifiés toutes les minutes en arrière-plan, même pendant un live. Cela utilise un peu plus d'internet et de mémoire." => "On: your favorites are checked every minute in the background, even during a live. This uses a bit more internet and memory.",
         "Chaînes dans la barre latérale" => "Channels in the sidebar",
         "Chaînes sur l'accueil" => "Channels on Home",
-        "Qualité utilisée à l'ouverture d'un live. « Source » est la qualité maximale de la chaîne ; « Audio » ne joue que le son." => "Quality used when a live opens. \"Source\" is the channel's maximum quality; \"Audio\" plays sound only.",
+        "Qualité utilisée à l'ouverture d'un live. « Source » est la qualité maximale de la chaîne ; « Audio » ne joue que le son." => "Quality used when a stream opens. \"Source\" is the channel's maximum quality; \"Audio\" plays sound only.",
         "Réduit le retard entre le streamer et vous. Désactivez-le si la vidéo saccade ou se coupe." => "Reduces the delay behind the streamer. Turn it off if the video stutters or cuts out.",
-        "Garde la fenêtre devant toutes les autres applications." => "Keeps the window in front of all other applications.",
-        "Affiche le chat par-dessus la vidéo quand vous êtes en plein écran." => "Shows the chat over the video when in full screen.",
+        "Garde la fenêtre devant toutes les autres applications." => "Keeps the window in front of all other apps.",
+        "Affiche le chat par-dessus la vidéo quand vous êtes en plein écran." => "Shows the chat over the video in fullscreen.",
         "Faire rouler la molette au-dessus de la vidéo monte ou baisse le volume." => "Scrolling the wheel over the video raises or lowers the volume.",
         "Un clic sur la vidéo met en pause ou relance la lecture." => "A click on the video pauses or resumes playback.",
-        "Garde un niveau sonore régulier (normalisation du son) : relève les passages faibles et atténue les passages forts, d'une chaîne à l'autre et au sein d'un même live." => "Keeps the sound level steady (audio normalization): raises quiet parts and softens loud ones, from one channel to another and within a single live.",
+        "Garde un niveau sonore régulier (normalisation du son) : relève les passages faibles et atténue les passages forts, d'une chaîne à l'autre et au sein d'un même live." => "Keeps the sound level steady (audio normalization): raises quiet parts and softens loud ones, from one channel to another and within a single stream.",
         "Vitesse de la molette dans les listes et dans le chat. À 1,0 ×, un cran de molette fait défiler 3 lignes de 75 px, de façon fluide." => "Mouse wheel speed in lists and in the chat. At 1.0 ×, one wheel notch scrolls 3 lines of 75 px, smoothly.",
         "À chaque lancement, l'application démarre avec le volume choisi ci-dessous, au lieu du dernier volume réglé." => "At every launch, the app starts with the volume chosen below instead of the last volume set.",
         "100 % = volume normal. 130 % permet d'amplifier une chaîne trop silencieuse, mais le son peut saturer." => "100% = normal volume. 130% can boost a channel that is too quiet, but the sound may distort.",
         "Temps sans bouger la souris avant que les boutons posés sur la vidéo disparaissent." => "Time without moving the mouse before the buttons over the video disappear.",
-        "Quand vous quittez la page d'un live avec « Retour », il continue dans une petite fenêtre en bas à droite. Désactivé : il s'arrête." => "When you leave a live's page with \"Back\", it keeps playing in a small window at the bottom right. Off: it stops.",
+        "Quand vous quittez la page d'un live avec « Retour », il continue dans une petite fenêtre en bas à droite. Désactivé : il s'arrête." => "When you leave a stream's page with \"Back\", it keeps playing in a small window at the bottom right. Off: it stops.",
         "Fréquence à laquelle l'accueil vérifie quelles chaînes sont en direct. Plus c'est rapide, plus cela utilise internet. « Manuelle » : seulement avec le bouton Actualiser." => "How often Home checks which channels are live. The faster, the more internet it uses. \"Manual\": only with the Refresh button.",
-        "Télécharge une image du direct pour chaque carte. Désactivez pour économiser des données." => "Downloads a live image for each card. Turn off to save data.",
+        "Télécharge une image du direct pour chaque carte. Désactivez pour économiser des données." => "Downloads an image of the stream for each card. Turn off to save data.",
         "Les chaînes que vous suivez sur votre compte Twitch (il faut être connecté dans la carte « Compte Twitch »)." => "The channels you follow on your Twitch account (you must be signed in in the \"Twitch account\" card).",
         "Nombre maximum de chaînes Twitch en direct listées dans la barre de gauche (ce n'est pas un délai)." => "Maximum number of live Twitch channels listed in the left bar (not a delay).",
         "Nombre maximum de chaînes Twitch en direct affichées sur la page d'accueil (ce n'est pas un délai)." => "Maximum number of live Twitch channels shown on the Home page (not a delay).",
         "Garde le jeu sélectionné dans la barre « Jeux en direct » au prochain lancement." => "Keeps the game selected in the \"Live games\" bar at the next launch.",
-        "Ouvrir : le live s'affiche en grand. PiP : il s'ouvre directement dans une petite fenêtre flottante." => "Open: the live shows full size. PiP: it opens directly in a small floating window.",
+        "Ouvrir : le live s'affiche en grand. PiP : il s'ouvre directement dans une petite fenêtre flottante." => "Open: the stream shows full size. PiP: it opens directly in a small floating window.",
         "Les messages qui contiennent un de ces mots (séparés par des virgules) sont surlignés en jaune dans le chat." => "Messages containing one of these words (comma-separated) are highlighted in yellow in the chat.",
-        "Quand une chaîne est hors ligne ou que son live se termine, propose d'autres lives : vos chaînes suivies du même jeu d'abord." => "When a channel is offline or its live ends, suggests other lives: your followed channels in the same game first.",
-        "Nombre de chaînes proposées quand un live est hors ligne ou terminé." => "Number of channels suggested when a live is offline or has ended.",
+        "Quand une chaîne est hors ligne ou que son live se termine, propose d'autres lives : vos chaînes suivies du même jeu d'abord." => "When a channel is offline or its stream ends, suggests other streams: your followed channels in the same game first.",
+        "Nombre de chaînes proposées quand un live est hors ligne ou terminé." => "Number of channels suggested when a stream is offline or has ended.",
         "Les boutons latéraux de la souris changent de page, comme dans un navigateur. Alt + flèche gauche ou droite fait pareil." => "The mouse side buttons change page, like in a browser. Alt + left or right arrow does the same.",
         "Le pointeur devient une main au-dessus des boutons et des cartes." => "The pointer becomes a hand over buttons and cards.",
-        "Complet : fondus, glissements, cascades et compteurs animés. Réduit : fondus et changements de couleur seulement, sans déplacement. Désactivé : aucune animation (utile sur un ordinateur lent). Le réglage d'animations de Windows n'est pas pris en compte." => "Full: fades, slides, cascades and animated counters. Reduced: only fades and colour changes, no movement. Off: no animation (useful on a slow computer). The Windows animation setting is ignored.",
+        "Complet : fondus, glissements, cascades et compteurs animés. Réduit : fondus et changements de couleur seulement, sans déplacement. Désactivé : aucune animation (utile sur un ordinateur lent). Le réglage d'animations de Windows n'est pas pris en compte." => "Full: fades, slides, cascades and animated counters. Reduced: only fades and color changes, no movement. Off: no animation (useful on a slow computer). The Windows animation setting is ignored.",
         "Complet" => "Full",
         "Réduit" => "Reduced",
-        "Affiche une notification Windows quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite)." => "Shows a Windows notification when one of your favorites goes live. The app must stay open (it can be minimized).",
-        "Affiche une notification macOS quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite)." => "Shows a macOS notification when one of your favorites goes live. The app must stay open (it can be minimized).",
-        "Affiche une notification Linux quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite)." => "Shows a Linux notification when one of your favorites goes live. The app must stay open (it can be minimized).",
         "Lance Velka automatiquement quand vous ouvrez votre session Windows." => "Starts Velka automatically when you sign in to Windows.",
         "Lance Velka automatiquement quand vous ouvrez votre session macOS." => "Starts Velka automatically when you sign in to macOS.",
         "Lance Velka automatiquement quand vous ouvrez votre session Linux." => "Starts Velka automatically when you sign in to Linux.",
@@ -623,11 +656,9 @@ pub(crate) fn english(fr: &str) -> Option<&'static str> {
         "Notifications Windows" => "Windows notifications",
         "Notifications macOS" => "macOS notifications",
         "Notifications Linux" => "Linux notifications",
-        "Prévient quand un favori passe en direct. Vérifie vos favoris toutes les minutes, même pendant un live : utilise un peu plus d'internet et de mémoire." => "Notifies you when a favorite goes live. Checks your favorites every minute, even during a live: uses a bit more internet and memory.",
         "Envoyer une notification de test" => "Send a test notification",
         "est en direct" => "is live",
         "Notification de test : tout fonctionne." => "Test notification: everything works.",
-        "Volume et lecteur" => "Volume and player",
         "Démarrer en muet" => "Start muted",
         "Volume fixe au lancement" => "Fixed volume at launch",
         "Sinon : le dernier volume utilisé" => "Otherwise: the last volume used",
@@ -643,29 +674,21 @@ pub(crate) fn english(fr: &str) -> Option<&'static str> {
         "Minuteur de veille" => "Sleep timer",
         "Désactivé" => "Off",
         "À jour" => "Up to date",
-        "Mise à jour disponible" => "Update available",
         "Chemin personnalisé" => "Custom path",
         "Version inconnue" => "Unknown version",
         "Installée :" => "Installed:",
         "Disponible :" => "Available:",
-        "Mise à jour en cours…" => "Updating…",
-        "Redémarrage nécessaire" => "Restart required",
         "Impossible de vérifier les mises à jour :" => "Couldn't check for updates:",
         "Échec de la mise à jour, version précédente conservée :" => "Update failed, previous version kept:",
         "Mises à jour" => "Updates",
         "À propos" => "About",
         "Version de l'application" => "App version",
-        "Couleurs" => "Colors",
         "État et version de Streamlink et de libmpv, mise à jour, et chemins personnalisés (facultatifs) vers streamlink.exe et libmpv-2.dll." => {
             "Status and version of Streamlink and libmpv, update, and optional custom paths to streamlink.exe and libmpv-2.dll."
         }
         "Ouvre le dossier du journal, copie le diagnostic (version, Windows, carte graphique, composants) ou le rapport de plantage local pour le support. Rien n'est envoyé automatiquement." => {
             "Opens the log folder, copies the diagnostics (version, Windows, graphics card, components) or the local crash report for support. Nothing is sent automatically."
         }
-        "Code couleur" => "Color code",
-        "Couleur non appliquée : le contraste est trop faible." => "Color not applied: the contrast is too low.",
-        "Couleur conforme la plus proche :" => "Closest passing color:",
-        "Utiliser cette couleur" => "Use this color",
         "Accessibilité" => "Accessibility",
         "Taille de l'interface" => "Interface size",
         "Mise à l'échelle" => "Scaling",
@@ -673,7 +696,7 @@ pub(crate) fn english(fr: &str) -> Option<&'static str> {
         "Automatique" => "Automatic",
         "Activé" => "On",
         "Focus clavier renforcé" => "Enhanced keyboard focus",
-        "Arrêt du live dans" => "Live stops in",
+        "Arrêt du live dans" => "Stream stops in",
         "logiciel" => "software",
         "Résolution" => "Resolution",
         "Images par seconde" => "Frames per second",
@@ -684,12 +707,12 @@ pub(crate) fn english(fr: &str) -> Option<&'static str> {
         "Mémoire tampon" => "Buffer",
         "Format vidéo" => "Video format",
         "Décodage" => "Decoding",
-        "Arrête le live automatiquement après la durée choisie, à partir du moment où vous changez ce réglage. Une minute avant, un compte à rebours s'affiche sur la vidéo. Le minuteur revient sur Désactivé à chaque nouveau live et à chaque lancement de l'application." => "Stops the live automatically after the chosen duration, counted from the moment you change this setting. A minute before, a countdown appears over the video. The timer goes back to Off for every new live and every time the app starts.",
+        "Arrête le live automatiquement après la durée choisie, à partir du moment où vous changez ce réglage. Une minute avant, un compte à rebours s'affiche sur la vidéo. Le minuteur continue d'un live à l'autre, et revient sur Désactivé à chaque lancement de l'application." => "Stops the stream automatically after the chosen duration, counted from the moment you change this setting. A minute before, a countdown appears over the video. The timer keeps running from one stream to the next, and goes back to Off every time the app starts.",
         // Chat : emotes externes, animées, badges
         "Émotes 7TV, BTTV et FFZ" => "7TV, BTTV and FFZ emotes",
         "Émotes animées" => "Animated emotes",
         "Badges du chat" => "Chat badges",
-        "Affiche les émotes des extensions 7TV, BetterTTV et FrankerFaceZ (globales et propres à la chaîne). Elles sont chargées à l'ouverture du live." => "Shows emotes from the 7TV, BetterTTV and FrankerFaceZ extensions (global and channel-specific). They are loaded when the live opens.",
+        "Affiche les émotes des extensions 7TV, BetterTTV et FrankerFaceZ (globales et propres à la chaîne). Elles sont chargées à l'ouverture du live." => "Shows emotes from the 7TV, BetterTTV and FrankerFaceZ extensions (global and channel-specific). They are loaded when the stream opens.",
         "Anime les émotes qui le sont (Twitch et extensions). Utilise un peu plus le processeur quand le chat en affiche." => "Animates emotes that are animated (Twitch and extensions). Uses a little more CPU while the chat shows them.",
         "Affiche les badges (abonné, modérateur, VIP…) devant les pseudos." => "Shows badges (subscriber, moderator, VIP…) before user names.",
         // Image : netteté, agrandissement
@@ -712,6 +735,7 @@ pub(crate) fn english(fr: &str) -> Option<&'static str> {
         "Avancé et Système" => "Advanced and System",
         "Stockage et configuration" => "Storage and configuration",
         "Émotes et badges" => "Emotes and badges",
+        "1,5 s" => "1.5 s",
         "2,5 s" => "2.5 s",
         "5 s" => "5 s",
         "10 s" => "10 s",
@@ -721,17 +745,15 @@ pub(crate) fn english(fr: &str) -> Option<&'static str> {
         "Résultats de la recherche" => "Search results",
         "Aucun réglage trouvé." => "No setting found.",
         "Mini-lecteur" => "Mini player",
-        "Garder le live dans un coin quand on quitte la page" => "Keep the live in a corner when leaving the page",
+        "Garder le live dans un coin quand on quitte la page" => "Keep the stream in a corner when leaving the page",
         "Accueil et barre latérale" => "Home and sidebar",
         "Actualisation" => "Refresh rate",
         "Manuelle" => "Manual",
         "Actualiser" => "Refresh",
-        "Aperçus des lives" => "Live previews",
-        "Images du direct sur les cartes" => "Live images on the cards",
+        "Aperçus des lives" => "Stream previews",
+        "Images du direct sur les cartes" => "Images of the stream on the cards",
         "Chaînes suivies sur Twitch" => "Followed Twitch channels",
         "Dans la barre latérale, sur l'accueil et dans les recommandations" => "In the sidebar, on Home and in recommendations",
-        "Dans la barre latérale" => "In the sidebar",
-        "Sur l'accueil" => "On Home",
         "Se souvenir du jeu choisi" => "Remember the chosen game",
         "Clic sur une carte" => "Click on a card",
         "Ouvrir" => "Open",
@@ -742,21 +764,21 @@ pub(crate) fn english(fr: &str) -> Option<&'static str> {
         "mot, pseudo… (séparés par des virgules)" => "word, name… (comma-separated)",
         "Recommandations" => "Recommendations",
         "Recommandations de chaînes" => "Channel recommendations",
-        "Proposer des chaînes quand un live est hors ligne ou terminé" => "Suggest channels when a live is offline or has ended",
+        "Proposer des chaînes quand un live est hors ligne ou terminé" => "Suggest channels when a stream is offline or has ended",
         "Nombre de recommandations" => "Number of recommendations",
         "Captures d'écran" => "Screenshots",
         "Dossier d'enregistrement" => "Save folder",
         "Parcourir…" => "Browse…",
         "Ouvrir le dossier" => "Open folder",
-        "Dossier où la touche S enregistre les captures d'écran. Par défaut : le dossier « Velka » de vos Images. Le dossier choisi doit accepter l'écriture ; s'il disparaît (disque débranché, dossier supprimé), l'application revient au dossier par défaut. Le changement s'applique à la prochaine capture." => "Folder where the S key saves screenshots. Default: the “Velka” folder in your Pictures. The chosen folder must accept writing; if it disappears (drive unplugged, folder deleted), the application goes back to the default folder. The change applies to the next screenshot.",
+        "Dossier où la touche S enregistre les captures d'écran. Par défaut : le dossier « Velka » de vos Images. Le dossier choisi doit accepter l'écriture ; s'il disparaît (disque débranché, dossier supprimé), l'application revient au dossier par défaut. Le changement s'applique à la prochaine capture." => "Folder where the S key saves screenshots. Default: the “Velka” folder in your Pictures. The chosen folder must be writable; if it disappears (drive unplugged, folder deleted), the app goes back to the default folder. The change applies to the next screenshot.",
         "Le dossier des captures n'est plus disponible : retour au dossier par défaut." => "The screenshot folder is no longer available: back to the default folder.",
-        "Ce dossier n'accepte pas l'écriture : choisissez-en un autre." => "This folder does not accept writing: choose another one.",
+        "Ce dossier n'accepte pas l'écriture : choisissez-en un autre." => "This folder is not writable: choose another one.",
         "Périphérique de sortie" => "Output device",
         "Périphérique par défaut du système" => "System default device",
-        "Choisit le casque ou les enceintes pour le son des lives, sans changer le son de Windows. « Périphérique par défaut du système » suit le choix de Windows. Le changement s'applique tout de suite. Si le périphérique choisi disparaît (casque débranché), l'application revient au choix par défaut." => "Picks the headphones or speakers for live sound, without changing Windows sound. “System default device” follows the Windows choice. The change applies immediately. If the chosen device disappears (headphones unplugged), the application goes back to the default choice.",
+        "Choisit le casque ou les enceintes pour le son des lives, sans changer le son de Windows. « Périphérique par défaut du système » suit le choix de Windows. Le changement s'applique tout de suite. Si le périphérique choisi disparaît (casque débranché), l'application revient au choix par défaut." => "Picks the headphones or speakers for stream sound, without changing Windows sound. “System default device” follows the Windows choice. The change applies immediately. If the chosen device disappears (headphones unplugged), the app goes back to the default choice.",
         "Le périphérique audio choisi n'est plus disponible : retour au périphérique par défaut." => "The chosen audio device is no longer available: back to the default device.",
         "Décodage vidéo matériel (GPU)" => "Hardware video decoding (GPU)",
-        "Utile si la vidéo saccade ou si le processeur chauffe. « Automatique » : réglage d'origine de l'application. « Activé » : la carte graphique décode la vidéo, avec retour automatique au décodage normal si elle n'y arrive pas. « Désactivé » : décodage normal par le processeur. Le changement s'applique tout de suite : le live en cours est relancé." => "Helps if the video stutters or the processor runs hot. “Automatic”: the application's original setting. “On”: the graphics card decodes the video, with automatic fallback to normal decoding if it fails. “Off”: normal decoding by the processor. The change applies immediately: the current live is restarted.",
+        "Utile si la vidéo saccade ou si le processeur chauffe. « Automatique » : réglage d'origine de l'application. « Activé » : la carte graphique décode la vidéo, avec retour automatique au décodage normal si elle n'y arrive pas. « Désactivé » : décodage normal par le processeur. Le changement s'applique tout de suite : le live en cours est relancé." => "Helps if the video stutters or the processor runs hot. “Automatic”: the app's original setting. “On”: the graphics card decodes the video, with automatic fallback to normal decoding if it fails. “Off”: normal decoding by the processor. The change applies immediately: the current stream is restarted.",
         "Mouvement et lisibilité" => "Motion and readability",
         "Navigation et souris" => "Navigation and mouse",
         "Vérification des mises à jour" => "Update check",
@@ -788,13 +810,13 @@ pub(crate) fn english(fr: &str) -> Option<&'static str> {
         "La recherche de mise à jour a échoué." => "The update check failed.",
         "Réduire dans la zone de notification à la fermeture" => "Minimize to the notification area on close",
         "L'application reste active en fond pour les notifications" => "The app keeps running in the background for notifications",
-        "La croix de fermeture cache la fenêtre dans la zone de notification (près de l'horloge) au lieu de quitter ; le live en cours est arrêté. Clic gauche sur l'icône : rouvrir. Clic droit : Ouvrir ou Quitter. Pour être prévenu quand un favori passe en direct, activez aussi « Notifications Windows »." => "The close button hides the window in the notification area (next to the clock) instead of quitting; the current live is stopped. Left-click the icon to reopen it, right-click for Open or Quit. To be told when a favorite goes live, also turn on \"Windows notifications\".",
+        "La croix de fermeture cache la fenêtre dans la zone de notification (près de l'horloge) au lieu de quitter ; le live en cours est arrêté. Clic gauche sur l'icône : rouvrir. Clic droit : Ouvrir ou Quitter. Pour être prévenu quand un favori passe en direct, activez aussi « Notifications Windows »." => "The close button hides the window in the notification area (next to the clock) instead of quitting; the current stream is stopped. Left-click the icon to reopen it, right-click for Open or Quit. To be told when a favorite goes live, also turn on \"Windows notifications\".",
         "Ouvrir Velka" => "Open Velka",
         "Quitter" => "Quit",
         "Velka reste actif dans la zone de notification. Clic droit sur l'icône pour quitter." => "Velka is still running in the notification area. Right-click the icon to quit.",
         "Effacer un raccourci" => "Clear shortcut",
         "Raccourcis non modifiables" => "Fixed shortcuts",
-        "Quitter le plein écran, le PiP ou le live" => "Leave full screen, PiP or the live",
+        "Quitter le plein écran, le PiP ou le live" => "Leave fullscreen, PiP or the stream",
         "Rechercher une chaîne" => "Search for a channel",
         "Zoom de l'interface" => "Interface zoom",
         "Page précédente / suivante" => "Previous / next page",
@@ -816,21 +838,19 @@ pub(crate) fn english(fr: &str) -> Option<&'static str> {
         "Flèche gauche" => "Left arrow",
         "Flèche droite" => "Right arrow",
         "Entrée" => "Enter",
-        "Jeux en direct" => "Live games",
-        "Aucun live pour ce jeu en ce moment." => "No live for this game right now.",
+        "Aucun live pour ce jeu en ce moment." => "No streams for this game right now.",
         "Chaînes recommandées" => "Recommended channels",
         "Replier le chat" => "Collapse chat",
-        "Chat du live" => "Live chat",
         "Changer le côté du chat" => "Move chat to the other side",
         "Afficher le chat" => "Show chat",
-        "Qualité maximale proposée par la chaîne, sans réduction." => "Highest quality the channel offers, with no downscaling.",
+        "Suivre le son" => "Follow sound",
+        "Plus d'actions" => "More actions",
         "Ajouter aux favoris" => "Add to favorites",
         "Revenez plus tard, ou regardez une autre chaîne en direct." => "Come back later, or watch another live channel.",
         "Répondre" => "Reply",
         "Réponse à" => "Replying to",
         "Annuler la réponse" => "Cancel reply",
         "Ajouté aux favoris" => "Added to favorites",
-        "Retiré des favoris" => "Removed from favorites",
         "Se déconnecter" => "Sign out",
         "Se connecter" => "Sign in",
         "Une page Twitch s'est ouverte. Vérifiez ce code, puis cliquez sur « Autoriser » :" => {
@@ -860,8 +880,6 @@ pub(crate) fn english(fr: &str) -> Option<&'static str> {
         "Molette de la souris sur la vidéo = volume" => "Mouse wheel on the video = volume",
         "Clic sur la vidéo = pause" => "Click on the video = pause",
         "Volume stable" => "Stable volume",
-        "Afficher le menu" => "Show menu",
-        "Masquer le menu" => "Hide menu",
         "Limite les écarts de volume entre les chaînes" => "Limits volume differences between channels",
         "Vitesse de défilement" => "Scroll speed",
         "Résultats" => "Results",
@@ -871,7 +889,7 @@ pub(crate) fn english(fr: &str) -> Option<&'static str> {
         "Oui, réinitialiser" => "Yes, reset",
         "Oui, désinstaller" => "Yes, uninstall",
         "Réinitialiser remet les réglages, les favoris et l'historique à zéro. Les outils restent installés." => {
-            "Reset puts settings, favorites and history back to zero. The tools stay installed."
+            "Reset clears your settings, favorites and history. The tools stay installed."
         }
         "Désinstaller supprime les outils, les réglages, l'historique et le cache, puis ferme l'application." => {
             "Uninstall deletes the tools, settings, history and cache, then closes the app."
@@ -896,13 +914,10 @@ pub(crate) fn english(fr: &str) -> Option<&'static str> {
         "Reconnexion du chat" => "Reconnecting chat",
         "Envoyer un message" => "Send a message",
         "Chat réservé aux followers" => "Followers-only chat",
-        "Jeton requis pour écrire (Réglages)" => "Token required to write (Settings)",
         "Revenir en bas" => "Back to bottom",
         "En attente de messages…" => "Waiting for messages…",
-        "Affiche d'abord les lives qui ont le plus de spectateurs." => "Shows the lives with the most viewers first.",
-        "Affiche d'abord les lives qui ont le moins de spectateurs." => "Shows the lives with the fewest viewers first.",
-        "Spectateurs : décroissant" => "Viewers: descending",
-        "Spectateurs : croissant" => "Viewers: ascending",
+        "Affiche d'abord les lives qui ont le plus de spectateurs." => "Shows the streams with the most viewers first.",
+        "Affiche d'abord les lives qui ont le moins de spectateurs." => "Shows the streams with the fewest viewers first.",
         "Confirmer la déconnexion" => "Confirm sign out",
         "Ce jeton n'a pas le droit d'écrire dans le chat (chat:edit)." => {
             "This token isn't allowed to write in chat (chat:edit)."
@@ -944,7 +959,6 @@ pub(crate) fn english(fr: &str) -> Option<&'static str> {
         "Archive validée introuvable sur GitHub." => "Approved archive not found on GitHub.",
         "Adresse de téléchargement inattendue." => "Unexpected download address.",
         "Empreinte du fichier téléchargé incorrecte." => "Downloaded file checksum doesn't match.",
-        "Aucune archive compatible dans la dernière version." => "No compatible archive in the latest release.",
         "Téléchargement impossible :" => "Download failed:",
         "Écriture impossible :" => "Write failed:",
         // Erreurs de mise à jour de l'application et du lecteur
@@ -992,8 +1006,173 @@ pub(crate) fn english(fr: &str) -> Option<&'static str> {
         "Statique" => "Static",
         "Vidéo" => "Video",
         // Multistream « Remplir la fenêtre »
-        "Remplir la fenêtre" => "Fill the window",
-        "Revenir à la page" => "Back to the page",
+        "Message non envoyé : mode lent, vous pourrez écrire dans {n} s." => "Message not sent: slow mode, you can write again in {n} s.",
+        "Message non envoyé : mode lent, attendez avant d'écrire à nouveau." => "Message not sent: slow mode, wait before writing again.",
+        "Message non envoyé : identique à votre message précédent." => "Message not sent: identical to your previous message.",
+        "Message non envoyé : ce chat refuse les messages déjà écrits par quelqu'un." => "Message not sent: this chat refuses messages someone has already written.",
+        "Message non envoyé : chat réservé aux abonnés." => "Message not sent: subscribers-only chat.",
+        "Message non envoyé : chat réservé aux emotes." => "Message not sent: emote-only chat.",
+        "Message non envoyé : chat réservé aux followers." => "Message not sent: followers-only chat.",
+        "Message non envoyé : vous êtes exclu temporairement de ce chat." => "Message not sent: you are timed out from this chat.",
+        "Message non envoyé : vous êtes banni de ce chat." => "Message not sent: you are banned from this chat.",
+        "Message non envoyé : trop de messages, patientez un peu." => "Message not sent: too many messages, wait a moment.",
+        "Message non envoyé : ce chat demande un compte vérifié (téléphone ou e-mail)." => "Message not sent: this chat requires a verified account (phone or email).",
+        "Message non envoyé : retenu par la modération automatique." => "Message not sent: held by automatic moderation.",
+        "Message non envoyé : refusé par Twitch." => "Message not sent: refused by Twitch.",
+        "Message épinglé" => "Pinned message",
+        "Épinglé par {nom}" => "Pinned by {nom}",
+        "Afficher le message épinglé" => "Show the pinned message",
+        "Replier le message épinglé" => "Collapse the pinned message",
+        "Lire le message épinglé en entier" => "Read the full pinned message",
+        "Message supprimé par la modération" => "Message deleted by moderation",
+        "Mode lent : un message toutes les {n} s" => "Slow mode: one message every {n} s",
+        "Chat réservé aux emotes" => "Emote-only chat",
+        "Chat réservé aux abonnés" => "Subscribers-only chat",
+        "Abonnements et raids dans le chat" => "Subs and raids in chat",
+        "Affiche dans le chat les abonnements, les abonnements offerts, les raids et les annonces des modérateurs." => "Shows subscriptions, gifted subs, raids and moderator announcements in chat.",
+        "Ouvrir ce lien ?" => "Open this link?",
+        "Ce lien mène hors de Twitch, vers :" => "This link leads outside Twitch, to:",
+        "Populaires en ce moment" => "Popular right now",
+        "Installer ({taille})" => "Install ({taille})",
+        "Détails" => "Details",
+        "Se connecter pour écrire" => "Sign in to chat",
+        "Dernières VOD" => "Latest VODs",
+        "Pseudos ignorés" => "Ignored users",
+        "pseudo, pseudo… (séparés par des virgules)" => "user, user… (comma separated)",
+        "Les messages de ces comptes ne s'affichent plus dans le chat de Velka. Ils ne sont pas bloqués sur Twitch." => "Messages from these accounts no longer appear in Velka's chat. They are not blocked on Twitch.",
+        "Ouvrir sa chaîne" => "Open their channel",
+        "Copier le pseudo" => "Copy username",
+        "Ignorer ce pseudo" => "Ignore this user",
+        "Emotes" => "Emotes",
+        "Vitesse" => "Speed",
+        "Vitesse des VOD" => "VOD speed",
+        "Vitesse de lecture des VOD et des clips, gardée d'une vidéo à l'autre. Le live est toujours lu à vitesse normale." => "Playback speed of VODs and clips, kept from one video to the next. Live streams always play at normal speed.",
+        "Tout" => "All",
+        "24 h" => "24 h",
+        "7 jours" => "7 days",
+        "30 jours" => "30 days",
+        "Temps fort" => "Highlight",
+        "Vidéo importée" => "Upload",
+        "Afficher plus" => "Show more",
+        "Aucun clip sur cette chaîne pour cette période." => "No clips on this channel for this period.",
+        "Chat rejoué" => "Chat replay",
+        "Parcourir" => "Browse",
+        "Catégories" => "Categories",
+        "Ma langue" => "My language",
+        "Toutes les langues" => "All languages",
+        "Impossible de charger les lives de cette catégorie." => "Couldn't load the streams in this category.",
+        "Aucun live dans cette catégorie pour cette langue." => "No streams in this category for this language.",
+        "Impossible de charger les catégories." => "Couldn't load the categories.",
+        "Me prévenir quand elle passe en direct" => "Notify me when they go live",
+        "Vos chaînes en direct" => "Your live channels",
+        "Choisissez jusqu'à {n} lives." => "Choose up to {n} streams.",
+        "Ajouter ({n})" => "Add ({n})",
+        "Annonce" => "Announcement",
+        "son activé" => "sound on",
+        "Planning" => "Schedule",
+        "Ajoutez des favoris ou connectez votre compte Twitch pour voir le planning de vos chaînes." => "Add favorites or connect your Twitch account to see your channels' schedule.",
+        "Impossible de charger le planning." => "Couldn't load the schedule.",
+        "Aucun live prévu cette semaine par vos chaînes." => "None of your channels has a stream scheduled this week.",
+        "Demain" => "Tomorrow",
+        "Lundi" => "Monday",
+        "Mardi" => "Tuesday",
+        "Mercredi" => "Wednesday",
+        "Jeudi" => "Thursday",
+        "Vendredi" => "Friday",
+        "Samedi" => "Saturday",
+        "Dimanche" => "Sunday",
+        "Groupes" => "Groups",
+        "Retirer le groupe" => "Remove group",
+        "Nom du groupe" => "Group name",
+        "Enregistrer" => "Save",
+        "Enregistrer ce groupe" => "Save this group",
+        "Groupe {n}" => "Group {n}",
+        "{de} part en raid chez {vers} avec {n} spectateurs." => "{de} is raiding {vers} with {n} viewers.",
+        "Raid vers {nom}" => "Raid to {nom}",
+        "Suivre le raid" => "Join the raid",
+        "Vérifie au démarrage, puis toutes les 6 heures, si une nouvelle version est disponible. Velka ne s'installe jamais sans votre clic ; Streamlink, qui ouvre les lives, se met à jour tout seul." => "Checks for a new version at startup, then every 6 hours. Velka is never installed without your click; Streamlink, which opens the streams, updates itself.",
+        "Rediffusion" => "Past broadcast",
+        "Clip" => "Clip",
+        "La plus regardée" => "Most watched",
+        "Voir les lives" => "See streams",
+        "Les plus regardées ensuite" => "Next most watched",
+        "Toutes les catégories" => "All categories",
+        "Autres lives" => "Other streams",
+        "Toutes" => "All",
+        "Précédent" => "Previous",
+        "Ajouter au Multistream" => "Add to Multistream",
+        "Connexion perdue. Reprise…" => "Connection lost. Reconnecting…",
+        "Son rétabli" => "Sound on",
+        "Tapez le nom d'une chaîne." => "Type a channel name.",
+        "Recherche…" => "Searching…",
+        "{nom} retiré des favoris" => "{nom} removed from favorites",
+        "{nom} retiré" => "{nom} removed",
+        "{nom} arrêté" => "{nom} stopped",
+        "Nouvel essai…" => "Trying again…",
+        "Volume général" => "Overall volume",
+        "Volume de ce live" => "This stream's volume",
+        "Prochain live dans {durée}" => "Next stream in {durée}",
+        "Prochain live" => "Next stream",
+        "{n} lives" => "{n} streams",
+        "{n} live" => "{n} stream",
+        "Me prévenir" => "Notify me",
+        "Notification activée" => "Notification on",
+        "janvier" => "January",
+        "février" => "February",
+        "mars" => "March",
+        "avril" => "April",
+        "mai" => "May",
+        "juin" => "June",
+        "juillet" => "July",
+        "août" => "August",
+        "septembre" => "September",
+        "octobre" => "October",
+        "novembre" => "November",
+        "décembre" => "December",
+        "Lun." => "Mon",
+        "Mar." => "Tue",
+        "Mer." => "Wed",
+        "Jeu." => "Thu",
+        "Ven." => "Fri",
+        "Sam." => "Sat",
+        "Dim." => "Sun",
+        "{jour} {mois}" => "{mois} {jour}",
+        "{semaine} {jour} {mois}" => "{semaine}, {mois} {jour}",
+        "{semaine} {jour}" => "{semaine} {jour}",
+        "{de} part en raid chez {vers} avec {n} spectateur." => "{de} is raiding {vers} with {n} viewer.",
+        "Cette semaine" => "This week",
+        "Avant" => "Earlier",
+        "Les plus vus" => "Most viewed",
+        "Il reste {durée}" => "{durée} left",
+        "Reprendre" => "Resume",
+        "Revenir" => "Go back",
+        "En lecture" => "Now playing",
+        "Réservée aux abonnés de la chaîne" => "For channel subscribers only",
+        "Entrée pour voir ses vidéos" => "Press Enter to see their videos",
+        "Vos réglages n'ont pas pu être lus : vos changements ne seront pas enregistrés. Fermez Velka, puis rouvrez-le." => "Your settings could not be read, so your changes will not be saved. Close Velka, then open it again.",
+        "Prévient quand un favori, ou une chaîne dont la cloche est activée, passe en direct" => "Notifies you when a favorite, or a channel with its bell turned on, goes live",
+        "Velka doit rester ouvert, il peut être réduit. Les chaînes sont vérifiées toutes les minutes, même pendant un live : cela utilise un peu plus d'internet et de mémoire." => "Velka must stay open, but it can be minimized. Channels are checked every minute, even while you watch a stream: this uses a bit more internet and memory.",
+        "Essayez un autre mot, comme « son » ou « chat »." => "Try another word, such as “volume” or “chat”.",
+        "À l'essai" => "On trial",
+        "Effacer la recherche" => "Clear search",
+        "Fichier introuvable." => "File not found.",
+        "La version de Velka est utilisée à la place." => "Velka's own version is used instead.",
+        "Cette touche sert déjà à se déplacer dans Velka." => "This key is already used to move around Velka.",
+        "{h} h {m} min" => "{h} h {m} min",
+        "{m} min" => "{m} min",
+        "{h} h" => "{h} h",
+        "{h} h {m}" => "{h} h {m}",
+        "{n} s" => "{n} s",
+        "Connexion impossible" => "Can't connect",
+        "Vérifiez votre connexion. Ce qui est déjà installé est gardé." => "Check your connection. What's already installed is kept.",
+        "Installation impossible" => "Installation failed",
+        "C'est prêt" => "All set",
+        "Velka s'ouvre." => "Velka is opening.",
+        "Accès aux lives" => "Stream access",
+        "Lecteur vidéo" => "Video player",
+        "À installer" => "To install",
+        "Un composant n'est plus disponible au téléchargement. Installez la dernière version de Velka." => "A component is no longer available to download. Install the latest version of Velka.",
+        "Le lecteur ne répond pas. Le son de l'ordinateur est peut-être bloqué : redémarrez l'ordinateur, puis réessayez." => "The player is not responding. Your computer's sound may be stuck: restart the computer, then try again.",
         _ => return None,
     })
 }
@@ -1137,6 +1316,28 @@ mod tests {
 "
             )
         );
+    }
+
+    /// Une traduction garde les mêmes mots à remplacer (« {n} », « {durée} ») que le texte français.
+    #[test]
+    fn mots_a_remplacer_gardes() {
+        let marques = |s: &str| {
+            let mut v: Vec<String> = s
+                .split('{')
+                .skip(1)
+                .filter_map(|x| x.split('}').next().map(str::to_owned))
+                .collect();
+            v.sort();
+            v
+        };
+        for (i, l) in LANGUAGES.iter().enumerate().skip(2) {
+            for (fr, t) in table(i).unwrap() {
+                assert_eq!(marques(fr), marques(t), "{} : {fr}", l.code);
+            }
+        }
+        for fr in english_keys() {
+            assert_eq!(marques(&fr), marques(english(&fr).unwrap()), "en : {fr}");
+        }
     }
 
     #[test]

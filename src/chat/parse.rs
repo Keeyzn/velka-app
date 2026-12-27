@@ -17,11 +17,21 @@ pub enum Segment {
     Link(String),
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct ChatMessage {
     /// Identifiant Twitch du message (tag `id`), pour y répondre ; vide pour nos propres messages.
     pub id: String,
     pub user: String,
+    /// Pseudo de connexion en minuscules (préfixe IRC) : retrouve les messages d'un compte exclu (`CLEARCHAT`).
+    pub login: String,
+    /// Supprimé par la modération (`CLEARMSG`, `CLEARCHAT`) : gardé, affiché en rouge.
+    pub supprime: bool,
+    /// Annonce de Twitch (`USERNOTICE` : abonnement, raid, annonce d'un modérateur), au-dessus du message éventuel.
+    pub annonce: Option<String>,
+    /// Ligne d'information de l'application (message refusé…) : ni pseudo ni « : ».
+    pub systeme: bool,
+    /// Notre message, refusé par Twitch (`NOTICE`) : personne d'autre ne l'a vu.
+    pub refuse: bool,
     /// Couleur Twitch `(r, g, b)` ; `None` si l'utilisateur n'en a pas choisi.
     pub color: Option<(u8, u8, u8)>,
     pub segments: Vec<Segment>,
@@ -57,10 +67,38 @@ pub fn is_bot(user: &str) -> bool {
     BOTS.contains(&u.as_str())
 }
 
+/// Virgule tapée par l'utilisateur : la nôtre, ou celles des claviers chinois et japonais.
+fn virgule(c: char) -> bool {
+    matches!(c, ',' | '，' | '、' | '､')
+}
+
+/// Ce compte est-il dans la liste des pseudos ignorés (séparés par des virgules, sans tenir compte de la casse ni d'un
+/// « @ » devant) ?
+pub fn est_ignore(liste: &str, login: &str) -> bool {
+    !login.is_empty()
+        && liste
+            .split(virgule)
+            .map(|p| p.trim().trim_start_matches('@'))
+            .any(|p| p.eq_ignore_ascii_case(login))
+}
+
+/// Ajoute un pseudo à la liste des pseudos ignorés (sans doublon).
+pub fn ajouter_ignore(liste: &mut String, login: &str) {
+    if est_ignore(liste, login) || login.is_empty() {
+        return;
+    }
+    let l = login.to_lowercase();
+    if liste.trim().is_empty() {
+        *liste = l;
+    } else {
+        *liste = format!("{}, {l}", liste.trim().trim_end_matches(virgule));
+    }
+}
+
 /// Le message contient-il un des mots de la liste (séparés par des virgules, sans tenir compte de la casse) ?
 pub fn contains_word(words: &str, m: &ChatMessage) -> bool {
     let list: Vec<String> = words
-        .split(',')
+        .split(virgule)
         .map(|w| w.trim().to_lowercase())
         .filter(|w| !w.is_empty())
         .collect();
@@ -224,12 +262,30 @@ pub fn is_mention(text: &str, my_login: Option<&str>) -> bool {
     text.to_lowercase().contains(&needle)
 }
 
-/// Transforme un `PRIVMSG` en message de chat affichable.
+/// Transforme un `PRIVMSG` en message de chat affichable, ou un `USERNOTICE` (abonnement, raid, annonce) en annonce
+/// suivie du message de l'abonné s'il en a écrit un.
 pub fn to_chat_message(m: &IrcMessage, my_login: Option<&str>) -> Option<ChatMessage> {
-    if m.command != "PRIVMSG" {
-        return None;
-    }
-    let raw = m.params.get(1)?;
+    let annonce = match m.command.as_str() {
+        "PRIVMSG" => None,
+        // Annonce d'un modérateur (`/announce`) : Twitch laisse `system-msg` vide, on écrit « Annonce ».
+        "USERNOTICE" => Some(
+            m.tags
+                .get("system-msg")
+                .map(|s| s.trim().to_string())
+                .filter(|s| !s.is_empty())
+                .or_else(|| {
+                    (m.tags.get("msg-id").map(String::as_str) == Some("announcement"))
+                        .then(|| crate::i18n::tr("Annonce").to_string())
+                })?,
+        ),
+        _ => return None,
+    };
+    let vide = String::new();
+    let raw = match (&annonce, m.params.get(1)) {
+        (_, Some(r)) => r,
+        (Some(_), None) => &vide,
+        (None, None) => return None,
+    };
     let (text, is_action) = match raw.strip_prefix("\u{1}ACTION ") {
         Some(t) => (t.trim_end_matches('\u{1}'), true),
         None => (raw.as_str(), false),
@@ -249,18 +305,132 @@ pub fn to_chat_message(m: &IrcMessage, my_login: Option<&str>) -> Option<ChatMes
         .get("emotes")
         .map(|e| parse_emote_ranges(e))
         .unwrap_or_default();
+    let login = m
+        .tags
+        .get("login")
+        .cloned()
+        .or_else(|| {
+            m.prefix
+                .as_ref()
+                .and_then(|p| p.split('!').next().map(str::to_string))
+        })
+        .unwrap_or_default()
+        .to_lowercase();
     Some(ChatMessage {
         id: m.tags.get("id").cloned().unwrap_or_default(),
         user,
+        login,
         color: m.tags.get("color").and_then(|c| parse_color(c)),
         segments: build_segments(text, &emotes),
         is_action,
         is_reply: m.tags.contains_key("reply-parent-msg-id"),
         is_mention: is_mention(text, my_login),
-        highlight: false,
-        time: String::new(),
         badges: parse_badges(m.tags.get("badges").map_or("", String::as_str)),
+        annonce,
+        ..Default::default()
     })
+}
+
+/// Ce que la modération retire (`CLEARMSG`, `CLEARCHAT`).
+#[derive(Debug, Clone, PartialEq)]
+pub enum Suppression {
+    /// Un message, par son identifiant.
+    Message(String),
+    /// Tous les messages d'un compte exclu (pseudo de connexion en minuscules).
+    Compte(String),
+    /// Tout le chat (`/clear`).
+    Tout,
+}
+
+pub fn to_suppression(m: &IrcMessage) -> Option<Suppression> {
+    match m.command.as_str() {
+        "CLEARMSG" => m
+            .tags
+            .get("target-msg-id")
+            .filter(|id| !id.is_empty())
+            .map(|id| Suppression::Message(id.clone())),
+        "CLEARCHAT" => Some(match m.params.get(1).map(|l| l.trim()) {
+            Some(l) if !l.is_empty() => Suppression::Compte(l.to_lowercase()),
+            _ => Suppression::Tout,
+        }),
+        _ => None,
+    }
+}
+
+/// Modes du chat lus dans un `ROOMSTATE` : `None` = inchangé (Twitch n'envoie ensuite que ce qui change).
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct Modes {
+    /// Mode lent : secondes entre deux messages (0 = désactivé).
+    pub lent: Option<u32>,
+    pub abonnes: Option<bool>,
+    pub emotes: Option<bool>,
+}
+
+pub fn to_modes(m: &IrcMessage) -> Option<Modes> {
+    if m.command != "ROOMSTATE" {
+        return None;
+    }
+    let drapeau = |k: &str| {
+        m.tags
+            .get(k)
+            .and_then(|v| v.trim().parse::<u8>().ok())
+            .map(|n| n != 0)
+    };
+    let modes = Modes {
+        lent: m
+            .tags
+            .get("slow")
+            .and_then(|v| v.trim().parse::<u32>().ok()),
+        abonnes: drapeau("subs-only"),
+        emotes: drapeau("emote-only"),
+    };
+    (modes != Modes::default()).then_some(modes)
+}
+
+/// Raison d'un `NOTICE` qui refuse notre message (tag `msg-id`), ou `None` si ce n'est pas un refus. Twitch donne
+/// aussi le délai du mode lent dans son texte (« … talk again in 27 seconds »).
+pub fn to_refus(m: &IrcMessage) -> Option<(String, Option<u32>)> {
+    if m.command != "NOTICE" {
+        return None;
+    }
+    let id = m.tags.get("msg-id")?;
+    let refus = matches!(
+        id.as_str(),
+        "msg_banned"
+            | "msg_bad_characters"
+            | "msg_channel_blocked"
+            | "msg_channel_suspended"
+            | "msg_duplicate"
+            | "msg_emoteonly"
+            | "msg_followersonly"
+            | "msg_followersonly_followed"
+            | "msg_followersonly_zero"
+            | "msg_r9k"
+            | "msg_ratelimit"
+            | "msg_rejected"
+            | "msg_rejected_mandatory"
+            | "msg_requires_verified_phone_number"
+            | "msg_slowmode"
+            | "msg_subsonly"
+            | "msg_suspended"
+            | "msg_timedout"
+            | "msg_verified_email"
+    );
+    if !refus {
+        return None;
+    }
+    // Seul le mode lent donne un délai à attendre (les autres textes parlent d'autres durées).
+    let secondes = m
+        .params
+        .last()
+        .filter(|_| id == "msg_slowmode")
+        .and_then(|t| {
+            let mots: Vec<&str> = t.split_whitespace().collect();
+            mots.windows(2)
+                .find(|w| w.get(1).is_some_and(|s| s.starts_with("second")))
+                .and_then(|w| w.first()?.parse::<u32>().ok())
+        });
+    Some((id.clone(), secondes))
 }
 
 /// Tag `badges` (`subscriber/12,premium/1`) : liste `set/version`, au plus 6.
@@ -288,6 +458,11 @@ mod tests {
             ":tmi.twitch.tv NOTICE * :Login authentication failed",
             "@badges=moderator/1 :tmi.twitch.tv USERSTATE #xqc",
             ":tmi.twitch.tv 001 justinfan123 :Welcome, GLHF!",
+            "@login=ronni;target-msg-id=abc-123 :tmi.twitch.tv CLEARMSG #dallas :HeyGuys",
+            "@room-id=1;target-user-id=2 :tmi.twitch.tv CLEARCHAT #dallas :ronni",
+            r"@display-name=ronni;id=db25;login=ronni;msg-id=resub;system-msg=ronni\shas\ssubscribed\sfor\s6\smonths! :tmi.twitch.tv USERNOTICE #dallas :Great stream",
+            "@msg-id=msg_slowmode :tmi.twitch.tv NOTICE #bar :You will be able to talk again in 27 seconds.",
+            "@emote-only=0;followers-only=-1;slow=30;subs-only=1 :tmi.twitch.tv ROOMSTATE #bar",
         ];
         let mut a = Alea::new(0x5eed_1234);
         for i in 0..20_000 {
@@ -388,8 +563,14 @@ mod tests {
             highlight: false,
             time: String::new(),
             badges: Vec::new(),
+            ..Default::default()
         };
         assert!(contains_word("boss, autre", &m));
+        // Virgules des claviers chinois et japonais.
+        for liste in ["autre，boss", "autre、boss", "autre､boss"] {
+            assert!(contains_word(liste, &m), "{liste}");
+            assert!(est_ignore(liste, "boss"), "{liste}");
+        }
         assert!(!contains_word("  , ", &m));
         assert!(!contains_word("absent", &m));
         assert!(!contains_word("", &m));
@@ -479,5 +660,102 @@ mod tests {
         assert!(c.is_action && c.is_mention && c.color.is_none());
         assert_eq!(parse_color("#zzzzzz"), None);
         assert_eq!(parse_color("#abc"), None);
+    }
+
+    /// Lignes de la documentation Twitch (IRC, « commands ») : suppressions, annonces, refus et modes du chat.
+    #[test]
+    fn annonce_d_un_moderateur() {
+        // Exemple de la documentation Twitch : `system-msg` vide.
+        let l = r"@badges=broadcaster/1;color=#033700;display-name=MyStreamer;id=a1;login=mystreamer;msg-id=announcement;msg-param-color=PRIMARY;system-msg= :tmi.twitch.tv USERNOTICE #mystreamer :Hello everyone!";
+        let c = to_chat_message(&parse_line(l).unwrap(), None).unwrap();
+        assert_eq!(c.annonce.as_deref(), Some(crate::i18n::tr("Annonce")));
+        assert!(
+            matches!(c.segments.first(), Some(Segment::Text(t)) if t.contains("Hello everyone!"))
+        );
+    }
+
+    #[test]
+    fn moderation_annonces_refus_et_modes() {
+        use super::*;
+        let l = |s: &str| parse_line(s).unwrap();
+        let m = l("@login=ronni;room-id=;target-msg-id=abc-123-def;tmi-sent-ts=1642720582342 :tmi.twitch.tv CLEARMSG #dallas :HeyGuys");
+        assert_eq!(
+            to_suppression(&m),
+            Some(Suppression::Message("abc-123-def".into()))
+        );
+        let m = l("@room-id=12345678;target-user-id=87654321;tmi-sent-ts=1642715756806 :tmi.twitch.tv CLEARCHAT #dallas :Ronni");
+        assert_eq!(
+            to_suppression(&m),
+            Some(Suppression::Compte("ronni".into()))
+        );
+        let m = l("@room-id=12345678;tmi-sent-ts=1642715695392 :tmi.twitch.tv CLEARCHAT #dallas");
+        assert_eq!(to_suppression(&m), Some(Suppression::Tout));
+        assert_eq!(to_suppression(&l(":a!a@a PRIVMSG #b :salut")), None);
+
+        // Réabonnement avec un message ; raid sans message.
+        let m = l(
+            r"@badge-info=;badges=staff/1,broadcaster/1;color=#008000;display-name=ronni;emotes=;id=db25007f;login=ronni;msg-id=resub;system-msg=ronni\shas\ssubscribed\sfor\s6\smonths!;user-id=87654321 :tmi.twitch.tv USERNOTICE #dallas :Great stream -- keep it up!",
+        );
+        let c = to_chat_message(&m, None).unwrap();
+        assert_eq!(
+            c.annonce.as_deref(),
+            Some("ronni has subscribed for 6 months!")
+        );
+        assert_eq!((c.user.as_str(), c.login.as_str()), ("ronni", "ronni"));
+        assert_eq!(
+            c.segments,
+            vec![Segment::Text("Great stream -- keep it up!".into())]
+        );
+        let m = l(
+            r"@display-name=TestChannel;id=3d830f12;login=testchannel;msg-id=raid;msg-param-viewerCount=15;system-msg=15\sraiders\sfrom\sTestChannel\shave\sjoined! :tmi.twitch.tv USERNOTICE #othertestchannel",
+        );
+        let c = to_chat_message(&m, None).unwrap();
+        assert_eq!(
+            c.annonce.as_deref(),
+            Some("15 raiders from TestChannel have joined!")
+        );
+        assert!(c.segments.is_empty());
+        assert!(to_chat_message(&l(":tmi.twitch.tv USERNOTICE #x"), None).is_none());
+        // Message ordinaire : pseudo de connexion tiré du préfixe, en minuscules.
+        let c = to_chat_message(
+            &l("@display-name=Jean :Jean!jean@jean.tmi.twitch.tv PRIVMSG #x :yo"),
+            None,
+        )
+        .unwrap();
+        assert!(c.annonce.is_none() && c.login == "jean");
+
+        let m = l("@msg-id=msg_slowmode :tmi.twitch.tv NOTICE #bar :This room is in slow mode and you are sending messages too quickly. You will be able to talk again in 27 seconds.");
+        assert_eq!(to_refus(&m), Some(("msg_slowmode".into(), Some(27))));
+        let m = l("@msg-id=msg_duplicate :tmi.twitch.tv NOTICE #bar :Your message was not sent because it is identical to the previous one you sent, less than 30 seconds ago.");
+        assert_eq!(to_refus(&m), Some(("msg_duplicate".into(), None)));
+        // Simple information (mode lent activé par un modérateur) : pas un refus.
+        assert_eq!(
+            to_refus(&l(
+                "@msg-id=slow_on :tmi.twitch.tv NOTICE #bar :This room is now in slow mode."
+            )),
+            None
+        );
+
+        let m = l("@emote-only=0;followers-only=-1;r9k=0;room-id=12345678;slow=0;subs-only=0 :tmi.twitch.tv ROOMSTATE #bar");
+        assert_eq!(
+            to_modes(&m),
+            Some(Modes {
+                lent: Some(0),
+                abonnes: Some(false),
+                emotes: Some(false)
+            })
+        );
+        let m = l("@room-id=12345678;slow=10 :tmi.twitch.tv ROOMSTATE #dallas");
+        assert_eq!(
+            to_modes(&m),
+            Some(Modes {
+                lent: Some(10),
+                ..Modes::default()
+            })
+        );
+        assert_eq!(
+            to_modes(&l("@followers-only=10 :tmi.twitch.tv ROOMSTATE #x")),
+            None
+        );
     }
 }

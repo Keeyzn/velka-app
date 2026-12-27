@@ -6,31 +6,33 @@ use crate::app::*;
 pub(in crate::app) const SLEEP_CUSTOM: u8 = 5;
 
 /// Libellés du minuteur de veille, dans l'ordre des valeurs de `sleep_timer` (page Réglages et menu du lecteur).
-pub(in crate::app) fn sleep_labels() -> [&'static str; 6] {
+pub(in crate::app) fn sleep_labels() -> [String; 6] {
     let tr = crate::i18n::tr;
     [
-        tr("Désactivé"),
-        "15 min",
-        "30 min",
-        "1 h",
-        "2 h",
-        tr("Perso"),
+        tr("Désactivé").to_owned(),
+        format_minutes(15),
+        format_minutes(30),
+        format_minutes(60),
+        format_minutes(120),
+        tr("Perso").to_owned(),
     ]
 }
 
 /// Durée en minutes écrite en minutes sous une heure, puis en heures (« 45 min », « 1 h 30 », « 2 h »).
 pub(in crate::app) fn format_minutes(m: u32) -> String {
-    if m < 60 {
-        format!("{m} min")
-    } else if m.is_multiple_of(60) {
-        format!("{} h", m / 60)
+    use crate::i18n::{heures_et_minutes, tr};
+    let (h, reste) = (u64::from(m / 60), u64::from(m % 60));
+    if h == 0 {
+        tr("{m} min").replace("{m}", &m.to_string())
+    } else if reste == 0 {
+        tr("{h} h").replace("{h}", &h.to_string())
     } else {
-        format!("{} h {:02}", m / 60, m % 60)
+        heures_et_minutes(tr("{h} h {m}"), h, reste)
     }
 }
 
 /// Sections des Réglages (libellés français, traduits à l'affichage), dans l'ordre du menu : le numéro d'une section est
-/// sa place dans cette liste et dans `TAB_ICONS`. « Se déconnecter » est épinglé sous le menu. Dix sections, deux
+/// sa place dans cette liste. « Se déconnecter » est épinglé sous le menu. Dix sections, deux
 /// niveaux au plus (une section, puis un groupe replié : la liste des langues dans « Général », les chemins
 /// personnalisés dans « Avancé et Système »).
 pub(in crate::app) const SETTINGS_TABS: [&str; 10] = [
@@ -80,15 +82,19 @@ pub(in crate::app) const TAB_ABOUT: u8 = 9;
 pub(in crate::app) const SEARCH_INDEX: &[(&str, u8)] = &[
     ("Qualité par défaut", TAB_PLAYBACK),
     ("Faible latence", TAB_PLAYBACK),
+    ("Ouverture rapide des lives", TAB_PLAYBACK),
+    ("Codecs avancés (jusqu'à 1440p)", TAB_PLAYBACK),
     ("Netteté de l'image", TAB_PLAYBACK),
     ("Agrandissement de haute qualité", TAB_PLAYBACK),
     ("Décodage vidéo matériel (GPU)", TAB_PLAYBACK),
+    ("Vitesse des VOD", TAB_PLAYBACK),
     ("Volume stable", TAB_PLAYBACK),
     ("Dossier d'enregistrement", TAB_PLAYBACK),
     ("Périphérique de sortie", TAB_PLAYBACK),
     ("Démarrer en muet", TAB_PLAYBACK),
     ("Cumuler le son des lives en Multistream", TAB_PLAYBACK),
     ("Volume fixe au lancement", TAB_PLAYBACK),
+    ("Volume au lancement", TAB_PLAYBACK),
     ("Volume maximum", TAB_PLAYBACK),
     ("Toujours au premier plan", TAB_PLAYBACK),
     ("Fenêtre PiP au format de la vidéo", TAB_PLAYBACK),
@@ -105,9 +111,11 @@ pub(in crate::app) const SEARCH_INDEX: &[(&str, u8)] = &[
     ("Chat à gauche de la vidéo", TAB_CHAT),
     ("Chat en surimpression en plein écran", TAB_CHAT),
     ("Mots surlignés", TAB_CHAT),
+    ("Pseudos ignorés", TAB_CHAT),
     ("Émotes 7TV, BTTV et FFZ", TAB_CHAT),
     ("Émotes animées", TAB_CHAT),
     ("Badges du chat", TAB_CHAT),
+    ("Abonnements et raids dans le chat", TAB_CHAT),
     ("Actualisation", TAB_GENERAL),
     ("Aperçus des lives", TAB_GENERAL),
     ("Chaînes suivies sur Twitch", TAB_GENERAL),
@@ -147,6 +155,7 @@ pub(in crate::app) const SEARCH_INDEX: &[(&str, u8)] = &[
     ("Zoom de l'interface", TAB_SHORTCUTS),
     ("Page précédente / suivante", TAB_SHORTCUTS),
     ("Effacer un raccourci", TAB_SHORTCUTS),
+    ("Rétablir les raccourcis", TAB_SHORTCUTS),
     ("Compte Twitch", TAB_ACCOUNT),
     (crate::i18n::os::STARTUP, TAB_GENERAL),
     (
@@ -158,6 +167,7 @@ pub(in crate::app) const SEARCH_INDEX: &[(&str, u8)] = &[
     ("Vérification des mises à jour", TAB_ABOUT),
     ("Rechercher des mises à jour", TAB_ABOUT),
     (crate::i18n::os::NOTIFY, TAB_NOTIFICATIONS),
+    ("Envoyer une notification de test", TAB_NOTIFICATIONS),
     ("Cache des images", TAB_SYSTEM),
     ("Redémarrer l'application", TAB_SYSTEM),
     ("Composants externes", TAB_SYSTEM),
@@ -173,7 +183,95 @@ pub(in crate::app) const SEARCH_INDEX: &[(&str, u8)] = &[
     ("Revoir le didacticiel", TAB_ABOUT),
     ("Licences des composants", TAB_ABOUT),
     ("Soutenir le projet", TAB_ABOUT),
+    ("Signaler un bug", TAB_ABOUT),
+    ("Code source sur GitHub", TAB_ABOUT),
+    ("Code source et compilation", TAB_ABOUT),
 ];
+
+/// Phrase courte sous le nom d'un réglage, quand elle ne dépend de rien. Vide : aucune.
+pub(in crate::app) fn phrase_de(label: &str) -> &'static str {
+    match label {
+        crate::i18n::os::STARTUP => {
+            "Ouvre l'application à l'ouverture de session"
+        }
+        "Réduire dans la zone de notification à la fermeture" => {
+            "L'application reste active en fond pour les notifications"
+        }
+        "Chaîne ouverte au démarrage" => {
+            "Son live s'ouvre au lancement si elle est en direct. Sinon, l'accueil s'affiche normalement."
+        }
+        "Aperçus des lives" => {
+            "Images du direct sur les cartes"
+        }
+        "Chaînes suivies sur Twitch" => {
+            "Dans la barre latérale, sur l'accueil et dans les recommandations"
+        }
+        "Recommandations de chaînes" => {
+            "Proposer des chaînes quand un live est hors ligne ou terminé"
+        }
+        "Taille de l'interface" => {
+            "Ajuster uniquement la taille du texte du chat"
+        }
+        "Taille du texte" => {
+            "Ajuster la taille globale de l'interface"
+        }
+        "Faible latence" => {
+            "Désactiver pour un flux plus stable"
+        }
+        "Ouverture rapide des lives" => {
+            "Jusqu'à 1,5 s de gagné au clic, pour 40 à 90 Mo de mémoire en plus."
+        }
+        "Codecs avancés (jusqu'à 1440p)" => {
+            "H.265 et AV1, sur les chaînes qui les diffusent. Au prochain live."
+        }
+        "Agrandissement de haute qualité" => {
+            "Image plus fine en 480p et 720p"
+        }
+        "Volume stable" => {
+            "Limite les écarts de volume entre les chaînes"
+        }
+        "Cumuler le son des lives en Multistream" => {
+            "Un clic sur un live ajoute son son au lieu de le remplacer"
+        }
+        "Volume fixe au lancement" => {
+            "Sinon : le dernier volume utilisé"
+        }
+        "Mini-lecteur" => {
+            "Garder le live dans un coin quand on quitte la page"
+        }
+        crate::i18n::os::NOTIFY => {
+            "Prévient quand un favori, ou une chaîne dont la cloche est activée, passe en direct"
+        }
+        "Copier le rapport de plantage" => {
+            "Rapport de la dernière fermeture inattendue, sans donnée personnelle. Rien n'est envoyé automatiquement."
+        }
+        "Réinitialiser" => {
+            "Réinitialiser remet les réglages, les favoris et l'historique à zéro. Les outils restent installés."
+        }
+        "Désinstaller" => {
+            "Désinstaller supprime les outils, les réglages, l'historique et le cache, puis ferme l'application."
+        }
+        _ => "",
+    }
+}
+
+/// Autres textes, déjà traduits, par lesquels on cherche un réglage.
+fn mots_de(label: &str) -> &'static [&'static str] {
+    match label {
+        "Compte Twitch" => &[
+            "Se connecter avec Twitch",
+            "Se déconnecter",
+            "Connexion à Twitch…",
+        ],
+        _ => &[],
+    }
+}
+
+/// Noms des thèmes dans la langue courante, dans l'ordre des valeurs enregistrées (0 = noir, 1 = bleu nuit).
+pub(in crate::app) fn theme_names() -> [&'static str; 4] {
+    let tr = crate::i18n::tr;
+    [tr("Dark"), tr("Sombre"), tr("Clair"), tr("Système")]
+}
 
 /// Minuscules sans accents, pour une recherche tolérante (« nettete » trouve « Netteté »).
 pub(in crate::app) fn fold(s: &str) -> String {
@@ -223,18 +321,32 @@ pub(in crate::app) fn word_score(w: &str, label: &str, tab: &str, help: &str) ->
     }
 }
 
-/// Réglages qui correspondent à la recherche (dans la langue affichée), du plus pertinent au moins pertinent.
+/// Pertinence d'un morceau de la saisie, entre deux espaces. `None` : absent, le réglage n'est pas proposé.
+fn part_score(part: &str, label: &str, tab: &str, help: &str) -> Option<u32> {
+    let mots = words_of(part);
+    if mots.is_empty() {
+        // Un signe seul (« / », « + », « = ») n'écarte rien : il départage « Volume + » et « Volume - ».
+        return Some(if label.contains(part) { 40 } else { 0 });
+    }
+    let entier = word_score(part, label, tab, help);
+    if entier > 0 {
+        return Some(entier);
+    }
+    // « pause/lecture », « 7tv, » : les mots d'un côté et de l'autre du signe.
+    let scores = mots.iter().map(|w| word_score(w, label, tab, help));
+    scores.map(|s| (s > 0).then_some(s)).sum()
+}
+
 /// Réglage absent de ce système (pistes Mac et Linux) : ni affiché ni proposé par la recherche.
 pub(in crate::app) fn hidden_on_this_os(label: &str) -> bool {
     !cfg!(windows) && label == "Réduire dans la zone de notification à la fermeture"
 }
 
+/// Réglages qui correspondent à la recherche (dans la langue affichée), du plus pertinent au moins pertinent.
 /// Chaque mot recherché doit être trouvé ; à égalité, l'ordre des onglets est gardé.
 pub(in crate::app) fn search(query: &str) -> Vec<(&'static str, u8)> {
-    let words: Vec<String> = fold(query).split_whitespace().map(str::to_string).collect();
-    if words.is_empty() {
-        return Vec::new();
-    }
+    let query = fold(query);
+    let parts: Vec<&str> = query.split_whitespace().collect();
     let mut scored: Vec<(u32, &'static str, u8)> = SEARCH_INDEX
         .iter()
         .filter(|&&(label, _)| !hidden_on_this_os(label))
@@ -243,20 +355,20 @@ pub(in crate::app) fn search(query: &str) -> Vec<(&'static str, u8)> {
             let l = fold(shown);
             let t = fold(crate::i18n::tr(SETTINGS_TABS[usize::from(tab)]));
             let mut h = crate::help::lookup(shown).map(fold).unwrap_or_default();
+            for mot in mots_de(label).iter().chain(&[phrase_de(label)]) {
+                h.push(' ');
+                h.push_str(&fold(crate::i18n::tr(mot)));
+            }
             if label == "Thème" {
                 // Les noms des thèmes (dans la langue affichée) mènent aussi au réglage : « sombre » et « dark ».
                 h.push(' ');
-                h.push_str(&fold(&crate::ui::theme::theme_names().join(" ")));
+                h.push_str(&fold(&theme_names().join(" ")));
             }
-            let mut total = 0;
-            for w in &words {
-                let sc = word_score(w, &l, &t, &h);
-                if sc == 0 {
-                    return None;
-                }
-                total += sc;
-            }
-            Some((total, label, tab))
+            let scores = parts.iter().map(|p| part_score(p, &l, &t, &h));
+            let total = scores.sum::<Option<u32>>().filter(|s| *s > 0)?;
+            // Le nom exact passe devant tout : « Volume au lancement » avant « Volume fixe au lancement ».
+            let exact = if l == query.trim() { 1000 } else { 0 };
+            Some((total + exact, label, tab))
         })
         .collect();
     scored.sort_by_key(|x| std::cmp::Reverse(x.0)); // tri stable : l'ordre des onglets départage
@@ -469,6 +581,9 @@ mod tests {
             ("avance", "Composants externes", "Avancé et Système"),
             ("cache", "Cache des images", "Avancé et Système"),
             ("compte twitch", "Compte Twitch", "Compte"),
+            ("connexion", "Compte Twitch", "Compte"),
+            ("deconnecter", "Compte Twitch", "Compte"),
+            ("cloche", crate::i18n::os::NOTIFY, "Notifications"),
         ] {
             let r = super::search(requete);
             assert!(
@@ -490,6 +605,28 @@ mod tests {
             .iter()
             .any(|(l, _)| *l == "Chat à gauche de la vidéo"));
         assert!(super::search("zzzz introuvable").is_empty());
+    }
+
+    /// Un nom tapé en entier mène au réglage, même avec un signe dedans.
+    #[test]
+    fn chaque_nom_exact_est_trouve_en_premier() {
+        for (label, _) in super::SEARCH_INDEX {
+            if super::hidden_on_this_os(label) {
+                continue;
+            }
+            let r = super::search(label);
+            assert_eq!(r.first().map(|x| x.0), Some(*label), "{r:?}");
+        }
+        let trouve = |q: &str| {
+            super::search(q)
+                .into_iter()
+                .map(|x| x.0)
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(trouve("+").first(), Some(&"Volume +"));
+        assert!(trouve("pause/lecture").contains(&"Pause / lecture"));
+        assert!(trouve("chat - gauche").contains(&"Chat à gauche de la vidéo"));
+        assert!(trouve("%%").is_empty() && trouve("volume zzzz").is_empty());
     }
 
     #[test]

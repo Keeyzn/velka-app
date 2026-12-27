@@ -12,30 +12,24 @@ const TIMEOUT: Duration = Duration::from_secs(8);
 const REFRESH: Duration = Duration::from_secs(300);
 /// Vignette de VOD ou de clip plus affichée depuis ce délai : texture libérée.
 const OUBLI_VIGNETTE: Duration = Duration::from_secs(120);
+/// Vignette qu'on n'a pas pu télécharger : redemandée après ce temps, tant qu'elle est à l'écran.
+const REPRISE: Duration = Duration::from_secs(60);
 /// Téléchargements simultanés : une page de 30 vignettes arrive d'un coup au lieu d'une par une.
 const TELECHARGEURS: usize = 6;
 /// Largeur maximale gardée en mémoire pour une vignette (une carte n'en affiche pas plus).
 const LARGEUR_VIGNETTE: u32 = 640;
 
-/// Aperçu réduit à quelques pixels : étiré, il donne un fond flou aux couleurs du live.
+/// Image réduite à quelques pixels : ses couleurs, sans aucun détail.
 const AMBIANCE: [u32; 2] = [8, 4];
 
-/// Fond aux couleurs d'un live : texture minuscule (étirée en dégradé doux) et sa couleur la plus claire.
-#[derive(Clone, Copy)]
-pub struct Ambiance {
-    pub texture: egui::TextureId,
-    /// Maximum de chaque canal de la texture : au moins aussi clair que tout point du fond (pire cas du texte blanc).
-    pub claire: egui::Color32,
-    /// Deux couleurs vives du live (la plus marquée, puis la plus différente d'elle) : lueur du lecteur.
-    pub vives: [egui::Color32; 2],
-}
-
-/// Aperçu prêt : image, puis sa version réduite pour le fond.
-type Recu = (String, egui::ColorImage, egui::ColorImage);
+/// Deux couleurs vives d'un aperçu (la plus marquée, puis la plus différente d'elle) : lueur du lecteur.
+type Vives = [egui::Color32; 2];
+/// Aperçu prêt : clé, image, couleurs de la lueur (aucune pour une jaquette, qui ne s'en sert pas).
+type Recu = (String, egui::ColorImage, Option<Vives>);
 
 pub struct Thumbs {
     textures: HashMap<String, egui::TextureHandle>,
-    ambiances: HashMap<String, (egui::TextureHandle, egui::Color32, [egui::Color32; 2])>,
+    vives: HashMap<String, Vives>,
     requested: HashMap<String, Instant>,
     /// Dernier affichage de chaque vignette (clé en `https://`).
     vu: HashMap<String, Instant>,
@@ -57,9 +51,20 @@ pub fn preview_url(login: &str) -> Option<String> {
     })
 }
 
+/// Fin de la clé d'un aperçu en grand (jamais dans un nom de chaîne).
+const GRANDE: &str = "@grande";
+
+/// Clé de l'aperçu en grand d'une chaîne, à passer à `Thumbs::get` : le live mis en avant sur l'accueil.
+pub fn cle_grande(login: &str) -> String {
+    format!("{login}{GRANDE}")
+}
+
 /// Adresse à télécharger pour une clé : nom de chaîne (aperçu du live) ou adresse complète d'une vignette de VOD,
 /// acceptée seulement sur le CDN public de Twitch.
 fn url_of(key: &str) -> Option<String> {
+    if let Some(login) = key.strip_suffix(GRANDE) {
+        return preview_url(login).map(|u| u.replace("440x248", "1280x720"));
+    }
     if key.starts_with("https://static-cdn.jtvnw.net/") && !key.chars().any(char::is_whitespace) {
         Some(key.to_string())
     } else {
@@ -72,7 +77,12 @@ fn est_vignette(key: &str) -> bool {
     key.starts_with("https://")
 }
 
-fn download(agent: &ureq::Agent, login: &str) -> Option<(egui::ColorImage, egui::ColorImage)> {
+/// Jaquette d'une catégorie (3:4) : gardée entière, sans le recadrage 16:9 des aperçus.
+fn est_jaquette(key: &str) -> bool {
+    est_vignette(key) && key.contains("/ttv-boxart/")
+}
+
+fn download(agent: &ureq::Agent, login: &str) -> Option<(egui::ColorImage, Option<Vives>)> {
     let url = url_of(login)?;
     let mut resp = agent.get(&url).call().ok()?;
     let bytes = resp
@@ -101,8 +111,29 @@ fn download(agent: &ureq::Agent, login: &str) -> Option<(egui::ColorImage, egui:
             image::imageops::FilterType::Triangle,
         );
     }
-    let apercu = recadrer(&img);
-    Some((ambiance(&apercu), apercu))
+    let apercu = if est_jaquette(login) {
+        egui::ColorImage::from_rgba_unmultiplied(
+            [img.width() as usize, img.height() as usize],
+            img.as_raw(),
+        )
+    } else {
+        recadrer(&img)
+    };
+    let amb = ambiance_de(login, &apercu);
+    Some((apercu, amb))
+}
+
+/// Couleurs de la lueur, pour l'aperçu d'un live ou la vignette d'une VOD ; aucune pour une jaquette.
+fn ambiance_de(login: &str, apercu: &egui::ColorImage) -> Option<Vives> {
+    (!est_jaquette(login)).then(|| vives(&ambiance(apercu)))
+}
+
+/// Couleurs d'une image, si floues qu'on n'y reconnaît plus rien : à étirer derrière un texte.
+pub fn couleurs_floues(img: &egui::ColorImage) -> egui::ColorImage {
+    crate::couleurs::degrade_oklch(
+        &ambiance(img),
+        [AMBIANCE[0] as usize * 8, AMBIANCE[1] as usize * 8],
+    )
 }
 
 /// Aperçu réduit à `AMBIANCE` pixels (moyenne de chaque zone).
@@ -124,15 +155,6 @@ fn ambiance(apercu: &egui::ColorImage) -> egui::ColorImage {
         }
         None => egui::ColorImage::filled([1, 1], egui::Color32::BLACK),
     }
-}
-
-/// Maximum de chaque canal d'une image : plus clair que chacun de ses pixels, et que tout mélange de ses pixels
-/// (texture étirée en filtrage linéaire).
-fn plafond(img: &egui::ColorImage) -> egui::Color32 {
-    let m = img.pixels().iter().fold([0u8; 3], |m, p| {
-        [m[0].max(p.r()), m[1].max(p.g()), m[2].max(p.b())]
-    });
-    egui::Color32::from_rgb(m[0], m[1], m[2])
 }
 
 /// Deux couleurs pour la lueur : le pixel le plus coloré (saturation × luminosité), puis celui dont la teinte s'en
@@ -235,7 +257,7 @@ impl Thumbs {
         let req_rx = std::sync::Arc::new(std::sync::Mutex::new(req_rx));
         for _ in 0..TELECHARGEURS {
             let (req_rx, done_tx, thread_ctx) = (req_rx.clone(), done_tx.clone(), ctx.clone());
-            std::thread::spawn(move || {
+            crate::fils::lancer(move || {
                 let agent = crate::net::agent_https(TIMEOUT);
                 // Verrou relâché dès la demande reçue (consommé dans `and_then`) : les autres fils prennent les
                 // suivantes pendant ce téléchargement.
@@ -244,8 +266,8 @@ impl Thumbs {
                     .map_err(drop)
                     .and_then(|r| r.recv().map_err(drop))
                 {
-                    if let Some((petit, img)) = download(&agent, &login) {
-                        if done_tx.send((login, img, petit)).is_err() {
+                    if let Some((img, amb)) = download(&agent, &login) {
+                        if done_tx.send((login, img, amb)).is_err() {
                             break;
                         }
                         thread_ctx.request_repaint();
@@ -255,7 +277,7 @@ impl Thumbs {
         }
         Self {
             textures: HashMap::new(),
-            ambiances: HashMap::new(),
+            vives: HashMap::new(),
             requested: HashMap::new(),
             vu: HashMap::new(),
             request,
@@ -266,16 +288,11 @@ impl Thumbs {
 
     /// À appeler à chaque image : charge les aperçus arrivés.
     pub fn poll(&mut self, ctx: &egui::Context) {
-        while let Ok((login, img, petit)) = self.done.try_recv() {
+        while let Ok((login, img, amb)) = self.done.try_recv() {
             let tex = ctx.load_texture(format!("thumb-{login}"), img, egui::TextureOptions::LINEAR);
-            let m = plafond(&petit);
-            let v = vives(&petit);
-            let fond = ctx.load_texture(
-                format!("ambiance-{login}"),
-                petit,
-                egui::TextureOptions::LINEAR,
-            );
-            self.ambiances.insert(login.clone(), (fond, m, v));
+            if let Some(vives) = amb {
+                self.vives.insert(login.clone(), vives);
+            }
             self.textures.insert(login, tex);
         }
         // Aperçu plus demandé depuis deux renouvellements (chaîne hors ligne ou plus affichée), ou vignette plus
@@ -291,16 +308,12 @@ impl Thumbs {
         });
         let requested = &self.requested;
         self.textures.retain(|l, _| requested.contains_key(l));
-        self.ambiances.retain(|l, _| requested.contains_key(l));
+        self.vives.retain(|l, _| requested.contains_key(l));
     }
 
-    /// Fond aux couleurs du live, s'il est prêt (même cycle de vie que l'aperçu).
-    pub fn ambiance(&self, login: &str) -> Option<Ambiance> {
-        self.ambiances.get(login).map(|(t, m, v)| Ambiance {
-            texture: t.id(),
-            claire: *m,
-            vives: *v,
-        })
+    /// Couleurs de la lueur, si l'aperçu est prêt (même cycle de vie que lui).
+    pub fn vives(&self, cle: &str) -> Option<Vives> {
+        self.vives.get(cle).copied()
     }
 
     /// Texture de l'aperçu s'il est prêt (`login` : nom de chaîne, ou adresse de la vignette d'une VOD ; l'ancien reste affiché pendant le renouvellement).
@@ -310,10 +323,10 @@ impl Thumbs {
         if vignette {
             self.vu.insert(login.to_string(), Instant::now());
         }
-        let stale = self
-            .requested
-            .get(login)
-            .is_none_or(|t| !vignette && t.elapsed() >= REFRESH);
+        let stale = self.requested.get(login).is_none_or(|t| {
+            let manque = vignette && !self.textures.contains_key(login);
+            (!vignette && t.elapsed() >= REFRESH) || (manque && t.elapsed() >= REPRISE)
+        });
         if stale && url_of(login).is_some() {
             self.requested.insert(login.to_string(), Instant::now());
             let _ = self.request.send(login.to_string());
@@ -359,6 +372,19 @@ mod tests {
         assert_eq!(url_of("https://exemple.com/x.jpg"), None);
         assert_eq!(url_of("https://static-cdn.jtvnw.net/a b.jpg"), None);
         assert!(url_of("xqc").is_some());
+        let grande = url_of(&cle_grande("xqc")).unwrap_or_default();
+        assert!(grande.ends_with("live_user_xqc-1280x720.jpg"), "{grande}");
+    }
+
+    #[test]
+    fn jaquette_sans_recadrage() {
+        assert!(est_jaquette(
+            "https://static-cdn.jtvnw.net/ttv-boxart/509658-144x192.jpg"
+        ));
+        assert!(!est_jaquette(
+            "https://static-cdn.jtvnw.net/cf_vods/x/thumb/thumb0-320x180.jpg"
+        ));
+        assert!(!est_jaquette("ttv-boxart"));
     }
 
     #[test]
@@ -445,8 +471,21 @@ mod tests {
         assert!(!t.textures.contains_key(vieille) && !t.requested.contains_key(vieille));
     }
 
-    /// Le fond d'ambiance garde les couleurs de l'aperçu : une image rouge à gauche et bleue à droite donne un fond
-    /// rouge à gauche, bleu à droite, et un plafond violet (rouge et bleu pleins).
+    /// La lueur d'une VOD vient de sa vignette ; une jaquette de catégorie n'en donne pas.
+    #[test]
+    fn lueur_d_une_vod() {
+        let img = egui::ColorImage::filled([64, 36], egui::Color32::RED);
+        let [a, _] = ambiance_de("https://static-cdn.jtvnw.net/cf_vods/x.jpg", &img).unwrap();
+        assert!(a.r() > a.g() && a.r() > a.b(), "{a:?}");
+        assert!(ambiance_de("xqc", &img).is_some());
+        assert!(ambiance_de(
+            "https://static-cdn.jtvnw.net/ttv-boxart/1-144x192.jpg",
+            &img
+        )
+        .is_none());
+    }
+
+    /// L'image réduite garde ses couleurs à leur place : rouge à gauche, bleu à droite.
     #[test]
     fn ambiance_aux_couleurs_du_live() {
         let mut img = egui::ColorImage::filled([160, 90], egui::Color32::from_rgb(200, 0, 0));
@@ -459,7 +498,5 @@ mod tests {
         assert_eq!(a.resolution(), [8, 4]);
         assert!(a.pixels()[0].r() > 150 && a.pixels()[0].b() < 50);
         assert!(a.pixels()[7].b() > 150 && a.pixels()[7].r() < 50);
-        let m = plafond(&a);
-        assert!(m.r() > 150 && m.b() > 150 && m.g() == 0);
     }
 }

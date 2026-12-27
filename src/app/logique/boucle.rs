@@ -6,15 +6,14 @@ impl VelkaApp {
     pub(in crate::app) fn tick_all(&mut self, ctx: &egui::Context) {
         crate::smoke::tick(ctx, self.get_proc.as_ref());
         self.poll(ctx);
+        self.tick_installation(ctx);
+        self.tick_rejeu(ctx);
         self.attendre_image(ctx);
         self.multi_attendre_images(ctx);
         self.multi_suivre_direct();
+        self.tick_fin_vod();
         self.tick_tray(ctx);
-        if self.view != View::Settings {
-            self.advanced_visible_prev = false;
-            ctx.data_mut(|d| d.remove::<bool>(overlay_open_id()));
-        }
-        // Premier lancement après une mise à jour de l'application : on contrôle l'état des composants.
+        self.tick_redemarrage(ctx);
         // Chaîne choisie pour le démarrage : ouverte systématiquement, une seule fois, dès que l'accueil est affiché (ni
         // activation, ni didacticiel). Hors ligne, la page du lecteur affiche son message habituel avec « Réessayer ».
         if !self.startup_ch_done && self.view == View::Home && !self.onboarding_active() {
@@ -25,25 +24,10 @@ impl VelkaApp {
                 }
             }
         }
-        // Autocomplétion du Multistream : seulement sur sa page (dessinée aussi sous l'overlay des Réglages).
-        if self.view != View::Multi
-            && !(self.view == View::Settings && self.overlay_base == View::Multi)
-        {
-            self.multi_editing = false;
-            self.multi_hover = false;
-            // Page quittée pendant un glisser-déposer : il est abandonné (aucun échange au retour).
-            self.multi_drag = None;
-            self.multi_press = None;
-        }
         if self.view != View::Settings {
             self.startup_editing = false;
-            // Réglages fermés avec l'option « chaîne au démarrage » activée mais sans chaîne validée : elle se désactive.
-            if self.startup_armed && self.settings.startup_channel.is_empty() {
-                self.startup_armed = false;
-                self.startup_draft.clear();
-                self.startup_focus = false;
-            }
         }
+        // Premier lancement après une mise à jour de l'application : on contrôle l'état des composants.
         if !std::mem::replace(&mut self.tools_boot_checked, true) {
             let current = env!("CARGO_PKG_VERSION");
             let version_changed = self.settings.tools_checked_version != current;
@@ -76,35 +60,79 @@ impl VelkaApp {
             }
             // Statuts relevés sur toutes les pages : la barre latérale y montre les lives.
             self.tick_status(ctx);
-            if self.view != View::Home {
-                self.tick_notify_poll(ctx);
-            }
+            self.tick_notify_poll(ctx);
             self.emotes.set_animate(self.settings.chat_animated);
             self.emotes.poll(ctx);
+            self.tick_multi_page(ctx);
+            self.tick_multi_chat(ctx);
             self.tick_chat_extras(ctx);
+            self.tick_autour_du_chat(ctx);
             self.avatars.poll(ctx);
             self.thumbs.poll(ctx);
             self.request_avatars();
             self.tick_suggest(ctx);
+            self.tick_jeux(ctx);
+            self.tick_injoignable(ctx);
             self.tick_follows(ctx);
             self.tick_identity();
             self.tick_update(ctx);
+            self.tick_streamlink(ctx);
             self.run_pending(ctx);
             self.tick_nav(ctx);
             self.handle_shortcuts(ctx);
             self.tick_sleep(ctx);
             self.tick_connection(ctx);
+            self.tick_multi_reseau(ctx);
             self.tick_audio_device(ctx);
             self.tick_screenshot(ctx);
             self.tick_screenshot_dir(ctx);
+            self.tick_reserve(ctx);
+            self.tick_avance(ctx);
+        }
+        if self.pip {
+            self.pip_fit_ratio(ctx);
         }
         self.fit_window_to_screen(ctx);
         self.track_window(ctx);
     }
 
+    /// Appelée par `ui()` à chaque image, après le dessin.
+    pub(in crate::app) fn apres_dessin(&mut self, ctx: &egui::Context) {
+        // Vidéos non dessinées à cette image (autre page…) : mpv continue d'avancer, pour rester au direct.
+        if self.watch.is_some() {
+            if let Some(p) = &self.player {
+                p.keep_live(ctx);
+            }
+        }
+        self.multi_keep_live(ctx);
+        self.update_cursor(ctx);
+        let pris = ctx.text_edit_focused() || ctx.dragged_id().is_some();
+        ctx.data_mut(|d| d.insert_temp(crate::app::logique::fenetre::id_echap_pris(), pris));
+        if !self.fullscreen && !self.pip {
+            crate::cadre::redimensionner_aux_bords(ctx);
+        }
+        self.appliquer_zoom_choisi(ctx);
+        crate::polices::ensure(ctx, self.lang_list_shown);
+        self.save_settings_if_changed(ctx);
+    }
+
+    /// Fermeture demandée par `restart_app`, après `RESTART_SHOW` : le temps de montrer l'attente (`restarting`).
+    fn tick_redemarrage(&mut self, ctx: &egui::Context) {
+        const RESTART_SHOW: Duration = Duration::from_millis(1400);
+        let Some(start) = self.restarting else {
+            return;
+        };
+        ctx.request_repaint();
+        if start.elapsed() >= RESTART_SHOW {
+            self.quitting = true;
+            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+        }
+    }
+
     /// Fenêtre réduite : eframe n'appelle plus `ui`, seulement `App::logic`, avec l'entrée de la dernière image
     /// affichée (rien ici ne lit le clavier ni la souris). Continuent : messages des fils (chat, relevés), relevé des
-    /// favoris et notifications de live, zone de notification, jeton, demandes d'une seconde instance.
+    /// favoris et notifications de live, zone de notification, jeton, demandes d'une seconde instance, minuteur de veille,
+    /// reprise après une coupure.
     pub(in crate::app) fn tick_fond(&mut self, ctx: &egui::Context) {
         self.poll(ctx);
         self.tick_tray(ctx);
@@ -113,11 +141,19 @@ impl VelkaApp {
             self.start_watch(ctx, login);
         }
         self.tick_status(ctx);
-        if self.view != View::Home {
-            self.tick_notify_poll(ctx);
-        }
+        self.tick_notify_poll(ctx);
         self.tick_identity();
         self.run_pending(ctx);
+        // Rien à préparer pour une fenêtre réduite : leur mémoire est rendue.
+        self.reserve.clear();
+        self.avance.vider();
+        self.tick_fin_vod();
+        // Une seule fenêtre : son contexte OpenGL reste courant même quand elle est cachée.
+        self.multi_free_one(ctx);
+        // Le son continue : le minuteur doit l'arrêter, et une coupure se rattraper, comme fenêtre ouverte.
+        self.tick_sleep(ctx);
+        self.tick_connection(ctx);
+        self.tick_multi_reseau(ctx);
         // Rien n'est dessiné : la vidéo des lecteurs s'arrête après quelques secondes, le son continue.
         if self.watch.is_some() {
             if let Some(p) = &self.player {
@@ -130,9 +166,4 @@ impl VelkaApp {
             }
         }
     }
-}
-
-/// Repère « les Réglages viennent de s'ouvrir » (effacé à la fermeture, voir `tick_all`).
-pub(in crate::app) fn overlay_open_id() -> egui::Id {
-    egui::Id::unique("settings_overlay_open")
 }

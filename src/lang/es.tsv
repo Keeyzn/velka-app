@@ -1,4 +1,3 @@
-Aide	Ayuda
 Réduire	Minimizar
 Agrandir	Maximizar
 Restaurer	Restaurar
@@ -33,23 +32,15 @@ Annuler	Cancelar
 spectateurs	espectadores
 Hors ligne	Desconectado
 Cette chaîne n'existe pas.	Este canal no existe.
-Statut indisponible, vous pouvez quand même essayer.	Estado no disponible, puedes intentarlo igualmente.
 Accueil	Inicio
 En direct	En directo
 chaînes	canales
-Favoris	Favoritos
-Spectateurs	Espectadores
-au total	en total
-Résultat	Resultado
 Vérification…	Comprobando…
 Regarder	Ver
-Nom de chaîne invalide.	Nombre de canal no válido.
-En direct parmi vos favoris	En directo entre tus favoritos
 Aucun favori en direct pour le moment.	Ningún favorito en directo por ahora.
 Récents	Recientes
 Retirer de l'historique	Quitar del historial
 Rechercher	Buscar
-Plateforme	Plataforma
 Réglages	Ajustes
 Quitter le PiP	Salir del PiP
 Pause	Pausa
@@ -70,6 +61,8 @@ Lecture vidéo	Reproducción de vídeo
 Qualité par défaut	Calidad predeterminada
 Faible latence	Baja latencia
 Désactiver pour un flux plus stable	Desactívala para una emisión más estable
+Ouverture rapide des lives	Apertura rápida de directos
+Jusqu'à 1,5 s de gagné au clic, pour 40 à 90 Mo de mémoire en plus.	Hasta 1,5 s menos tras el clic, a cambio de 40 a 90 MB más de memoria.
 Codecs avancés (jusqu'à 1440p)	Códecs avanzados (hasta 1440p)
 H.265 et AV1, sur les chaînes qui les diffusent. Au prochain live.	H.265 y AV1, en los canales que los emiten. A partir del próximo directo.
 Réduire la barre latérale	Contraer la barra lateral
@@ -90,10 +83,6 @@ Vous pouvez écrire dans le chat.	Puedes escribir en el chat.
 chaînes suivies sur Twitch chargées.	canales seguidos de Twitch cargados.
 Impossible de charger vos chaînes suivies pour le moment.	No se pueden cargar tus canales seguidos por ahora.
 Chargement de vos chaînes suivies…	Cargando tus canales seguidos…
-En direct parmi vos chaînes suivies sur Twitch	En directo entre tus canales seguidos de Twitch
-Suivies sur Twitch	Seguidos en Twitch
-Prévient quand un favori passe en direct	Avisa cuando un favorito empieza un directo
-Activé : vos favoris sont vérifiés toutes les minutes en arrière-plan, même pendant un live. Cela utilise un peu plus d'internet et de mémoire.	Activado: tus favoritos se comprueban cada minuto en segundo plano, incluso durante un directo. Usa un poco más de internet y de memoria.
 Chaînes dans la barre latérale	Canales en la barra lateral
 Chaînes sur l'accueil	Canales en el inicio
 Qualité utilisée à l'ouverture d'un live. « Source » est la qualité maximale de la chaîne ; « Audio » ne joue que le son.	Calidad usada al abrir un directo. «Source» es la calidad máxima del canal; «Audio» solo reproduce el sonido.
@@ -121,15 +110,12 @@ Nombre de chaînes proposées quand un live est hors ligne ou terminé.	Número 
 Les boutons latéraux de la souris changent de page, comme dans un navigateur. Alt + flèche gauche ou droite fait pareil.	Los botones laterales del ratón cambian de página, como en un navegador. Alt + flecha izquierda o derecha hace lo mismo.
 Le pointeur devient une main au-dessus des boutons et des cartes.	El puntero se convierte en una mano sobre los botones y las tarjetas.
 Complet : fondus, glissements, cascades et compteurs animés. Réduit : fondus et changements de couleur seulement, sans déplacement. Désactivé : aucune animation (utile sur un ordinateur lent). Le réglage d'animations de Windows n'est pas pris en compte.	Completas: fundidos, desplazamientos, cascadas y contadores animados. Reducidas: solo fundidos y cambios de color, sin movimiento. Desactivadas: ninguna animación (útil en un ordenador lento). No se tiene en cuenta el ajuste de animaciones de Windows.
-Affiche une notification Windows quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	Muestra una notificación de Windows cuando uno de tus favoritos empieza un directo. La aplicación debe seguir abierta (puede estar minimizada).
 Lance Velka automatiquement quand vous ouvrez votre session Windows.	Inicia Velka automáticamente al iniciar sesión en Windows.
 Photos de profil et émotes déjà téléchargées. Les vider libère de la place ; elles se retéléchargent au besoin.	Fotos de perfil y emotes ya descargados. Vaciarlos libera espacio; se vuelven a descargar cuando hace falta.
 Notifications Windows	Notificaciones de Windows
-Prévient quand un favori passe en direct. Vérifie vos favoris toutes les minutes, même pendant un live : utilise un peu plus d'internet et de mémoire.	Avisa cuando un favorito empieza un directo. Comprueba tus favoritos cada minuto, incluso durante un directo: usa un poco más de internet y de memoria.
 Envoyer une notification de test	Enviar una notificación de prueba
 est en direct	está en directo
 Notification de test : tout fonctionne.	Notificación de prueba: todo funciona.
-Volume et lecteur	Volumen y reproductor
 Démarrer en muet	Iniciar en silencio
 Volume fixe au lancement	Volumen fijo al iniciar
 Sinon : le dernier volume utilisé	Si no: el último volumen usado
@@ -154,7 +140,7 @@ Images perdues au décodage	Fotogramas perdidos en la decodificación
 Mémoire tampon	Búfer
 Format vidéo	Formato de vídeo
 Décodage	Decodificación
-Arrête le live automatiquement après la durée choisie, à partir du moment où vous changez ce réglage. Une minute avant, un compte à rebours s'affiche sur la vidéo. Le minuteur revient sur Désactivé à chaque nouveau live et à chaque lancement de l'application.	Detiene el directo automáticamente tras la duración elegida, contada desde el momento en que cambias este ajuste. Un minuto antes aparece una cuenta atrás sobre el vídeo. El temporizador vuelve a Desactivado en cada directo nuevo y cada vez que se inicia la aplicación.
+Arrête le live automatiquement après la durée choisie, à partir du moment où vous changez ce réglage. Une minute avant, un compte à rebours s'affiche sur la vidéo. Le minuteur continue d'un live à l'autre, et revient sur Désactivé à chaque lancement de l'application.	Detiene el directo automáticamente tras la duración elegida, contada desde el momento en que cambias este ajuste. Un minuto antes aparece una cuenta atrás sobre el vídeo. El temporizador sigue de un directo a otro y vuelve a Desactivado cada vez que se inicia la aplicación.
 Émotes 7TV, BTTV et FFZ	Emotes de 7TV, BTTV y FFZ
 Émotes animées	Emotes animados
 Badges du chat	Insignias del chat
@@ -180,6 +166,7 @@ Notifications	Notificaciones
 Avancé et Système	Avanzado y sistema
 Stockage et configuration	Almacenamiento y configuración
 Émotes et badges	Emotes e insignias
+1,5 s	1,5 s
 2,5 s	2,5 s
 Mo	MB
 Ko	KB
@@ -196,8 +183,6 @@ Aperçus des lives	Vistas previas de los directos
 Images du direct sur les cartes	Imágenes del directo en las tarjetas
 Chaînes suivies sur Twitch	Canales seguidos en Twitch
 Dans la barre latérale, sur l'accueil et dans les recommandations	En la barra lateral, en el inicio y en las recomendaciones
-Dans la barre latérale	En la barra lateral
-Sur l'accueil	En el inicio
 Se souvenir du jeu choisi	Recordar el juego elegido
 Clic sur une carte	Clic en una tarjeta
 Ouvrir	Abrir
@@ -244,7 +229,6 @@ Flèche bas	Flecha abajo
 Flèche gauche	Flecha izquierda
 Flèche droite	Flecha derecha
 Entrée	Intro
-Jeux en direct	Juegos en directo
 Aucun live pour ce jeu en ce moment.	Ningún directo de este juego por ahora.
 Chaînes recommandées	Canales recomendados
 Ajouter aux favoris	Añadir a favoritos
@@ -282,7 +266,6 @@ Ouvrir le dossier du journal	Abrir la carpeta del registro
 Connexion au chat…	Conectando con el chat…
 Reconnexion du chat	Reconectando el chat
 Envoyer un message	Enviar un mensaje
-Jeton requis pour écrire (Réglages)	Se necesita un token para escribir (Ajustes)
 Revenir en bas	Volver abajo
 Réponse de Twitch inattendue pour ce jeton.	Respuesta inesperada de Twitch para este token.
 Jeton refusé par Twitch (expiré ou invalide).	Twitch rechazó el token (caducado o no válido).
@@ -300,7 +283,6 @@ Préparation…	Preparando…
 Le rendu OpenGL n'est pas disponible.	El renderizado OpenGL no está disponible.
 Impossible de joindre GitHub :	No se puede conectar con GitHub:
 Réponse GitHub illisible :	Respuesta de GitHub ilegible:
-Aucune archive compatible dans la dernière version.	Ningún archivo compatible en la última versión.
 Téléchargement impossible :	No se pudo descargar:
 Écriture impossible :	No se pudo escribir:
 Téléchargement interrompu :	Descarga interrumpida:
@@ -324,21 +306,13 @@ Contraste élevé	Contraste alto
 Automatique	Automático
 Activé	Activado
 Focus clavier renforcé	Foco de teclado reforzado
-Couleurs	Colores
-Code couleur	Código de color
-Couleur non appliquée : le contraste est trop faible.	Color no aplicado: el contraste es demasiado bajo.
-Couleur conforme la plus proche :	Color conforme más cercano:
-Utiliser cette couleur	Usar este color
 Mises à jour	Actualizaciones
 À jour	Actualizado
-Mise à jour disponible	Actualización disponible
 Chemin personnalisé	Ruta personalizada
 Version inconnue	Versión desconocida
 Installée :	Instalada:
 Disponible :	Disponible:
-Mise à jour en cours…	Actualizando…
-Redémarrage nécessaire	Reinicio necesario
-Impossible de vérifier les mises à jour :	No se pudo buscar actualizaciones:
+Impossible de vérifier les mises à jour :	No se pudieron buscar actualizaciones:
 Échec de la mise à jour, version précédente conservée :	Error de actualización, se conserva la versión anterior:
 Versions des composants non validées par l'éditeur.	Versiones de los componentes no validadas por el editor.
 Archive validée introuvable sur GitHub.	No se encuentra el archivo validado en GitHub.
@@ -359,10 +333,8 @@ Propriété du lecteur refusée :	Propiedad del reproductor rechazada:
 Commande du lecteur refusée :	Comando del reproductor rechazado:
 Se connecter	Iniciar sesión
 Replier le chat	Contraer el chat
-Chat du live	Chat del directo
 Changer le côté du chat	Cambiar el chat de lado
 Afficher le chat	Mostrar el chat
-Qualité maximale proposée par la chaîne, sans réduction.	La calidad más alta que ofrece el canal, sin reducción.
 Fenêtre PiP au format de la vidéo	Ventana PiP con el formato del vídeo
 En mini-fenêtre PiP, la fenêtre prend le format du live pour supprimer les bandes noires.	En la miniventana PiP, la ventana toma la proporción del directo para eliminar las bandas negras.
 spectateur	espectador
@@ -391,20 +363,16 @@ Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux
 Retirer des favoris	Quitar de favoritos
 Connexion en cours	Conectando
 Audio du live uniquement	Solo el audio del directo
-Dans la fenêtre principale, l'image prend exactement le format du live (coins arrondis, sans bandes autour) et reste centrée.	En la ventana principal, la imagen toma exactamente el formato del directo (esquinas redondeadas, sin barras) y queda centrada.
 Taille et place d'origine	Tamaño y posición originales
 Chaîne ouverte au démarrage	Canal abierto al iniciar
 Démarrage et fenêtre	Inicio y ventana
 Son live s'ouvre au lancement si elle est en direct. Sinon, l'accueil s'affiche normalement.	Su directo se abre al iniciar si el canal está en directo. Si no, aparece el inicio como siempre.
 Nom de la chaîne	Nombre del canal
 Au lancement, si cette chaîne est en direct, son live s'ouvre directement dans le lecteur. Hors ligne ou introuvable, l'accueil s'affiche normalement.	Si el canal está en directo al iniciar, su directo se abre en el reproductor. Sin conexión o no encontrado: inicio normal.
-Enregistrée	Guardado
 En attente de messages…	Esperando mensajes…
 Confirmer la déconnexion	Confirmar cierre de sesión
 Affiche d'abord les lives qui ont le plus de spectateurs.	Muestra primero los directos con más espectadores.
 Affiche d'abord les lives qui ont le moins de spectateurs.	Muestra primero los directos con menos espectadores.
-Spectateurs : décroissant	Espectadores: descendente
-Spectateurs : croissant	Espectadores: ascendente
 5 s	5 s
 10 s	10 s
 Pour charger vos chaînes suivies, déconnectez-vous puis reconnectez-vous.	Para cargar tus canales seguidos, cierra sesión y vuelve a iniciarla.
@@ -419,8 +387,6 @@ Ce jeton n'a pas le droit d'écrire dans le chat (chat:edit).	Este token no tien
 Ils sont installés dans votre dossier utilisateur, sans droits administrateur.	Se instalan en tu carpeta de usuario, sin derechos de administrador.
 libmpv est introuvable. Réinstallez les outils depuis les réglages.	No se encuentra libmpv. Vuelve a instalar las herramientas desde los ajustes.
 Streamlink est introuvable. Réinstallez les outils depuis les réglages.	No se encuentra Streamlink. Vuelve a instalar las herramientas desde los ajustes.
-Afficher le menu	Mostrar menú
-Masquer le menu	Ocultar menú
 Chat réservé aux followers	Chat solo para seguidores
 Échec de la connexion.	Error al conectar.
 Connexion annulée	Conexión cancelada
@@ -453,7 +419,7 @@ Aucun	Ninguno
 Effacer un raccourci	Borrar atajo
 Réduire dans la zone de notification à la fermeture	Minimizar al área de notificación al cerrar
 L'application reste active en fond pour les notifications	La aplicación sigue activa en segundo plano para las notificaciones
-La croix de fermeture cache la fenêtre dans la zone de notification (près de l'horloge) au lieu de quitter ; le live en cours est arrêté. Clic gauche sur l'icône : rouvrir. Clic droit : Ouvrir ou Quitter. Pour être prévenu quand un favori passe en direct, activez aussi « Notifications Windows ».	La cruz de cierre oculta la ventana en el área de notificación (junto al reloj) en lugar de salir; el directo en curso se detiene. Clic izquierdo en el icono: reabrir. Clic derecho: Abrir o Salir. Activa también «Notificaciones de Windows» para que te avisen cuando un favorito esté en directo.
+La croix de fermeture cache la fenêtre dans la zone de notification (près de l'horloge) au lieu de quitter ; le live en cours est arrêté. Clic gauche sur l'icône : rouvrir. Clic droit : Ouvrir ou Quitter. Pour être prévenu quand un favori passe en direct, activez aussi « Notifications Windows ».	El botón de cierre oculta la ventana en el área de notificación (junto al reloj) en lugar de salir; el directo en curso se detiene. Clic izquierdo en el icono: reabrir. Clic derecho: Abrir o Salir. Activa también «Notificaciones de Windows» para que te avisen cuando un favorito empiece un directo.
 Ouvrir Velka	Abrir Velka
 Quitter	Salir
 Velka reste actif dans la zone de notification. Clic droit sur l'icône pour quitter.	Velka sigue activo en el área de notificación. Haz clic derecho en el icono para salir.
@@ -471,7 +437,7 @@ Perso	Otro
 Durée personnalisée	Duración personalizada
 Ajuster uniquement la taille du texte du chat	Ajustar solo el tamaño del texto del chat
 Ajuster la taille globale de l'interface	Ajustar el tamaño global de la interfaz
-Connectez-vous à Twitch pour activer	Inicia sesión en Twitch para activar
+Connectez-vous à Twitch pour activer	Inicia sesión en Twitch para activarlo
 Pas de connexion Internet.	Sin conexión a Internet.
 La connexion Internet s'est coupée.	Se ha perdido la conexión a Internet.
 Licences des composants	Licencias de los componentes
@@ -485,8 +451,6 @@ Lance Velka automatiquement quand vous ouvrez votre session macOS.	Inicia Velka 
 Lance Velka automatiquement quand vous ouvrez votre session Linux.	Inicia Velka automáticamente al iniciar sesión en Linux.
 Notifications macOS	Notificaciones de macOS
 Notifications Linux	Notificaciones de Linux
-Affiche une notification macOS quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	Muestra una notificación de macOS cuando uno de tus favoritos empieza un directo. La aplicación debe seguir abierta (puede estar minimizada).
-Affiche une notification Linux quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	Muestra una notificación de Linux cuando uno de tus favoritos empieza un directo. La aplicación debe seguir abierta (puede estar minimizada).
 Multistream	Multistream
 Regardez jusqu'à 4 lives en même temps.	Mira hasta 4 directos a la vez.
 Ajouter une chaîne	Añadir un canal
@@ -512,7 +476,6 @@ Signaler un bug	Informar de un error
 La connexion Twitch n'a pas pu être enregistrée de façon sécurisée (trousseau du système indisponible) : elle sera perdue à la fermeture de Velka.	No se pudo guardar de forma segura la conexión con Twitch (llavero del sistema no disponible): se perderá al cerrar Velka.
 Velka est gratuit et le restera. Si l'application vous plaît, un petit don aide à la faire vivre.	Velka es gratis y lo seguirá siendo. Si te gusta la aplicación, una pequeña donación ayuda a mantenerla.
 Plus tard	Más tarde
-En direct maintenant	En directo ahora
 Tous	Todos
 Couleur	Color
 Thème et couleur de l'application.	Tema y color de la aplicación.
@@ -526,12 +489,9 @@ Bleu	Azul
 Cyan	Cian
 Sarcelle	Verde azulado
 Vert	Verde
-Récent en direct	Recientes en directo
 Filtrer les langues	Filtrar idiomas
 Aucune langue trouvée.	No se encontró ningún idioma.
-Remplir la fenêtre	Llenar la ventana
-Revenir à la page	Volver a la página
-Lueur du lecteur	Brillo del reproductor
+Lueur du lecteur	Resplandor del reproductor
 Aucune	Ninguno
 Statique	Estático
 Vidéo	Vídeo
@@ -545,19 +505,186 @@ Il y a {n} jours	Hace {n} días
 Impossible de charger les rediffusions.	No se pudieron cargar las retransmisiones pasadas.
 Cette vidéo est réservée aux abonnés.	Este vídeo es solo para suscriptores.
 Cette vidéo n'est plus disponible.	Este vídeo ya no está disponible.
-Position dans la vidéo	Posición en el vídeo
+Cette vidéo n'a pas pu être lue.	No se pudo reproducir este vídeo.
 Aucune chaîne trouvée.	No se encontró ningún canal.
 Vidéos	Vídeos
 Clips	Clips
 Impossible de charger les clips.	No se pudieron cargar los clips.
-Aucun clip sur cette chaîne ces 30 derniers jours.	No hay clips en este canal en los últimos 30 días.
 Revenir au Multistream	Volver a Multistream
 Son coupé	Sonido desactivado
 Répondre	Responder
 Réponse à	Respondiendo a
 Annuler la réponse	Cancelar respuesta
 Ajouté aux favoris	Añadido a favoritos
-Retiré des favoris	Quitado de favoritos
 Revenez plus tard, ou regardez une autre chaîne en direct.	Vuelve más tarde o mira otro canal en directo.
 Chargement de la VOD en cours	Cargando el VOD
 Chargement du clip en cours	Cargando el clip
+Suivre le son	Seguir el sonido
+Plus d'actions	Más acciones
+Message non envoyé : mode lent, vous pourrez écrire dans {n} s.	Mensaje no enviado: modo lento, podrás escribir de nuevo en {n} s.
+Message non envoyé : mode lent, attendez avant d'écrire à nouveau.	Mensaje no enviado: modo lento, espera antes de volver a escribir.
+Message non envoyé : identique à votre message précédent.	Mensaje no enviado: idéntico a tu mensaje anterior.
+Message non envoyé : ce chat refuse les messages déjà écrits par quelqu'un.	Mensaje no enviado: este chat rechaza mensajes que alguien ya ha escrito.
+Message non envoyé : chat réservé aux abonnés.	Mensaje no enviado: chat solo para suscriptores.
+Message non envoyé : chat réservé aux emotes.	Mensaje no enviado: chat solo de emotes.
+Message non envoyé : chat réservé aux followers.	Mensaje no enviado: chat solo para seguidores.
+Message non envoyé : vous êtes exclu temporairement de ce chat.	Mensaje no enviado: estás expulsado temporalmente de este chat.
+Message non envoyé : vous êtes banni de ce chat.	Mensaje no enviado: estás baneado de este chat.
+Message non envoyé : trop de messages, patientez un peu.	Mensaje no enviado: demasiados mensajes, espera un poco.
+Message non envoyé : ce chat demande un compte vérifié (téléphone ou e-mail).	Mensaje no enviado: este chat exige una cuenta verificada (teléfono o correo).
+Message non envoyé : retenu par la modération automatique.	Mensaje no enviado: retenido por la moderación automática.
+Message non envoyé : refusé par Twitch.	Mensaje no enviado: rechazado por Twitch.
+Message supprimé par la modération	Mensaje eliminado por la moderación
+Mode lent : un message toutes les {n} s	Modo lento: un mensaje cada {n} s
+Chat réservé aux emotes	Chat solo de emotes
+Chat réservé aux abonnés	Chat solo para suscriptores
+Abonnements et raids dans le chat	Suscripciones y raids en el chat
+Affiche dans le chat les abonnements, les abonnements offerts, les raids et les annonces des modérateurs.	Muestra en el chat las suscripciones, las suscripciones regaladas, los raids y los anuncios de los moderadores.
+Ouvrir ce lien ?	¿Abrir este enlace?
+Ce lien mène hors de Twitch, vers :	Este enlace lleva fuera de Twitch, a:
+Populaires en ce moment	Populares ahora
+Installer ({taille})	Instalar ({taille})
+Détails	Detalles
+Se connecter pour écrire	Inicia sesión para escribir
+Dernières VOD	Últimos VOD
+Pseudos ignorés	Usuarios ignorados
+pseudo, pseudo… (séparés par des virgules)	usuario, usuario… (separados por comas)
+Les messages de ces comptes ne s'affichent plus dans le chat de Velka. Ils ne sont pas bloqués sur Twitch.	Los mensajes de estas cuentas ya no aparecen en el chat de Velka. No se bloquean en Twitch.
+Ouvrir sa chaîne	Abrir su canal
+Copier le pseudo	Copiar el nombre
+Ignorer ce pseudo	Ignorar a este usuario
+Emotes	Emotes
+Vitesse	Velocidad
+Vitesse des VOD	Velocidad de los VOD
+Vitesse de lecture des VOD et des clips, gardée d'une vidéo à l'autre. Le live est toujours lu à vitesse normale.	Velocidad de reproducción de los VOD y los clips, conservada de un vídeo a otro. Los directos siempre se reproducen a velocidad normal.
+Tout	Todo
+24 h	24 h
+7 jours	7 días
+30 jours	30 días
+Temps fort	Destacado
+Vidéo importée	Vídeo subido
+Afficher plus	Mostrar más
+Aucun clip sur cette chaîne pour cette période.	No hay clips en este canal durante este periodo.
+Chat rejoué	Repetición del chat
+Parcourir	Explorar
+Catégories	Categorías
+Ma langue	Mi idioma
+Toutes les langues	Todos los idiomas
+Impossible de charger les lives de cette catégorie.	No se pudieron cargar los directos de esta categoría.
+Aucun live dans cette catégorie pour cette langue.	No hay directos en esta categoría para este idioma.
+Impossible de charger les catégories.	No se pudieron cargar las categorías.
+Me prévenir quand elle passe en direct	Avisarme cuando empiece el directo
+Vos chaînes en direct	Tus canales en directo
+Choisissez jusqu'à {n} lives.	Elige hasta {n} directos.
+Ajouter ({n})	Añadir ({n})
+Annonce	Anuncio
+son activé	sonido activado
+Planning	Calendario
+Ajoutez des favoris ou connectez votre compte Twitch pour voir le planning de vos chaînes.	Añade favoritos o conecta tu cuenta de Twitch para ver el calendario de tus canales.
+Impossible de charger le planning.	No se pudo cargar el calendario.
+Aucun live prévu cette semaine par vos chaînes.	Ninguno de tus canales tiene un directo programado esta semana.
+Demain	Mañana
+Lundi	Lunes
+Mardi	Martes
+Mercredi	Miércoles
+Jeudi	Jueves
+Vendredi	Viernes
+Samedi	Sábado
+Dimanche	Domingo
+Groupes	Grupos
+Retirer le groupe	Quitar el grupo
+Nom du groupe	Nombre del grupo
+Enregistrer	Guardar
+Enregistrer ce groupe	Guardar este grupo
+Groupe {n}	Grupo {n}
+{de} part en raid chez {vers} avec {n} spectateurs.	{de} hace un raid a {vers} con {n} espectadores.
+Raid vers {nom}	Raid a {nom}
+Suivre le raid	Unirse al raid
+Vérifie au démarrage, puis toutes les 6 heures, si une nouvelle version est disponible. Velka ne s'installe jamais sans votre clic ; Streamlink, qui ouvre les lives, se met à jour tout seul.	Busca una versión nueva al iniciar y después cada 6 horas. Velka nunca se instala sin tu clic; Streamlink, que abre los directos, se actualiza solo.
+Rediffusion	Retransmisión pasada
+Clip	Clip
+La plus regardée	La más vista
+Voir les lives	Ver directos
+Les plus regardées ensuite	Las siguientes más vistas
+Toutes les catégories	Todas las categorías
+Autres lives	Otros directos
+Toutes	Todos
+Précédent	Anterior
+Ajouter au Multistream	Añadir a Multistream
+Connexion perdue. Reprise…	Conexión perdida. Reconectando…
+Son rétabli	Sonido activado
+Tapez le nom d'une chaîne.	Escribe el nombre de un canal.
+Recherche…	Buscando…
+{nom} retiré des favoris	{nom} eliminado de favoritos
+{nom} retiré	{nom} eliminado
+{nom} arrêté	{nom} detenido
+Nouvel essai…	Reintentando…
+Volume général	Volumen general
+Volume de ce live	Volumen de este directo
+Prochain live dans {durée}	Próximo directo en {durée}
+Prochain live	Próximo directo
+{n} lives	{n} directos
+{n} live	{n} directo
+Me prévenir	Avisarme
+Notification activée	Aviso activado
+janvier	enero
+février	febrero
+mars	marzo
+avril	abril
+mai	mayo
+juin	junio
+juillet	julio
+août	agosto
+septembre	septiembre
+octobre	octubre
+novembre	noviembre
+décembre	diciembre
+Lun.	Lun.
+Mar.	Mar.
+Mer.	Mié.
+Jeu.	Jue.
+Ven.	Vie.
+Sam.	Sáb.
+Dim.	Dom.
+{jour} {mois}	{jour} de {mois}
+{semaine} {jour} {mois}	{semaine} {jour} de {mois}
+{semaine} {jour}	{semaine} {jour}
+{de} part en raid chez {vers} avec {n} spectateur.	{de} hace un raid a {vers} con {n} espectador.
+Cette semaine	Esta semana
+Avant	Anteriores
+Les plus vus	Los más vistos
+Il reste {durée}	Quedan {durée}
+Reprendre	Continuar
+Revenir	Volver
+En lecture	Reproduciendo
+Réservée aux abonnés de la chaîne	Solo para suscriptores del canal
+Entrée pour voir ses vidéos	Intro para ver sus vídeos
+Vos réglages n'ont pas pu être lus : vos changements ne seront pas enregistrés. Fermez Velka, puis rouvrez-le.	No se han podido leer tus ajustes, así que tus cambios no se guardarán. Cierra Velka y vuelve a abrirlo.
+Prévient quand un favori, ou une chaîne dont la cloche est activée, passe en direct	Avisa cuando un favorito, o un canal con la campana activada, empieza un directo
+Velka doit rester ouvert, il peut être réduit. Les chaînes sont vérifiées toutes les minutes, même pendant un live : cela utilise un peu plus d'internet et de mémoire.	Velka debe seguir abierto, aunque puede estar minimizado. Los canales se comprueban cada minuto, incluso durante un directo: esto usa un poco más de internet y de memoria.
+Essayez un autre mot, comme « son » ou « chat ».	Prueba con otra palabra, como «Volumen» o «Chat».
+À l'essai	En prueba
+Effacer la recherche	Borrar la búsqueda
+Fichier introuvable.	No se encontró el archivo.
+La version de Velka est utilisée à la place.	En su lugar se usa la versión de Velka.
+Cette touche sert déjà à se déplacer dans Velka.	Esta tecla ya sirve para moverse por Velka.
+{h} h {m} min	{h} h {m} min
+{m} min	{m} min
+{h} h	{h} h
+{h} h {m}	{h} h {m}
+{n} s	{n} s
+Connexion impossible	No se puede conectar
+Vérifiez votre connexion. Ce qui est déjà installé est gardé.	Comprueba tu conexión. Lo que ya está instalado se conserva.
+Installation impossible	No se pudo instalar
+C'est prêt	Todo listo
+Velka s'ouvre.	Velka se está abriendo.
+Accès aux lives	Acceso a los directos
+Lecteur vidéo	Reproductor de vídeo
+À installer	Por instalar
+Un composant n'est plus disponible au téléchargement. Installez la dernière version de Velka.	Un componente ya no está disponible para descargar. Instala la última versión de Velka.
+Le lecteur ne répond pas. Le son de l'ordinateur est peut-être bloqué : redémarrez l'ordinateur, puis réessayez.	El reproductor no responde. Puede que el sonido del ordenador esté bloqueado: reinicia el ordenador y vuelve a intentarlo.
+Message épinglé	Mensaje fijado
+Épinglé par {nom}	Fijado por {nom}
+Afficher le message épinglé	Mostrar el mensaje fijado
+Replier le message épinglé	Contraer el mensaje fijado
+Lire le message épinglé en entier	Leer el mensaje fijado completo

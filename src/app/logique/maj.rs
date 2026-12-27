@@ -42,7 +42,7 @@ impl VelkaApp {
             self.update_check = UpdateCheck::Idle;
         }
         let (tx, ctx) = (self.tx.clone(), ctx.clone());
-        std::thread::spawn(move || {
+        crate::fils::lancer(move || {
             let _ = tx.send(Msg::UpdateInfo(crate::update::check()));
             ctx.request_repaint();
         });
@@ -52,7 +52,8 @@ impl VelkaApp {
     /// Télécharge la version proposée ; à la fin, `Msg::UpdateReady` remplace l'exécutable.
     pub(in crate::app) fn start_update(&mut self, ctx: &egui::Context) {
         // Plateforme sans remplacement automatique : le bandeau ouvre la page de téléchargement.
-        if !crate::update::replaces_itself() {
+        // Instance isolée (développement) : jamais remplacée par la version publiée.
+        if !crate::update::replaces_itself() || crate::logging::isolated_dir().is_some() {
             ctx.open_url(egui::OpenUrl::new_tab(crate::update::releases_page()));
             return;
         }
@@ -65,7 +66,7 @@ impl VelkaApp {
         self.update_progress = Some(0.0);
         self.update_error = None;
         let (tx, ctx) = (self.tx.clone(), ctx.clone());
-        std::thread::spawn(move || {
+        crate::fils::lancer(move || {
             let (txp, ctxp) = (tx.clone(), ctx.clone());
             let res = crate::update::download(&info, &move |f| {
                 let _ = txp.send(Msg::UpdateProgress(f));

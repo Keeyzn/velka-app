@@ -712,7 +712,7 @@ pub fn startup() -> bool {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
     /// Signature `sig2` d'un fichier de 5 000 000 octets.
@@ -790,7 +790,7 @@ mod tests {
     }
 
     /// Petit serveur HTTP local : répond tour à tour `(statut, corps)` à chaque connexion, après avoir lu la requête.
-    fn serve(responses: Vec<(u16, Vec<u8>)>) -> String {
+    pub(crate) fn serve(responses: Vec<(u16, Vec<u8>)>) -> String {
         serve_with(|_| responses)
     }
 
@@ -800,7 +800,7 @@ mod tests {
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let port = listener.local_addr().unwrap().port();
         let responses = make(&format!("http://127.0.0.1:{port}"));
-        std::thread::spawn(move || {
+        crate::fils::lancer(move || {
             for (status, body) in responses {
                 let Ok((mut s, _)) = listener.accept() else {
                     return;

@@ -1,4 +1,3 @@
-Aide	Help
 Réduire	Minimaliseren
 Agrandir	Maximaliseren
 Restaurer	Herstellen
@@ -33,23 +32,15 @@ Annuler	Annuleren
 spectateurs	kijkers
 Hors ligne	Offline
 Cette chaîne n'existe pas.	Dit kanaal bestaat niet.
-Statut indisponible, vous pouvez quand même essayer.	Status niet beschikbaar, je kunt het toch proberen.
 Accueil	Start
 En direct	Live
 chaînes	kanalen
-Favoris	Favorieten
-Spectateurs	Kijkers
-au total	in totaal
-Résultat	Resultaat
 Vérification…	Controleren…
 Regarder	Kijken
-Nom de chaîne invalide.	Ongeldige kanaalnaam.
-En direct parmi vos favoris	Live onder je favorieten
 Aucun favori en direct pour le moment.	Op dit moment is geen favoriet live.
 Récents	Recent
 Retirer de l'historique	Uit de geschiedenis verwijderen
 Rechercher	Zoeken
-Plateforme	Platform
 Réglages	Instellingen
 Quitter le PiP	PiP verlaten
 Pause	Pauzeren
@@ -65,11 +56,13 @@ Couper le son	Dempen
 Chat	Chat
 Changement de qualité…	Kwaliteit wijzigen…
 Réessayer	Opnieuw proberen
-depuis	sinds
+depuis	al
 Lecture vidéo	Video afspelen
 Qualité par défaut	Standaardkwaliteit
 Faible latence	Lage latentie
 Désactiver pour un flux plus stable	Uitschakelen voor een stabielere stream
+Ouverture rapide des lives	Streams snel openen
+Jusqu'à 1,5 s de gagné au clic, pour 40 à 90 Mo de mémoire en plus.	Tot 1,5 s sneller na het klikken, in ruil voor 40 tot 90 MB extra geheugen.
 Codecs avancés (jusqu'à 1440p)	Geavanceerde codecs (tot 1440p)
 H.265 et AV1, sur les chaînes qui les diffusent. Au prochain live.	H.265 en AV1, op kanalen die ermee uitzenden. Vanaf de volgende livestream.
 Réduire la barre latérale	Zijbalk inklappen
@@ -85,15 +78,11 @@ Sombre	Leisteen
 Dark	Donker
 Clair	Licht
 Compte Twitch	Twitch-account
-Connecté en tant que	Ingelogd als
+Connecté en tant que	Aangemeld als
 Vous pouvez écrire dans le chat.	Je kunt in de chat schrijven.
 chaînes suivies sur Twitch chargées.	gevolgde Twitch-kanalen geladen.
 Impossible de charger vos chaînes suivies pour le moment.	Je gevolgde kanalen kunnen nu niet worden geladen.
 Chargement de vos chaînes suivies…	Je gevolgde kanalen laden…
-En direct parmi vos chaînes suivies sur Twitch	Live onder je gevolgde Twitch-kanalen
-Suivies sur Twitch	Gevolgd op Twitch
-Prévient quand un favori passe en direct	Waarschuwt wanneer een favoriet live gaat
-Activé : vos favoris sont vérifiés toutes les minutes en arrière-plan, même pendant un live. Cela utilise un peu plus d'internet et de mémoire.	Aan: je favorieten worden elke minuut op de achtergrond gecontroleerd, ook tijdens een stream. Dit gebruikt iets meer internet en geheugen.
 Chaînes dans la barre latérale	Kanalen in de zijbalk
 Chaînes sur l'accueil	Kanalen op de startpagina
 Qualité utilisée à l'ouverture d'un live. « Source » est la qualité maximale de la chaîne ; « Audio » ne joue que le son.	Kwaliteit bij het openen van een stream. "Source" is de hoogste kwaliteit van het kanaal; "Audio" speelt alleen het geluid af.
@@ -105,12 +94,12 @@ Un clic sur la vidéo met en pause ou relance la lecture.	Een klik op de video p
 Garde un niveau sonore régulier (normalisation du son) : relève les passages faibles et atténue les passages forts, d'une chaîne à l'autre et au sein d'un même live.	Houdt het geluidsniveau gelijkmatig (geluidsnormalisatie): versterkt zachte stukken en dempt harde, tussen kanalen en binnen dezelfde livestream.
 Vitesse de la molette dans les listes et dans le chat. À 1,0 ×, un cran de molette fait défiler 3 lignes de 75 px, de façon fluide.	Snelheid van het muiswiel in lijsten en in de chat. Bij 1,0 × scrolt één klik soepel 3 regels van 75 px.
 À chaque lancement, l'application démarre avec le volume choisi ci-dessous, au lieu du dernier volume réglé.	Bij elke start begint de app met het hieronder gekozen volume in plaats van het laatst ingestelde volume.
-100 % = volume normal. 130 % permet d'amplifier une chaîne trop silencieuse, mais le son peut saturer.	100 % = normaal volume. 130 % versterkt een te stil kanaal, maar het geluid kan vervormen.
+100 % = volume normal. 130 % permet d'amplifier une chaîne trop silencieuse, mais le son peut saturer.	100% = normaal volume. 130% versterkt een te stil kanaal, maar het geluid kan vervormen.
 Temps sans bouger la souris avant que les boutons posés sur la vidéo disparaissent.	Tijd zonder de muis te bewegen voordat de knoppen op de video verdwijnen.
 Quand vous quittez la page d'un live avec « Retour », il continue dans une petite fenêtre en bas à droite. Désactivé : il s'arrête.	Als je de pagina van een stream verlaat met "Terug", speelt hij verder in een klein venster rechtsonder. Uit: hij stopt.
 Fréquence à laquelle l'accueil vérifie quelles chaînes sont en direct. Plus c'est rapide, plus cela utilise internet. « Manuelle » : seulement avec le bouton Actualiser.	Hoe vaak de startpagina controleert welke kanalen live zijn. Hoe sneller, hoe meer internet. "Handmatig": alleen met de knop Vernieuwen.
 Télécharge une image du direct pour chaque carte. Désactivez pour économiser des données.	Downloadt een afbeelding van de stream voor elke kaart. Zet uit om data te besparen.
-Les chaînes que vous suivez sur votre compte Twitch (il faut être connecté dans la carte « Compte Twitch »).	De kanalen die je volgt met je Twitch-account (je moet ingelogd zijn in de kaart "Twitch-account").
+Les chaînes que vous suivez sur votre compte Twitch (il faut être connecté dans la carte « Compte Twitch »).	De kanalen die je volgt met je Twitch-account (je moet aangemeld zijn in de kaart ‘Twitch-account’).
 Nombre maximum de chaînes Twitch en direct listées dans la barre de gauche (ce n'est pas un délai).	Maximaal aantal live Twitch-kanalen in de linkerbalk (geen wachttijd).
 Nombre maximum de chaînes Twitch en direct affichées sur la page d'accueil (ce n'est pas un délai).	Maximaal aantal live Twitch-kanalen op de startpagina (geen wachttijd).
 Garde le jeu sélectionné dans la barre « Jeux en direct » au prochain lancement.	Onthoudt het gekozen spel in de balk "Live games" bij de volgende start.
@@ -121,15 +110,12 @@ Nombre de chaînes proposées quand un live est hors ligne ou terminé.	Aantal v
 Les boutons latéraux de la souris changent de page, comme dans un navigateur. Alt + flèche gauche ou droite fait pareil.	De zijknoppen van de muis wisselen van pagina, zoals in een browser. Alt + pijl links of rechts doet hetzelfde.
 Le pointeur devient une main au-dessus des boutons et des cartes.	De aanwijzer wordt een hand boven knoppen en kaarten.
 Complet : fondus, glissements, cascades et compteurs animés. Réduit : fondus et changements de couleur seulement, sans déplacement. Désactivé : aucune animation (utile sur un ordinateur lent). Le réglage d'animations de Windows n'est pas pris en compte.	Volledig: overgangen, glijdende bewegingen, trapsgewijze verschijning en geanimeerde tellers. Beperkt: alleen overgangen en kleurwijzigingen, zonder beweging. Uit: geen animaties (handig op een trage computer). De animatie-instelling van Windows wordt genegeerd.
-Affiche une notification Windows quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	Toont een Windows-melding als een van je favorieten live gaat. De app moet open blijven (hij mag geminimaliseerd zijn).
 Lance Velka automatiquement quand vous ouvrez votre session Windows.	Start Velka automatisch wanneer je je aanmeldt bij Windows.
 Photos de profil et émotes déjà téléchargées. Les vider libère de la place ; elles se retéléchargent au besoin.	Al gedownloade profielfoto's en emotes. Leegmaken maakt ruimte vrij; ze worden opnieuw gedownload als dat nodig is.
 Notifications Windows	Windows-meldingen
-Prévient quand un favori passe en direct. Vérifie vos favoris toutes les minutes, même pendant un live : utilise un peu plus d'internet et de mémoire.	Meldt wanneer een favoriet live gaat. Controleert je favorieten elke minuut, ook tijdens een stream: gebruikt iets meer internet en geheugen.
 Envoyer une notification de test	Testmelding sturen
 est en direct	is live
 Notification de test : tout fonctionne.	Testmelding: alles werkt.
-Volume et lecteur	Volume en speler
 Démarrer en muet	Gedempt starten
 Volume fixe au lancement	Vast volume bij het starten
 Sinon : le dernier volume utilisé	Anders: het laatst gebruikte volume
@@ -154,7 +140,7 @@ Images perdues au décodage	Verloren beelden bij decoderen
 Mémoire tampon	Buffer
 Format vidéo	Videoformaat
 Décodage	Decoderen
-Arrête le live automatiquement après la durée choisie, à partir du moment où vous changez ce réglage. Une minute avant, un compte à rebours s'affiche sur la vidéo. Le minuteur revient sur Désactivé à chaque nouveau live et à chaque lancement de l'application.	Stopt de livestream automatisch na de gekozen duur, gerekend vanaf het moment dat je deze instelling wijzigt. Een minuut eerder verschijnt een aftelling op de video. De timer gaat bij elke nieuwe live en bij elke start van de app terug naar Uit.
+Arrête le live automatiquement après la durée choisie, à partir du moment où vous changez ce réglage. Une minute avant, un compte à rebours s'affiche sur la vidéo. Le minuteur continue d'un live à l'autre, et revient sur Désactivé à chaque lancement de l'application.	Stopt de stream automatisch na de gekozen duur, gerekend vanaf het moment dat je deze instelling wijzigt. Een minuut eerder verschijnt een aftelling op de video. De timer loopt door van de ene stream naar de andere en gaat bij elke start van de app terug naar Uit.
 Émotes 7TV, BTTV et FFZ	Emotes van 7TV, BTTV en FFZ
 Émotes animées	Geanimeerde emotes
 Badges du chat	Chatbadges
@@ -177,9 +163,10 @@ Lecteur et comportement	Speler en gedrag
 Affichage et lisibilité	Weergave en leesbaarheid
 Filtrage et alertes	Filteren en meldingen
 Notifications	Meldingen
-Avancé et Système	Geavanceerd en systeem
+Avancé et Système	Geavanceerd
 Stockage et configuration	Opslag en configuratie
 Émotes et badges	Emotes en badges
+1,5 s	1,5 s
 2,5 s	2,5 s
 Mo	MB
 Ko	KB
@@ -196,8 +183,6 @@ Aperçus des lives	Voorbeelden van streams
 Images du direct sur les cartes	Livebeelden op de kaarten
 Chaînes suivies sur Twitch	Gevolgde Twitch-kanalen
 Dans la barre latérale, sur l'accueil et dans les recommandations	In de zijbalk, op de startpagina en in de aanbevelingen
-Dans la barre latérale	In de zijbalk
-Sur l'accueil	Op de startpagina
 Se souvenir du jeu choisi	Gekozen spel onthouden
 Clic sur une carte	Klik op een kaart
 Ouvrir	Openen
@@ -244,7 +229,6 @@ Flèche bas	Pijl omlaag
 Flèche gauche	Pijl links
 Flèche droite	Pijl rechts
 Entrée	Enter
-Jeux en direct	Live games
 Aucun live pour ce jeu en ce moment.	Op dit moment geen stream voor dit spel.
 Chaînes recommandées	Aanbevolen kanalen
 Ajouter aux favoris	Toevoegen aan favorieten
@@ -274,15 +258,14 @@ Limite les écarts de volume entre les chaînes	Beperkt volumeverschillen tussen
 Vitesse de défilement	Scrollsnelheid
 Résultats	Resultaten
 Zone de réinitialisation	Resetzone
-Réinitialiser	Opnieuw instellen
+Réinitialiser	Resetten
 Désinstaller	Verwijderen
-Oui, réinitialiser	Ja, opnieuw instellen
+Oui, réinitialiser	Ja, resetten
 Oui, désinstaller	Ja, verwijderen
 Ouvrir le dossier du journal	Map van het logboek openen
 Connexion au chat…	Verbinden met de chat…
 Reconnexion du chat	Chat maakt opnieuw verbinding
 Envoyer un message	Bericht verzenden
-Jeton requis pour écrire (Réglages)	Token nodig om te schrijven (Instellingen)
 Revenir en bas	Terug naar beneden
 Réponse de Twitch inattendue pour ce jeton.	Onverwacht antwoord van Twitch voor dit token.
 Jeton refusé par Twitch (expiré ou invalide).	Token geweigerd door Twitch (verlopen of ongeldig).
@@ -300,7 +283,6 @@ Préparation…	Voorbereiden…
 Le rendu OpenGL n'est pas disponible.	OpenGL-weergave is niet beschikbaar.
 Impossible de joindre GitHub :	GitHub is niet bereikbaar:
 Réponse GitHub illisible :	Onleesbaar antwoord van GitHub:
-Aucune archive compatible dans la dernière version.	Geen geschikt archief in de nieuwste versie.
 Téléchargement impossible :	Downloaden mislukt:
 Écriture impossible :	Schrijven mislukt:
 Téléchargement interrompu :	Downloaden onderbroken:
@@ -324,23 +306,15 @@ Contraste élevé	Hoog contrast
 Automatique	Automatisch
 Activé	Aan
 Focus clavier renforcé	Versterkte toetsenbordfocus
-Couleurs	Kleuren
-Code couleur	Kleurcode
-Couleur non appliquée : le contraste est trop faible.	Kleur niet toegepast: het contrast is te laag.
-Couleur conforme la plus proche :	Dichtstbijzijnde conforme kleur:
-Utiliser cette couleur	Deze kleur gebruiken
 Mises à jour	Updates
 À jour	Up-to-date
-Mise à jour disponible	Update beschikbaar
 Chemin personnalisé	Aangepast pad
 Version inconnue	Onbekende versie
 Installée :	Geïnstalleerd:
 Disponible :	Beschikbaar:
-Mise à jour en cours…	Bijwerken…
-Redémarrage nécessaire	Herstart vereist
 Impossible de vérifier les mises à jour :	Kan niet controleren op updates:
 Échec de la mise à jour, version précédente conservée :	Update mislukt, vorige versie behouden:
-Versions des composants non validées par l'éditeur.	Componentversies niet goedgekeurd door de uitgever.
+Versions des composants non validées par l'éditeur.	Versies van onderdelen niet goedgekeurd door de uitgever.
 Archive validée introuvable sur GitHub.	Goedgekeurd archief niet gevonden op GitHub.
 Adresse de téléchargement inattendue.	Onverwacht downloadadres.
 Empreinte du fichier téléchargé incorrecte.	Controlesom van het gedownloade bestand klopt niet.
@@ -359,10 +333,8 @@ Propriété du lecteur refusée :	Eigenschap van de speler geweigerd:
 Commande du lecteur refusée :	Opdracht van de speler geweigerd:
 Se connecter	Aanmelden
 Replier le chat	Chat inklappen
-Chat du live	Livechat
 Changer le côté du chat	Chat naar de andere kant verplaatsen
 Afficher le chat	Chat tonen
-Qualité maximale proposée par la chaîne, sans réduction.	Hoogste kwaliteit die het kanaal biedt, zonder verkleining.
 Fenêtre PiP au format de la vidéo	PiP-venster in het formaat van de video
 En mini-fenêtre PiP, la fenêtre prend le format du live pour supprimer les bandes noires.	In het PiP-minivenster krijgt het venster de beeldverhouding van de livestream, zodat zwarte balken verdwijnen.
 spectateur	kijker
@@ -391,27 +363,23 @@ Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux
 Retirer des favoris	Verwijderen uit favorieten
 Connexion en cours	Verbinding maken
 Audio du live uniquement	Alleen audio van de livestream
-Dans la fenêtre principale, l'image prend exactement le format du live (coins arrondis, sans bandes autour) et reste centrée.	In het hoofdvenster krijgt het beeld precies het formaat van de livestream (afgeronde hoeken, geen balken) en blijft gecentreerd.
 Taille et place d'origine	Oorspronkelijke grootte en plek
 Chaîne ouverte au démarrage	Kanaal dat bij het starten opent
 Démarrage et fenêtre	Opstarten en venster
 Son live s'ouvre au lancement si elle est en direct. Sinon, l'accueil s'affiche normalement.	De livestream opent bij het starten als het kanaal live is. Anders verschijnt de startpagina zoals gewoonlijk.
 Nom de la chaîne	Kanaalnaam
 Au lancement, si cette chaîne est en direct, son live s'ouvre directement dans le lecteur. Hors ligne ou introuvable, l'accueil s'affiche normalement.	Is het kanaal bij het starten live, dan opent de stream direct in de speler. Offline of niet gevonden: normale startpagina.
-Enregistrée	Opgeslagen
 En attente de messages…	Wachten op berichten…
 Confirmer la déconnexion	Afmelden bevestigen
 Affiche d'abord les lives qui ont le plus de spectateurs.	Toont eerst de streams met de meeste kijkers.
 Affiche d'abord les lives qui ont le moins de spectateurs.	Toont eerst de streams met de minste kijkers.
-Spectateurs : décroissant	Kijkers: aflopend
-Spectateurs : croissant	Kijkers: oplopend
 5 s	5 s
 10 s	10 s
-Pour charger vos chaînes suivies, déconnectez-vous puis reconnectez-vous.	Om je gevolgde kanalen te laden, log je uit en weer in.
-Reconnectez-vous dans Réglages pour afficher vos chaînes suivies sur Twitch.	Log opnieuw in bij Instellingen om je gevolgde kanalen op Twitch te tonen.
+Pour charger vos chaînes suivies, déconnectez-vous puis reconnectez-vous.	Om je gevolgde kanalen te laden, meld je je af en weer aan.
+Reconnectez-vous dans Réglages pour afficher vos chaînes suivies sur Twitch.	Meld je opnieuw aan bij Instellingen om de kanalen te tonen die je op Twitch volgt.
 Une page Twitch s'est ouverte. Vérifiez ce code, puis cliquez sur « Autoriser » :	Er is een Twitch-pagina geopend. Controleer deze code en klik op “Autoriseren”:
 Utilisée en ce moment : redémarrez l'application pour la mettre à jour.	Wordt nu gebruikt: start de app opnieuw om bij te werken.
-Réinitialiser remet les réglages, les favoris et l'historique à zéro. Les outils restent installés.	Resetten zet instellingen, favorieten en geschiedenis terug op nul. De hulpmiddelen blijven geïnstalleerd.
+Réinitialiser remet les réglages, les favoris et l'historique à zéro. Les outils restent installés.	Resetten wist instellingen, favorieten en geschiedenis. De hulpmiddelen blijven geïnstalleerd.
 Désinstaller supprime les outils, les réglages, l'historique et le cache, puis ferme l'application.	Verwijderen wist de hulpmiddelen, instellingen, geschiedenis en cache en sluit daarna de app.
 Tout remettre à zéro ? Réglages, favoris et historique seront perdus.	Alles resetten? Instellingen, favorieten en geschiedenis gaan verloren.
 Tout supprimer ? Outils, réglages, historique et cache seront effacés définitivement.	Alles verwijderen? Hulpmiddelen, instellingen, geschiedenis en cache worden definitief gewist.
@@ -419,8 +387,6 @@ Ce jeton n'a pas le droit d'écrire dans le chat (chat:edit).	Dit token mag niet
 Ils sont installés dans votre dossier utilisateur, sans droits administrateur.	Ze worden in je gebruikersmap geïnstalleerd, zonder beheerdersrechten.
 libmpv est introuvable. Réinstallez les outils depuis les réglages.	libmpv is niet gevonden. Installeer de hulpmiddelen opnieuw via de instellingen.
 Streamlink est introuvable. Réinstallez les outils depuis les réglages.	Streamlink is niet gevonden. Installeer de hulpmiddelen opnieuw via de instellingen.
-Afficher le menu	Menu tonen
-Masquer le menu	Menu verbergen
 Chat réservé aux followers	Chat alleen voor volgers
 Échec de la connexion.	Verbinding mislukt.
 Connexion annulée	Verbinding geannuleerd
@@ -471,11 +437,11 @@ Perso	Eigen
 Durée personnalisée	Eigen duur
 Ajuster uniquement la taille du texte du chat	Alleen de tekstgrootte van de chat aanpassen
 Ajuster la taille globale de l'interface	De algehele grootte van de interface aanpassen
-Connectez-vous à Twitch pour activer	Meld je aan bij Twitch om te activeren
+Connectez-vous à Twitch pour activer	Meld je aan bij Twitch om dit te activeren
 Pas de connexion Internet.	Geen internetverbinding.
 La connexion Internet s'est coupée.	De internetverbinding is verbroken.
-Licences des composants	Licenties van componenten
-Le lecteur vidéo utilise libmpv (mpv) et FFmpeg, sous licence LGPL version 2.1 ou ultérieure. Vous pouvez remplacer libmpv par votre propre version dans {section}.	De videospeler gebruikt libmpv (mpv) en FFmpeg onder de LGPL-licentie versie 2.1 of hoger. U kunt libmpv vervangen door uw eigen versie bij {section}.
+Licences des composants	Licenties van onderdelen
+Le lecteur vidéo utilise libmpv (mpv) et FFmpeg, sous licence LGPL version 2.1 ou ultérieure. Vous pouvez remplacer libmpv par votre propre version dans {section}.	De videospeler gebruikt libmpv (mpv) en FFmpeg onder de LGPL-licentie versie 2.1 of hoger. Je kunt libmpv vervangen door je eigen versie bij {section}.
 Code source et compilation	Broncode en buildscripts
 Velka n'a pas pu ouvrir sa fenêtre : la carte graphique ou son pilote ne prend pas en charge OpenGL 3.0. Mettez à jour le pilote de la carte graphique, puis relancez Velka. Sur un bureau à distance ou une machine virtuelle, l'affichage peut ne pas être pris en charge.	Velka kon zijn venster niet openen: de videokaart of het stuurprogramma ervan ondersteunt OpenGL 3.0 niet. Werk het stuurprogramma van de videokaart bij en start Velka opnieuw. Op een extern bureaublad of een virtuele machine wordt weergave mogelijk niet ondersteund.
 La carte graphique n'annonce pas OpenGL 3.0 : la vidéo peut rester noire. Mettez à jour le pilote de la carte graphique. Sur un bureau à distance ou une machine virtuelle, l'affichage peut ne pas être pris en charge.	De videokaart meldt geen OpenGL 3.0: de video kan zwart blijven. Werk het stuurprogramma van de videokaart bij. Op een extern bureaublad of een virtuele machine wordt weergave mogelijk niet ondersteund.
@@ -485,8 +451,6 @@ Lance Velka automatiquement quand vous ouvrez votre session macOS.	Start Velka a
 Lance Velka automatiquement quand vous ouvrez votre session Linux.	Start Velka automatisch wanneer je je aanmeldt bij Linux.
 Notifications macOS	macOS-meldingen
 Notifications Linux	Linux-meldingen
-Affiche une notification macOS quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	Toont een macOS-melding als een van je favorieten live gaat. De app moet open blijven (hij mag geminimaliseerd zijn).
-Affiche une notification Linux quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	Toont een Linux-melding als een van je favorieten live gaat. De app moet open blijven (hij mag geminimaliseerd zijn).
 Multistream	Multistream
 Regardez jusqu'à 4 lives en même temps.	Bekijk tot 4 livestreams tegelijk.
 Ajouter une chaîne	Kanaal toevoegen
@@ -512,7 +476,6 @@ Signaler un bug	Een bug melden
 La connexion Twitch n'a pas pu être enregistrée de façon sécurisée (trousseau du système indisponible) : elle sera perdue à la fermeture de Velka.	De Twitch-aanmelding kon niet veilig worden opgeslagen (sleutelhanger van het systeem niet beschikbaar): deze gaat verloren wanneer Velka sluit.
 Velka est gratuit et le restera. Si l'application vous plaît, un petit don aide à la faire vivre.	Velka is gratis en blijft dat. Vind je de app goed, dan helpt een kleine donatie om hem in leven te houden.
 Plus tard	Later
-En direct maintenant	Nu live
 Tous	Alle
 Couleur	Kleur
 Thème et couleur de l'application.	Thema en kleur van de app.
@@ -526,11 +489,8 @@ Bleu	Blauw
 Cyan	Cyaan
 Sarcelle	Blauwgroen
 Vert	Groen
-Récent en direct	Recent live
 Filtrer les langues	Talen filteren
 Aucune langue trouvée.	Geen taal gevonden.
-Remplir la fenêtre	Venster vullen
-Revenir à la page	Terug naar de pagina
 Lueur du lecteur	Spelergloed
 Aucune	Geen
 Statique	Statisch
@@ -545,19 +505,186 @@ Il y a {n} jours	{n} dagen geleden
 Impossible de charger les rediffusions.	Eerdere uitzendingen konden niet worden geladen.
 Cette vidéo est réservée aux abonnés.	Deze video is alleen voor abonnees.
 Cette vidéo n'est plus disponible.	Deze video is niet meer beschikbaar.
-Position dans la vidéo	Positie in de video
+Cette vidéo n'a pas pu être lue.	Deze video kon niet worden afgespeeld.
 Aucune chaîne trouvée.	Geen kanaal gevonden.
 Vidéos	Video's
 Clips	Clips
 Impossible de charger les clips.	Clips konden niet worden geladen.
-Aucun clip sur cette chaîne ces 30 derniers jours.	Geen clips op dit kanaal in de afgelopen 30 dagen.
 Revenir au Multistream	Terug naar Multistream
 Son coupé	Geluid uit
 Répondre	Beantwoorden
 Réponse à	Antwoord aan
 Annuler la réponse	Antwoord annuleren
 Ajouté aux favoris	Toegevoegd aan favorieten
-Retiré des favoris	Verwijderd uit favorieten
 Revenez plus tard, ou regardez une autre chaîne en direct.	Kom later terug of bekijk een ander live kanaal.
 Chargement de la VOD en cours	VOD laden
 Chargement du clip en cours	Clip laden
+Suivre le son	Geluid volgen
+Plus d'actions	Meer acties
+Message non envoyé : mode lent, vous pourrez écrire dans {n} s.	Bericht niet verzonden: langzame modus, je kunt over {n} s weer schrijven.
+Message non envoyé : mode lent, attendez avant d'écrire à nouveau.	Bericht niet verzonden: langzame modus, wacht even voordat je opnieuw schrijft.
+Message non envoyé : identique à votre message précédent.	Bericht niet verzonden: hetzelfde als je vorige bericht.
+Message non envoyé : ce chat refuse les messages déjà écrits par quelqu'un.	Bericht niet verzonden: deze chat weigert berichten die iemand al heeft geschreven.
+Message non envoyé : chat réservé aux abonnés.	Bericht niet verzonden: chat alleen voor abonnees.
+Message non envoyé : chat réservé aux emotes.	Bericht niet verzonden: chat alleen met emotes.
+Message non envoyé : chat réservé aux followers.	Bericht niet verzonden: chat alleen voor volgers.
+Message non envoyé : vous êtes exclu temporairement de ce chat.	Bericht niet verzonden: je hebt een time-out in deze chat.
+Message non envoyé : vous êtes banni de ce chat.	Bericht niet verzonden: je bent verbannen uit deze chat.
+Message non envoyé : trop de messages, patientez un peu.	Bericht niet verzonden: te veel berichten, wacht even.
+Message non envoyé : ce chat demande un compte vérifié (téléphone ou e-mail).	Bericht niet verzonden: deze chat vereist een geverifieerd account (telefoon of e-mail).
+Message non envoyé : retenu par la modération automatique.	Bericht niet verzonden: tegengehouden door automatische moderatie.
+Message non envoyé : refusé par Twitch.	Bericht niet verzonden: geweigerd door Twitch.
+Message supprimé par la modération	Bericht verwijderd door de moderatie
+Mode lent : un message toutes les {n} s	Langzame modus: één bericht per {n} s
+Chat réservé aux emotes	Chat alleen met emotes
+Chat réservé aux abonnés	Chat alleen voor abonnees
+Abonnements et raids dans le chat	Abonnementen en raids in de chat
+Affiche dans le chat les abonnements, les abonnements offerts, les raids et les annonces des modérateurs.	Toont abonnementen, cadeau-abonnementen, raids en aankondigingen van moderators in de chat.
+Ouvrir ce lien ?	Deze link openen?
+Ce lien mène hors de Twitch, vers :	Deze link gaat buiten Twitch, naar:
+Populaires en ce moment	Nu populair
+Installer ({taille})	Installeren ({taille})
+Détails	Details
+Se connecter pour écrire	Meld je aan om te schrijven
+Dernières VOD	Nieuwste VOD's
+Pseudos ignorés	Genegeerde gebruikers
+pseudo, pseudo… (séparés par des virgules)	gebruiker, gebruiker… (gescheiden door komma's)
+Les messages de ces comptes ne s'affichent plus dans le chat de Velka. Ils ne sont pas bloqués sur Twitch.	Berichten van deze accounts verschijnen niet meer in de chat van Velka. Ze worden niet geblokkeerd op Twitch.
+Ouvrir sa chaîne	Kanaal openen
+Copier le pseudo	Gebruikersnaam kopiëren
+Ignorer ce pseudo	Deze gebruiker negeren
+Emotes	Emotes
+Vitesse	Snelheid
+Vitesse des VOD	VOD-snelheid
+Vitesse de lecture des VOD et des clips, gardée d'une vidéo à l'autre. Le live est toujours lu à vitesse normale.	Afspeelsnelheid van VOD's en clips, blijft behouden van video tot video. Livestreams spelen altijd op normale snelheid.
+Tout	Alles
+24 h	24 uur
+7 jours	7 dagen
+30 jours	30 dagen
+Temps fort	Hoogtepunt
+Vidéo importée	Geüploade video
+Afficher plus	Meer tonen
+Aucun clip sur cette chaîne pour cette période.	Geen clips op dit kanaal in deze periode.
+Chat rejoué	Chat-herhaling
+Parcourir	Bladeren
+Catégories	Categorieën
+Ma langue	Mijn taal
+Toutes les langues	Alle talen
+Impossible de charger les lives de cette catégorie.	Kan de streams van deze categorie niet laden.
+Aucun live dans cette catégorie pour cette langue.	Geen streams in deze categorie voor deze taal.
+Impossible de charger les catégories.	Kan de categorieën niet laden.
+Me prévenir quand elle passe en direct	Melden wanneer het kanaal live gaat
+Vos chaînes en direct	Je kanalen live
+Choisissez jusqu'à {n} lives.	Kies maximaal {n} streams.
+Ajouter ({n})	Toevoegen ({n})
+Annonce	Aankondiging
+son activé	geluid aan
+Planning	Planning
+Ajoutez des favoris ou connectez votre compte Twitch pour voir le planning de vos chaînes.	Voeg favorieten toe of koppel je Twitch-account om de planning van je kanalen te zien.
+Impossible de charger le planning.	Kan de planning niet laden.
+Aucun live prévu cette semaine par vos chaînes.	Geen van je kanalen heeft deze week een stream gepland.
+Demain	Morgen
+Lundi	Maandag
+Mardi	Dinsdag
+Mercredi	Woensdag
+Jeudi	Donderdag
+Vendredi	Vrijdag
+Samedi	Zaterdag
+Dimanche	Zondag
+Groupes	Groepen
+Retirer le groupe	Groep verwijderen
+Nom du groupe	Groepsnaam
+Enregistrer	Opslaan
+Enregistrer ce groupe	Deze groep opslaan
+Groupe {n}	Groep {n}
+{de} part en raid chez {vers} avec {n} spectateurs.	{de} raidt {vers} met {n} kijkers.
+Raid vers {nom}	Raid naar {nom}
+Suivre le raid	Meegaan met de raid
+Vérifie au démarrage, puis toutes les 6 heures, si une nouvelle version est disponible. Velka ne s'installe jamais sans votre clic ; Streamlink, qui ouvre les lives, se met à jour tout seul.	Zoekt bij het opstarten en daarna elke 6 uur naar een nieuwe versie. Velka wordt nooit geïnstalleerd zonder jouw klik; Streamlink, dat de streams opent, werkt zichzelf bij.
+Rediffusion	Heruitzending
+Clip	Clip
+La plus regardée	Meest bekeken
+Voir les lives	Streams bekijken
+Les plus regardées ensuite	Daarna het meest bekeken
+Toutes les catégories	Alle categorieën
+Autres lives	Andere streams
+Toutes	Alle
+Précédent	Vorige
+Ajouter au Multistream	Toevoegen aan Multistream
+Connexion perdue. Reprise…	Verbinding verbroken. Opnieuw verbinden…
+Son rétabli	Geluid aan
+Tapez le nom d'une chaîne.	Typ de naam van een kanaal.
+Recherche…	Zoeken…
+{nom} retiré des favoris	{nom} verwijderd uit favorieten
+{nom} retiré	{nom} verwijderd
+{nom} arrêté	{nom} gestopt
+Nouvel essai…	Opnieuw proberen…
+Volume général	Algemeen volume
+Volume de ce live	Volume van deze stream
+Prochain live dans {durée}	Volgende stream over {durée}
+Prochain live	Volgende stream
+{n} lives	{n} streams
+{n} live	{n} stream
+Me prévenir	Melding krijgen
+Notification activée	Melding aan
+janvier	januari
+février	februari
+mars	maart
+avril	april
+mai	mei
+juin	juni
+juillet	juli
+août	augustus
+septembre	september
+octobre	oktober
+novembre	november
+décembre	december
+Lun.	Ma
+Mar.	Di
+Mer.	Wo
+Jeu.	Do
+Ven.	Vr
+Sam.	Za
+Dim.	Zo
+{jour} {mois}	{jour} {mois}
+{semaine} {jour} {mois}	{semaine} {jour} {mois}
+{semaine} {jour}	{semaine} {jour}
+{de} part en raid chez {vers} avec {n} spectateur.	{de} raidt {vers} met {n} kijker.
+Cette semaine	Deze week
+Avant	Eerder
+Les plus vus	Meest bekeken
+Il reste {durée}	Nog {durée}
+Reprendre	Hervatten
+Revenir	Terug
+En lecture	Speelt nu
+Réservée aux abonnés de la chaîne	Alleen voor abonnees van het kanaal
+Entrée pour voir ses vidéos	Druk op Enter voor de video's
+Vos réglages n'ont pas pu être lus : vos changements ne seront pas enregistrés. Fermez Velka, puis rouvrez-le.	Je instellingen konden niet worden gelezen, dus je wijzigingen worden niet opgeslagen. Sluit Velka en open het opnieuw.
+Prévient quand un favori, ou une chaîne dont la cloche est activée, passe en direct	Waarschuwt wanneer een favoriet, of een kanaal waarvan de bel aanstaat, live gaat
+Velka doit rester ouvert, il peut être réduit. Les chaînes sont vérifiées toutes les minutes, même pendant un live : cela utilise un peu plus d'internet et de mémoire.	Velka moet open blijven, maar mag geminimaliseerd zijn. De kanalen worden elke minuut gecontroleerd, ook tijdens een livestream: dat gebruikt iets meer internet en geheugen.
+Essayez un autre mot, comme « son » ou « chat ».	Probeer een ander woord, zoals ‘Volume’ of ‘Chat’.
+À l'essai	Op proef
+Effacer la recherche	Zoekopdracht wissen
+Fichier introuvable.	Bestand niet gevonden.
+La version de Velka est utilisée à la place.	In plaats daarvan wordt de versie van Velka gebruikt.
+Cette touche sert déjà à se déplacer dans Velka.	Deze toets wordt al gebruikt om door Velka te navigeren.
+{h} h {m} min	{h} u {m} min
+{m} min	{m} min
+{h} h	{h} u
+{h} h {m}	{h} u {m} min
+{n} s	{n} s
+Connexion impossible	Geen verbinding
+Vérifiez votre connexion. Ce qui est déjà installé est gardé.	Controleer je verbinding. Wat al geïnstalleerd is, blijft bewaard.
+Installation impossible	Installatie mislukt
+C'est prêt	Alles is klaar
+Velka s'ouvre.	Velka wordt geopend.
+Accès aux lives	Toegang tot streams
+Lecteur vidéo	Videospeler
+À installer	Nog te installeren
+Un composant n'est plus disponible au téléchargement. Installez la dernière version de Velka.	Een onderdeel kan niet meer worden gedownload. Installeer de nieuwste versie van Velka.
+Le lecteur ne répond pas. Le son de l'ordinateur est peut-être bloqué : redémarrez l'ordinateur, puis réessayez.	De speler reageert niet. Mogelijk is het geluid van de computer vastgelopen: start de computer opnieuw op en probeer het daarna opnieuw.
+Message épinglé	Vastgezet bericht
+Épinglé par {nom}	Vastgezet door {nom}
+Afficher le message épinglé	Vastgezet bericht tonen
+Replier le message épinglé	Vastgezet bericht inklappen
+Lire le message épinglé en entier	Volledig vastgezet bericht lezen

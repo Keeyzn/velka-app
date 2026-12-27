@@ -643,6 +643,7 @@ dependencies = [
  "chacha20poly1305",
  "ed25519-dalek",
  "ml-dsa",
+ "serde_json",
  "windows",
 ]
 
@@ -3596,7 +3597,7 @@ dependencies = [
 
 [[package]]
 name = "velka"
-version = "3.2.0"
+version = "4.0.0"
 dependencies = [
  "commun",
  "directories",
@@ -3613,6 +3614,7 @@ dependencies = [
  "tungstenite",
  "ureq",
  "windows",
+ "winit",
  "winresource",
  "zip",
 ]

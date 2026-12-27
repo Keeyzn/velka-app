@@ -12,7 +12,7 @@ impl VelkaApp {
         self.auth_error = None;
         self.auth_cancelled_at = None;
         let (tx, ctx) = (self.tx.clone(), ctx.clone());
-        std::thread::spawn(move || {
+        crate::fils::lancer(move || {
             auth::run_device_flow(&cancel, &|ev| {
                 // Tentative annulée entre-temps : ses résultats tardifs (page à ouvrir, échec, connexion) sont ignorés,
                 // pour qu'un nouvel essai reparte de zéro.
@@ -41,16 +41,23 @@ impl VelkaApp {
         let token = std::mem::take(&mut self.settings.oauth_token);
         crate::auth::forget_identity();
         self.identity_at = None;
-        std::thread::spawn(move || crate::auth::revoke(&token));
+        crate::fils::lancer(move || crate::auth::revoke(&token));
         self.settings.oauth_token.clear();
         self.settings.oauth_refresh.clear();
+        self.settings.secrets_illisibles = false; // déconnexion voulue : `secrets.dat` peut partir
         self.settings.oauth_expires_at = 0;
         self.settings.account_login.clear();
         self.followed.clear();
         self.follows_state = FollowsState::Idle;
-        // Les deux boutons « Se déconnecter » repartent désarmés (une reconnexion rapide ne les trouve pas déjà armés).
-        self.logout_armed = None;
-        self.logout_armed_account = None;
+        self.chat_sans_compte();
+    }
+
+    /// Le chat ouvert restait connecté au compte quitté : on aurait pu encore y écrire.
+    pub(in crate::app) fn chat_sans_compte(&mut self) {
+        if let Some(c) = &self.chat_client {
+            c.changer_jeton("");
+        }
+        self.chat.auth = AuthState::Anonymous;
     }
 
     pub(in crate::app) fn connected(&self) -> bool {
@@ -95,10 +102,9 @@ impl VelkaApp {
             ctx.clone(),
             self.settings.oauth_token.clone(),
         );
-        std::thread::spawn(move || {
-            let _ = tx.send(Msg::Follows(crate::follows::fetch_snapshot(
-                &token, with_names,
-            )));
+        crate::fils::lancer(move || {
+            let r = crate::follows::fetch_snapshot(&token, with_names);
+            let _ = tx.send(Msg::Follows(token, r));
             ctx.request_repaint();
         });
     }
@@ -162,7 +168,7 @@ impl VelkaApp {
         self.token_refresh_inflight = true;
         let sent = s.oauth_refresh.clone();
         let (tx, ctx) = (self.tx.clone(), ctx.clone());
-        std::thread::spawn(move || {
+        crate::fils::lancer(move || {
             let res = auth::refresh(&sent);
             let _ = tx.send(Msg::TokenRefreshed(sent, res));
             ctx.request_repaint();
@@ -191,6 +197,9 @@ impl VelkaApp {
                 self.settings.oauth_refresh = t.refresh_token;
                 self.settings.oauth_expires_at = t.expires_at;
                 self.token_retry_at = None;
+                if let Some(c) = &self.chat_client {
+                    c.changer_jeton(self.chat_token());
+                }
             }
             Err(auth::RefreshError::Rejected) => {
                 crate::logging::log(

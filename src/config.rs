@@ -26,10 +26,36 @@ pub fn min_window_for(monitor: Option<[f32; 2]>) -> [f32; 2] {
 /// une taille la garde. Bornes : 80 % à 150 %.
 pub const DEFAULT_UI_ZOOM: f32 = 1.1;
 
+/// Choix de « Masquage des contrôles » (`Settings::controls_hide`), dans l'ordre affiché. 2,5 s est venu après les autres : les numéros
+/// déjà enregistrés ne changent pas.
+pub const MASQUAGES: [u8; 5] = [0, 4, 1, 2, 3];
+
+/// Valeur du réglage « thème » qui suit le système.
+pub const THEME_SYSTEM: u8 = 3;
+/// Couleurs d'accent au choix (réglage `couleur`), en plus de la neutre (0).
+pub const NB_COULEURS: u8 = 9;
+
 /// Version du format de `settings.json`. À augmenter seulement quand une version change le
 /// sens d'un champ existant ou fait une migration ; ajouter un champ ne demande pas d'augmentation. Ne jamais
 /// réutiliser un nom de champ pour un autre sens : créer un nouveau champ.
 pub const SETTINGS_SCHEMA: u32 = 1;
+
+/// Lives du multistream ensemble au plus (aussi la taille d'un groupe).
+pub const MULTI_MAX: usize = 4;
+/// Groupes du multistream enregistrés au plus.
+pub const GROUPES_MAX: usize = 8;
+/// Longueur d'un nom de groupe au plus (caractères).
+pub const NOM_GROUPE_MAX: usize = 40;
+
+/// Groupe du multistream enregistré : ses chaînes (4 au plus) et sa disposition, relancés en un clic.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct GroupeMulti {
+    pub nom: String,
+    pub chaines: Vec<String>,
+    /// Disposition « Focus » au lieu de la grille.
+    pub focus: bool,
+}
 
 #[derive(Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -43,16 +69,26 @@ pub struct Settings {
     pub multi_mix_sounds: bool,
     /// Multistream en disposition « Focus » (un live en grand, les autres en colonne) au lieu de la grille.
     pub multi_focus: bool,
+    /// Groupes du multistream enregistrés (pastilles sous la barre d'outils de la page).
+    pub multi_groupes: Vec<GroupeMulti>,
+    /// Chat ouvert à côté des lives du multistream (un seul chat à la fois).
+    pub multi_chat: bool,
+    /// Le chat du multistream passe au live qui reçoit le son (« Suivre le son »).
+    pub multi_chat_son: bool,
+    /// Volume de chaque chaîne dans le multistream, en % du volume général ; absente : 100.
+    pub multi_volumes: BTreeMap<String, u8>,
     /// 0 à 130.
     pub volume: u8,
     pub low_latency: bool,
+    /// Un Streamlink attend et le live sous la souris est préparé (`logique/avance.rs`) : environ 40 Mo, 90 pendant une préparation.
+    pub ouverture_rapide: bool,
     /// Annonce H.265 et AV1 à Twitch pour le lecteur principal : flux jusqu'en 1440p sur les chaînes qui les
     /// diffusent. Désactivé par défaut (décodage plus lourd sans accélération matérielle).
     pub codecs_avances: bool,
     pub on_top: bool,
     /// 0 = noir (affiché « Dark »), 1 = bleu nuit (affiché « Sombre »), 2 = Clair, 3 = Système (suit Windows).
     pub theme: u8,
-    /// Couleur de l'interface : 0 = neutre (noir en Clair, blanc en sombre), 1 à 9 = `style::COULEURS` (orange, ambre,
+    /// Couleur de l'interface : 0 = neutre (noir en Clair, blanc en sombre), 1 à `NB_COULEURS` (orange, ambre,
     /// framboise, violet, indigo, bleu, cyan, sarcelle, vert).
     pub couleur: u8,
     /// Indice dans `i18n::LANGUAGES` (0 = français, 1 = anglais…).
@@ -82,7 +118,7 @@ pub struct Settings {
     /// Si `true`, le volume au lancement est `fixed_volume` au lieu du dernier volume utilisé.
     pub fixed_volume_on: bool,
     pub fixed_volume: u8,
-    /// Masquage des contrôles du lecteur : 0 = 2,5 s, 1 = 5 s, 2 = 10 s, 3 = jamais.
+    /// Masquage des contrôles du lecteur : 0 = 1,5 s, 1 = 5 s, 2 = 10 s, 3 = jamais, 4 = 2,5 s (`MASQUAGES` : ordre affiché).
     pub controls_hide: u8,
     /// Quitter un live sans l'arrêter le garde dans un mini-lecteur.
     pub mini_player: bool,
@@ -93,6 +129,8 @@ pub struct Settings {
     pub chat_hide_bots: bool,
     /// Mots à surligner dans le chat, séparés par des virgules.
     pub chat_words: String,
+    /// Pseudos dont les messages ne s'affichent pas dans le chat, séparés par des virgules (pas bloqués sur Twitch).
+    pub chat_ignores: String,
     pub chat_timestamps: bool,
     /// Netteté de l'image : 0 = désactivée, 1 = légère, 2 = moyenne, 3 = forte.
     pub video_sharpen: u8,
@@ -110,6 +148,10 @@ pub struct Settings {
     pub chat_animated: bool,
     /// Badges (abonné, modérateur…) devant les pseudos.
     pub chat_badges: bool,
+    /// Abonnements, raids et annonces des modérateurs dans le chat (`USERNOTICE`).
+    pub chat_annonces: bool,
+    /// Vitesse de lecture des VOD et des clips : rang dans `app::logique::lecteur::VITESSES_VOD` (2 = 1×).
+    pub vod_vitesse: u8,
     pub show_thumbnails: bool,
     pub remember_game: bool,
     pub home_game: String,
@@ -163,6 +205,10 @@ pub struct Settings {
     pub chat_width: f32,
     pub fullscreen_chat_overlay: bool,
     pub favorites: Vec<String>,
+    /// Favoris sans notification de live (cloche coupée dans le menu de la chaîne).
+    pub notify_muets: Vec<String>,
+    /// Chaînes hors favoris dont le live est aussi annoncé (cloche du Planning ou de leur menu).
+    pub notify_autres: Vec<String>,
     /// Jeton du compte connecté avec « Se connecter avec Twitch » (chat seulement).
     /// Les jetons sont enregistrés chiffrés dans `secrets.dat` (DPAPI, Trousseau ou trousseau du bureau), jamais dans
     /// `settings.json` ; ils y sont seulement relus s'ils s'y trouvent encore (ancienne version), puis déplacés au
@@ -216,6 +262,13 @@ pub struct Settings {
     /// réécrits à l'enregistrement, pour qu'un retour à une version plus ancienne ne fasse perdre aucun réglage.
     #[serde(skip)]
     pub extra: serde_json::Map<String, serde_json::Value>,
+    /// `secrets.dat` existe mais n'a pas pu être déchiffré (trousseau verrouillé ou trop lent…) : il n'est pas supprimé, le prochain
+    /// lancement y arrivera peut-être.
+    #[serde(skip)]
+    pub secrets_illisibles: bool,
+    /// `settings.json` existe mais n'a pas pu être lu ni mis de côté (tenu par un autre programme) : cette session n'écrit pas dessus.
+    #[serde(skip)]
+    pub non_lus: bool,
 }
 
 fn onboarding_seen() -> bool {
@@ -274,14 +327,19 @@ impl Default for Settings {
             multi_quality: 1,
             multi_mix_sounds: false,
             multi_focus: false,
+            multi_groupes: Vec::new(),
+            multi_chat: false,
+            multi_chat_son: true,
+            multi_volumes: BTreeMap::new(),
             // Nouvelle installation : volume modéré au premier live ; ensuite le dernier volume est mémorisé.
             volume: 30,
             low_latency: true,
+            ouverture_rapide: true,
             codecs_avances: false,
             on_top: false,
             // Nouvelle installation : thème et langue de Windows (les réglages déjà enregistrés ne changent pas).
-            theme: crate::ui::theme::THEME_SYSTEM,
-            couleur: crate::ui::style::COULEUR_DEFAUT,
+            theme: THEME_SYSTEM,
+            couleur: 0,
             language: crate::i18n::default_index(),
             chat_visible: true,
             wheel_volume: false,
@@ -302,6 +360,7 @@ impl Default for Settings {
             chat_font_scale: 1.0,
             chat_hide_bots: false,
             chat_words: String::new(),
+            chat_ignores: String::new(),
             chat_timestamps: false,
             video_sharpen: 0,
             video_upscale: false,
@@ -311,6 +370,8 @@ impl Default for Settings {
             chat_third_party: true,
             chat_animated: true,
             chat_badges: true,
+            chat_annonces: true,
+            vod_vitesse: 2,
             show_thumbnails: true,
             remember_game: false,
             home_game: String::new(),
@@ -342,6 +403,8 @@ impl Default for Settings {
             chat_width: 340.0,
             fullscreen_chat_overlay: false,
             favorites: Vec::new(),
+            notify_muets: Vec::new(),
+            notify_autres: Vec::new(),
             oauth_token: String::new(),
             oauth_refresh: String::new(),
             oauth_expires_at: 0,
@@ -363,6 +426,8 @@ impl Default for Settings {
             window_native_size: true,
             schema: SETTINGS_SCHEMA,
             extra: serde_json::Map::new(),
+            secrets_illisibles: false,
+            non_lus: false,
         }
     }
 }
@@ -396,7 +461,8 @@ impl Settings {
 
     /// Délai avant que les contrôles du lecteur se cachent (`None` = ils restent affichés).
     pub fn controls_hide_after(&self) -> Option<std::time::Duration> {
-        [Some(2500u64), Some(5000), Some(10_000), None][self.controls_hide.min(3) as usize]
+        [Some(1500u64), Some(5000), Some(10_000), None, Some(2500)]
+            [self.controls_hide.min(4) as usize]
             .map(std::time::Duration::from_millis)
     }
 
@@ -439,7 +505,7 @@ impl Settings {
         self.volume = self.volume.min(self.volume_max);
         self.fixed_volume = self.fixed_volume.min(self.volume_max);
         self.refresh_mode = self.refresh_mode.min(2);
-        self.controls_hide = self.controls_hide.min(3);
+        self.controls_hide = self.controls_hide.min(4);
         self.card_click = self.card_click.min(1);
         self.chat_font_scale = self.chat_font_scale.clamp(0.8, 1.5);
         self.ui_zoom = if self.ui_zoom.is_finite() {
@@ -458,14 +524,31 @@ impl Settings {
         self.sleep_custom_min = self.sleep_custom_min.clamp(1, 720);
         self.video_sharpen = self.video_sharpen.min(3);
         self.hw_decode = self.hw_decode.min(2);
-        self.theme = self.theme.min(crate::ui::theme::THEME_SYSTEM);
-        self.couleur = self.couleur.min(crate::ui::style::COULEURS.len() as u8);
+        self.vod_vitesse = self.vod_vitesse.min(5);
+        self.theme = self.theme.min(THEME_SYSTEM);
+        self.couleur = self.couleur.min(NB_COULEURS);
         self.scroll_speed = self.scroll_speed.clamp(0.5, 3.0);
         if self.home_sort > 1 {
             self.home_sort = 0; // ancienne valeur « par jeu » : retour au tri par défaut
         }
         self.language = self.language.min(crate::i18n::LANGUAGES.len() as u8 - 1);
         self.chat_width = self.chat_width.clamp(200.0, 800.0);
+        self.multi_volumes
+            .retain(|l, v| *v < 100 && crate::login::normalize(l).as_ref() == Some(l));
+        // Fichier modifié à la main : noms de chaînes valides seulement, sans doublon, 4 au plus ; groupe vide retiré.
+        for g in &mut self.multi_groupes {
+            let mut vues = Vec::new();
+            for l in g.chaines.iter().filter_map(|l| crate::login::normalize(l)) {
+                if !vues.contains(&l) && vues.len() < MULTI_MAX {
+                    vues.push(l);
+                }
+            }
+            g.chaines = vues;
+            g.nom = g.nom.trim().chars().take(NOM_GROUPE_MAX).collect();
+        }
+        self.multi_groupes
+            .retain(|g| !g.chaines.is_empty() && !g.nom.is_empty());
+        self.multi_groupes.truncate(GROUPES_MAX);
         self
     }
 
@@ -482,7 +565,7 @@ impl Settings {
     /// `settings.illisible-<date>.json` (jamais écrasé par une sauvegarde) et les valeurs par défaut servent.
     /// Une valeur invalide isolée (ex. `"volume": 300`) ne fait perdre que cette valeur.
     pub fn load_from(path: &Path) -> Self {
-        let mut s = match fs::read_to_string(path) {
+        let mut s = match lire_en_insistant(path) {
             Ok(text) => match parse_settings(&text) {
                 Ok((s, ignored)) => {
                     if !ignored.is_empty() {
@@ -505,15 +588,21 @@ impl Settings {
                 }
                 Err(e) => {
                     crate::logging::log(&format!("settings.json illisible : {e}"));
-                    set_aside(path, false);
-                    Self::default()
+                    Self {
+                        non_lus: !set_aside(path, false),
+                        ..Self::default()
+                    }
                 }
             },
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => Self::new_install(),
             Err(e) => {
                 crate::logging::log(&format!("settings.json non lu : {e}"));
-                set_aside(path, false);
-                Self::default()
+                // Contenu abîmé : cela durera. Sinon (tenu par un autre programme, accès refusé un moment), il reste à sa place.
+                let abime = e.kind() == std::io::ErrorKind::InvalidData;
+                Self {
+                    non_lus: !(abime && set_aside(path, false)),
+                    ..Self::default()
+                }
             }
         };
         s.load_secrets(&secrets_path(path));
@@ -523,13 +612,18 @@ impl Settings {
     /// Complète les jetons avec `secrets.dat`. Un jeton encore présent dans `settings.json` (ancienne version de
     /// l'application, qui a pu se reconnecter entre-temps) l'emporte : il sera déplacé au prochain enregistrement.
     fn load_secrets(&mut self, path: &Path) {
-        let Ok(stored) = fs::read_to_string(path) else {
-            return;
+        let stored = match lire_en_insistant(path) {
+            Ok(t) => t,
+            Err(e) => {
+                self.secrets_illisibles = e.kind() != std::io::ErrorKind::NotFound;
+                return;
+            }
         };
         let Some(sec) = commun::dpapi::open_text(&stored)
             .filter(|(_, plain)| !plain)
             .and_then(|(t, _)| serde_json::from_str::<Secrets>(&t).ok())
         else {
+            self.secrets_illisibles = stored.trim().starts_with(commun::dpapi::PREFIX);
             crate::logging::log("secrets.dat illisible (autre session, Trousseau absent ou fichier abîmé) : jetons ignorés");
             return;
         };
@@ -570,7 +664,9 @@ impl Settings {
         let sec = self.secrets();
         let spath = secrets_path(path);
         let mut dernier = DERNIERS_SECRETS.lock().unwrap_or_else(|e| e.into_inner());
-        let stored = if sec.is_empty() {
+        let stored = if sec.is_empty() && self.secrets_illisibles {
+            true // la connexion d'avant, pas une déconnexion
+        } else if sec.is_empty() {
             dernier.remove(&spath);
             match fs::remove_file(&spath) {
                 Ok(()) => true,
@@ -604,6 +700,11 @@ impl Settings {
             );
         }
         SECRETS_UNSAVED.store(!stored, std::sync::atomic::Ordering::Relaxed);
+        if self.non_lus {
+            return Err(std::io::Error::other(
+                "settings.json n'a pas pu être lu au démarrage : laissé tel quel",
+            ));
+        }
         let json = serde_json::to_string_pretty(&value).map_err(std::io::Error::other)?;
         write_atomic(path, json.as_bytes())
     }
@@ -611,6 +712,26 @@ impl Settings {
     pub fn save(&self) -> std::io::Result<()> {
         self.save_to(&settings_path())
     }
+
+    /// Enregistre en arrière-plan (voir `ecrivain`) ; `ecriture_ratee` dit si la dernière a échoué.
+    pub fn enregistrer(self) {
+        use std::sync::atomic::Ordering::Relaxed;
+        crate::ecrivain::ecrire("reglages", move || match self.save() {
+            Ok(()) => ECRITURE_RATEE.store(false, Relaxed),
+            Err(e) => {
+                if !ECRITURE_RATEE.swap(true, Relaxed) {
+                    crate::logging::log(&format!("Réglages non enregistrés : {e}"));
+                }
+            }
+        });
+    }
+}
+
+/// Le dernier `Settings::enregistrer` a échoué (disque momentanément inaccessible) : à refaire plus tard.
+static ECRITURE_RATEE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+pub fn ecriture_ratee() -> bool {
+    ECRITURE_RATEE.load(std::sync::atomic::Ordering::Relaxed)
 }
 
 /// Empreinte (SHA-256) des jetons du dernier `secrets.dat` écrit, par fichier (voir `save_to`).
@@ -707,9 +828,49 @@ fn keep_newer_copy(path: &Path, schema: u32) {
     }
 }
 
+/// Texte d'un fichier de données ; `None` : absent, ou abîmé et mis de côté (`ecarter`). `Err` : pas lisible pour l'instant, donc ni vide ni
+/// à réécrire. `insister` : au démarrage ; les essais suivants, sur le fil qui dessine, n'attendent pas.
+pub fn lire_donnees(path: &Path, insister: bool) -> std::io::Result<Option<String>> {
+    use std::io::ErrorKind as K;
+    let lu = if insister {
+        lire_en_insistant(path)
+    } else {
+        fs::read_to_string(path)
+    };
+    match lu {
+        Ok(t) => Ok(Some(t)),
+        Err(e) if e.kind() == K::NotFound => Ok(None),
+        Err(e) if e.kind() == K::InvalidData => ecarter(path).map(|()| None),
+        Err(e) => Err(e),
+    }
+}
+
+/// Fichier abîmé : gardé à côté, sous le même nom suivi de `.illisible`.
+pub fn ecarter(path: &Path) -> std::io::Result<()> {
+    let mut nom = path.as_os_str().to_owned();
+    nom.push(".illisible");
+    crate::logging::log(&format!("{} abîmé : mis de côté", path.display()));
+    fs::rename(path, nom)
+}
+
+/// Lit un fichier qu'un antivirus ou une sauvegarde peut tenir un instant : quelques essais, une demi-seconde au plus.
+fn lire_en_insistant(path: &Path) -> std::io::Result<String> {
+    use std::io::ErrorKind as K;
+    let mut essais = 0;
+    loop {
+        match fs::read_to_string(path) {
+            Err(e) if !matches!(e.kind(), K::NotFound | K::InvalidData) && essais < 5 => {
+                essais += 1;
+                std::thread::sleep(std::time::Duration::from_millis(100));
+            }
+            r => return r,
+        }
+    }
+}
+
 /// Garde le fichier de réglages abîmé sous `settings.illisible-<aaaa-mm-jj>.json` (copie, ou déplacement si le
-/// fichier ne sert plus). Seules les 5 dernières copies sont conservées.
-fn set_aside(path: &Path, copy: bool) {
+/// fichier ne sert plus). Seules les 5 dernières copies sont conservées. Faux : il n'a pas pu l'être.
+fn set_aside(path: &Path, copy: bool) -> bool {
     // Le fichier est relu plusieurs fois au démarrage : une copie identique à une sauvegarde existante n'est pas refaite.
     if copy {
         if let (Ok(now), Some(dir)) = (fs::read(path), path.parent()) {
@@ -720,12 +881,13 @@ fn set_aside(path: &Path, copy: bool) {
                     && fs::read(e.path()).is_ok_and(|b| b == now)
             });
             if already {
-                return;
+                return true;
             }
         }
     }
     let (y, m, d) = commun::civil_from_days(commun::today_days());
     let stem = format!("settings.illisible-{y}-{m:02}-{d:02}");
+    let mut garde = false;
     for n in 0..100 {
         let name = if n == 0 {
             format!("{stem}.json")
@@ -741,6 +903,7 @@ fn set_aside(path: &Path, copy: bool) {
         } else {
             fs::rename(path, &dest)
         };
+        garde = res.is_ok();
         match res {
             Ok(()) => crate::logging::log(
                 "Ancien settings.json gardé sous le nom settings.illisible-….json",
@@ -749,9 +912,11 @@ fn set_aside(path: &Path, copy: bool) {
         }
         break;
     }
-    let Some(dir) = path.parent() else { return };
+    let Some(dir) = path.parent() else {
+        return garde;
+    };
     let Ok(entries) = fs::read_dir(dir) else {
-        return;
+        return garde;
     };
     let mut old: Vec<PathBuf> = entries
         .filter_map(Result::ok)
@@ -767,6 +932,7 @@ fn set_aside(path: &Path, copy: bool) {
     for p in old.into_iter().take(excess) {
         let _ = fs::remove_file(p);
     }
+    garde
 }
 
 /// Écrit dans un fichier temporaire, force l'écriture sur le disque, puis renomme : une coupure de courant
@@ -792,6 +958,100 @@ pub fn write_atomic(path: &Path, data: &[u8]) -> std::io::Result<()> {
 
 #[cfg(test)]
 mod tests {
+    #[cfg(windows)]
+    /// `secrets.dat` qu'on ne sait pas déchiffrer cette fois : gardé jusqu'à une vraie déconnexion.
+    #[test]
+    fn secrets_illisibles_gardes() {
+        let dir = std::env::temp_dir().join(format!("velka-secrets-ill-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let (path, secrets) = (dir.join("settings.json"), dir.join("secrets.dat"));
+        fs::write(&path, r#"{"volume":42,"account_login":"essai"}"#).unwrap();
+        let abime = format!("{}00ff", commun::dpapi::PREFIX);
+        fs::write(&secrets, &abime).unwrap();
+        let mut s = Settings::load_from(&path);
+        assert!(s.oauth_token.is_empty() && s.secrets_illisibles);
+        s.volume = 50;
+        s.save_to(&path).unwrap();
+        assert_eq!(fs::read_to_string(&secrets).unwrap(), abime);
+        s.secrets_illisibles = false;
+        s.save_to(&path).unwrap();
+        assert!(!secrets.exists(), "déconnexion : supprimé");
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// `secrets.dat` tenu au démarrage : la connexion n'est ni perdue ni réécrite, elle est là au lancement suivant.
+    #[cfg(windows)]
+    #[test]
+    fn secrets_tenus_par_un_autre_programme() {
+        let dir = crate::testutil::TempDir::new("secrets-tenus");
+        let p = dir.path().join("settings.json");
+        let avant = Settings {
+            oauth_token: "jeton".into(),
+            ..Settings::default()
+        };
+        avant.save_to(&p).unwrap();
+        let tenu = crate::testutil::tenir(&secrets_path(&p));
+        let mut s = Settings::load_from(&p);
+        assert!(s.secrets_illisibles && s.oauth_token.is_empty());
+        drop(tenu);
+        s.volume = 50;
+        s.save_to(&p).unwrap();
+        assert_eq!(Settings::load_from(&p).oauth_token, "jeton");
+    }
+
+    /// Accès refusé (ici, un dossier de ce nom) : jamais déplacé ni remplacé par les valeurs par défaut.
+    #[cfg(windows)]
+    #[test]
+    fn reglages_a_l_acces_refuse() {
+        let dir = crate::testutil::TempDir::new("reglages-refuses");
+        let p = dir.path().join("settings.json");
+        fs::create_dir(&p).unwrap();
+        let s = Settings::load_from(&p);
+        assert!(s.non_lus && p.is_dir());
+        assert!(s.save_to(&p).is_err());
+    }
+
+    /// `settings.json` tenu par un autre programme au démarrage : ni déplacé, ni écrasé ; relu normalement ensuite.
+    #[cfg(windows)]
+    #[test]
+    fn reglages_tenus_par_un_autre_programme() {
+        use std::os::windows::fs::OpenOptionsExt;
+        let dir = std::env::temp_dir().join(format!("velka-tenus-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("settings.json");
+        fs::write(&path, r#"{"volume":42}"#).unwrap();
+        let tenu = fs::OpenOptions::new()
+            .read(true)
+            .share_mode(0)
+            .open(&path)
+            .unwrap();
+        let mut s = Settings::load_from(&path);
+        assert!(s.non_lus);
+        drop(tenu);
+        s.volume = 77;
+        assert!(s.save_to(&path).is_err());
+        assert_eq!(
+            Settings::load_from(&path).volume,
+            42,
+            "les vrais réglages sont là"
+        );
+        // Tenu un court instant : on attend.
+        let tenu = fs::OpenOptions::new()
+            .read(true)
+            .share_mode(0)
+            .open(&path)
+            .unwrap();
+        crate::fils::lancer(move || {
+            std::thread::sleep(std::time::Duration::from_millis(150));
+            drop(tenu);
+        });
+        let s = Settings::load_from(&path);
+        assert!(!s.non_lus && s.volume == 42);
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
     #[cfg(windows)]
     #[test]
     fn secrets_reecrits_seulement_si_les_jetons_changent() {
@@ -832,6 +1092,7 @@ mod tests {
             s.chat_third_party
                 && s.chat_animated
                 && s.chat_badges
+                && s.chat_annonces
                 && !s.click_pause
                 && !s.wheel_volume
         );
@@ -862,7 +1123,19 @@ mod tests {
         );
         assert_eq!(
             s.controls_hide_after(),
-            Some(std::time::Duration::from_millis(2500))
+            Some(std::time::Duration::from_millis(1500))
+        );
+        // Du plus court au plus long, « Jamais » à la fin ; chaque valeur enregistrée y est une fois.
+        let delais = MASQUAGES.map(|i| {
+            let s = Settings {
+                controls_hide: i,
+                ..Settings::default()
+            };
+            s.controls_hide_after().map(|d| d.as_millis())
+        });
+        assert_eq!(
+            delais,
+            [Some(1500), Some(2500), Some(5000), Some(10_000), None]
         );
         assert_eq!(s.sleep_after(), None);
         assert!(
@@ -1381,6 +1654,10 @@ mod tests {
         let s = Settings::load_from(&p);
         assert_eq!((s.volume, s.quality), (130, 4));
         assert!(s.low_latency);
+        assert!(
+            s.ouverture_rapide,
+            "ancien settings.json sans la clé : activée"
+        );
         assert_eq!(
             s.hw_decode, 0,
             "ancien settings.json sans la clé : automatique"

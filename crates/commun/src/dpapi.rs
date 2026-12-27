@@ -452,6 +452,15 @@ mod tests {
             eprintln!("session SSH sur Mac : Trousseau inaccessible, essai sauté");
             return;
         }
+        // Mac : le Trousseau d'essai doit exister et être déverrouillé avant les essais (échec du 18/12/2026).
+        #[cfg(target_os = "macos")]
+        if let Some(k) = test_keychain().first() {
+            assert!(
+                std::path::Path::new(k).exists(),
+                "Trousseau d'essai absent : `security create-keychain -p <mdp> {k:?}` puis \
+                 `security unlock-keychain -p <mdp> {k:?}` avant `cargo test`"
+            );
+        }
         let t = seal_text("secret-123").expect("chiffrement disponible");
         assert!(t.starts_with(PREFIX));
         assert!(

@@ -1,4 +1,3 @@
-Aide	Ohje
 Réduire	Pienennä
 Agrandir	Suurenna
 Restaurer	Palauta
@@ -33,23 +32,15 @@ Annuler	Peruuta
 spectateurs	katsojaa
 Hors ligne	Offline
 Cette chaîne n'existe pas.	Kanavaa ei ole olemassa.
-Statut indisponible, vous pouvez quand même essayer.	Tila ei ole saatavilla, voit silti yrittää.
 Accueil	Etusivu
 En direct	Livenä
 chaînes	kanavaa
-Favoris	Suosikit
-Spectateurs	Katsojat
-au total	yhteensä
-Résultat	Tulos
 Vérification…	Tarkistetaan…
 Regarder	Katso
-Nom de chaîne invalide.	Virheellinen kanavan nimi.
-En direct parmi vos favoris	Livenä suosikeistasi
 Aucun favori en direct pour le moment.	Yksikään suosikki ei ole nyt livenä.
 Récents	Viimeisimmät
 Retirer de l'historique	Poista historiasta
 Rechercher	Hae
-Plateforme	Alusta
 Réglages	Asetukset
 Quitter le PiP	Poistu PiP-tilasta
 Pause	Tauko
@@ -65,11 +56,13 @@ Couper le son	Mykistä
 Chat	Chat
 Changement de qualité…	Vaihdetaan laatua…
 Réessayer	Yritä uudelleen
-depuis	alkaen
+depuis	jo
 Lecture vidéo	Videon toisto
 Qualité par défaut	Oletuslaatu
 Faible latence	Pieni viive
 Désactiver pour un flux plus stable	Poista käytöstä vakaampaa lähetystä varten
+Ouverture rapide des lives	Lähetysten nopea avaus
+Jusqu'à 1,5 s de gagné au clic, pour 40 à 90 Mo de mémoire en plus.	Jopa 1,5 s nopeammin napsautuksesta, muistia kuluu 40–90 Mt enemmän.
 Codecs avancés (jusqu'à 1440p)	Edistyneet koodekit (jopa 1440p)
 H.265 et AV1, sur les chaînes qui les diffusent. Au prochain live.	H.265 ja AV1 kanavilla, jotka lähettävät niillä. Seuraavasta lähetyksestä alkaen.
 Réduire la barre latérale	Pienennä sivupalkki
@@ -90,10 +83,6 @@ Vous pouvez écrire dans le chat.	Voit kirjoittaa chattiin.
 chaînes suivies sur Twitch chargées.	seurattua Twitch-kanavaa ladattu.
 Impossible de charger vos chaînes suivies pour le moment.	Seuraamiasi kanavia ei voi ladata juuri nyt.
 Chargement de vos chaînes suivies…	Ladataan seuraamiasi kanavia…
-En direct parmi vos chaînes suivies sur Twitch	Livenä seuraamistasi Twitch-kanavista
-Suivies sur Twitch	Seurattu Twitchissä
-Prévient quand un favori passe en direct	Ilmoittaa, kun suosikki aloittaa livelähetyksen
-Activé : vos favoris sont vérifiés toutes les minutes en arrière-plan, même pendant un live. Cela utilise un peu plus d'internet et de mémoire.	Päällä: suosikit tarkistetaan minuutin välein taustalla, myös katselun aikana. Tämä käyttää hieman enemmän verkkoa ja muistia.
 Chaînes dans la barre latérale	Kanavat sivupalkissa
 Chaînes sur l'accueil	Kanavat etusivulla
 Qualité utilisée à l'ouverture d'un live. « Source » est la qualité maximale de la chaîne ; « Audio » ne joue que le son.	Laatu, jota käytetään lähetystä avattaessa. ”Source” on kanavan paras laatu; ”Audio” toistaa vain äänen.
@@ -121,15 +110,12 @@ Nombre de chaînes proposées quand un live est hors ligne ou terminé.	Ehdotett
 Les boutons latéraux de la souris changent de page, comme dans un navigateur. Alt + flèche gauche ou droite fait pareil.	Hiiren sivupainikkeet vaihtavat sivua kuten selaimessa. Alt + vasen tai oikea nuoli toimii samoin.
 Le pointeur devient une main au-dessus des boutons et des cartes.	Osoitin muuttuu kädeksi painikkeiden ja korttien päällä.
 Complet : fondus, glissements, cascades et compteurs animés. Réduit : fondus et changements de couleur seulement, sans déplacement. Désactivé : aucune animation (utile sur un ordinateur lent). Le réglage d'animations de Windows n'est pas pris en compte.	Täydet: häivytykset, liukumiset, porrastetut ilmestymiset ja animoidut laskurit. Vähennetyt: vain häivytykset ja värinmuutokset, ei liikettä. Pois: ei animaatioita (hyödyllinen hitaalla tietokoneella). Windowsin animaatioasetusta ei oteta huomioon.
-Affiche une notification Windows quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	Näyttää Windows-ilmoituksen, kun joku suosikeistasi aloittaa livelähetyksen. Sovelluksen on oltava auki (voi olla pienennettynä).
-Lance Velka automatiquement quand vous ouvrez votre session Windows.	Käynnistää Velkain automaattisesti, kun kirjaudut Windowsiin.
+Lance Velka automatiquement quand vous ouvrez votre session Windows.	Käynnistää Velkan automaattisesti, kun kirjaudut Windowsiin.
 Photos de profil et émotes déjà téléchargées. Les vider libère de la place ; elles se retéléchargent au besoin.	Jo ladatut profiilikuvat ja emotet. Tyhjentäminen vapauttaa tilaa; ne ladataan uudelleen tarvittaessa.
 Notifications Windows	Windows-ilmoitukset
-Prévient quand un favori passe en direct. Vérifie vos favoris toutes les minutes, même pendant un live : utilise un peu plus d'internet et de mémoire.	Ilmoittaa, kun suosikki aloittaa livelähetyksen. Tarkistaa suosikit minuutin välein, myös katselun aikana: käyttää hieman enemmän verkkoa ja muistia.
 Envoyer une notification de test	Lähetä testi-ilmoitus
 est en direct	on livenä
 Notification de test : tout fonctionne.	Testi-ilmoitus: kaikki toimii.
-Volume et lecteur	Äänenvoimakkuus ja soitin
 Démarrer en muet	Käynnistä mykistettynä
 Volume fixe au lancement	Kiinteä äänenvoimakkuus käynnistyksessä
 Sinon : le dernier volume utilisé	Muuten: viimeksi käytetty äänenvoimakkuus
@@ -143,7 +129,7 @@ Capture enregistrée :	Kuvakaappaus tallennettu:
 Capture impossible.	Kuvakaappaus epäonnistui.
 Minuteur de veille	Uniajastin
 Désactivé	Pois
-Arrêt du live dans	Lähetys pysähtyy
+Arrêt du live dans	Lähetyksen pysäytykseen
 logiciel	ohjelmisto
 Résolution	Tarkkuus
 Images par seconde	Kuvaa sekunnissa
@@ -154,7 +140,7 @@ Images perdues au décodage	Dekoodauksessa pudonneet kuvat
 Mémoire tampon	Puskuri
 Format vidéo	Videomuoto
 Décodage	Dekoodaus
-Arrête le live automatiquement après la durée choisie, à partir du moment où vous changez ce réglage. Une minute avant, un compte à rebours s'affiche sur la vidéo. Le minuteur revient sur Désactivé à chaque nouveau live et à chaque lancement de l'application.	Pysäyttää lähetyksen automaattisesti valitun ajan kuluttua, laskettuna hetkestä, jolloin muutat tätä asetusta. Minuuttia ennen videon päälle ilmestyy lähtölaskenta. Ajastin palaa tilaan Ei käytössä jokaisen uuden lähetyksen ja jokaisen sovelluksen käynnistyksen yhteydessä.
+Arrête le live automatiquement après la durée choisie, à partir du moment où vous changez ce réglage. Une minute avant, un compte à rebours s'affiche sur la vidéo. Le minuteur continue d'un live à l'autre, et revient sur Désactivé à chaque lancement de l'application.	Pysäyttää lähetyksen automaattisesti valitun ajan kuluttua, laskettuna hetkestä, jolloin muutat tätä asetusta. Minuuttia ennen videon päälle ilmestyy lähtölaskenta. Ajastin jatkuu lähetyksestä toiseen ja palaa tilaan ”Pois” aina, kun sovellus käynnistetään.
 Émotes 7TV, BTTV et FFZ	7TV-, BTTV- ja FFZ-emotet
 Émotes animées	Animoidut emotet
 Badges du chat	Chat-merkit
@@ -175,11 +161,12 @@ Qualité et flux	Laatu ja lähetys
 Audio	Ääni
 Lecteur et comportement	Soitin ja toiminta
 Affichage et lisibilité	Näkymä ja luettavuus
-Filtrage et alertes	Suodatus ja hälytykset
+Filtrage et alertes	Suodatus ja ilmoitukset
 Notifications	Ilmoitukset
-Avancé et Système	Lisäasetukset ja järjestelmä
+Avancé et Système	Lisäasetukset
 Stockage et configuration	Tallennustila ja asetukset
 Émotes et badges	Emotet ja merkit
+1,5 s	1,5 s
 2,5 s	2,5 s
 Mo	Mt
 Ko	kt
@@ -196,8 +183,6 @@ Aperçus des lives	Lähetysten esikatselut
 Images du direct sur les cartes	Livekuvat korteissa
 Chaînes suivies sur Twitch	Seuratut Twitch-kanavat
 Dans la barre latérale, sur l'accueil et dans les recommandations	Sivupalkissa, etusivulla ja suosituksissa
-Dans la barre latérale	Sivupalkissa
-Sur l'accueil	Etusivulla
 Se souvenir du jeu choisi	Muista valittu peli
 Clic sur une carte	Kortin napsautus
 Ouvrir	Avaa
@@ -224,7 +209,7 @@ Raccourcis clavier	Pikanäppäimet
 Appuyez sur une touche…	Paina näppäintä…
 Rétablir les raccourcis	Palauta pikanäppäimet
 Raccourcis non modifiables	Kiinteät pikanäppäimet
-Quitter le plein écran, le PiP ou le live	Poistu koko näytöstä, PiP:stä tai livestä
+Quitter le plein écran, le PiP ou le live	Poistu koko näytöstä, PiP:stä tai lähetyksestä
 Rechercher une chaîne	Hae kanavaa
 Zoom de l'interface	Käyttöliittymän zoomaus
 Page précédente / suivante	Edellinen / seuraava sivu
@@ -244,7 +229,6 @@ Flèche bas	Nuoli alas
 Flèche gauche	Vasen nuoli
 Flèche droite	Oikea nuoli
 Entrée	Enter
-Jeux en direct	Pelit livenä
 Aucun live pour ce jeu en ce moment.	Tästä pelistä ei ole nyt lähetyksiä.
 Chaînes recommandées	Suositellut kanavat
 Ajouter aux favoris	Lisää suosikkeihin
@@ -282,12 +266,11 @@ Ouvrir le dossier du journal	Avaa lokikansio
 Connexion au chat…	Yhdistetään chattiin…
 Reconnexion du chat	Chat yhdistää uudelleen
 Envoyer un message	Lähetä viesti
-Jeton requis pour écrire (Réglages)	Kirjoittamiseen tarvitaan tunnus (Asetukset)
 Revenir en bas	Takaisin alas
 Réponse de Twitch inattendue pour ce jeton.	Odottamaton vastaus Twitchiltä tälle tunnukselle.
 Jeton refusé par Twitch (expiré ou invalide).	Twitch hylkäsi tunnuksen (vanhentunut tai virheellinen).
 Connexion refusée avec ce jeton.	Yhteys tällä tunnuksella hylättiin.
-Bienvenue dans Velka	Tervetuloa Velkaiin
+Bienvenue dans Velka	Tervetuloa Velkaan
 Tout installer	Asenna kaikki
 Installation en cours…	Asennetaan…
 La chaîne est hors ligne.	Kanava on offline.
@@ -300,7 +283,6 @@ Préparation…	Valmistellaan…
 Le rendu OpenGL n'est pas disponible.	OpenGL-piirto ei ole käytettävissä.
 Impossible de joindre GitHub :	GitHubiin ei saada yhteyttä:
 Réponse GitHub illisible :	GitHubin vastausta ei voi lukea:
-Aucune archive compatible dans la dernière version.	Uusimmassa versiossa ei ole sopivaa arkistoa.
 Téléchargement impossible :	Lataus epäonnistui:
 Écriture impossible :	Kirjoitus epäonnistui:
 Téléchargement interrompu :	Lataus keskeytyi:
@@ -324,20 +306,12 @@ Contraste élevé	Suuri kontrasti
 Automatique	Automaattinen
 Activé	Päällä
 Focus clavier renforcé	Tehostettu näppäimistökohdistus
-Couleurs	Värit
-Code couleur	Värikoodi
-Couleur non appliquée : le contraste est trop faible.	Väriä ei otettu käyttöön: kontrasti on liian pieni.
-Couleur conforme la plus proche :	Lähin vaatimukset täyttävä väri:
-Utiliser cette couleur	Käytä tätä väriä
 Mises à jour	Päivitykset
 À jour	Ajan tasalla
-Mise à jour disponible	Päivitys saatavilla
 Chemin personnalisé	Mukautettu polku
 Version inconnue	Tuntematon versio
 Installée :	Asennettu:
 Disponible :	Saatavilla:
-Mise à jour en cours…	Päivitetään…
-Redémarrage nécessaire	Uudelleenkäynnistys vaaditaan
 Impossible de vérifier les mises à jour :	Päivitysten tarkistus epäonnistui:
 Échec de la mise à jour, version précédente conservée :	Päivitys epäonnistui, edellinen versio säilytetty:
 Versions des composants non validées par l'éditeur.	Julkaisija ei ole hyväksynyt komponenttien versioita.
@@ -359,10 +333,8 @@ Propriété du lecteur refusée :	Soitin hylkäsi ominaisuuden:
 Commande du lecteur refusée :	Soitin hylkäsi komennon:
 Se connecter	Kirjaudu sisään
 Replier le chat	Piilota chat
-Chat du live	Lähetyksen chat
 Changer le côté du chat	Siirrä chat toiselle puolelle
 Afficher le chat	Näytä chat
-Qualité maximale proposée par la chaîne, sans réduction.	Kanavan tarjoama paras laatu ilman pienennystä.
 Fenêtre PiP au format de la vidéo	PiP-ikkuna videon kuvasuhteessa
 En mini-fenêtre PiP, la fenêtre prend le format du live pour supprimer les bandes noires.	PiP-minikkunassa ikkuna ottaa lähetyksen kuvasuhteen, jolloin mustat palkit poistuvat.
 spectateur	katsoja
@@ -391,27 +363,23 @@ Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux
 Retirer des favoris	Poista suosikeista
 Connexion en cours	Yhdistetään
 Audio du live uniquement	Vain lähetyksen ääni
-Dans la fenêtre principale, l'image prend exactement le format du live (coins arrondis, sans bandes autour) et reste centrée.	Pääikkunassa kuva saa lähetyksen tarkan kuvasuhteen (pyöristetyt kulmat, ei palkkeja) ja pysyy keskitettynä.
 Taille et place d'origine	Alkuperäinen koko ja paikka
 Chaîne ouverte au démarrage	Käynnistyksessä avattava kanava
 Démarrage et fenêtre	Käynnistys ja ikkuna
 Son live s'ouvre au lancement si elle est en direct. Sinon, l'accueil s'affiche normalement.	Sen lähetys avautuu käynnistyksessä, jos kanava on livenä. Muuten etusivu näytetään normaalisti.
 Nom de la chaîne	Kanavan nimi
 Au lancement, si cette chaîne est en direct, son live s'ouvre directement dans le lecteur. Hors ligne ou introuvable, l'accueil s'affiche normalement.	Jos kanava on käynnistyksessä livenä, sen lähetys avautuu suoraan soittimeen. Offline tai ei löydy: etusivu näytetään normaalisti.
-Enregistrée	Tallennettu
 En attente de messages…	Odotetaan viestejä…
 Confirmer la déconnexion	Vahvista uloskirjautuminen
 Affiche d'abord les lives qui ont le plus de spectateurs.	Näyttää ensin lähetykset, joilla on eniten katsojia.
 Affiche d'abord les lives qui ont le moins de spectateurs.	Näyttää ensin lähetykset, joilla on vähiten katsojia.
-Spectateurs : décroissant	Katsojat: laskeva
-Spectateurs : croissant	Katsojat: nouseva
 5 s	5 s
 10 s	10 s
 Pour charger vos chaînes suivies, déconnectez-vous puis reconnectez-vous.	Jos haluat ladata seuraamasi kanavat, kirjaudu ulos ja takaisin sisään.
-Reconnectez-vous dans Réglages pour afficher vos chaînes suivies sur Twitch.	Kirjaudu uudelleen kohdassa Asetukset, jotta seuraamasi kanavat näkyvät Twitchissä.
+Reconnectez-vous dans Réglages pour afficher vos chaînes suivies sur Twitch.	Kirjaudu uudelleen Asetuksissa, jotta Twitchissä seuraamasi kanavat näkyvät.
 Une page Twitch s'est ouverte. Vérifiez ce code, puis cliquez sur « Autoriser » :	Twitch-sivu on avautunut. Tarkista tämä koodi ja valitse ”Valtuuta”:
 Utilisée en ce moment : redémarrez l'application pour la mettre à jour.	Käytössä juuri nyt: käynnistä sovellus uudelleen päivittääksesi sen.
-Réinitialiser remet les réglages, les favoris et l'historique à zéro. Les outils restent installés.	Nollaus palauttaa asetukset, suosikit ja historian nollaan. Työkalut pysyvät asennettuina.
+Réinitialiser remet les réglages, les favoris et l'historique à zéro. Les outils restent installés.	Nollaus tyhjentää asetukset, suosikit ja historian. Työkalut pysyvät asennettuina.
 Désinstaller supprime les outils, les réglages, l'historique et le cache, puis ferme l'application.	Asennuksen poisto poistaa työkalut, asetukset, historian ja välimuistin ja sulkee sovelluksen.
 Tout remettre à zéro ? Réglages, favoris et historique seront perdus.	Nollataanko kaikki? Asetukset, suosikit ja historia menetetään.
 Tout supprimer ? Outils, réglages, historique et cache seront effacés définitivement.	Poistetaanko kaikki? Työkalut, asetukset, historia ja välimuisti poistetaan pysyvästi.
@@ -419,8 +387,6 @@ Ce jeton n'a pas le droit d'écrire dans le chat (chat:edit).	Tällä tunnuksell
 Ils sont installés dans votre dossier utilisateur, sans droits administrateur.	Ne asennetaan käyttäjäkansioosi ilman järjestelmänvalvojan oikeuksia.
 libmpv est introuvable. Réinstallez les outils depuis les réglages.	libmpv ei löytynyt. Asenna työkalut uudelleen asetuksista.
 Streamlink est introuvable. Réinstallez les outils depuis les réglages.	Streamlink ei löytynyt. Asenna työkalut uudelleen asetuksista.
-Afficher le menu	Näytä valikko
-Masquer le menu	Piilota valikko
 Chat réservé aux followers	Chat vain seuraajille
 Échec de la connexion.	Yhdistäminen epäonnistui.
 Connexion annulée	Yhdistäminen peruttu
@@ -433,14 +399,14 @@ Adresse copiée.	Osoite kopioitu.
 Complet	Täydet
 Réduit	Vähennetyt
 État et version de Streamlink et de libmpv, mise à jour, et chemins personnalisés (facultatifs) vers streamlink.exe et libmpv-2.dll.	Streamlinkin ja libmpv:n tila ja versio, päivitys sekä valinnaiset omat polut tiedostoihin streamlink.exe ja libmpv-2.dll.
-Ouvre le dossier du journal, copie le diagnostic (version, Windows, carte graphique, composants) ou le rapport de plantage local pour le support. Rien n'est envoyé automatiquement.	Avaa lokikansion, kopioi diagnostiikan (versio, Windows, näytönohjain, osat) tai paikallisen kaatumisraportin tukea varten. Mitään ei lähetetä automaattisesti.
+Ouvre le dossier du journal, copie le diagnostic (version, Windows, carte graphique, composants) ou le rapport de plantage local pour le support. Rien n'est envoyé automatiquement.	Avaa lokikansion, kopioi diagnostiikan (versio, Windows, näytönohjain, komponentit) tai paikallisen kaatumisraportin tukea varten. Mitään ei lähetetä automaattisesti.
 À propos	Tietoja
 Version de l'application	Sovelluksen versio
-Décodage vidéo matériel (GPU)	Laitteistovideon dekoodaus (GPU)
-Utile si la vidéo saccade ou si le processeur chauffe. « Automatique » : réglage d'origine de l'application. « Activé » : la carte graphique décode la vidéo, avec retour automatique au décodage normal si elle n'y arrive pas. « Désactivé » : décodage normal par le processeur. Le changement s'applique tout de suite : le live en cours est relancé.	Auttaa, jos video pätkii tai prosessori kuumenee. ”Automaattinen”: sovelluksen alkuperäinen asetus. ”Käytössä”: näytönohjain dekoodaa videon ja palaa automaattisesti tavalliseen dekoodaukseen, jos se epäonnistuu. ”Pois”: tavallinen dekoodaus prosessorilla. Muutos tulee voimaan heti: käynnissä oleva live käynnistetään uudelleen.
+Décodage vidéo matériel (GPU)	Videon laitteistodekoodaus (GPU)
+Utile si la vidéo saccade ou si le processeur chauffe. « Automatique » : réglage d'origine de l'application. « Activé » : la carte graphique décode la vidéo, avec retour automatique au décodage normal si elle n'y arrive pas. « Désactivé » : décodage normal par le processeur. Le changement s'applique tout de suite : le live en cours est relancé.	Auttaa, jos video pätkii tai prosessori kuumenee. ”Automaattinen”: sovelluksen alkuperäinen asetus. ”Päällä”: näytönohjain dekoodaa videon ja palaa automaattisesti tavalliseen dekoodaukseen, jos se epäonnistuu. ”Pois”: tavallinen dekoodaus prosessorilla. Muutos tulee voimaan heti: käynnissä oleva lähetys käynnistetään uudelleen.
 Périphérique de sortie	Toistolaite
 Périphérique par défaut du système	Järjestelmän oletuslaite
-Choisit le casque ou les enceintes pour le son des lives, sans changer le son de Windows. « Périphérique par défaut du système » suit le choix de Windows. Le changement s'applique tout de suite. Si le périphérique choisi disparaît (casque débranché), l'application revient au choix par défaut.	Valitsee kuulokkeet tai kaiuttimet livejen äänelle muuttamatta Windowsin ääntä. ”Järjestelmän oletuslaite” seuraa Windowsin valintaa. Muutos tulee voimaan heti. Jos valittu laite katoaa (kuulokkeet irrotetaan), sovellus palaa oletusvalintaan.
+Choisit le casque ou les enceintes pour le son des lives, sans changer le son de Windows. « Périphérique par défaut du système » suit le choix de Windows. Le changement s'applique tout de suite. Si le périphérique choisi disparaît (casque débranché), l'application revient au choix par défaut.	Valitsee kuulokkeet tai kaiuttimet lähetysten äänelle muuttamatta Windowsin ääntä. ”Järjestelmän oletuslaite” seuraa Windowsin valintaa. Muutos tulee voimaan heti. Jos valittu laite katoaa (kuulokkeet irrotetaan), sovellus palaa oletusvalintaan.
 Le périphérique audio choisi n'est plus disponible : retour au périphérique par défaut.	Valittu äänilaite ei ole enää käytettävissä: palataan oletuslaitteeseen.
 Captures d'écran	Kuvakaappaukset
 Dossier d'enregistrement	Tallennuskansio
@@ -453,7 +419,7 @@ Aucun	Ei mitään
 Effacer un raccourci	Tyhjennä pikanäppäin
 Réduire dans la zone de notification à la fermeture	Pienennä ilmoitusalueelle suljettaessa
 L'application reste active en fond pour les notifications	Sovellus pysyy taustalla ilmoituksia varten
-La croix de fermeture cache la fenêtre dans la zone de notification (près de l'horloge) au lieu de quitter ; le live en cours est arrêté. Clic gauche sur l'icône : rouvrir. Clic droit : Ouvrir ou Quitter. Pour être prévenu quand un favori passe en direct, activez aussi « Notifications Windows ».	Sulkemisruksi piilottaa ikkunan ilmoitusalueelle (kellon viereen) sovelluksen sulkemisen sijaan; käynnissä oleva lähetys pysähtyy. Vasen napsautus kuvakkeeseen avaa ikkunan, oikea näyttää valinnat Avaa ja Lopeta. Ota käyttöön myös „Windows-ilmoitukset“, jotta saat tiedon, kun suosikki aloittaa lähetyksen.
+La croix de fermeture cache la fenêtre dans la zone de notification (près de l'horloge) au lieu de quitter ; le live en cours est arrêté. Clic gauche sur l'icône : rouvrir. Clic droit : Ouvrir ou Quitter. Pour être prévenu quand un favori passe en direct, activez aussi « Notifications Windows ».	Sulkemispainike piilottaa ikkunan ilmoitusalueelle (kellon viereen) sovelluksen sulkemisen sijaan; käynnissä oleva lähetys pysähtyy. Vasen napsautus kuvakkeeseen avaa ikkunan, oikea näyttää valinnat Avaa ja Lopeta. Ota käyttöön myös ”Windows-ilmoitukset”, jotta saat tiedon, kun suosikki aloittaa lähetyksen.
 Ouvrir Velka	Avaa Velka
 Quitter	Lopeta
 Velka reste actif dans la zone de notification. Clic droit sur l'icône pour quitter.	Velka on edelleen käynnissä ilmoitusalueella. Lopeta napsauttamalla kuvaketta hiiren kakkospainikkeella.
@@ -481,18 +447,16 @@ Velka n'a pas pu ouvrir sa fenêtre : la carte graphique ou son pilote ne prend 
 La carte graphique n'annonce pas OpenGL 3.0 : la vidéo peut rester noire. Mettez à jour le pilote de la carte graphique. Sur un bureau à distance ou une machine virtuelle, l'affichage peut ne pas être pris en charge.	Näytönohjain ei ilmoita OpenGL 3.0 -tukea: video voi jäädä mustaksi. Päivitä näytönohjaimen ajuri. Etätyöpöydällä tai virtuaalikoneessa näyttöä ei ehkä tueta.
 Démarrer avec macOS	Käynnistä macOSin mukana
 Démarrer avec Linux	Käynnistä Linuxin mukana
-Lance Velka automatiquement quand vous ouvrez votre session macOS.	Käynnistää Velkain automaattisesti, kun kirjaudut macOSiin.
-Lance Velka automatiquement quand vous ouvrez votre session Linux.	Käynnistää Velkain automaattisesti, kun kirjaudut Linuxiin.
+Lance Velka automatiquement quand vous ouvrez votre session macOS.	Käynnistää Velkan automaattisesti, kun kirjaudut macOS:ään.
+Lance Velka automatiquement quand vous ouvrez votre session Linux.	Käynnistää Velkan automaattisesti, kun kirjaudut Linuxiin.
 Notifications macOS	macOS-ilmoitukset
 Notifications Linux	Linux-ilmoitukset
-Affiche une notification macOS quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	Näyttää macOS-ilmoituksen, kun joku suosikeistasi aloittaa livelähetyksen. Sovelluksen on oltava auki (voi olla pienennettynä).
-Affiche une notification Linux quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	Näyttää Linux-ilmoituksen, kun joku suosikeistasi aloittaa livelähetyksen. Sovelluksen on oltava auki (voi olla pienennettynä).
 Multistream	Monistriimi
 Regardez jusqu'à 4 lives en même temps.	Katso jopa 4 livelähetystä yhtä aikaa.
 Ajouter une chaîne	Lisää kanava
 Tout arrêter	Pysäytä kaikki
 Grille	Ruudukko
-Focus	Kohdistus
+Focus	Fokus
 Cette chaîne est déjà affichée.	Tämä kanava näytetään jo.
 4 lives au maximum.	Enintään 4 livelähetystä.
 Ajoutez une chaîne pour commencer.	Aloita lisäämällä kanava.
@@ -512,7 +476,6 @@ Signaler un bug	Ilmoita virheestä
 La connexion Twitch n'a pas pu être enregistrée de façon sécurisée (trousseau du système indisponible) : elle sera perdue à la fermeture de Velka.	Twitch-kirjautumista ei voitu tallentaa turvallisesti (järjestelmän avainnippu ei ole käytettävissä): se katoaa, kun Velka suljetaan.
 Velka est gratuit et le restera. Si l'application vous plaît, un petit don aide à la faire vivre.	Velka on ilmainen ja pysyy ilmaisena. Jos pidät sovelluksesta, pieni lahjoitus auttaa pitämään sen hengissä.
 Plus tard	Myöhemmin
-En direct maintenant	Livenä nyt
 Tous	Kaikki
 Couleur	Väri
 Thème et couleur de l'application.	Sovelluksen teema ja väri.
@@ -526,12 +489,9 @@ Bleu	Sininen
 Cyan	Syaani
 Sarcelle	Sinivihreä
 Vert	Vihreä
-Récent en direct	Äskettäin livenä
 Filtrer les langues	Suodata kieliä
 Aucune langue trouvée.	Kieltä ei löytynyt.
-Remplir la fenêtre	Täytä ikkuna
-Revenir à la page	Takaisin sivulle
-Lueur du lecteur	Soittimen hehku
+Lueur du lecteur	Hehku soittimen ympärillä
 Aucune	Ei mitään
 Statique	Staattinen
 Vidéo	Video
@@ -545,19 +505,186 @@ Il y a {n} jours	{n} päivää sitten
 Impossible de charger les rediffusions.	Aiempia lähetyksiä ei voitu ladata.
 Cette vidéo est réservée aux abonnés.	Tämä video on vain tilaajille.
 Cette vidéo n'est plus disponible.	Tämä video ei ole enää saatavilla.
-Position dans la vidéo	Sijainti videossa
+Cette vidéo n'a pas pu être lue.	Tätä videota ei voitu toistaa.
 Aucune chaîne trouvée.	Kanavaa ei löytynyt.
 Vidéos	Videot
 Clips	Klipit
 Impossible de charger les clips.	Klippejä ei voitu ladata.
-Aucun clip sur cette chaîne ces 30 derniers jours.	Tällä kanavalla ei ole klippejä viimeisen 30 päivän ajalta.
 Revenir au Multistream	Takaisin Monistriimiin
 Son coupé	Ääni pois
 Répondre	Vastaa
 Réponse à	Vastaus käyttäjälle
 Annuler la réponse	Peruuta vastaus
 Ajouté aux favoris	Lisätty suosikkeihin
-Retiré des favoris	Poistettu suosikeista
-Revenez plus tard, ou regardez une autre chaîne en direct.	Palaa myöhemmin tai katso toista kanavaa suorana.
+Revenez plus tard, ou regardez une autre chaîne en direct.	Palaa myöhemmin tai katso toista livenä olevaa kanavaa.
 Chargement de la VOD en cours	Ladataan tallennetta
 Chargement du clip en cours	Ladataan klippiä
+Suivre le son	Seuraa ääntä
+Plus d'actions	Lisää toimintoja
+Message non envoyé : mode lent, vous pourrez écrire dans {n} s.	Viestiä ei lähetetty: hidas tila, voit kirjoittaa uudelleen {n} s kuluttua.
+Message non envoyé : mode lent, attendez avant d'écrire à nouveau.	Viestiä ei lähetetty: hidas tila, odota ennen kuin kirjoitat uudelleen.
+Message non envoyé : identique à votre message précédent.	Viestiä ei lähetetty: sama kuin edellinen viestisi.
+Message non envoyé : ce chat refuse les messages déjà écrits par quelqu'un.	Viestiä ei lähetetty: tämä chat hylkää viestit, jotka joku on jo kirjoittanut.
+Message non envoyé : chat réservé aux abonnés.	Viestiä ei lähetetty: chat vain tilaajille.
+Message non envoyé : chat réservé aux emotes.	Viestiä ei lähetetty: chatissa vain emoteja.
+Message non envoyé : chat réservé aux followers.	Viestiä ei lähetetty: chat vain seuraajille.
+Message non envoyé : vous êtes exclu temporairement de ce chat.	Viestiä ei lähetetty: sinulla on väliaikainen esto tässä chatissa.
+Message non envoyé : vous êtes banni de ce chat.	Viestiä ei lähetetty: sinulla on porttikielto tähän chattiin.
+Message non envoyé : trop de messages, patientez un peu.	Viestiä ei lähetetty: liian monta viestiä, odota hetki.
+Message non envoyé : ce chat demande un compte vérifié (téléphone ou e-mail).	Viestiä ei lähetetty: tämä chat vaatii vahvistetun tilin (puhelin tai sähköposti).
+Message non envoyé : retenu par la modération automatique.	Viestiä ei lähetetty: automaattinen moderointi pysäytti sen.
+Message non envoyé : refusé par Twitch.	Viestiä ei lähetetty: Twitch hylkäsi sen.
+Message supprimé par la modération	Moderaattorit poistivat viestin
+Mode lent : un message toutes les {n} s	Hidas tila: yksi viesti {n} s välein
+Chat réservé aux emotes	Chat vain emoteille
+Chat réservé aux abonnés	Chat vain tilaajille
+Abonnements et raids dans le chat	Tilaukset ja raidit chatissa
+Affiche dans le chat les abonnements, les abonnements offerts, les raids et les annonces des modérateurs.	Näyttää chatissa tilaukset, lahjoitetut tilaukset, raidit ja moderaattorien ilmoitukset.
+Ouvrir ce lien ?	Avataanko tämä linkki?
+Ce lien mène hors de Twitch, vers :	Tämä linkki vie Twitchin ulkopuolelle, osoitteeseen:
+Populaires en ce moment	Suosittua juuri nyt
+Installer ({taille})	Asenna ({taille})
+Détails	Tiedot
+Se connecter pour écrire	Kirjaudu kirjoittaaksesi
+Dernières VOD	Uusimmat tallenteet
+Pseudos ignorés	Ohitetut käyttäjät
+pseudo, pseudo… (séparés par des virgules)	käyttäjä, käyttäjä… (pilkuilla erotettuina)
+Les messages de ces comptes ne s'affichent plus dans le chat de Velka. Ils ne sont pas bloqués sur Twitch.	Näiden tilien viestit eivät enää näy Velkan chatissa. Niitä ei estetä Twitchissä.
+Ouvrir sa chaîne	Avaa kanava
+Copier le pseudo	Kopioi nimi
+Ignorer ce pseudo	Ohita tämä käyttäjä
+Emotes	Emotet
+Vitesse	Nopeus
+Vitesse des VOD	Tallenteiden nopeus
+Vitesse de lecture des VOD et des clips, gardée d'une vidéo à l'autre. Le live est toujours lu à vitesse normale.	Tallenteiden ja klippien toistonopeus, säilyy videosta toiseen. Livelähetys toistetaan aina normaalinopeudella.
+Tout	Kaikki
+24 h	24 h
+7 jours	7 päivää
+30 jours	30 päivää
+Temps fort	Kohokohta
+Vidéo importée	Ladattu video
+Afficher plus	Näytä lisää
+Aucun clip sur cette chaîne pour cette période.	Tällä kanavalla ei ole klippejä tältä ajalta.
+Chat rejoué	Chatin toisto
+Parcourir	Selaa
+Catégories	Kategoriat
+Ma langue	Oma kieli
+Toutes les langues	Kaikki kielet
+Impossible de charger les lives de cette catégorie.	Tämän kategorian lähetyksiä ei voitu ladata.
+Aucun live dans cette catégorie pour cette langue.	Tässä kategoriassa ei ole lähetyksiä tällä kielellä.
+Impossible de charger les catégories.	Kategorioita ei voitu ladata.
+Me prévenir quand elle passe en direct	Ilmoita, kun kanava aloittaa lähetyksen
+Vos chaînes en direct	Kanavasi livenä
+Choisissez jusqu'à {n} lives.	Valitse enintään {n} lähetystä.
+Ajouter ({n})	Lisää ({n})
+Annonce	Ilmoitus
+son activé	ääni päällä
+Planning	Aikataulu
+Ajoutez des favoris ou connectez votre compte Twitch pour voir le planning de vos chaînes.	Lisää suosikkeja tai yhdistä Twitch-tilisi nähdäksesi kanaviesi aikataulun.
+Impossible de charger le planning.	Aikataulua ei voitu ladata.
+Aucun live prévu cette semaine par vos chaînes.	Millään kanavallasi ei ole lähetystä suunniteltuna tällä viikolla.
+Demain	Huomenna
+Lundi	Maanantai
+Mardi	Tiistai
+Mercredi	Keskiviikko
+Jeudi	Torstai
+Vendredi	Perjantai
+Samedi	Lauantai
+Dimanche	Sunnuntai
+Groupes	Ryhmät
+Retirer le groupe	Poista ryhmä
+Nom du groupe	Ryhmän nimi
+Enregistrer	Tallenna
+Enregistrer ce groupe	Tallenna tämä ryhmä
+Groupe {n}	Ryhmä {n}
+{de} part en raid chez {vers} avec {n} spectateurs.	{de} raidaa kanavalle {vers} {n} katsojan kanssa.
+Raid vers {nom}	Raid kanavalle {nom}
+Suivre le raid	Liity raidiin
+Vérifie au démarrage, puis toutes les 6 heures, si une nouvelle version est disponible. Velka ne s'installe jamais sans votre clic ; Streamlink, qui ouvre les lives, se met à jour tout seul.	Tarkistaa uuden version käynnistyksen yhteydessä ja sen jälkeen 6 tunnin välein. Velkaa ei koskaan asenneta ilman napsautustasi; lähetykset avaava Streamlink päivittyy itsestään.
+Rediffusion	Tallenne
+Clip	Klippi
+La plus regardée	Katsotuin
+Voir les lives	Näytä lähetykset
+Les plus regardées ensuite	Seuraavaksi katsotuimmat
+Toutes les catégories	Kaikki kategoriat
+Autres lives	Muut lähetykset
+Toutes	Kaikki
+Précédent	Edellinen
+Ajouter au Multistream	Lisää Monistriimiin
+Connexion perdue. Reprise…	Yhteys katkesi. Yhdistetään uudelleen…
+Son rétabli	Ääni päällä
+Tapez le nom d'une chaîne.	Kirjoita kanavan nimi.
+Recherche…	Haetaan…
+{nom} retiré des favoris	{nom} poistettu suosikeista
+{nom} retiré	{nom} poistettu
+{nom} arrêté	{nom} pysäytetty
+Nouvel essai…	Yritetään uudelleen…
+Volume général	Yleinen äänenvoimakkuus
+Volume de ce live	Tämän lähetyksen äänenvoimakkuus
+Prochain live dans {durée}	Seuraava lähetys {durée} kuluttua
+Prochain live	Seuraava lähetys
+{n} lives	{n} lähetystä
+{n} live	{n} lähetys
+Me prévenir	Ilmoita minulle
+Notification activée	Ilmoitus päällä
+janvier	tammikuuta
+février	helmikuuta
+mars	maaliskuuta
+avril	huhtikuuta
+mai	toukokuuta
+juin	kesäkuuta
+juillet	heinäkuuta
+août	elokuuta
+septembre	syyskuuta
+octobre	lokakuuta
+novembre	marraskuuta
+décembre	joulukuuta
+Lun.	Ma
+Mar.	Ti
+Mer.	Ke
+Jeu.	To
+Ven.	Pe
+Sam.	La
+Dim.	Su
+{jour} {mois}	{jour}. {mois}
+{semaine} {jour} {mois}	{semaine} {jour}. {mois}
+{semaine} {jour}	{semaine} {jour}.
+{de} part en raid chez {vers} avec {n} spectateur.	{de} raidaa kanavalle {vers} {n} katsojan kanssa.
+Cette semaine	Tällä viikolla
+Avant	Aiemmin
+Les plus vus	Katsotuimmat
+Il reste {durée}	{durée} jäljellä
+Reprendre	Jatka
+Revenir	Palaa
+En lecture	Toistetaan
+Réservée aux abonnés de la chaîne	Vain kanavan tilaajille
+Entrée pour voir ses vidéos	Enter näyttää videot
+Vos réglages n'ont pas pu être lus : vos changements ne seront pas enregistrés. Fermez Velka, puis rouvrez-le.	Asetuksiasi ei voitu lukea, joten muutoksiasi ei tallenneta. Sulje Velka ja avaa se uudelleen.
+Prévient quand un favori, ou une chaîne dont la cloche est activée, passe en direct	Ilmoittaa, kun suosikki tai kanava, jonka kello on päällä, aloittaa livelähetyksen
+Velka doit rester ouvert, il peut être réduit. Les chaînes sont vérifiées toutes les minutes, même pendant un live : cela utilise un peu plus d'internet et de mémoire.	Velkan on oltava auki, mutta sen voi pienentää. Kanavat tarkistetaan minuutin välein, myös lähetyksen aikana: tämä käyttää hieman enemmän verkkoa ja muistia.
+Essayez un autre mot, comme « son » ou « chat ».	Kokeile toista sanaa, kuten ”Äänenvoimakkuus” tai ”Chat”.
+À l'essai	Kokeilussa
+Effacer la recherche	Tyhjennä haku
+Fichier introuvable.	Tiedostoa ei löytynyt.
+La version de Velka est utilisée à la place.	Sen sijaan käytetään Velkan omaa versiota.
+Cette touche sert déjà à se déplacer dans Velka.	Tätä näppäintä käytetään jo Velkassa liikkumiseen.
+{h} h {m} min	{h} h {m} min
+{m} min	{m} min
+{h} h	{h} h
+{h} h {m}	{h} h {m}
+{n} s	{n} s
+Connexion impossible	Ei yhteyttä
+Vérifiez votre connexion. Ce qui est déjà installé est gardé.	Tarkista yhteytesi. Jo asennetut osat säilyvät.
+Installation impossible	Asennus epäonnistui
+C'est prêt	Kaikki valmista
+Velka s'ouvre.	Velka avautuu.
+Accès aux lives	Pääsy lähetyksiin
+Lecteur vidéo	Videosoitin
+À installer	Asennetaan vielä
+Un composant n'est plus disponible au téléchargement. Installez la dernière version de Velka.	Yksi komponentti ei ole enää ladattavissa. Asenna Velkan uusin versio.
+Le lecteur ne répond pas. Le son de l'ordinateur est peut-être bloqué : redémarrez l'ordinateur, puis réessayez.	Soitin ei vastaa. Tietokoneen ääni voi olla jumissa: käynnistä tietokone uudelleen ja yritä sitten uudelleen.
+Message épinglé	Kiinnitetty viesti
+Épinglé par {nom}	Kiinnittäjä: {nom}
+Afficher le message épinglé	Näytä kiinnitetty viesti
+Replier le message épinglé	Tiivistä kiinnitetty viesti
+Lire le message épinglé en entier	Lue kiinnitetty viesti kokonaan

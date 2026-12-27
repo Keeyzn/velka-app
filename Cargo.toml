@@ -1,6 +1,6 @@
 [package]
 name = "velka"
-version = "3.2.0"
+version = "4.0.0"
 edition = "2021"
 description = "Lecteur Twitch léger avec multistream, chat et notifications"
 license = "GPL-3.0-or-later"
@@ -38,7 +38,11 @@ miniz_oxide = "0.8"
 winresource = "0.1"
 
 [target.'cfg(windows)'.dependencies]
-windows = { version = "0.62.2", features = ["Win32_Foundation", "Win32_System_JobObjects", "Win32_Security", "Win32_System_IO", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging", "Win32_Graphics_Gdi", "Win32_UI_HiDpi", "Win32_UI_Shell", "Win32_System_SystemInformation", "Win32_System_LibraryLoader", "Win32_System_Registry", "Win32_Storage_FileSystem", "Win32_System_Diagnostics_Debug", "Win32_System_Kernel", "Win32_System_Com", "Win32_UI_Shell_PropertiesSystem", "Win32_Storage_EnhancedStorage", "Win32_System_Com_StructuredStorage", "Win32_System_Variant", "Win32_Globalization", "Win32_Graphics_Dwm", "Win32_UI_Controls", "Win32_UI_Accessibility", "Win32_System_DataExchange", "Win32_System_Memory"] }
+windows = { version = "0.62.2", features = ["Win32_Foundation", "Win32_System_JobObjects", "Win32_Security", "Win32_System_IO", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging", "Win32_Graphics_Gdi", "Win32_UI_HiDpi", "Win32_UI_Shell", "Win32_System_SystemInformation", "Win32_System_Time", "Win32_System_LibraryLoader", "Win32_System_Registry", "Win32_Storage_FileSystem", "Win32_System_Diagnostics_Debug", "Win32_System_Kernel", "Win32_System_Com", "Win32_UI_Shell_PropertiesSystem", "Win32_Storage_EnhancedStorage", "Win32_System_Com_StructuredStorage", "Win32_System_Variant", "Win32_Globalization", "Win32_Graphics_Dwm", "Win32_UI_Controls", "Win32_UI_Accessibility", "Win32_System_Memory"] }
+
+# Essai de la fenêtre interne de winit (`procs::proteger_la_boucle`) : même version que celle d'eframe.
+[target.'cfg(windows)'.dev-dependencies]
+winit = { version = "0.30", default-features = false }
 
 # Mac et Linux (pistes Mac et Linux) : appels système simples (heure locale, existence d'un processus).
 [target.'cfg(any(target_os = "macos", target_os = "linux"))'.dependencies]
@@ -51,6 +55,63 @@ codegen-units = 1
 panic = "abort"
 strip = true
 debug = false
+
+# Rien de ce qui suit ne sert à chaque image (réseau, signatures, archives, accessibilité) : compilé pour la taille. Le
+# dessin, le chat, les images et le code de Velka restent en `opt-level = 3`.
+[profile.release.package.accesskit]
+opt-level = "s"
+[profile.release.package.accesskit_consumer]
+opt-level = "s"
+[profile.release.package.accesskit_windows]
+opt-level = "s"
+[profile.release.package.accesskit_winit]
+opt-level = "s"
+[profile.release.package.curve25519-dalek]
+opt-level = "s"
+[profile.release.package.ed25519-dalek]
+opt-level = "s"
+[profile.release.package.icu_normalizer]
+opt-level = "s"
+[profile.release.package.icu_properties]
+opt-level = "s"
+[profile.release.package.idna]
+opt-level = "s"
+[profile.release.package.keccak]
+opt-level = "s"
+[profile.release.package.lzma-rust2]
+opt-level = "s"
+[profile.release.package.ml-dsa]
+opt-level = "s"
+[profile.release.package.module-lattice]
+opt-level = "s"
+[profile.release.package.moxcms]
+opt-level = "s"
+[profile.release.package.pxfm]
+opt-level = "s"
+[profile.release.package.rustls]
+opt-level = "s"
+[profile.release.package.rustls-webpki]
+opt-level = "s"
+[profile.release.package.serde_json]
+opt-level = "s"
+[profile.release.package.sevenz-rust2]
+opt-level = "s"
+[profile.release.package.sha2]
+opt-level = "s"
+[profile.release.package.tungstenite]
+opt-level = "s"
+[profile.release.package.ureq]
+opt-level = "s"
+[profile.release.package.ureq-proto]
+opt-level = "s"
+[profile.release.package.url]
+opt-level = "s"
+[profile.release.package.webbrowser]
+opt-level = "s"
+[profile.release.package.zip]
+opt-level = "s"
+[profile.release.package.zopfli]
+opt-level = "s"
 
 # Développement et tests uniquement (le profil release ci-dessus ne change pas) : les bibliothèques de chiffrement
 # sont optimisées pour que les tests de signature restent rapides ; le code du projet et les autres dépendances restent

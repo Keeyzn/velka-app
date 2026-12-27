@@ -1,4 +1,3 @@
-Aide	Βοήθεια
 Réduire	Ελαχιστοποίηση
 Agrandir	Μεγιστοποίηση
 Restaurer	Επαναφορά
@@ -33,23 +32,15 @@ Annuler	Άκυρο
 spectateurs	θεατές
 Hors ligne	Εκτός σύνδεσης
 Cette chaîne n'existe pas.	Αυτό το κανάλι δεν υπάρχει.
-Statut indisponible, vous pouvez quand même essayer.	Η κατάσταση δεν είναι διαθέσιμη, μπορείτε όμως να δοκιμάσετε.
 Accueil	Αρχική
 En direct	Ζωντανά
 chaînes	κανάλια
-Favoris	Αγαπημένα
-Spectateurs	Θεατές
-au total	συνολικά
-Résultat	Αποτέλεσμα
 Vérification…	Γίνεται έλεγχος…
-Regarder	Παρακολούθηση
-Nom de chaîne invalide.	Μη έγκυρο όνομα καναλιού.
-En direct parmi vos favoris	Ζωντανά από τα αγαπημένα σας
+Regarder	Προβολή
 Aucun favori en direct pour le moment.	Κανένα αγαπημένο δεν μεταδίδει ζωντανά αυτή τη στιγμή.
 Récents	Πρόσφατα
 Retirer de l'historique	Αφαίρεση από το ιστορικό
 Rechercher	Αναζήτηση
-Plateforme	Πλατφόρμα
 Réglages	Ρυθμίσεις
 Quitter le PiP	Έξοδος από PiP
 Pause	Παύση
@@ -70,6 +61,8 @@ Lecture vidéo	Αναπαραγωγή βίντεο
 Qualité par défaut	Προεπιλεγμένη ποιότητα
 Faible latence	Χαμηλή καθυστέρηση
 Désactiver pour un flux plus stable	Απενεργοποιήστε για πιο σταθερή μετάδοση
+Ouverture rapide des lives	Γρήγορο άνοιγμα μεταδόσεων
+Jusqu'à 1,5 s de gagné au clic, pour 40 à 90 Mo de mémoire en plus.	Έως 1,5 δ. ταχύτερα μετά το κλικ, με 40 έως 90 MB περισσότερη μνήμη.
 Codecs avancés (jusqu'à 1440p)	Προηγμένοι κωδικοποιητές (έως 1440p)
 H.265 et AV1, sur les chaînes qui les diffusent. Au prochain live.	H.265 και AV1, στα κανάλια που μεταδίδουν με αυτούς. Από την επόμενη ζωντανή μετάδοση.
 Réduire la barre latérale	Σύμπτυξη πλευρικής στήλης
@@ -90,10 +83,6 @@ Vous pouvez écrire dans le chat.	Μπορείτε να γράφετε στη σ
 chaînes suivies sur Twitch chargées.	κανάλια Twitch που ακολουθείτε φορτώθηκαν.
 Impossible de charger vos chaînes suivies pour le moment.	Δεν είναι δυνατή η φόρτωση των καναλιών που ακολουθείτε αυτή τη στιγμή.
 Chargement de vos chaînes suivies…	Φόρτωση των καναλιών που ακολουθείτε…
-En direct parmi vos chaînes suivies sur Twitch	Ζωντανά από τα κανάλια Twitch που ακολουθείτε
-Suivies sur Twitch	Ακολουθείτε στο Twitch
-Prévient quand un favori passe en direct	Ειδοποιεί όταν ένα αγαπημένο ξεκινά ζωντανή μετάδοση
-Activé : vos favoris sont vérifiés toutes les minutes en arrière-plan, même pendant un live. Cela utilise un peu plus d'internet et de mémoire.	Ενεργό: τα αγαπημένα σας ελέγχονται κάθε λεπτό στο παρασκήνιο, ακόμη και όταν παρακολουθείτε. Χρησιμοποιεί λίγο περισσότερο διαδίκτυο και μνήμη.
 Chaînes dans la barre latérale	Κανάλια στην πλευρική στήλη
 Chaînes sur l'accueil	Κανάλια στην αρχική
 Qualité utilisée à l'ouverture d'un live. « Source » est la qualité maximale de la chaîne ; « Audio » ne joue que le son.	Ποιότητα κατά το άνοιγμα μιας μετάδοσης. Το «Source» είναι η μέγιστη ποιότητα του καναλιού· το «Audio» παίζει μόνο τον ήχο.
@@ -114,22 +103,19 @@ Les chaînes que vous suivez sur votre compte Twitch (il faut être connecté da
 Nombre maximum de chaînes Twitch en direct listées dans la barre de gauche (ce n'est pas un délai).	Μέγιστος αριθμός ζωντανών καναλιών Twitch στην αριστερή στήλη (δεν είναι χρόνος).
 Nombre maximum de chaînes Twitch en direct affichées sur la page d'accueil (ce n'est pas un délai).	Μέγιστος αριθμός ζωντανών καναλιών Twitch στην αρχική σελίδα (δεν είναι χρόνος).
 Garde le jeu sélectionné dans la barre « Jeux en direct » au prochain lancement.	Θυμάται το παιχνίδι που επιλέχθηκε στη γραμμή «Ζωντανά παιχνίδια» για την επόμενη εκκίνηση.
-Ouvrir : le live s'affiche en grand. PiP : il s'ouvre directement dans une petite fenêtre flottante.	Άνοιγμα: η μετάδοση εμφανίζεται μεγάλη. PiP: ανοίγει απευθείας σε μικρό πλωτό παράθυρο.
+Ouvrir : le live s'affiche en grand. PiP : il s'ouvre directement dans une petite fenêtre flottante.	Άνοιγμα: η μετάδοση εμφανίζεται μεγάλη. PiP: ανοίγει απευθείας σε μικρό αιωρούμενο παράθυρο.
 Les messages qui contiennent un de ces mots (séparés par des virgules) sont surlignés en jaune dans le chat.	Τα μηνύματα που περιέχουν μία από αυτές τις λέξεις (χωρισμένες με κόμμα) επισημαίνονται με κίτρινο στη συνομιλία.
 Quand une chaîne est hors ligne ou que son live se termine, propose d'autres lives : vos chaînes suivies du même jeu d'abord.	Όταν ένα κανάλι είναι εκτός σύνδεσης ή η μετάδοση τελειώνει, προτείνει άλλες: πρώτα κανάλια που ακολουθείτε με το ίδιο παιχνίδι.
 Nombre de chaînes proposées quand un live est hors ligne ou terminé.	Αριθμός προτεινόμενων καναλιών όταν μια μετάδοση είναι εκτός σύνδεσης ή έχει τελειώσει.
 Les boutons latéraux de la souris changent de page, comme dans un navigateur. Alt + flèche gauche ou droite fait pareil.	Τα πλαϊνά κουμπιά του ποντικιού αλλάζουν σελίδα, όπως σε πρόγραμμα περιήγησης. Το Alt + αριστερό ή δεξί βέλος κάνει το ίδιο.
 Le pointeur devient une main au-dessus des boutons et des cartes.	Ο δείκτης γίνεται χέρι πάνω από κουμπιά και κάρτες.
 Complet : fondus, glissements, cascades et compteurs animés. Réduit : fondus et changements de couleur seulement, sans déplacement. Désactivé : aucune animation (utile sur un ordinateur lent). Le réglage d'animations de Windows n'est pas pris en compte.	Πλήρεις: σταδιακές εναλλαγές, μετακινήσεις, διαδοχικές εμφανίσεις και κινούμενοι μετρητές. Μειωμένες: μόνο σταδιακές εναλλαγές και αλλαγές χρώματος, χωρίς μετακίνηση. Απενεργοποιημένες: καμία κίνηση (χρήσιμο σε αργό υπολογιστή). Η ρύθμιση κινήσεων των Windows δεν λαμβάνεται υπόψη.
-Affiche une notification Windows quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	Εμφανίζει ειδοποίηση των Windows όταν ένα από τα αγαπημένα σας ξεκινά ζωντανή μετάδοση. Η εφαρμογή πρέπει να μένει ανοιχτή (μπορεί να είναι ελαχιστοποιημένη).
 Lance Velka automatiquement quand vous ouvrez votre session Windows.	Ξεκινά το Velka αυτόματα όταν συνδέεστε στα Windows.
 Photos de profil et émotes déjà téléchargées. Les vider libère de la place ; elles se retéléchargent au besoin.	Εικόνες προφίλ και emotes που έχουν ήδη ληφθεί. Η εκκαθάριση ελευθερώνει χώρο· θα ληφθούν ξανά όταν χρειαστεί.
 Notifications Windows	Ειδοποιήσεις Windows
-Prévient quand un favori passe en direct. Vérifie vos favoris toutes les minutes, même pendant un live : utilise un peu plus d'internet et de mémoire.	Ειδοποιεί όταν ένα αγαπημένο ξεκινά ζωντανή μετάδοση. Ελέγχει τα αγαπημένα κάθε λεπτό, ακόμη και όταν παρακολουθείτε: χρησιμοποιεί λίγο περισσότερο διαδίκτυο και μνήμη.
 Envoyer une notification de test	Αποστολή δοκιμαστικής ειδοποίησης
 est en direct	μεταδίδει ζωντανά
 Notification de test : tout fonctionne.	Δοκιμαστική ειδοποίηση: όλα λειτουργούν.
-Volume et lecteur	Ένταση και πρόγραμμα αναπαραγωγής
 Démarrer en muet	Εκκίνηση σε σίγαση
 Volume fixe au lancement	Σταθερή ένταση στην εκκίνηση
 Sinon : le dernier volume utilisé	Αλλιώς: η τελευταία ένταση
@@ -142,7 +128,7 @@ Infos techniques	Τεχνικές πληροφορίες
 Capture enregistrée :	Το στιγμιότυπο αποθηκεύτηκε:
 Capture impossible.	Δεν ήταν δυνατή η λήψη στιγμιότυπου.
 Minuteur de veille	Χρονοδιακόπτης ύπνου
-Désactivé	Ανενεργός
+Désactivé	Ανενεργό
 Arrêt du live dans	Η μετάδοση σταματά σε
 logiciel	λογισμικό
 Résolution	Ανάλυση
@@ -154,7 +140,7 @@ Images perdues au décodage	Καρέ που χάθηκαν στην αποκωδ
 Mémoire tampon	Προσωρινή μνήμη
 Format vidéo	Μορφή βίντεο
 Décodage	Αποκωδικοποίηση
-Arrête le live automatiquement après la durée choisie, à partir du moment où vous changez ce réglage. Une minute avant, un compte à rebours s'affiche sur la vidéo. Le minuteur revient sur Désactivé à chaque nouveau live et à chaque lancement de l'application.	Σταματά αυτόματα τη μετάδοση μετά τη διάρκεια που επιλέξατε, από τη στιγμή που αλλάζετε αυτή τη ρύθμιση. Ένα λεπτό πριν εμφανίζεται αντίστροφη μέτρηση πάνω στο βίντεο. Ο χρονοδιακόπτης επανέρχεται σε Απενεργοποιημένο σε κάθε νέα μετάδοση και σε κάθε εκκίνηση της εφαρμογής.
+Arrête le live automatiquement après la durée choisie, à partir du moment où vous changez ce réglage. Une minute avant, un compte à rebours s'affiche sur la vidéo. Le minuteur continue d'un live à l'autre, et revient sur Désactivé à chaque lancement de l'application.	Σταματά αυτόματα τη μετάδοση μετά τη διάρκεια που επιλέξατε, από τη στιγμή που αλλάζετε αυτή τη ρύθμιση. Ένα λεπτό πριν εμφανίζεται αντίστροφη μέτρηση πάνω στο βίντεο. Ο χρονοδιακόπτης συνεχίζει από τη μία μετάδοση στην επόμενη και επανέρχεται σε «Ανενεργό» σε κάθε εκκίνηση της εφαρμογής.
 Émotes 7TV, BTTV et FFZ	Emotes 7TV, BTTV και FFZ
 Émotes animées	Κινούμενα emotes
 Badges du chat	Σήματα συνομιλίας
@@ -173,20 +159,21 @@ Utilise un filtre d'agrandissement plus fin quand la vidéo est plus petite que 
 Compte	Λογαριασμός
 Qualité et flux	Ποιότητα και ροή
 Audio	Ήχος
-Lecteur et comportement	Πρόγραμμα αναπαραγωγής και συμπεριφορά
+Lecteur et comportement	Αναπαραγωγή και συμπεριφορά
 Affichage et lisibilité	Εμφάνιση και αναγνωσιμότητα
 Filtrage et alertes	Φιλτράρισμα και ειδοποιήσεις
 Notifications	Ειδοποιήσεις
-Avancé et Système	Για προχωρημένους και σύστημα
+Avancé et Système	Για προχωρημένους
 Stockage et configuration	Αποθήκευση και διαμόρφωση
 Émotes et badges	Emotes και σήματα
+1,5 s	1,5 δευτ.
 2,5 s	2,5 δευτ.
 Mo	MB
 Ko	KB
 Rechercher un réglage	Αναζήτηση ρύθμισης
 Résultats de la recherche	Αποτελέσματα αναζήτησης
 Aucun réglage trouvé.	Δεν βρέθηκε ρύθμιση.
-Mini-lecteur	Μίνι πρόγραμμα αναπαραγωγής
+Mini-lecteur	Μίνι αναπαραγωγή
 Garder le live dans un coin quand on quitte la page	Διατήρηση της μετάδοσης σε μια γωνία όταν φεύγετε από τη σελίδα
 Accueil et barre latérale	Αρχική και πλευρική στήλη
 Actualisation	Ανανέωση
@@ -196,8 +183,6 @@ Aperçus des lives	Προεπισκοπήσεις μεταδόσεων
 Images du direct sur les cartes	Ζωντανές εικόνες στις κάρτες
 Chaînes suivies sur Twitch	Κανάλια Twitch που ακολουθείτε
 Dans la barre latérale, sur l'accueil et dans les recommandations	Στην πλευρική στήλη, στην αρχική και στις προτάσεις
-Dans la barre latérale	Στην πλευρική στήλη
-Sur l'accueil	Στην αρχική
 Se souvenir du jeu choisi	Απομνημόνευση του επιλεγμένου παιχνιδιού
 Clic sur une carte	Κλικ σε κάρτα
 Ouvrir	Άνοιγμα
@@ -220,11 +205,11 @@ Mise à jour impossible :	Η ενημέρωση απέτυχε:
 Boutons Précédent / Suivant de la souris	Κουμπιά ποντικιού Πίσω / Εμπρός
 Main sur les éléments cliquables	Χέρι πάνω από στοιχεία που πατιούνται
 Animations	Κινήσεις
-Raccourcis clavier	Συντομεύσεις πληκτρολογίου
+Raccourcis clavier	Συντομεύσεις
 Appuyez sur une touche…	Πατήστε ένα πλήκτρο…
 Rétablir les raccourcis	Επαναφορά συντομεύσεων
 Raccourcis non modifiables	Σταθερές συντομεύσεις
-Quitter le plein écran, le PiP ou le live	Έξοδος από πλήρη οθόνη, PiP ή live
+Quitter le plein écran, le PiP ou le live	Έξοδος από πλήρη οθόνη, PiP ή μετάδοση
 Rechercher une chaîne	Αναζήτηση καναλιού
 Zoom de l'interface	Μεγέθυνση διεπαφής
 Page précédente / suivante	Προηγούμενη / επόμενη σελίδα
@@ -244,7 +229,6 @@ Flèche bas	Κάτω βέλος
 Flèche gauche	Αριστερό βέλος
 Flèche droite	Δεξί βέλος
 Entrée	Enter
-Jeux en direct	Ζωντανά παιχνίδια
 Aucun live pour ce jeu en ce moment.	Καμία μετάδοση για αυτό το παιχνίδι αυτή τη στιγμή.
 Chaînes recommandées	Προτεινόμενα κανάλια
 Ajouter aux favoris	Προσθήκη στα αγαπημένα
@@ -282,7 +266,6 @@ Ouvrir le dossier du journal	Άνοιγμα φακέλου καταγραφής
 Connexion au chat…	Σύνδεση στη συνομιλία…
 Reconnexion du chat	Επανασύνδεση συνομιλίας
 Envoyer un message	Αποστολή μηνύματος
-Jeton requis pour écrire (Réglages)	Χρειάζεται διακριτικό για να γράψετε (Ρυθμίσεις)
 Revenir en bas	Επιστροφή στο τέλος
 Réponse de Twitch inattendue pour ce jeton.	Μη αναμενόμενη απάντηση του Twitch για αυτό το διακριτικό.
 Jeton refusé par Twitch (expiré ou invalide).	Το Twitch απέρριψε το διακριτικό (έληξε ή δεν είναι έγκυρο).
@@ -300,7 +283,6 @@ Préparation…	Προετοιμασία…
 Le rendu OpenGL n'est pas disponible.	Η απόδοση OpenGL δεν είναι διαθέσιμη.
 Impossible de joindre GitHub :	Δεν είναι δυνατή η πρόσβαση στο GitHub:
 Réponse GitHub illisible :	Μη αναγνώσιμη απάντηση του GitHub:
-Aucune archive compatible dans la dernière version.	Δεν υπάρχει συμβατό αρχείο στην τελευταία έκδοση.
 Téléchargement impossible :	Η λήψη απέτυχε:
 Écriture impossible :	Η εγγραφή απέτυχε:
 Téléchargement interrompu :	Η λήψη διακόπηκε:
@@ -324,20 +306,12 @@ Contraste élevé	Υψηλή αντίθεση
 Automatique	Αυτόματο
 Activé	Ενεργό
 Focus clavier renforcé	Ενισχυμένη εστίαση πληκτρολογίου
-Couleurs	Χρώματα
-Code couleur	Κωδικός χρώματος
-Couleur non appliquée : le contraste est trop faible.	Το χρώμα δεν εφαρμόστηκε: η αντίθεση είναι πολύ χαμηλή.
-Couleur conforme la plus proche :	Πλησιέστερο συμμορφούμενο χρώμα:
-Utiliser cette couleur	Χρήση αυτού του χρώματος
 Mises à jour	Ενημερώσεις
 À jour	Ενημερωμένο
-Mise à jour disponible	Διαθέσιμη ενημέρωση
 Chemin personnalisé	Προσαρμοσμένη διαδρομή
 Version inconnue	Άγνωστη έκδοση
 Installée :	Εγκατεστημένη:
 Disponible :	Διαθέσιμη:
-Mise à jour en cours…	Ενημέρωση…
-Redémarrage nécessaire	Απαιτείται επανεκκίνηση
 Impossible de vérifier les mises à jour :	Αδυναμία ελέγχου ενημερώσεων:
 Échec de la mise à jour, version précédente conservée :	Η ενημέρωση απέτυχε, διατηρήθηκε η προηγούμενη έκδοση:
 Versions des composants non validées par l'éditeur.	Οι εκδόσεις των στοιχείων δεν έχουν εγκριθεί από τον εκδότη.
@@ -359,10 +333,8 @@ Propriété du lecteur refusée :	Το πρόγραμμα αναπαραγωγή
 Commande du lecteur refusée :	Το πρόγραμμα αναπαραγωγής απέρριψε την εντολή:
 Se connecter	Σύνδεση
 Replier le chat	Σύμπτυξη συνομιλίας
-Chat du live	Συνομιλία ζωντανής μετάδοσης
-Changer le côté du chat	Μετακίνηση της συνομιλίας στην άλλη πλευρά
+Changer le côté du chat	Συνομιλία στην άλλη πλευρά
 Afficher le chat	Εμφάνιση συνομιλίας
-Qualité maximale proposée par la chaîne, sans réduction.	Η υψηλότερη ποιότητα που προσφέρει το κανάλι, χωρίς μείωση.
 Fenêtre PiP au format de la vidéo	Παράθυρο PiP στη μορφή του βίντεο
 En mini-fenêtre PiP, la fenêtre prend le format du live pour supprimer les bandes noires.	Στο μικρό παράθυρο PiP, το παράθυρο παίρνει τον λόγο διαστάσεων της μετάδοσης ώστε να εξαφανιστούν οι μαύρες ταινίες.
 spectateur	θεατής
@@ -383,35 +355,31 @@ Ne ratez plus vos streamers préférés.	Μην χάσετε ποτέ τους �
 Ultra légère et optimisée, parfaite pour jouer en même temps.	Εξαιρετικά ελαφριά και βελτιστοποιημένη, ιδανική για παιχνίδι ταυτόχρονα.
 Revoir le didacticiel	Επανάληψη του οδηγού
 Le live démarre sans le son ; vous le réactivez quand vous voulez.	Η μετάδοση ξεκινά χωρίς ήχο· τον ενεργοποιείτε όποτε θέλετε.
-Agrandit ou réduit le texte des messages du chat.	Μεγαλώνει ή μικραίνει το κείμενο των μηνυμάτων του chat.
-Affiche l'heure devant chaque message du chat.	Εμφανίζει την ώρα πριν από κάθε μήνυμα του chat.
-Place le chat à gauche de la vidéo au lieu de la droite.	Τοποθετεί το chat αριστερά του βίντεο αντί για δεξιά.
+Agrandit ou réduit le texte des messages du chat.	Μεγαλώνει ή μικραίνει το κείμενο των μηνυμάτων της συνομιλίας.
+Affiche l'heure devant chaque message du chat.	Εμφανίζει την ώρα πριν από κάθε μήνυμα της συνομιλίας.
+Place le chat à gauche de la vidéo au lieu de la droite.	Τοποθετεί τη συνομιλία αριστερά του βίντεο αντί για δεξιά.
 Favori	Αγαπημένο
 Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux favoris ».	Κανένα αγαπημένο ακόμη. Αναζητήστε ένα κανάλι και επιλέξτε «Προσθήκη στα αγαπημένα».
 Retirer des favoris	Αφαίρεση από τα αγαπημένα
 Connexion en cours	Σύνδεση σε εξέλιξη
 Audio du live uniquement	Μόνο ήχος της ζωντανής μετάδοσης
-Dans la fenêtre principale, l'image prend exactement le format du live (coins arrondis, sans bandes autour) et reste centrée.	Στο κύριο παράθυρο η εικόνα παίρνει ακριβώς τη μορφή της μετάδοσης (στρογγυλεμένες γωνίες, χωρίς γραμμές) και μένει στο κέντρο.
 Taille et place d'origine	Αρχικό μέγεθος και θέση
 Chaîne ouverte au démarrage	Κανάλι που ανοίγει κατά την εκκίνηση
 Démarrage et fenêtre	Εκκίνηση και παράθυρο
-Son live s'ouvre au lancement si elle est en direct. Sinon, l'accueil s'affiche normalement.	Η μετάδοσή του ανοίγει κατά την εκκίνηση αν το κανάλι είναι live. Αλλιώς εμφανίζεται κανονικά η αρχική σελίδα.
+Son live s'ouvre au lancement si elle est en direct. Sinon, l'accueil s'affiche normalement.	Η μετάδοσή του ανοίγει κατά την εκκίνηση αν το κανάλι μεταδίδει ζωντανά. Αλλιώς εμφανίζεται κανονικά η αρχική σελίδα.
 Nom de la chaîne	Όνομα καναλιού
-Au lancement, si cette chaîne est en direct, son live s'ouvre directement dans le lecteur. Hors ligne ou introuvable, l'accueil s'affiche normalement.	Αν το κανάλι είναι live κατά την εκκίνηση, η μετάδοση ανοίγει απευθείας στο πρόγραμμα αναπαραγωγής. Εκτός σύνδεσης ή άγνωστο: κανονική αρχική σελίδα.
-Enregistrée	Αποθηκεύτηκε
+Au lancement, si cette chaîne est en direct, son live s'ouvre directement dans le lecteur. Hors ligne ou introuvable, l'accueil s'affiche normalement.	Αν το κανάλι μεταδίδει ζωντανά κατά την εκκίνηση, η μετάδοση ανοίγει απευθείας για αναπαραγωγή. Εκτός σύνδεσης ή άγνωστο: κανονική αρχική σελίδα.
 En attente de messages…	Αναμονή για μηνύματα…
 Confirmer la déconnexion	Επιβεβαίωση αποσύνδεσης
 Affiche d'abord les lives qui ont le plus de spectateurs.	Εμφανίζει πρώτα τις μεταδόσεις με τους περισσότερους θεατές.
 Affiche d'abord les lives qui ont le moins de spectateurs.	Εμφανίζει πρώτα τις μεταδόσεις με τους λιγότερους θεατές.
-Spectateurs : décroissant	Θεατές: φθίνουσα
-Spectateurs : croissant	Θεατές: αύξουσα
 5 s	5 δευτ.
 10 s	10 δευτ.
 Pour charger vos chaînes suivies, déconnectez-vous puis reconnectez-vous.	Για να φορτωθούν τα κανάλια που ακολουθείτε, αποσυνδεθείτε και συνδεθείτε ξανά.
 Reconnectez-vous dans Réglages pour afficher vos chaînes suivies sur Twitch.	Συνδεθείτε ξανά στις Ρυθμίσεις για να εμφανιστούν τα κανάλια που ακολουθείτε στο Twitch.
 Une page Twitch s'est ouverte. Vérifiez ce code, puis cliquez sur « Autoriser » :	Άνοιξε μια σελίδα του Twitch. Ελέγξτε αυτόν τον κωδικό και πατήστε «Εξουσιοδότηση»:
 Utilisée en ce moment : redémarrez l'application pour la mettre à jour.	Χρησιμοποιείται αυτή τη στιγμή: επανεκκινήστε την εφαρμογή για να ενημερωθεί.
-Réinitialiser remet les réglages, les favoris et l'historique à zéro. Les outils restent installés.	Η επαναφορά επαναφέρει τις ρυθμίσεις, τα αγαπημένα και το ιστορικό στο μηδέν. Τα εργαλεία παραμένουν εγκατεστημένα.
+Réinitialiser remet les réglages, les favoris et l'historique à zéro. Les outils restent installés.	Η επαναφορά διαγράφει τις ρυθμίσεις, τα αγαπημένα και το ιστορικό. Τα εργαλεία παραμένουν εγκατεστημένα.
 Désinstaller supprime les outils, les réglages, l'historique et le cache, puis ferme l'application.	Η απεγκατάσταση διαγράφει τα εργαλεία, τις ρυθμίσεις, το ιστορικό και την προσωρινή μνήμη και κλείνει την εφαρμογή.
 Tout remettre à zéro ? Réglages, favoris et historique seront perdus.	Επαναφορά όλων; Οι ρυθμίσεις, τα αγαπημένα και το ιστορικό θα χαθούν.
 Tout supprimer ? Outils, réglages, historique et cache seront effacés définitivement.	Διαγραφή όλων; Τα εργαλεία, οι ρυθμίσεις, το ιστορικό και η προσωρινή μνήμη θα διαγραφούν οριστικά.
@@ -419,13 +387,11 @@ Ce jeton n'a pas le droit d'écrire dans le chat (chat:edit).	Αυτό το δι
 Ils sont installés dans votre dossier utilisateur, sans droits administrateur.	Εγκαθίστανται στον φάκελο χρήστη σας, χωρίς δικαιώματα διαχειριστή.
 libmpv est introuvable. Réinstallez les outils depuis les réglages.	Το libmpv δεν βρέθηκε. Εγκαταστήστε ξανά τα εργαλεία από τις ρυθμίσεις.
 Streamlink est introuvable. Réinstallez les outils depuis les réglages.	Το Streamlink δεν βρέθηκε. Εγκαταστήστε ξανά τα εργαλεία από τις ρυθμίσεις.
-Afficher le menu	Εμφάνιση μενού
-Masquer le menu	Απόκρυψη μενού
 Chat réservé aux followers	Συνομιλία μόνο για ακόλουθους
 Échec de la connexion.	Η σύνδεση απέτυχε.
 Connexion annulée	Η σύνδεση ακυρώθηκε
 Rapport de la dernière fermeture inattendue, sans donnée personnelle. Rien n'est envoyé automatiquement.	Αναφορά του τελευταίου απρόσμενου τερματισμού, χωρίς προσωπικά δεδομένα. Τίποτα δεν αποστέλλεται αυτόματα.
-Copier le rapport de plantage	Αντιγραφή αναφοράς σφάλματος
+Copier le rapport de plantage	Αντιγραφή αναφοράς κατάρρευσης
 Rapport copié.	Η αναφορά αντιγράφηκε.
 Copier le diagnostic	Αντιγραφή διαγνωστικών
 Diagnostic copié.	Τα διαγνωστικά αντιγράφηκαν.
@@ -437,10 +403,10 @@ Ouvre le dossier du journal, copie le diagnostic (version, Windows, carte graphi
 À propos	Σχετικά
 Version de l'application	Έκδοση εφαρμογής
 Décodage vidéo matériel (GPU)	Αποκωδικοποίηση βίντεο με υλικό (GPU)
-Utile si la vidéo saccade ou si le processeur chauffe. « Automatique » : réglage d'origine de l'application. « Activé » : la carte graphique décode la vidéo, avec retour automatique au décodage normal si elle n'y arrive pas. « Désactivé » : décodage normal par le processeur. Le changement s'applique tout de suite : le live en cours est relancé.	Βοηθά όταν το βίντεο κομπιάζει ή ο επεξεργαστής ζεσταίνεται. «Αυτόματα»: η αρχική ρύθμιση της εφαρμογής. «Ενεργό»: η κάρτα γραφικών αποκωδικοποιεί το βίντεο, με αυτόματη επιστροφή στην κανονική αποκωδικοποίηση αν αποτύχει. «Ανενεργό»: κανονική αποκωδικοποίηση από τον επεξεργαστή. Η αλλαγή ισχύει αμέσως: το τρέχον live επανεκκινείται.
+Utile si la vidéo saccade ou si le processeur chauffe. « Automatique » : réglage d'origine de l'application. « Activé » : la carte graphique décode la vidéo, avec retour automatique au décodage normal si elle n'y arrive pas. « Désactivé » : décodage normal par le processeur. Le changement s'applique tout de suite : le live en cours est relancé.	Βοηθά όταν το βίντεο κομπιάζει ή ο επεξεργαστής ζεσταίνεται. «Αυτόματο»: η αρχική ρύθμιση της εφαρμογής. «Ενεργό»: η κάρτα γραφικών αποκωδικοποιεί το βίντεο, με αυτόματη επιστροφή στην κανονική αποκωδικοποίηση αν αποτύχει. «Ανενεργό»: κανονική αποκωδικοποίηση από τον επεξεργαστή. Η αλλαγή ισχύει αμέσως: η τρέχουσα μετάδοση επανεκκινείται.
 Périphérique de sortie	Συσκευή εξόδου
-Périphérique par défaut du système	Προεπιλεγμένη συσκευή του συστήματος
-Choisit le casque ou les enceintes pour le son des lives, sans changer le son de Windows. « Périphérique par défaut du système » suit le choix de Windows. Le changement s'applique tout de suite. Si le périphérique choisi disparaît (casque débranché), l'application revient au choix par défaut.	Επιλέγει τα ακουστικά ή τα ηχεία για τον ήχο των live, χωρίς να αλλάξει ο ήχος των Windows. Η «Προεπιλεγμένη συσκευή του συστήματος» ακολουθεί την επιλογή των Windows. Η αλλαγή ισχύει αμέσως. Αν η συσκευή που επιλέξατε εξαφανιστεί (αποσυνδεδεμένα ακουστικά), η εφαρμογή επιστρέφει στην προεπιλογή.
+Périphérique par défaut du système	Προεπιλογή συστήματος
+Choisit le casque ou les enceintes pour le son des lives, sans changer le son de Windows. « Périphérique par défaut du système » suit le choix de Windows. Le changement s'applique tout de suite. Si le périphérique choisi disparaît (casque débranché), l'application revient au choix par défaut.	Επιλέγει τα ακουστικά ή τα ηχεία για τον ήχο των μεταδόσεων, χωρίς να αλλάξει ο ήχος των Windows. Η «Προεπιλογή συστήματος» ακολουθεί την επιλογή των Windows. Η αλλαγή ισχύει αμέσως. Αν η συσκευή που επιλέξατε εξαφανιστεί (αποσυνδεδεμένα ακουστικά), η εφαρμογή επιστρέφει στην προεπιλογή.
 Le périphérique audio choisi n'est plus disponible : retour au périphérique par défaut.	Η συσκευή ήχου που επιλέξατε δεν είναι πια διαθέσιμη: επιστροφή στην προεπιλεγμένη συσκευή.
 Captures d'écran	Στιγμιότυπα οθόνης
 Dossier d'enregistrement	Φάκελος αποθήκευσης
@@ -453,7 +419,7 @@ Aucun	Καμία
 Effacer un raccourci	Διαγραφή συντόμευσης
 Réduire dans la zone de notification à la fermeture	Ελαχιστοποίηση στην περιοχή ειδοποιήσεων κατά το κλείσιμο
 L'application reste active en fond pour les notifications	Η εφαρμογή συνεχίζει στο παρασκήνιο για τις ειδοποιήσεις
-La croix de fermeture cache la fenêtre dans la zone de notification (près de l'horloge) au lieu de quitter ; le live en cours est arrêté. Clic gauche sur l'icône : rouvrir. Clic droit : Ouvrir ou Quitter. Pour être prévenu quand un favori passe en direct, activez aussi « Notifications Windows ».	Το κουμπί κλεισίματος κρύβει το παράθυρο στην περιοχή ειδοποιήσεων (δίπλα στο ρολόι) αντί να τερματίσει την εφαρμογή· η τρέχουσα μετάδοση σταματά. Αριστερό κλικ στο εικονίδιο: άνοιγμα. Δεξί κλικ: Άνοιγμα ή Έξοδος. Ενεργοποιήστε και τις «Ειδοποιήσεις Windows» για να ειδοποιείστε όταν ένα αγαπημένο ξεκινά live.
+La croix de fermeture cache la fenêtre dans la zone de notification (près de l'horloge) au lieu de quitter ; le live en cours est arrêté. Clic gauche sur l'icône : rouvrir. Clic droit : Ouvrir ou Quitter. Pour être prévenu quand un favori passe en direct, activez aussi « Notifications Windows ».	Το κουμπί κλεισίματος κρύβει το παράθυρο στην περιοχή ειδοποιήσεων (δίπλα στο ρολόι) αντί να τερματίσει την εφαρμογή· η τρέχουσα μετάδοση σταματά. Αριστερό κλικ στο εικονίδιο: άνοιγμα. Δεξί κλικ: Άνοιγμα ή Έξοδος. Ενεργοποιήστε και τις «Ειδοποιήσεις Windows» για να ειδοποιείστε όταν ένα αγαπημένο ξεκινά μετάδοση.
 Ouvrir Velka	Άνοιγμα Velka
 Quitter	Έξοδος
 Velka reste actif dans la zone de notification. Clic droit sur l'icône pour quitter.	Το Velka εξακολουθεί να εκτελείται στην περιοχή ειδοποιήσεων. Δεξί κλικ στο εικονίδιο για έξοδο.
@@ -474,7 +440,7 @@ Ajuster la taille globale de l'interface	Προσαρμογή του συνολ�
 Connectez-vous à Twitch pour activer	Συνδεθείτε στο Twitch για ενεργοποίηση
 Pas de connexion Internet.	Δεν υπάρχει σύνδεση στο διαδίκτυο.
 La connexion Internet s'est coupée.	Η σύνδεση στο διαδίκτυο διακόπηκε.
-Licences des composants	Άδειες χρήσης συστατικών
+Licences des composants	Άδειες χρήσης των στοιχείων
 Le lecteur vidéo utilise libmpv (mpv) et FFmpeg, sous licence LGPL version 2.1 ou ultérieure. Vous pouvez remplacer libmpv par votre propre version dans {section}.	Το πρόγραμμα αναπαραγωγής βίντεο χρησιμοποιεί τις libmpv (mpv) και FFmpeg με άδεια LGPL έκδοσης 2.1 ή νεότερης. Μπορείτε να αντικαταστήσετε τη libmpv με τη δική σας έκδοση στην ενότητα {section}.
 Code source et compilation	Πηγαίος κώδικας και σενάρια μεταγλώττισης
 Velka n'a pas pu ouvrir sa fenêtre : la carte graphique ou son pilote ne prend pas en charge OpenGL 3.0. Mettez à jour le pilote de la carte graphique, puis relancez Velka. Sur un bureau à distance ou une machine virtuelle, l'affichage peut ne pas être pris en charge.	Το Velka δεν μπόρεσε να ανοίξει το παράθυρό του: η κάρτα γραφικών ή το πρόγραμμα οδήγησής της δεν υποστηρίζει OpenGL 3.0. Ενημερώστε το πρόγραμμα οδήγησης της κάρτας γραφικών και, στη συνέχεια, επανεκκινήστε το Velka. Σε απομακρυσμένη επιφάνεια εργασίας ή εικονική μηχανή, η προβολή ενδέχεται να μην υποστηρίζεται.
@@ -485,8 +451,6 @@ Lance Velka automatiquement quand vous ouvrez votre session macOS.	Ξεκινά 
 Lance Velka automatiquement quand vous ouvrez votre session Linux.	Ξεκινά το Velka αυτόματα όταν συνδέεστε στο Linux.
 Notifications macOS	Ειδοποιήσεις macOS
 Notifications Linux	Ειδοποιήσεις Linux
-Affiche une notification macOS quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	Εμφανίζει ειδοποίηση του macOS όταν ένα από τα αγαπημένα σας ξεκινά ζωντανή μετάδοση. Η εφαρμογή πρέπει να μένει ανοιχτή (μπορεί να είναι ελαχιστοποιημένη).
-Affiche une notification Linux quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	Εμφανίζει ειδοποίηση του Linux όταν ένα από τα αγαπημένα σας ξεκινά ζωντανή μετάδοση. Η εφαρμογή πρέπει να μένει ανοιχτή (μπορεί να είναι ελαχιστοποιημένη).
 Multistream	Multistream
 Regardez jusqu'à 4 lives en même temps.	Παρακολουθήστε έως 4 ζωντανές μεταδόσεις ταυτόχρονα.
 Ajouter une chaîne	Προσθήκη καναλιού
@@ -512,7 +476,6 @@ Signaler un bug	Αναφορά σφάλματος
 La connexion Twitch n'a pas pu être enregistrée de façon sécurisée (trousseau du système indisponible) : elle sera perdue à la fermeture de Velka.	Δεν ήταν δυνατή η ασφαλής αποθήκευση της σύνδεσης Twitch (η κλειδοθήκη του συστήματος δεν είναι διαθέσιμη): θα χαθεί όταν κλείσει το Velka.
 Velka est gratuit et le restera. Si l'application vous plaît, un petit don aide à la faire vivre.	Το Velka είναι δωρεάν και θα παραμείνει. Αν σας αρέσει η εφαρμογή, μια μικρή δωρεά βοηθά να συνεχίσει.
 Plus tard	Αργότερα
-En direct maintenant	Ζωντανά τώρα
 Tous	Όλα
 Couleur	Χρώμα
 Thème et couleur de l'application.	Θέμα και χρώμα της εφαρμογής.
@@ -526,16 +489,13 @@ Bleu	Μπλε
 Cyan	Κυανό
 Sarcelle	Πετρόλ
 Vert	Πράσινο
-Récent en direct	Πρόσφατα ζωντανά
 Filtrer les langues	Φιλτράρισμα γλωσσών
 Aucune langue trouvée.	Δεν βρέθηκε γλώσσα.
-Remplir la fenêtre	Γέμισμα παραθύρου
-Revenir à la page	Επιστροφή στη σελίδα
-Lueur du lecteur	Λάμψη προγράμματος αναπαραγωγής
+Lueur du lecteur	Λάμψη γύρω από το βίντεο
 Aucune	Καμία
 Statique	Στατική
 Vidéo	Βίντεο
-VOD	Βίντεο
+VOD	VOD
 Abonnés	Συνδρομητές
 Ajoutez des favoris ou connectez votre compte Twitch pour voir les rediffusions de vos chaînes.	Προσθέστε αγαπημένα ή συνδέστε τον λογαριασμό σας Twitch για να δείτε τις παλαιότερες μεταδόσεις των καναλιών σας.
 Aujourd'hui	Σήμερα
@@ -545,19 +505,186 @@ Il y a {n} jours	Πριν από {n} ημέρες
 Impossible de charger les rediffusions.	Δεν ήταν δυνατή η φόρτωση των παλαιότερων μεταδόσεων.
 Cette vidéo est réservée aux abonnés.	Αυτό το βίντεο είναι μόνο για συνδρομητές.
 Cette vidéo n'est plus disponible.	Αυτό το βίντεο δεν είναι πλέον διαθέσιμο.
-Position dans la vidéo	Θέση στο βίντεο
+Cette vidéo n'a pas pu être lue.	Δεν ήταν δυνατή η αναπαραγωγή αυτού του βίντεο.
 Aucune chaîne trouvée.	Δεν βρέθηκε κανάλι.
 Vidéos	Βίντεο
 Clips	Κλιπ
 Impossible de charger les clips.	Δεν ήταν δυνατή η φόρτωση των κλιπ.
-Aucun clip sur cette chaîne ces 30 derniers jours.	Δεν υπάρχουν κλιπ σε αυτό το κανάλι τις τελευταίες 30 ημέρες.
 Revenir au Multistream	Επιστροφή στο Multistream
 Son coupé	Ήχος κλειστός
 Répondre	Απάντηση
 Réponse à	Απάντηση σε
 Annuler la réponse	Ακύρωση απάντησης
 Ajouté aux favoris	Προστέθηκε στα αγαπημένα
-Retiré des favoris	Αφαιρέθηκε από τα αγαπημένα
 Revenez plus tard, ou regardez une autre chaîne en direct.	Επιστρέψτε αργότερα ή δείτε ένα άλλο κανάλι σε ζωντανή μετάδοση.
-Chargement de la VOD en cours	Φόρτωση βίντεο
+Chargement de la VOD en cours	Φόρτωση VOD
 Chargement du clip en cours	Φόρτωση κλιπ
+Suivre le son	Ακολούθηση ήχου
+Plus d'actions	Περισσότερες ενέργειες
+Message non envoyé : mode lent, vous pourrez écrire dans {n} s.	Το μήνυμα δεν στάλθηκε: αργή λειτουργία, μπορείτε να γράψετε ξανά σε {n} δ.
+Message non envoyé : mode lent, attendez avant d'écrire à nouveau.	Το μήνυμα δεν στάλθηκε: αργή λειτουργία, περιμένετε πριν γράψετε ξανά.
+Message non envoyé : identique à votre message précédent.	Το μήνυμα δεν στάλθηκε: ίδιο με το προηγούμενο μήνυμά σας.
+Message non envoyé : ce chat refuse les messages déjà écrits par quelqu'un.	Το μήνυμα δεν στάλθηκε: αυτή η συνομιλία δεν δέχεται μηνύματα που έχει ήδη γράψει κάποιος.
+Message non envoyé : chat réservé aux abonnés.	Το μήνυμα δεν στάλθηκε: συνομιλία μόνο για συνδρομητές.
+Message non envoyé : chat réservé aux emotes.	Το μήνυμα δεν στάλθηκε: συνομιλία μόνο με emotes.
+Message non envoyé : chat réservé aux followers.	Το μήνυμα δεν στάλθηκε: συνομιλία μόνο για ακόλουθους.
+Message non envoyé : vous êtes exclu temporairement de ce chat.	Το μήνυμα δεν στάλθηκε: έχετε προσωρινό αποκλεισμό από αυτή τη συνομιλία.
+Message non envoyé : vous êtes banni de ce chat.	Το μήνυμα δεν στάλθηκε: έχετε αποκλειστεί από αυτή τη συνομιλία.
+Message non envoyé : trop de messages, patientez un peu.	Το μήνυμα δεν στάλθηκε: πάρα πολλά μηνύματα, περιμένετε λίγο.
+Message non envoyé : ce chat demande un compte vérifié (téléphone ou e-mail).	Το μήνυμα δεν στάλθηκε: αυτή η συνομιλία απαιτεί επαληθευμένο λογαριασμό (τηλέφωνο ή e-mail).
+Message non envoyé : retenu par la modération automatique.	Το μήνυμα δεν στάλθηκε: το κράτησε η αυτόματη εποπτεία.
+Message non envoyé : refusé par Twitch.	Το μήνυμα δεν στάλθηκε: απορρίφθηκε από το Twitch.
+Message supprimé par la modération	Το μήνυμα διαγράφηκε από την εποπτεία
+Mode lent : un message toutes les {n} s	Αργή λειτουργία: ένα μήνυμα κάθε {n} δ
+Chat réservé aux emotes	Συνομιλία μόνο με emotes
+Chat réservé aux abonnés	Συνομιλία μόνο για συνδρομητές
+Abonnements et raids dans le chat	Συνδρομές και raids στη συνομιλία
+Affiche dans le chat les abonnements, les abonnements offerts, les raids et les annonces des modérateurs.	Εμφανίζει στη συνομιλία συνδρομές, δωρεές συνδρομών, raids και ανακοινώσεις των συντονιστών.
+Ouvrir ce lien ?	Άνοιγμα αυτού του συνδέσμου;
+Ce lien mène hors de Twitch, vers :	Αυτός ο σύνδεσμος οδηγεί εκτός Twitch, στο:
+Populaires en ce moment	Δημοφιλή αυτή τη στιγμή
+Installer ({taille})	Εγκατάσταση ({taille})
+Détails	Λεπτομέρειες
+Se connecter pour écrire	Συνδεθείτε για να γράψετε
+Dernières VOD	Πρόσφατα VOD
+Pseudos ignorés	Χρήστες σε αγνόηση
+pseudo, pseudo… (séparés par des virgules)	χρήστης, χρήστης… (χωρισμένοι με κόμμα)
+Les messages de ces comptes ne s'affichent plus dans le chat de Velka. Ils ne sont pas bloqués sur Twitch.	Τα μηνύματα αυτών των λογαριασμών δεν εμφανίζονται πια στη συνομιλία του Velka. Δεν αποκλείονται στο Twitch.
+Ouvrir sa chaîne	Άνοιγμα του καναλιού
+Copier le pseudo	Αντιγραφή ονόματος
+Ignorer ce pseudo	Αγνόηση αυτού του χρήστη
+Emotes	Emotes
+Vitesse	Ταχύτητα
+Vitesse des VOD	Ταχύτητα VOD
+Vitesse de lecture des VOD et des clips, gardée d'une vidéo à l'autre. Le live est toujours lu à vitesse normale.	Ταχύτητα αναπαραγωγής των VOD και των κλιπ, διατηρείται από βίντεο σε βίντεο. Οι ζωντανές μεταδόσεις παίζουν πάντα σε κανονική ταχύτητα.
+Tout	Όλα
+24 h	24 ώρες
+7 jours	7 ημέρες
+30 jours	30 ημέρες
+Temps fort	Κορυφαία στιγμή
+Vidéo importée	Μεταφόρτωση
+Afficher plus	Εμφάνιση περισσότερων
+Aucun clip sur cette chaîne pour cette période.	Δεν υπάρχουν κλιπ σε αυτό το κανάλι για αυτή την περίοδο.
+Chat rejoué	Επανάληψη συνομιλίας
+Parcourir	Περιήγηση
+Catégories	Κατηγορίες
+Ma langue	Η γλώσσα μου
+Toutes les langues	Όλες οι γλώσσες
+Impossible de charger les lives de cette catégorie.	Δεν ήταν δυνατή η φόρτωση των μεταδόσεων αυτής της κατηγορίας.
+Aucun live dans cette catégorie pour cette langue.	Δεν υπάρχουν μεταδόσεις σε αυτή την κατηγορία για αυτή τη γλώσσα.
+Impossible de charger les catégories.	Δεν ήταν δυνατή η φόρτωση των κατηγοριών.
+Me prévenir quand elle passe en direct	Ειδοποίηση όταν ξεκινά μετάδοση
+Vos chaînes en direct	Τα κανάλια σας σε ζωντανή μετάδοση
+Choisissez jusqu'à {n} lives.	Επιλέξτε έως {n} μεταδόσεις.
+Ajouter ({n})	Προσθήκη ({n})
+Annonce	Ανακοίνωση
+son activé	ήχος ενεργός
+Planning	Πρόγραμμα
+Ajoutez des favoris ou connectez votre compte Twitch pour voir le planning de vos chaînes.	Προσθέστε αγαπημένα ή συνδέστε τον λογαριασμό σας στο Twitch για να δείτε το πρόγραμμα των καναλιών σας.
+Impossible de charger le planning.	Δεν ήταν δυνατή η φόρτωση του προγράμματος.
+Aucun live prévu cette semaine par vos chaînes.	Κανένα από τα κανάλια σας δεν έχει προγραμματίσει μετάδοση αυτή την εβδομάδα.
+Demain	Αύριο
+Lundi	Δευτέρα
+Mardi	Τρίτη
+Mercredi	Τετάρτη
+Jeudi	Πέμπτη
+Vendredi	Παρασκευή
+Samedi	Σάββατο
+Dimanche	Κυριακή
+Groupes	Ομάδες
+Retirer le groupe	Αφαίρεση ομάδας
+Nom du groupe	Όνομα ομάδας
+Enregistrer	Αποθήκευση
+Enregistrer ce groupe	Αποθήκευση αυτής της ομάδας
+Groupe {n}	Ομάδα {n}
+{de} part en raid chez {vers} avec {n} spectateurs.	Ο/Η {de} κάνει raid στο κανάλι {vers} με {n} θεατές.
+Raid vers {nom}	Raid στο κανάλι {nom}
+Suivre le raid	Ακολουθήστε το raid
+Vérifie au démarrage, puis toutes les 6 heures, si une nouvelle version est disponible. Velka ne s'installe jamais sans votre clic ; Streamlink, qui ouvre les lives, se met à jour tout seul.	Ελέγχει για νέα έκδοση κατά την εκκίνηση και μετά κάθε 6 ώρες. Το Velka δεν εγκαθίσταται ποτέ χωρίς το κλικ σας· το Streamlink, που ανοίγει τις μεταδόσεις, ενημερώνεται μόνο του.
+Rediffusion	Επανάληψη
+Clip	Κλιπ
+La plus regardée	Η πιο δημοφιλής
+Voir les lives	Προβολή μεταδόσεων
+Les plus regardées ensuite	Οι επόμενες πιο δημοφιλείς
+Toutes les catégories	Όλες οι κατηγορίες
+Autres lives	Άλλες μεταδόσεις
+Toutes	Όλες
+Précédent	Προηγούμενο
+Ajouter au Multistream	Προσθήκη στο Multistream
+Connexion perdue. Reprise…	Η σύνδεση χάθηκε. Επανασύνδεση…
+Son rétabli	Ήχος ενεργός
+Tapez le nom d'une chaîne.	Πληκτρολογήστε το όνομα ενός καναλιού.
+Recherche…	Αναζήτηση…
+{nom} retiré des favoris	{nom} αφαιρέθηκε από τα αγαπημένα
+{nom} retiré	{nom} αφαιρέθηκε
+{nom} arrêté	{nom} σταμάτησε
+Nouvel essai…	Νέα προσπάθεια…
+Volume général	Συνολική ένταση
+Volume de ce live	Ένταση αυτής της μετάδοσης
+Prochain live dans {durée}	Επόμενη μετάδοση σε {durée}
+Prochain live	Επόμενη μετάδοση
+{n} lives	{n} μεταδόσεις
+{n} live	{n} μετάδοση
+Me prévenir	Ειδοποίησέ με
+Notification activée	Ειδοποίηση ενεργή
+janvier	Ιανουαρίου
+février	Φεβρουαρίου
+mars	Μαρτίου
+avril	Απριλίου
+mai	Μαΐου
+juin	Ιουνίου
+juillet	Ιουλίου
+août	Αυγούστου
+septembre	Σεπτεμβρίου
+octobre	Οκτωβρίου
+novembre	Νοεμβρίου
+décembre	Δεκεμβρίου
+Lun.	Δευ.
+Mar.	Τρί.
+Mer.	Τετ.
+Jeu.	Πέμ.
+Ven.	Παρ.
+Sam.	Σάβ.
+Dim.	Κυρ.
+{jour} {mois}	{jour} {mois}
+{semaine} {jour} {mois}	{semaine} {jour} {mois}
+{semaine} {jour}	{semaine} {jour}
+{de} part en raid chez {vers} avec {n} spectateur.	Ο/Η {de} κάνει raid στο κανάλι {vers} με {n} θεατή.
+Cette semaine	Αυτή την εβδομάδα
+Avant	Παλαιότερα
+Les plus vus	Με τις περισσότερες προβολές
+Il reste {durée}	Απομένουν {durée}
+Reprendre	Συνέχεια
+Revenir	Επιστροφή
+En lecture	Αναπαράγεται
+Réservée aux abonnés de la chaîne	Μόνο για συνδρομητές του καναλιού
+Entrée pour voir ses vidéos	Enter για τα βίντεό του
+Vos réglages n'ont pas pu être lus : vos changements ne seront pas enregistrés. Fermez Velka, puis rouvrez-le.	Δεν ήταν δυνατή η ανάγνωση των ρυθμίσεών σας, οπότε οι αλλαγές σας δεν θα αποθηκευτούν. Κλείστε το Velka και ανοίξτε το ξανά.
+Prévient quand un favori, ou une chaîne dont la cloche est activée, passe en direct	Ειδοποιεί όταν ένα αγαπημένο, ή ένα κανάλι με ενεργό καμπανάκι, ξεκινά ζωντανή μετάδοση
+Velka doit rester ouvert, il peut être réduit. Les chaînes sont vérifiées toutes les minutes, même pendant un live : cela utilise un peu plus d'internet et de mémoire.	Το Velka πρέπει να μένει ανοιχτό, αλλά μπορεί να ελαχιστοποιηθεί. Τα κανάλια ελέγχονται κάθε λεπτό, ακόμη και σε ζωντανή μετάδοση: χρησιμοποιεί λίγο περισσότερο ίντερνετ και μνήμη.
+Essayez un autre mot, comme « son » ou « chat ».	Δοκιμάστε άλλη λέξη, όπως «Ένταση» ή «Συνομιλία».
+À l'essai	Σε δοκιμή
+Effacer la recherche	Καθαρισμός αναζήτησης
+Fichier introuvable.	Το αρχείο δεν βρέθηκε.
+La version de Velka est utilisée à la place.	Στη θέση του χρησιμοποιείται η έκδοση του Velka.
+Cette touche sert déjà à se déplacer dans Velka.	Αυτό το πλήκτρο χρησιμοποιείται ήδη για τη μετακίνηση στο Velka.
+{h} h {m} min	{h} ώ {m} λ
+{m} min	{m} λ
+{h} h	{h} ώ
+{h} h {m}	{h} ώ {m} λ
+{n} s	{n} δ
+Connexion impossible	Αδύνατη η σύνδεση
+Vérifiez votre connexion. Ce qui est déjà installé est gardé.	Ελέγξτε τη σύνδεσή σας. Ό,τι έχει ήδη εγκατασταθεί διατηρείται.
+Installation impossible	Η εγκατάσταση απέτυχε
+C'est prêt	Όλα έτοιμα
+Velka s'ouvre.	Το Velka ανοίγει.
+Accès aux lives	Πρόσβαση στις μεταδόσεις
+Lecteur vidéo	Αναπαραγωγή βίντεο
+À installer	Προς εγκατάσταση
+Un composant n'est plus disponible au téléchargement. Installez la dernière version de Velka.	Ένα στοιχείο δεν είναι πλέον διαθέσιμο για λήψη. Εγκαταστήστε την τελευταία έκδοση του Velka.
+Le lecteur ne répond pas. Le son de l'ordinateur est peut-être bloqué : redémarrez l'ordinateur, puis réessayez.	Το πρόγραμμα αναπαραγωγής δεν αποκρίνεται. Ίσως έχει κολλήσει ο ήχος του υπολογιστή: επανεκκινήστε τον υπολογιστή και δοκιμάστε ξανά.
+Message épinglé	Καρφιτσωμένο μήνυμα
+Épinglé par {nom}	Καρφιτσώθηκε από {nom}
+Afficher le message épinglé	Εμφάνιση του καρφιτσωμένου μηνύματος
+Replier le message épinglé	Σύμπτυξη του καρφιτσωμένου μηνύματος
+Lire le message épinglé en entier	Ανάγνωση ολόκληρου του καρφιτσωμένου μηνύματος

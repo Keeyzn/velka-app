@@ -12,7 +12,10 @@ use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 use ureq::config::ConfigBuilder;
+use ureq::http::Uri;
 use ureq::typestate::AgentScope;
+use ureq::unversioned::resolver::{DefaultResolver, ResolvedSocketAddrs, Resolver};
+use ureq::unversioned::transport::{DefaultConnector, NextTimeout};
 
 /// Sonde de connexion Internet (bloquant : à appeler depuis un thread) : vrai si une connexion TCP s'ouvre vers
 /// Twitch (port 443) en 2 s. Aucune donnée n'est envoyée. Sert à distinguer « pas d'Internet » d'une panne de Twitch.
@@ -24,6 +27,49 @@ pub fn internet_up() -> bool {
     addrs
         .take(3)
         .any(|a| std::net::TcpStream::connect_timeout(&a, Duration::from_secs(2)).is_ok())
+}
+
+/// Connexion WebSocket ouverte.
+pub type Ws = tungstenite::WebSocket<tungstenite::stream::MaybeTlsStream<std::net::TcpStream>>;
+
+/// Ouvre une connexion WebSocket (bloquant), `delai` au plus à chaque étape. `tungstenite::connect` n'en a aucun : réseau perdu pendant
+/// l'ouverture (veille), le fil attendait sans fin.
+pub fn websocket(url: &str, delai: Duration) -> Result<Ws, String> {
+    use std::net::ToSocketAddrs;
+    let uri: Uri = url
+        .parse()
+        .map_err(|e: ureq::http::uri::InvalidUri| e.to_string())?;
+    let hote = uri.host().ok_or("adresse sans serveur")?.to_owned();
+    let port = uri.port_u16().unwrap_or(if uri.scheme_str() == Some("ws") {
+        80
+    } else {
+        443
+    });
+    let adresses = crate::fils::attendre(delai, move || {
+        (hote.as_str(), port)
+            .to_socket_addrs()
+            .map(|a| a.take(4).collect::<Vec<_>>())
+    })
+    .map_err(|_| "serveur introuvable à temps")?
+    .map_err(|e| e.to_string())?;
+    let mut erreur = "aucune adresse".to_owned();
+    let tcp = adresses
+        .iter()
+        .find_map(|a| match std::net::TcpStream::connect_timeout(a, delai) {
+            Ok(s) => Some(s),
+            Err(e) => {
+                erreur = e.to_string();
+                None
+            }
+        })
+        .ok_or(erreur)?;
+    let _ = tcp.set_nodelay(true);
+    tcp.set_read_timeout(Some(delai))
+        .and_then(|()| tcp.set_write_timeout(Some(delai)))
+        .map_err(|e| e.to_string())?;
+    tungstenite::client_tls(url, tcp)
+        .map(|(ws, _)| ws)
+        .map_err(|e| e.to_string())
 }
 
 /// Durée pendant laquelle une connexion inactive reste dans le pool. `ureq` la garde 15 s par
@@ -40,6 +86,37 @@ pub fn builder(timeout: Duration) -> ConfigBuilder<AgentScope> {
         .timeout_global(Some(timeout))
         .user_agent("Velka")
         .max_idle_age(MAX_IDLE)
+}
+
+/// Adresse d'un serveur, cherchée sur les fils réutilisés : celui de `ureq` en crée un à chaque nouvelle connexion (voir `fils`).
+#[derive(Debug)]
+struct Resolveur;
+
+impl Resolver for Resolveur {
+    fn resolve(
+        &self,
+        uri: &Uri,
+        config: &ureq::config::Config,
+        timeout: NextTimeout,
+    ) -> Result<ResolvedSocketAddrs, ureq::Error> {
+        use std::net::ToSocketAddrs;
+        let adresse = uri
+            .scheme()
+            .zip(uri.authority())
+            .and_then(|(s, a)| DefaultResolver::host_and_port(s, a))
+            .ok_or(ureq::Error::HostNotFound)?;
+        let trouvees = crate::fils::attendre(*timeout.after, move || adresse.to_socket_addrs())
+            .map_err(|_| ureq::Error::Timeout(timeout.reason))??;
+        let mut out = self.empty();
+        // 16 : la place de `ResolvedSocketAddrs`.
+        for a in config.ip_family().keep_wanted(trouvees).take(16) {
+            out.push(a);
+        }
+        if out.is_empty() {
+            return Err(ureq::Error::HostNotFound);
+        }
+        Ok(out)
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
@@ -60,11 +137,12 @@ fn shared(timeout: Duration, kind: Kind) -> ureq::Agent {
     map.entry((timeout.as_millis(), kind))
         .or_insert_with(|| {
             let b = builder(timeout);
-            match kind {
-                Kind::Errors => b.build().into(),
-                Kind::Status => b.http_status_as_error(false).build().into(),
-                Kind::Https => b.https_only(true).build().into(),
-            }
+            let config = match kind {
+                Kind::Errors => b.build(),
+                Kind::Status => b.http_status_as_error(false).build(),
+                Kind::Https => b.https_only(true).build(),
+            };
+            ureq::Agent::with_parts(config, DefaultConnector::default(), Resolveur)
         })
         .clone()
 }
@@ -82,6 +160,11 @@ pub fn agent_status(timeout: Duration) -> ureq::Agent {
 /// Refuse tout ce qui n'est pas en `https://` (images téléchargées depuis des adresses reçues de Twitch).
 pub fn agent_https(timeout: Duration) -> ureq::Agent {
     shared(timeout, Kind::Https)
+}
+
+/// Le serveur a répondu, et sa réponse ne changera pas (« introuvable »…) : inutile de redemander. Pas une surcharge ni une panne.
+pub fn refus_definitif(statut: u16) -> bool {
+    (400..500).contains(&statut) && !matches!(statut, 408 | 425 | 429)
 }
 
 // ---------- Aléa léger (sans dépendance) ----------
@@ -135,6 +218,8 @@ pub fn backoff_delay(fails: u32, hint: Option<Duration>, unit: f64) -> Duration 
 #[derive(Default)]
 struct Gate {
     fails: u32,
+    /// Le dernier échec est une absence de réseau, pas un refus du serveur.
+    injoignable: bool,
     until: Option<Instant>,
 }
 
@@ -152,6 +237,14 @@ pub fn allowed(s: Service) -> bool {
         .get(&s)
         .and_then(|g| g.until)
         .is_none_or(|t| Instant::now() >= t)
+}
+
+/// Le réseau est revenu : le recul s'arrête, sauf si c'est le serveur qui l'avait demandé.
+pub fn reprendre(s: Service) {
+    let mut g = gates();
+    if g.get(&s).is_some_and(|g| g.injoignable) {
+        g.remove(&s);
+    }
 }
 
 /// Résultat d'une requête, pour régler le recul du service.
@@ -172,6 +265,7 @@ pub fn report(s: Service, o: Outcome) {
         Outcome::Ok => *gate = Gate::default(),
         Outcome::Failed(_) | Outcome::Unreachable => {
             gate.fails = gate.fails.saturating_add(1);
+            gate.injoignable = matches!(o, Outcome::Unreachable);
             let d = match o {
                 Outcome::Failed(hint) => backoff_delay(gate.fails, hint, random_unit()),
                 _ => backoff_delay(gate.fails, None, random_unit()).min(UNREACHABLE_MAX),
@@ -240,6 +334,16 @@ mod tests {
     fn agents_construits() {
         let t = Duration::from_secs(3);
         let _ = (agent(t), agent_status(t), agent_https(t));
+    }
+
+    /// Serveur qui accepte la connexion puis se tait : l'ouverture échoue au lieu d'attendre sans fin.
+    #[test]
+    fn websocket_muet_abandonne() {
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("ws://{}/", l.local_addr().unwrap());
+        let t = Instant::now();
+        assert!(websocket(&url, Duration::from_millis(400)).is_err());
+        assert!(t.elapsed() < Duration::from_secs(3), "{:?}", t.elapsed());
     }
 
     /// le même agent (donc le même pool de connexions) est rendu à chaque appel.

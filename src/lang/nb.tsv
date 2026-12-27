@@ -1,4 +1,3 @@
-Aide	Hjelp
 Réduire	Minimer
 Agrandir	Maksimer
 Restaurer	Gjenopprett
@@ -33,23 +32,15 @@ Annuler	Avbryt
 spectateurs	seere
 Hors ligne	Frakoblet
 Cette chaîne n'existe pas.	Kanalen finnes ikke.
-Statut indisponible, vous pouvez quand même essayer.	Status er ikke tilgjengelig, men du kan prøve likevel.
 Accueil	Start
 En direct	Direkte
 chaînes	kanaler
-Favoris	Favoritter
-Spectateurs	Seere
-au total	totalt
-Résultat	Resultat
 Vérification…	Sjekker…
 Regarder	Se
-Nom de chaîne invalide.	Ugyldig kanalnavn.
-En direct parmi vos favoris	Direkte blant favorittene dine
 Aucun favori en direct pour le moment.	Ingen favoritter sender direkte nå.
 Récents	Nylige
 Retirer de l'historique	Fjern fra historikken
 Rechercher	Søk
-Plateforme	Plattform
 Réglages	Innstillinger
 Quitter le PiP	Avslutt PiP
 Pause	Pause
@@ -65,11 +56,13 @@ Couper le son	Slå av lyd
 Chat	Chat
 Changement de qualité…	Bytter kvalitet…
 Réessayer	Prøv igjen
-depuis	siden
+depuis	i
 Lecture vidéo	Videoavspilling
 Qualité par défaut	Standardkvalitet
 Faible latence	Lav forsinkelse
-Désactiver pour un flux plus stable	Slå av for en mer stabil strøm
+Désactiver pour un flux plus stable	Slå av for en mer stabil sending
+Ouverture rapide des lives	Rask åpning av sendinger
+Jusqu'à 1,5 s de gagné au clic, pour 40 à 90 Mo de mémoire en plus.	Opptil 1,5 s raskere etter et klikk, mot 40 til 90 MB mer minne.
 Codecs avancés (jusqu'à 1440p)	Avanserte kodeker (opptil 1440p)
 H.265 et AV1, sur les chaînes qui les diffusent. Au prochain live.	H.265 og AV1 på kanaler som sender med dem. Fra neste direktesending.
 Réduire la barre latérale	Skjul sidepanelet
@@ -90,10 +83,6 @@ Vous pouvez écrire dans le chat.	Du kan skrive i chatten.
 chaînes suivies sur Twitch chargées.	fulgte Twitch-kanaler lastet inn.
 Impossible de charger vos chaînes suivies pour le moment.	De fulgte kanalene dine kan ikke lastes inn akkurat nå.
 Chargement de vos chaînes suivies…	Laster inn de fulgte kanalene dine…
-En direct parmi vos chaînes suivies sur Twitch	Direkte blant de fulgte Twitch-kanalene dine
-Suivies sur Twitch	Fulgt på Twitch
-Prévient quand un favori passe en direct	Varsler når en favoritt går direkte
-Activé : vos favoris sont vérifiés toutes les minutes en arrière-plan, même pendant un live. Cela utilise un peu plus d'internet et de mémoire.	På: favorittene dine sjekkes hvert minutt i bakgrunnen, også mens du ser. Det bruker litt mer internett og minne.
 Chaînes dans la barre latérale	Kanaler i sidepanelet
 Chaînes sur l'accueil	Kanaler på startsiden
 Qualité utilisée à l'ouverture d'un live. « Source » est la qualité maximale de la chaîne ; « Audio » ne joue que le son.	Kvalitet når en sending åpnes. «Source» er kanalens høyeste kvalitet; «Audio» spiller bare lyden.
@@ -120,16 +109,13 @@ Quand une chaîne est hors ligne ou que son live se termine, propose d'autres li
 Nombre de chaînes proposées quand un live est hors ligne ou terminé.	Antall foreslåtte kanaler når en sending er frakoblet eller avsluttet.
 Les boutons latéraux de la souris changent de page, comme dans un navigateur. Alt + flèche gauche ou droite fait pareil.	Sideknappene på musen bytter side, som i en nettleser. Alt + venstre- eller høyrepil gjør det samme.
 Le pointeur devient une main au-dessus des boutons et des cartes.	Pekeren blir til en hånd over knapper og kort.
-Complet : fondus, glissements, cascades et compteurs animés. Réduit : fondus et changements de couleur seulement, sans déplacement. Désactivé : aucune animation (utile sur un ordinateur lent). Le réglage d'animations de Windows n'est pas pris en compte.	Full: toninger, glidende bevegelser, kaskader og animerte tellere. Redusert: bare toninger og fargeendringer, uten bevegelse. Av: ingen animasjoner (nyttig på en tregere datamaskin). Windows-innstillingen for animasjoner tas ikke hensyn til.
-Affiche une notification Windows quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	Viser et Windows-varsel når en av favorittene dine går direkte. Appen må være åpen (den kan være minimert).
+Complet : fondus, glissements, cascades et compteurs animés. Réduit : fondus et changements de couleur seulement, sans déplacement. Désactivé : aucune animation (utile sur un ordinateur lent). Le réglage d'animations de Windows n'est pas pris en compte.	Full: toninger, glidende bevegelser, kaskader og animerte tellere. Redusert: bare toninger og fargeendringer, uten bevegelse. Av: ingen animasjoner (nyttig på en treg datamaskin). Windows-innstillingen for animasjoner tas ikke hensyn til.
 Lance Velka automatiquement quand vous ouvrez votre session Windows.	Starter Velka automatisk når du logger på Windows.
 Photos de profil et émotes déjà téléchargées. Les vider libère de la place ; elles se retéléchargent au besoin.	Profilbilder og emotes som allerede er lastet ned. Tømming frigjør plass; de lastes ned igjen ved behov.
 Notifications Windows	Windows-varsler
-Prévient quand un favori passe en direct. Vérifie vos favoris toutes les minutes, même pendant un live : utilise un peu plus d'internet et de mémoire.	Varsler når en favoritt går direkte. Sjekker favorittene hvert minutt, også mens du ser: bruker litt mer internett og minne.
 Envoyer une notification de test	Send et testvarsel
 est en direct	sender direkte
 Notification de test : tout fonctionne.	Testvarsel: alt fungerer.
-Volume et lecteur	Volum og avspiller
 Démarrer en muet	Start uten lyd
 Volume fixe au lancement	Fast volum ved oppstart
 Sinon : le dernier volume utilisé	Ellers: det sist brukte volumet
@@ -154,7 +140,7 @@ Images perdues au décodage	Bilder tapt ved dekoding
 Mémoire tampon	Buffer
 Format vidéo	Videoformat
 Décodage	Dekoding
-Arrête le live automatiquement après la durée choisie, à partir du moment où vous changez ce réglage. Une minute avant, un compte à rebours s'affiche sur la vidéo. Le minuteur revient sur Désactivé à chaque nouveau live et à chaque lancement de l'application.	Stopper livestrømmen automatisk etter valgt varighet, regnet fra du endrer denne innstillingen. Ett minutt før vises en nedtelling på videoen. Tidtakeren går tilbake til Av ved hver ny livestrøm og hver gang appen starter.
+Arrête le live automatiquement après la durée choisie, à partir du moment où vous changez ce réglage. Une minute avant, un compte à rebours s'affiche sur la vidéo. Le minuteur continue d'un live à l'autre, et revient sur Désactivé à chaque lancement de l'application.	Stopper sendingen automatisk etter valgt varighet, regnet fra du endrer denne innstillingen. Ett minutt før vises en nedtelling på videoen. Tidtakeren fortsetter fra én sending til den neste og går tilbake til Av hver gang appen starter.
 Émotes 7TV, BTTV et FFZ	Emotes fra 7TV, BTTV og FFZ
 Émotes animées	Animerte emotes
 Badges du chat	Chatmerker
@@ -171,7 +157,7 @@ Image plus fine en 480p et 720p	Finere bilde i 480p og 720p
 Renforce les contours de l'image (calculé par la carte graphique). Utile sur un flux flou ; trop fort, l'image paraît granuleuse.	Forsterker bildets konturer (beregnes av grafikkortet). Nyttig ved en uskarp sending; for sterk gir et kornete bilde.
 Utilise un filtre d'agrandissement plus fin quand la vidéo est plus petite que la fenêtre (480p, 720p). Demande davantage à la carte graphique.	Bruker et finere oppskaleringsfilter når videoen er mindre enn vinduet (480p, 720p). Krever mer av grafikkortet.
 Compte	Konto
-Qualité et flux	Kvalitet og strøm
+Qualité et flux	Kvalitet og sending
 Audio	Lyd
 Lecteur et comportement	Avspiller og oppførsel
 Affichage et lisibilité	Visning og lesbarhet
@@ -180,6 +166,7 @@ Notifications	Varsler
 Avancé et Système	Avansert og system
 Stockage et configuration	Lagring og konfigurasjon
 Émotes et badges	Emotes og merker
+1,5 s	1,5 s
 2,5 s	2,5 s
 Mo	MB
 Ko	kB
@@ -196,8 +183,6 @@ Aperçus des lives	Forhåndsvisninger
 Images du direct sur les cartes	Direktebilder på kortene
 Chaînes suivies sur Twitch	Fulgte Twitch-kanaler
 Dans la barre latérale, sur l'accueil et dans les recommandations	I sidepanelet, på startsiden og i anbefalingene
-Dans la barre latérale	I sidepanelet
-Sur l'accueil	På startsiden
 Se souvenir du jeu choisi	Husk valgt spill
 Clic sur une carte	Klikk på et kort
 Ouvrir	Åpne
@@ -223,7 +208,7 @@ Animations	Animasjoner
 Raccourcis clavier	Hurtigtaster
 Appuyez sur une touche…	Trykk på en tast…
 Rétablir les raccourcis	Tilbakestill hurtigtaster
-Raccourcis non modifiables	Faste snarveier
+Raccourcis non modifiables	Faste hurtigtaster
 Quitter le plein écran, le PiP ou le live	Avslutt fullskjerm, PiP eller direktesendingen
 Rechercher une chaîne	Søk etter en kanal
 Zoom de l'interface	Zoom for grensesnittet
@@ -244,7 +229,6 @@ Flèche bas	Pil ned
 Flèche gauche	Venstre pil
 Flèche droite	Høyre pil
 Entrée	Enter
-Jeux en direct	Spill direkte
 Aucun live pour ce jeu en ce moment.	Ingen sending av dette spillet akkurat nå.
 Chaînes recommandées	Anbefalte kanaler
 Ajouter aux favoris	Legg til i favoritter
@@ -258,7 +242,7 @@ La connexion Twitch n'est pas disponible dans cette version.	Innlogging med Twit
 Connexion refusée sur Twitch.	Innloggingen ble avvist på Twitch.
 Le code a expiré, recommencez.	Koden er utløpt, begynn på nytt.
 Twitch a refusé la connexion.	Twitch avviste innloggingen.
-Impossible de joindre Twitch. Vérifiez votre connexion.	Når ikke Twitch. Sjekk tilkoblingen din.
+Impossible de joindre Twitch. Vérifiez votre connexion.	Får ikke kontakt med Twitch. Sjekk tilkoblingen din.
 Twitch a refusé la demande de connexion.	Twitch avviste innloggingsforespørselen.
 Composants externes	Eksterne komponenter
 Non installé	Ikke installert
@@ -282,7 +266,6 @@ Ouvrir le dossier du journal	Åpne loggmappen
 Connexion au chat…	Kobler til chatten…
 Reconnexion du chat	Chatten kobler til på nytt
 Envoyer un message	Send en melding
-Jeton requis pour écrire (Réglages)	Token kreves for å skrive (Innstillinger)
 Revenir en bas	Tilbake til bunnen
 Réponse de Twitch inattendue pour ce jeton.	Uventet svar fra Twitch for dette tokenet.
 Jeton refusé par Twitch (expiré ou invalide).	Twitch avviste tokenet (utløpt eller ugyldig).
@@ -292,15 +275,14 @@ Tout installer	Installer alt
 Installation en cours…	Installerer…
 La chaîne est hors ligne.	Kanalen er frakoblet.
 Pas de connexion à Twitch. Vérifiez votre réseau.	Ingen tilkobling til Twitch. Sjekk nettverket ditt.
-Le flux met trop de temps à démarrer.	Strømmen bruker for lang tid på å starte.
-Le flux s'est interrompu :	Strømmen ble avbrutt:
+Le flux met trop de temps à démarrer.	Sendingen bruker for lang tid på å starte.
+Le flux s'est interrompu :	Sendingen ble avbrutt:
 arrêt inattendu	uventet stopp
 Impossible de lancer Streamlink :	Streamlink kunne ikke startes:
 Préparation…	Forbereder…
 Le rendu OpenGL n'est pas disponible.	OpenGL-gjengivelse er ikke tilgjengelig.
-Impossible de joindre GitHub :	Når ikke GitHub:
+Impossible de joindre GitHub :	Får ikke kontakt med GitHub:
 Réponse GitHub illisible :	Uleselig svar fra GitHub:
-Aucune archive compatible dans la dernière version.	Ikke noe passende arkiv i siste versjon.
 Téléchargement impossible :	Nedlastingen mislyktes:
 Écriture impossible :	Skrivingen mislyktes:
 Téléchargement interrompu :	Nedlastingen ble avbrutt:
@@ -324,20 +306,12 @@ Contraste élevé	Høy kontrast
 Automatique	Automatisk
 Activé	På
 Focus clavier renforcé	Forsterket tastaturfokus
-Couleurs	Farger
-Code couleur	Fargekode
-Couleur non appliquée : le contraste est trop faible.	Fargen er ikke brukt: kontrasten er for lav.
-Couleur conforme la plus proche :	Nærmeste farge som oppfyller kravet:
-Utiliser cette couleur	Bruk denne fargen
 Mises à jour	Oppdateringer
 À jour	Oppdatert
-Mise à jour disponible	Oppdatering tilgjengelig
 Chemin personnalisé	Egendefinert sti
 Version inconnue	Ukjent versjon
 Installée :	Installert:
 Disponible :	Tilgjengelig:
-Mise à jour en cours…	Oppdaterer…
-Redémarrage nécessaire	Omstart kreves
 Impossible de vérifier les mises à jour :	Kunne ikke se etter oppdateringer:
 Échec de la mise à jour, version précédente conservée :	Oppdateringen mislyktes, forrige versjon beholdt:
 Versions des composants non validées par l'éditeur.	Komponentversjonene er ikke godkjent av utgiveren.
@@ -351,18 +325,16 @@ Remplacement impossible :	Erstatting mislyktes:
 Relance impossible :	Omstart mislyktes:
 Impossible de charger libmpv :	Kunne ikke laste libmpv:
 Fonction libmpv manquante :	En libmpv-funksjon mangler:
-Le lecteur n'a pas pu démarrer.	Spilleren kunne ikke starte.
-Initialisation du lecteur impossible :	Spilleren kunne ikke initialiseres:
+Le lecteur n'a pas pu démarrer.	Avspilleren kunne ikke starte.
+Initialisation du lecteur impossible :	Avspilleren kunne ikke initialiseres:
 Rendu vidéo impossible :	Videoen kunne ikke vises:
-Option du lecteur refusée :	Spilleren avviste alternativet:
-Propriété du lecteur refusée :	Spilleren avviste egenskapen:
-Commande du lecteur refusée :	Spilleren avviste kommandoen:
+Option du lecteur refusée :	Avspilleren avviste alternativet:
+Propriété du lecteur refusée :	Avspilleren avviste egenskapen:
+Commande du lecteur refusée :	Avspilleren avviste kommandoen:
 Se connecter	Logg inn
 Replier le chat	Skjul chat
-Chat du live	Livechat
 Changer le côté du chat	Flytt chatten til den andre siden
 Afficher le chat	Vis chat
-Qualité maximale proposée par la chaîne, sans réduction.	Høyeste kvalitet kanalen tilbyr, uten nedskalering.
 Fenêtre PiP au format de la vidéo	PiP-vindu i videoens format
 En mini-fenêtre PiP, la fenêtre prend le format du live pour supprimer les bandes noires.	I PiP-minivinduet får vinduet direktesendingens format, slik at de svarte feltene forsvinner.
 spectateur	seer
@@ -391,36 +363,30 @@ Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux
 Retirer des favoris	Fjern fra favoritter
 Connexion en cours	Kobler til
 Audio du live uniquement	Bare lyd fra direktesendingen
-Dans la fenêtre principale, l'image prend exactement le format du live (coins arrondis, sans bandes autour) et reste centrée.	I hovedvinduet får bildet nøyaktig formatet til direktesendingen (avrundede hjørner, ingen felt) og er sentrert.
 Taille et place d'origine	Opprinnelig størrelse og plassering
 Chaîne ouverte au démarrage	Kanal som åpnes ved oppstart
 Démarrage et fenêtre	Oppstart og vindu
-Son live s'ouvre au lancement si elle est en direct. Sinon, l'accueil s'affiche normalement.	Direktesendingen åpnes ved oppstart hvis kanalen er live. Ellers vises startsiden som vanlig.
+Son live s'ouvre au lancement si elle est en direct. Sinon, l'accueil s'affiche normalement.	Direktesendingen åpnes ved oppstart hvis kanalen sender. Ellers vises startsiden som vanlig.
 Nom de la chaîne	Kanalnavn
-Au lancement, si cette chaîne est en direct, son live s'ouvre directement dans le lecteur. Hors ligne ou introuvable, l'accueil s'affiche normalement.	Hvis kanalen er live ved oppstart, åpnes sendingen direkte i spilleren. Frakoblet eller ikke funnet: vanlig startside.
-Enregistrée	Lagret
+Au lancement, si cette chaîne est en direct, son live s'ouvre directement dans le lecteur. Hors ligne ou introuvable, l'accueil s'affiche normalement.	Hvis kanalen sender ved oppstart, åpnes sendingen rett i avspilleren. Frakoblet eller ikke funnet: vanlig startside.
 En attente de messages…	Venter på meldinger…
 Confirmer la déconnexion	Bekreft utlogging
 Affiche d'abord les lives qui ont le plus de spectateurs.	Viser først sendingene med flest seere.
 Affiche d'abord les lives qui ont le moins de spectateurs.	Viser først sendingene med færrest seere.
-Spectateurs : décroissant	Seere: synkende
-Spectateurs : croissant	Seere: stigende
 5 s	5 s
 10 s	10 s
 Pour charger vos chaînes suivies, déconnectez-vous puis reconnectez-vous.	For å laste inn kanalene du følger, logg ut og inn igjen.
 Reconnectez-vous dans Réglages pour afficher vos chaînes suivies sur Twitch.	Logg inn igjen under Innstillinger for å vise kanalene du følger på Twitch.
 Une page Twitch s'est ouverte. Vérifiez ce code, puis cliquez sur « Autoriser » :	En Twitch-side er åpnet. Kontroller denne koden, og klikk på «Godkjenn»:
 Utilisée en ce moment : redémarrez l'application pour la mettre à jour.	Brukes akkurat nå: start appen på nytt for å oppdatere den.
-Réinitialiser remet les réglages, les favoris et l'historique à zéro. Les outils restent installés.	Tilbakestill setter innstillinger, favoritter og logg tilbake til null. Verktøyene forblir installert.
-Désinstaller supprime les outils, les réglages, l'historique et le cache, puis ferme l'application.	Avinstaller sletter verktøy, innstillinger, logg og hurtigbuffer og lukker deretter appen.
-Tout remettre à zéro ? Réglages, favoris et historique seront perdus.	Tilbakestille alt? Innstillinger, favoritter og logg går tapt.
-Tout supprimer ? Outils, réglages, historique et cache seront effacés définitivement.	Slette alt? Verktøy, innstillinger, logg og hurtigbuffer slettes for godt.
+Réinitialiser remet les réglages, les favoris et l'historique à zéro. Les outils restent installés.	Tilbakestill sletter innstillinger, favoritter og historikk. Verktøyene forblir installert.
+Désinstaller supprime les outils, les réglages, l'historique et le cache, puis ferme l'application.	Avinstaller sletter verktøy, innstillinger, historikk og hurtigbuffer og lukker deretter appen.
+Tout remettre à zéro ? Réglages, favoris et historique seront perdus.	Tilbakestille alt? Innstillinger, favoritter og historikk går tapt.
+Tout supprimer ? Outils, réglages, historique et cache seront effacés définitivement.	Slette alt? Verktøy, innstillinger, historikk og hurtigbuffer slettes for godt.
 Ce jeton n'a pas le droit d'écrire dans le chat (chat:edit).	Dette tokenet har ikke lov til å skrive i chatten (chat:edit).
 Ils sont installés dans votre dossier utilisateur, sans droits administrateur.	De installeres i brukermappen din, uten administratorrettigheter.
 libmpv est introuvable. Réinstallez les outils depuis les réglages.	libmpv ble ikke funnet. Installer verktøyene på nytt fra innstillingene.
 Streamlink est introuvable. Réinstallez les outils depuis les réglages.	Streamlink ble ikke funnet. Installer verktøyene på nytt fra innstillingene.
-Afficher le menu	Vis meny
-Masquer le menu	Skjul meny
 Chat réservé aux followers	Chat kun for følgere
 Échec de la connexion.	Tilkoblingen mislyktes.
 Connexion annulée	Tilkoblingen ble avbrutt
@@ -433,27 +399,27 @@ Adresse copiée.	Adresse kopiert.
 Complet	Full
 Réduit	Redusert
 État et version de Streamlink et de libmpv, mise à jour, et chemins personnalisés (facultatifs) vers streamlink.exe et libmpv-2.dll.	Status og versjon for Streamlink og libmpv, oppdatering og valgfrie egne stier til streamlink.exe og libmpv-2.dll.
-Ouvre le dossier du journal, copie le diagnostic (version, Windows, carte graphique, composants) ou le rapport de plantage local pour le support. Rien n'est envoyé automatiquement.	Åpner loggmappen og kopierer diagnostikken (versjon, Windows, skjermkort, komponenter) eller den lokale krasjrapporten til support. Ingenting sendes automatisk.
+Ouvre le dossier du journal, copie le diagnostic (version, Windows, carte graphique, composants) ou le rapport de plantage local pour le support. Rien n'est envoyé automatiquement.	Åpner loggmappen og kopierer diagnostikken (versjon, Windows, grafikkort, komponenter) eller den lokale krasjrapporten til support. Ingenting sendes automatisk.
 À propos	Om
 Version de l'application	Appversjon
 Décodage vidéo matériel (GPU)	Maskinvaredekoding av video (GPU)
-Utile si la vidéo saccade ou si le processeur chauffe. « Automatique » : réglage d'origine de l'application. « Activé » : la carte graphique décode la vidéo, avec retour automatique au décodage normal si elle n'y arrive pas. « Désactivé » : décodage normal par le processeur. Le changement s'applique tout de suite : le live en cours est relancé.	Hjelper hvis videoen hakker eller prosessoren blir varm. «Automatisk»: programmets opprinnelige innstilling. «På»: grafikkortet dekoder videoen, med automatisk retur til vanlig dekoding hvis det mislykkes. «Av»: vanlig dekoding med prosessoren. Endringen gjelder med en gang: den pågående livesendingen startes på nytt.
+Utile si la vidéo saccade ou si le processeur chauffe. « Automatique » : réglage d'origine de l'application. « Activé » : la carte graphique décode la vidéo, avec retour automatique au décodage normal si elle n'y arrive pas. « Désactivé » : décodage normal par le processeur. Le changement s'applique tout de suite : le live en cours est relancé.	Hjelper hvis videoen hakker eller prosessoren blir varm. «Automatisk»: appens opprinnelige innstilling. «På»: grafikkortet dekoder videoen, med automatisk retur til vanlig dekoding hvis det mislykkes. «Av»: vanlig dekoding med prosessoren. Endringen gjelder med en gang: den pågående sendingen startes på nytt.
 Périphérique de sortie	Utgangsenhet
 Périphérique par défaut du système	Systemets standardenhet
-Choisit le casque ou les enceintes pour le son des lives, sans changer le son de Windows. « Périphérique par défaut du système » suit le choix de Windows. Le changement s'applique tout de suite. Si le périphérique choisi disparaît (casque débranché), l'application revient au choix par défaut.	Velger hodetelefoner eller høyttalere for lyden fra live-sendinger, uten å endre Windows-lyden. «Systemets standardenhet» følger Windows' valg. Endringen gjelder med en gang. Hvis den valgte enheten forsvinner (hodetelefoner koblet fra), går programmet tilbake til standardvalget.
+Choisit le casque ou les enceintes pour le son des lives, sans changer le son de Windows. « Périphérique par défaut du système » suit le choix de Windows. Le changement s'applique tout de suite. Si le périphérique choisi disparaît (casque débranché), l'application revient au choix par défaut.	Velger hodetelefoner eller høyttalere for lyden fra sendingene, uten å endre Windows-lyden. «Systemets standardenhet» følger valget i Windows. Endringen gjelder med en gang. Hvis den valgte enheten forsvinner (hodetelefoner koblet fra), går appen tilbake til standardvalget.
 Le périphérique audio choisi n'est plus disponible : retour au périphérique par défaut.	Den valgte lydenheten er ikke lenger tilgjengelig: tilbake til standardenheten.
 Captures d'écran	Skjermbilder
 Dossier d'enregistrement	Lagringsmappe
 Parcourir…	Bla gjennom…
 Ouvrir le dossier	Åpne mappen
-Dossier où la touche S enregistre les captures d'écran. Par défaut : le dossier « Velka » de vos Images. Le dossier choisi doit accepter l'écriture ; s'il disparaît (disque débranché, dossier supprimé), l'application revient au dossier par défaut. Le changement s'applique à la prochaine capture.	Mappen der tasten S lagrer skjermbilder. Standard: mappen «Velka» i Bilder. Den valgte mappen må tillate skriving; hvis den forsvinner (stasjon frakoblet, mappe slettet), går programmet tilbake til standardmappen. Endringen gjelder fra neste skjermbilde.
+Dossier où la touche S enregistre les captures d'écran. Par défaut : le dossier « Velka » de vos Images. Le dossier choisi doit accepter l'écriture ; s'il disparaît (disque débranché, dossier supprimé), l'application revient au dossier par défaut. Le changement s'applique à la prochaine capture.	Mappen der tasten S lagrer skjermbilder. Standard: mappen «Velka» i Bilder. Den valgte mappen må tillate skriving; hvis den forsvinner (stasjon frakoblet, mappe slettet), går appen tilbake til standardmappen. Endringen gjelder fra neste skjermbilde.
 Le dossier des captures n'est plus disponible : retour au dossier par défaut.	Skjermbildemappen er ikke lenger tilgjengelig: tilbake til standardmappen.
 Ce dossier n'accepte pas l'écriture : choisissez-en un autre.	Denne mappen tillater ikke skriving: velg en annen.
 Aucun	Ingen
 Effacer un raccourci	Fjern hurtigtast
 Réduire dans la zone de notification à la fermeture	Minimer til varslingsfeltet ved lukking
 L'application reste active en fond pour les notifications	Appen kjører videre i bakgrunnen for varsler
-La croix de fermeture cache la fenêtre dans la zone de notification (près de l'horloge) au lieu de quitter ; le live en cours est arrêté. Clic gauche sur l'icône : rouvrir. Clic droit : Ouvrir ou Quitter. Pour être prévenu quand un favori passe en direct, activez aussi « Notifications Windows ».	Lukkeknappen skjuler vinduet i varslingsfeltet (ved klokka) i stedet for å avslutte; den pågående sendingen stoppes. Venstreklikk på ikonet åpner vinduet igjen, høyreklikk viser Åpne eller Avslutt. Slå også på «Windows-varsler» for å få beskjed når en favoritt går live.
+La croix de fermeture cache la fenêtre dans la zone de notification (près de l'horloge) au lieu de quitter ; le live en cours est arrêté. Clic gauche sur l'icône : rouvrir. Clic droit : Ouvrir ou Quitter. Pour être prévenu quand un favori passe en direct, activez aussi « Notifications Windows ».	Lukkeknappen skjuler vinduet i varslingsfeltet (ved klokka) i stedet for å avslutte; den pågående sendingen stoppes. Venstreklikk på ikonet åpner vinduet igjen, høyreklikk viser Åpne eller Avslutt. Slå også på «Windows-varsler» for å få beskjed når en favoritt begynner å sende.
 Ouvrir Velka	Åpne Velka
 Quitter	Avslutt
 Velka reste actif dans la zone de notification. Clic droit sur l'icône pour quitter.	Velka kjører fortsatt i varslingsfeltet. Høyreklikk på ikonet for å avslutte.
@@ -466,16 +432,16 @@ Historique des chaînes	Kanalhistorikk
 Effacer l'historique	Slett historikk
 Historique effacé.	Historikk slettet.
 Ouvrir le dossier de configuration	Åpne innstillingsmappen
-Options du lecteur	Spilleralternativer
+Options du lecteur	Avspilleralternativer
 Perso	Egendef.
 Durée personnalisée	Egendefinert varighet
 Ajuster uniquement la taille du texte du chat	Juster bare tekststørrelsen i chatten
 Ajuster la taille globale de l'interface	Juster den samlede størrelsen på grensesnittet
-Connectez-vous à Twitch pour activer	Logg på Twitch for å aktivere
+Connectez-vous à Twitch pour activer	Logg inn på Twitch for å aktivere
 Pas de connexion Internet.	Ingen internettforbindelse.
 La connexion Internet s'est coupée.	Internettforbindelsen ble brutt.
 Licences des composants	Lisenser for komponenter
-Le lecteur vidéo utilise libmpv (mpv) et FFmpeg, sous licence LGPL version 2.1 ou ultérieure. Vous pouvez remplacer libmpv par votre propre version dans {section}.	Videospilleren bruker libmpv (mpv) og FFmpeg under LGPL versjon 2.1 eller nyere. Du kan erstatte libmpv med din egen versjon i {section}.
+Le lecteur vidéo utilise libmpv (mpv) et FFmpeg, sous licence LGPL version 2.1 ou ultérieure. Vous pouvez remplacer libmpv par votre propre version dans {section}.	Videoavspilleren bruker libmpv (mpv) og FFmpeg under LGPL versjon 2.1 eller nyere. Du kan erstatte libmpv med din egen versjon i {section}.
 Code source et compilation	Kildekode og byggeskript
 Velka n'a pas pu ouvrir sa fenêtre : la carte graphique ou son pilote ne prend pas en charge OpenGL 3.0. Mettez à jour le pilote de la carte graphique, puis relancez Velka. Sur un bureau à distance ou une machine virtuelle, l'affichage peut ne pas être pris en charge.	Velka kunne ikke åpne vinduet sitt: grafikkortet eller driveren støtter ikke OpenGL 3.0. Oppdater driveren for grafikkortet, og start deretter Velka på nytt. På et eksternt skrivebord eller en virtuell maskin støttes kanskje ikke visningen.
 La carte graphique n'annonce pas OpenGL 3.0 : la vidéo peut rester noire. Mettez à jour le pilote de la carte graphique. Sur un bureau à distance ou une machine virtuelle, l'affichage peut ne pas être pris en charge.	Grafikkortet oppgir ikke OpenGL 3.0: videoen kan forbli svart. Oppdater driveren for grafikkortet. På et eksternt skrivebord eller en virtuell maskin støttes kanskje ikke visningen.
@@ -485,8 +451,6 @@ Lance Velka automatiquement quand vous ouvrez votre session macOS.	Starter Velka
 Lance Velka automatiquement quand vous ouvrez votre session Linux.	Starter Velka automatisk når du logger på Linux.
 Notifications macOS	macOS-varsler
 Notifications Linux	Linux-varsler
-Affiche une notification macOS quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	Viser et macOS-varsel når en av favorittene dine går direkte. Appen må være åpen (den kan være minimert).
-Affiche une notification Linux quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	Viser et Linux-varsel når en av favorittene dine går direkte. Appen må være åpen (den kan være minimert).
 Multistream	Multistream
 Regardez jusqu'à 4 lives en même temps.	Se opptil 4 direktesendinger samtidig.
 Ajouter une chaîne	Legg til en kanal
@@ -512,7 +476,6 @@ Signaler un bug	Rapporter en feil
 La connexion Twitch n'a pas pu être enregistrée de façon sécurisée (trousseau du système indisponible) : elle sera perdue à la fermeture de Velka.	Twitch-påloggingen kunne ikke lagres sikkert (systemets nøkkelring er utilgjengelig): den går tapt når Velka lukkes.
 Velka est gratuit et le restera. Si l'application vous plaît, un petit don aide à la faire vivre.	Velka er gratis og forblir gratis. Liker du appen, hjelper en liten donasjon med å holde den i live.
 Plus tard	Senere
-En direct maintenant	Direkte nå
 Tous	Alle
 Couleur	Farge
 Thème et couleur de l'application.	Appens tema og farge.
@@ -526,11 +489,8 @@ Bleu	Blå
 Cyan	Cyan
 Sarcelle	Blågrønn
 Vert	Grønn
-Récent en direct	Nylig direkte
 Filtrer les langues	Filtrer språk
 Aucune langue trouvée.	Fant ikke noe språk.
-Remplir la fenêtre	Fyll vinduet
-Revenir à la page	Tilbake til siden
 Lueur du lecteur	Avspillerens glød
 Aucune	Ingen
 Statique	Statisk
@@ -545,19 +505,186 @@ Il y a {n} jours	For {n} dager siden
 Impossible de charger les rediffusions.	Kunne ikke laste inn tidligere sendinger.
 Cette vidéo est réservée aux abonnés.	Denne videoen er bare for abonnenter.
 Cette vidéo n'est plus disponible.	Denne videoen er ikke lenger tilgjengelig.
-Position dans la vidéo	Posisjon i videoen
+Cette vidéo n'a pas pu être lue.	Denne videoen kunne ikke spilles av.
 Aucune chaîne trouvée.	Fant ingen kanal.
 Vidéos	Videoer
 Clips	Klipp
 Impossible de charger les clips.	Kunne ikke laste inn klippene.
-Aucun clip sur cette chaîne ces 30 derniers jours.	Ingen klipp på denne kanalen de siste 30 dagene.
 Revenir au Multistream	Tilbake til Multistream
 Son coupé	Lyd av
 Répondre	Svar
 Réponse à	Svarer
 Annuler la réponse	Avbryt svar
 Ajouté aux favoris	Lagt til i favoritter
-Retiré des favoris	Fjernet fra favoritter
 Revenez plus tard, ou regardez une autre chaîne en direct.	Kom tilbake senere, eller se en annen kanal direkte.
 Chargement de la VOD en cours	Laster inn VOD
 Chargement du clip en cours	Laster inn klipp
+Suivre le son	Følg lyden
+Plus d'actions	Flere handlinger
+Message non envoyé : mode lent, vous pourrez écrire dans {n} s.	Meldingen ble ikke sendt: treg modus, du kan skrive igjen om {n} s.
+Message non envoyé : mode lent, attendez avant d'écrire à nouveau.	Meldingen ble ikke sendt: treg modus, vent før du skriver igjen.
+Message non envoyé : identique à votre message précédent.	Meldingen ble ikke sendt: identisk med forrige melding.
+Message non envoyé : ce chat refuse les messages déjà écrits par quelqu'un.	Meldingen ble ikke sendt: denne chatten avviser meldinger som noen allerede har skrevet.
+Message non envoyé : chat réservé aux abonnés.	Meldingen ble ikke sendt: chat kun for abonnenter.
+Message non envoyé : chat réservé aux emotes.	Meldingen ble ikke sendt: chat kun med emotes.
+Message non envoyé : chat réservé aux followers.	Meldingen ble ikke sendt: chat kun for følgere.
+Message non envoyé : vous êtes exclu temporairement de ce chat.	Meldingen ble ikke sendt: du er midlertidig utestengt fra denne chatten.
+Message non envoyé : vous êtes banni de ce chat.	Meldingen ble ikke sendt: du er utestengt fra denne chatten.
+Message non envoyé : trop de messages, patientez un peu.	Meldingen ble ikke sendt: for mange meldinger, vent litt.
+Message non envoyé : ce chat demande un compte vérifié (téléphone ou e-mail).	Meldingen ble ikke sendt: denne chatten krever en bekreftet konto (telefon eller e-post).
+Message non envoyé : retenu par la modération automatique.	Meldingen ble ikke sendt: holdt tilbake av automatisk moderering.
+Message non envoyé : refusé par Twitch.	Meldingen ble ikke sendt: avvist av Twitch.
+Message supprimé par la modération	Melding slettet av moderatorene
+Mode lent : un message toutes les {n} s	Treg modus: én melding per {n} s
+Chat réservé aux emotes	Chat kun med emotes
+Chat réservé aux abonnés	Chat kun for abonnenter
+Abonnements et raids dans le chat	Abonnementer og raid i chatten
+Affiche dans le chat les abonnements, les abonnements offerts, les raids et les annonces des modérateurs.	Viser abonnementer, gaveabonnementer, raid og moderatorenes kunngjøringer i chatten.
+Ouvrir ce lien ?	Åpne denne lenken?
+Ce lien mène hors de Twitch, vers :	Denne lenken går ut av Twitch, til:
+Populaires en ce moment	Populært nå
+Installer ({taille})	Installer ({taille})
+Détails	Detaljer
+Se connecter pour écrire	Logg inn for å skrive
+Dernières VOD	Nyeste VOD-er
+Pseudos ignorés	Ignorerte brukere
+pseudo, pseudo… (séparés par des virgules)	bruker, bruker… (skilt med komma)
+Les messages de ces comptes ne s'affichent plus dans le chat de Velka. Ils ne sont pas bloqués sur Twitch.	Meldinger fra disse kontoene vises ikke lenger i Velkas chat. De blir ikke blokkert på Twitch.
+Ouvrir sa chaîne	Åpne kanalen
+Copier le pseudo	Kopier brukernavn
+Ignorer ce pseudo	Ignorer denne brukeren
+Emotes	Emotes
+Vitesse	Hastighet
+Vitesse des VOD	VOD-hastighet
+Vitesse de lecture des VOD et des clips, gardée d'une vidéo à l'autre. Le live est toujours lu à vitesse normale.	Avspillingshastighet for VOD-er og klipp, beholdt fra video til video. Direktesendinger spilles alltid med normal hastighet.
+Tout	Alle
+24 h	24 t
+7 jours	7 dager
+30 jours	30 dager
+Temps fort	Høydepunkt
+Vidéo importée	Opplastet video
+Afficher plus	Vis flere
+Aucun clip sur cette chaîne pour cette période.	Ingen klipp på denne kanalen i denne perioden.
+Chat rejoué	Chat i reprise
+Parcourir	Utforsk
+Catégories	Kategorier
+Ma langue	Mitt språk
+Toutes les langues	Alle språk
+Impossible de charger les lives de cette catégorie.	Kunne ikke laste inn sendingene i denne kategorien.
+Aucun live dans cette catégorie pour cette langue.	Ingen sendinger i denne kategorien på dette språket.
+Impossible de charger les catégories.	Kunne ikke laste inn kategoriene.
+Me prévenir quand elle passe en direct	Varsle meg når kanalen begynner å sende
+Vos chaînes en direct	Dine kanaler direkte
+Choisissez jusqu'à {n} lives.	Velg opptil {n} sendinger.
+Ajouter ({n})	Legg til ({n})
+Annonce	Kunngjøring
+son activé	lyd på
+Planning	Timeplan
+Ajoutez des favoris ou connectez votre compte Twitch pour voir le planning de vos chaînes.	Legg til favoritter eller koble til Twitch-kontoen din for å se timeplanen til kanalene dine.
+Impossible de charger le planning.	Kunne ikke laste inn timeplanen.
+Aucun live prévu cette semaine par vos chaînes.	Ingen av kanalene dine har planlagt en sending denne uken.
+Demain	I morgen
+Lundi	Mandag
+Mardi	Tirsdag
+Mercredi	Onsdag
+Jeudi	Torsdag
+Vendredi	Fredag
+Samedi	Lørdag
+Dimanche	Søndag
+Groupes	Grupper
+Retirer le groupe	Fjern gruppen
+Nom du groupe	Gruppenavn
+Enregistrer	Lagre
+Enregistrer ce groupe	Lagre denne gruppen
+Groupe {n}	Gruppe {n}
+{de} part en raid chez {vers} avec {n} spectateurs.	{de} raider {vers} med {n} seere.
+Raid vers {nom}	Raid til {nom}
+Suivre le raid	Følg raidet
+Vérifie au démarrage, puis toutes les 6 heures, si une nouvelle version est disponible. Velka ne s'installe jamais sans votre clic ; Streamlink, qui ouvre les lives, se met à jour tout seul.	Ser etter en ny versjon ved oppstart og deretter hver 6. time. Velka installeres aldri uten at du klikker; Streamlink, som åpner sendingene, oppdaterer seg selv.
+Rediffusion	Reprise
+Clip	Klipp
+La plus regardée	Mest sett
+Voir les lives	Se sendinger
+Les plus regardées ensuite	Deretter mest sett
+Toutes les catégories	Alle kategorier
+Autres lives	Andre sendinger
+Toutes	Alle
+Précédent	Forrige
+Ajouter au Multistream	Legg til i Multistream
+Connexion perdue. Reprise…	Tilkoblingen ble brutt. Kobler til på nytt…
+Son rétabli	Lyd på
+Tapez le nom d'une chaîne.	Skriv navnet på en kanal.
+Recherche…	Søker…
+{nom} retiré des favoris	{nom} fjernet fra favoritter
+{nom} retiré	{nom} fjernet
+{nom} arrêté	{nom} stoppet
+Nouvel essai…	Prøver igjen…
+Volume général	Samlet volum
+Volume de ce live	Volumet til denne sendingen
+Prochain live dans {durée}	Neste sending om {durée}
+Prochain live	Neste sending
+{n} lives	{n} sendinger
+{n} live	{n} sending
+Me prévenir	Varsle meg
+Notification activée	Varsel på
+janvier	januar
+février	februar
+mars	mars
+avril	april
+mai	mai
+juin	juni
+juillet	juli
+août	august
+septembre	september
+octobre	oktober
+novembre	november
+décembre	desember
+Lun.	Man.
+Mar.	Tir.
+Mer.	Ons.
+Jeu.	Tor.
+Ven.	Fre.
+Sam.	Lør.
+Dim.	Søn.
+{jour} {mois}	{jour}. {mois}
+{semaine} {jour} {mois}	{semaine} {jour}. {mois}
+{semaine} {jour}	{semaine} {jour}.
+{de} part en raid chez {vers} avec {n} spectateur.	{de} raider {vers} med {n} seer.
+Cette semaine	Denne uken
+Avant	Tidligere
+Les plus vus	Mest sett
+Il reste {durée}	{durée} igjen
+Reprendre	Fortsett
+Revenir	Gå tilbake
+En lecture	Spilles av
+Réservée aux abonnés de la chaîne	Bare for kanalens abonnenter
+Entrée pour voir ses vidéos	Trykk Enter for å se videoene
+Vos réglages n'ont pas pu être lus : vos changements ne seront pas enregistrés. Fermez Velka, puis rouvrez-le.	Innstillingene dine kunne ikke leses, så endringene dine blir ikke lagret. Lukk Velka og åpne det igjen.
+Prévient quand un favori, ou une chaîne dont la cloche est activée, passe en direct	Varsler når en favoritt, eller en kanal med bjellen på, begynner å sende
+Velka doit rester ouvert, il peut être réduit. Les chaînes sont vérifiées toutes les minutes, même pendant un live : cela utilise un peu plus d'internet et de mémoire.	Velka må være åpen, men kan være minimert. Kanalene sjekkes hvert minutt, også under en sending: det bruker litt mer internett og minne.
+Essayez un autre mot, comme « son » ou « chat ».	Prøv et annet ord, for eksempel «Volum» eller «Chat».
+À l'essai	På prøve
+Effacer la recherche	Tøm søket
+Fichier introuvable.	Fant ikke filen.
+La version de Velka est utilisée à la place.	Velkas egen versjon brukes i stedet.
+Cette touche sert déjà à se déplacer dans Velka.	Denne tasten brukes allerede til å flytte seg rundt i Velka.
+{h} h {m} min	{h} t {m} min
+{m} min	{m} min
+{h} h	{h} t
+{h} h {m}	{h} t {m} min
+{n} s	{n} s
+Connexion impossible	Ingen tilkobling
+Vérifiez votre connexion. Ce qui est déjà installé est gardé.	Sjekk tilkoblingen din. Det som allerede er installert, beholdes.
+Installation impossible	Installasjonen mislyktes
+C'est prêt	Alt er klart
+Velka s'ouvre.	Velka åpnes.
+Accès aux lives	Tilgang til strømmer
+Lecteur vidéo	Videospiller
+À installer	Skal installeres
+Un composant n'est plus disponible au téléchargement. Installez la dernière version de Velka.	En komponent kan ikke lenger lastes ned. Installer den nyeste versjonen av Velka.
+Le lecteur ne répond pas. Le son de l'ordinateur est peut-être bloqué : redémarrez l'ordinateur, puis réessayez.	Spilleren svarer ikke. Lyden på datamaskinen kan ha låst seg: start datamaskinen på nytt, og prøv igjen.
+Message épinglé	Festet melding
+Épinglé par {nom}	Festet av {nom}
+Afficher le message épinglé	Vis den festede meldingen
+Replier le message épinglé	Skjul deler av den festede meldingen
+Lire le message épinglé en entier	Les hele den festede meldingen

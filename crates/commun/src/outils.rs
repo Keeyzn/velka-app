@@ -1,6 +1,8 @@
 //! Composants tiers (Streamlink, libmpv) : dépôts GitHub et versions validées, inscrites dans le code. Seule une
 //! archive dont le nom et l'empreinte SHA-256 figurent ici est installée. Pour passer à une nouvelle version d'un
 //! composant : modifier `PINNED` (étiquette, nom exact de l'archive, empreinte), puis publier une version de Velka.
+//! Streamlink seulement : un manifeste signé par les deux clés de publication peut aussi désigner une autre version,
+//! sans nouvelle version de Velka (`entree_signee`, docs/STREAMLINK.md). Le dépôt d'origine reste celui de `repo`.
 
 pub const STREAMLINK: &str = "streamlink";
 pub const LIBMPV: &str = "libmpv";
@@ -15,11 +17,15 @@ pub const LIBMPV_LINUX: &str = "libmpv-linux";
 /// Dépôt public des archives Linux fabriquées pour Velka.
 pub const LINUX_REPO: &str = "Keeyzn/velka-composants-linux";
 
+/// Dépôt public de la libmpv Windows : l'archive de zhongfly/mpv-winbuild, inchangée, avec ses sources. Ce dépôt
+/// d'origine efface ses versions au bout d'un mois environ : ne jamais y pointer.
+pub const WINDOWS_REPO: &str = "Keeyzn/velka-composants-windows";
+
 /// Dépôt GitHub d'un composant (nom court `streamlink` / `libmpv`).
 pub fn repo(outil: &str) -> Option<&'static str> {
     match outil {
         STREAMLINK => Some("streamlink/windows-builds"),
-        LIBMPV => Some("zhongfly/mpv-winbuild"),
+        LIBMPV => Some(WINDOWS_REPO),
         STREAMLINK_MACOS | LIBMPV_MACOS => Some(MACOS_REPO),
         STREAMLINK_LINUX | LIBMPV_LINUX => Some(LINUX_REPO),
         _ => None,
@@ -71,11 +77,62 @@ const PINNED: &[(&str, &str, &str, &str)] = &[
     ),
     (
         LIBMPV_LINUX,
-        "2026-11-25",
+        "2026-12-25",
         "libmpv-lgpl-v0.42.0-linux-x86_64.zip",
-        "897a095bf1460487eba30f8db72337ee148948e1121fb0d8dfc4f5246f918eb0",
+        "f921962b8a2dea199b8eb261fad7ecfdb46eda6f45e4f8727ae2ad30c9389d15",
     ),
 ];
+
+/// Numéro du manifeste signé dont `PINNED` reprend déjà les versions de Streamlink (0 : aucun). Un manifeste n'est suivi
+/// que si son numéro est plus grand. À relever en même temps que `PINNED`.
+pub const SERIE: u32 = 0;
+
+/// Texte signé d'une entrée du manifeste. `outil` (`streamlink`, `streamlink-macos`…) lie la signature au système et au
+/// dépôt de l'archive ; `serie` empêche de resservir un ancien manifeste.
+pub fn texte_signe(serie: u32, p: &Pinned) -> String {
+    format!("{serie}\n{}\n{}\n{}\n{}", p.outil, p.tag, p.asset, p.sha256)
+}
+
+/// Version de Streamlink désignée par le manifeste pour `outil`, et numéro du manifeste. Les deux signatures (Ed25519 et
+/// ML-DSA-65) sont exigées. `Ok(None)` : rien pour ce système.
+pub fn entree_signee(
+    manifeste: &serde_json::Value,
+    outil: &str,
+    public: &[u8; 32],
+    pq: &[u8],
+) -> Result<Option<(u32, Pinned)>, String> {
+    let Some(e) = manifeste.get(outil).filter(|e| !e.is_null()) else {
+        return Ok(None);
+    };
+    let champ = |nom: &str| e[nom].as_str().unwrap_or_default().to_string();
+    let serie = manifeste["serie"]
+        .as_u64()
+        .and_then(|n| u32::try_from(n).ok())
+        .unwrap_or(0);
+    let p = Pinned {
+        outil: outil.into(),
+        tag: champ("tag"),
+        asset: champ("asset"),
+        sha256: champ("sha256"),
+    };
+    let valide = serie > 0
+        && matches!(outil, STREAMLINK | STREAMLINK_MACOS | STREAMLINK_LINUX)
+        && safe_field(&p.tag)
+        && safe_field(&p.asset)
+        && p.asset.starts_with("streamlink-")
+        && p.asset.ends_with(".zip")
+        && is_sha256(&p.sha256);
+    if !valide {
+        return Err("manifeste de Streamlink invalide".into());
+    }
+    let (texte, usage) = (texte_signe(serie, &p), crate::Publication::Composant);
+    if !crate::publication_verify(public, usage, &texte, &champ("sig"))
+        || !crate::publication_pq_verify(pq, usage, &texte, &champ("sigpq"))
+    {
+        return Err("manifeste de Streamlink non signé par l'éditeur : refusé".into());
+    }
+    Ok(Some((serie, p)))
+}
 
 /// Version validée d'un composant ; `None` si le composant est inconnu.
 pub fn pinned(outil: &str) -> Option<Pinned> {
@@ -90,7 +147,6 @@ pub fn pinned(outil: &str) -> Option<Pinned> {
         })
 }
 
-#[cfg(test)]
 fn safe_field(s: &str) -> bool {
     !s.is_empty()
         && s.len() <= 200
@@ -99,7 +155,6 @@ fn safe_field(s: &str) -> bool {
         && !s.starts_with('.')
 }
 
-#[cfg(test)]
 fn is_sha256(s: &str) -> bool {
     s.len() == 64
         && s.bytes()
@@ -176,6 +231,59 @@ mod tests {
     }
 
     #[test]
+    fn manifeste_signe() {
+        use crate::{publication_pq_sign, publication_sign, Publication};
+        let sk = ed25519_dalek::SigningKey::from_bytes(&[3; 32]);
+        let pk = sk.verifying_key().to_bytes();
+        let pq = crate::pq_public_from_seed(&[4; 32]);
+        let p = Pinned {
+            outil: STREAMLINK.into(),
+            tag: "8.7.0-1".into(),
+            asset: "streamlink-8.7.0-1-py315-x86_64.zip".into(),
+            sha256: "ab".repeat(32),
+        };
+        let signe = |usage: Publication| {
+            let t = texte_signe(7, &p);
+            serde_json::json!({ "serie": 7, STREAMLINK: {
+                "tag": p.tag, "asset": p.asset, "sha256": p.sha256,
+                "sig": publication_sign(&sk, usage, &t),
+                "sigpq": publication_pq_sign(&[4; 32], usage, &t),
+            }})
+        };
+        let bon = signe(Publication::Composant);
+        let lire = |m: &serde_json::Value, outil: &str| entree_signee(m, outil, &pk, &pq);
+        assert_eq!(lire(&bon, STREAMLINK), Ok(Some((7, p.clone()))));
+        assert_eq!(lire(&bon, STREAMLINK_LINUX), Ok(None), "autre système");
+        assert!(
+            lire(&signe(Publication::MiseAJourCiblee), STREAMLINK).is_err(),
+            "signature d'un autre usage"
+        );
+        // Tout champ modifié, ou une seule des deux signatures : refusé.
+        let mut m = bon.clone();
+        m["serie"] = 8.into();
+        assert!(lire(&m, STREAMLINK).is_err());
+        for (champ, valeur) in [
+            ("tag", "8.7.0-2".to_string()),
+            ("tag", "../../x".into()),
+            ("asset", "streamlink-autre.zip".into()),
+            ("sha256", "cd".repeat(32)),
+            ("sig", String::new()),
+            ("sigpq", String::new()),
+        ] {
+            let mut m = bon.clone();
+            m[STREAMLINK][champ] = valeur.into();
+            assert!(lire(&m, STREAMLINK).is_err(), "{champ}");
+        }
+        // Entrée déplacée vers un autre système, ou libmpv : refusé.
+        for outil in [STREAMLINK_MACOS, LIBMPV] {
+            let m = serde_json::json!({ "serie": 7, outil: bon[STREAMLINK] });
+            assert!(lire(&m, outil).is_err(), "{outil}");
+        }
+        assert!(entree_signee(&bon, STREAMLINK, &[0; 32], &pq).is_err());
+        assert!(entree_signee(&bon, STREAMLINK, &pk, &[]).is_err());
+    }
+
+    #[test]
     fn adresse_de_telechargement() {
         let ok = "https://github.com/streamlink/windows-builds/releases/download/8.6.3-1/a.zip";
         assert!(download_url_ok(STREAMLINK, ok));
@@ -196,6 +304,17 @@ mod tests {
             STREAMLINK,
             "https://github.com.evil.example/streamlink/windows-builds/releases/download/a"
         ));
+        assert!(download_url_ok(
+            LIBMPV,
+            "https://github.com/Keeyzn/velka-composants-windows/releases/download/x/y.7z"
+        ));
+        assert!(
+            !download_url_ok(
+                LIBMPV,
+                "https://github.com/zhongfly/mpv-winbuild/releases/download/x/y.7z"
+            ),
+            "dépôt qui efface ses anciennes versions"
+        );
         assert!(download_url_ok(
             LIBMPV_MACOS,
             "https://github.com/Keeyzn/velka-composants-mac/releases/download/2026-11-25/a.zip"

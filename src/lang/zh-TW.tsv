@@ -1,4 +1,3 @@
-Aide	說明
 Réduire	最小化
 Agrandir	最大化
 Restaurer	還原
@@ -33,23 +32,15 @@ Annuler	取消
 spectateurs	位觀眾
 Hors ligne	離線
 Cette chaîne n'existe pas.	此頻道不存在。
-Statut indisponible, vous pouvez quand même essayer.	無法取得狀態，你仍可嘗試。
 Accueil	首頁
 En direct	直播中
 chaînes	個頻道
-Favoris	最愛
-Spectateurs	觀眾
-au total	合計
-Résultat	結果
 Vérification…	正在檢查…
 Regarder	觀看
-Nom de chaîne invalide.	頻道名稱無效。
-En direct parmi vos favoris	最愛中正在直播
 Aucun favori en direct pour le moment.	目前沒有最愛的頻道在直播。
 Récents	最近
 Retirer de l'historique	從歷史紀錄中移除
 Rechercher	搜尋
-Plateforme	平台
 Réglages	設定
 Quitter le PiP	退出子母畫面
 Pause	暫停
@@ -70,6 +61,8 @@ Lecture vidéo	影片播放
 Qualité par défaut	預設畫質
 Faible latence	低延遲
 Désactiver pour un flux plus stable	關閉可讓串流更穩定
+Ouverture rapide des lives	快速開啟直播
+Jusqu'à 1,5 s de gagné au clic, pour 40 à 90 Mo de mémoire en plus.	點擊後最多快 1.5 秒，多占用 40 至 90 MB 記憶體。
 Codecs avancés (jusqu'à 1440p)	進階編解碼器（最高 1440p）
 H.265 et AV1, sur les chaînes qui les diffusent. Au prochain live.	H.265 與 AV1，適用於使用它們直播的頻道。下次直播時生效。
 Réduire la barre latérale	收合側邊欄
@@ -84,16 +77,12 @@ Langue	語言
 Sombre	石板
 Dark	深色
 Clair	淺色
-Compte Twitch	Twitch 帳戶
+Compte Twitch	Twitch 帳號
 Connecté en tant que	已登入為
 Vous pouvez écrire dans le chat.	你可以在聊天室發言。
 chaînes suivies sur Twitch chargées.	個已追隨的 Twitch 頻道已載入。
 Impossible de charger vos chaînes suivies pour le moment.	暫時無法載入你追隨的頻道。
 Chargement de vos chaînes suivies…	正在載入你追隨的頻道…
-En direct parmi vos chaînes suivies sur Twitch	你追隨的 Twitch 頻道中正在直播
-Suivies sur Twitch	Twitch 上的追隨
-Prévient quand un favori passe en direct	收藏的頻道開播時通知你
-Activé : vos favoris sont vérifiés toutes les minutes en arrière-plan, même pendant un live. Cela utilise un peu plus d'internet et de mémoire.	開啟：即使在觀看直播時，也會每分鐘在背景檢查你的最愛。這會多用一點網路和記憶體。
 Chaînes dans la barre latérale	側邊欄中的頻道
 Chaînes sur l'accueil	首頁上的頻道
 Qualité utilisée à l'ouverture d'un live. « Source » est la qualité maximale de la chaîne ; « Audio » ne joue que le son.	開啟直播時使用的畫質。「Source」是頻道的最高畫質；「Audio」只播放聲音。
@@ -110,7 +99,7 @@ Temps sans bouger la souris avant que les boutons posés sur la vidéo disparais
 Quand vous quittez la page d'un live avec « Retour », il continue dans une petite fenêtre en bas à droite. Désactivé : il s'arrête.	用「返回」離開直播頁面時，直播會在右下角的小視窗中繼續。關閉：直播停止。
 Fréquence à laquelle l'accueil vérifie quelles chaînes sont en direct. Plus c'est rapide, plus cela utilise internet. « Manuelle » : seulement avec le bouton Actualiser.	首頁檢查哪些頻道正在直播的頻率。越快，用的網路越多。「手動」：僅在按下「重新整理」按鈕時檢查。
 Télécharge une image du direct pour chaque carte. Désactivez pour économiser des données.	為每張卡片下載一張直播畫面。關閉可節省流量。
-Les chaînes que vous suivez sur votre compte Twitch (il faut être connecté dans la carte « Compte Twitch »).	你在 Twitch 帳戶上追隨的頻道（需要在「Twitch 帳戶」卡片中登入）。
+Les chaînes que vous suivez sur votre compte Twitch (il faut être connecté dans la carte « Compte Twitch »).	你在 Twitch 帳號上追隨的頻道（需要在「Twitch 帳號」卡片中登入）。
 Nombre maximum de chaînes Twitch en direct listées dans la barre de gauche (ce n'est pas un délai).	左側欄中列出的直播中 Twitch 頻道的數量上限（不是時間）。
 Nombre maximum de chaînes Twitch en direct affichées sur la page d'accueil (ce n'est pas un délai).	首頁上顯示的直播中 Twitch 頻道的數量上限（不是時間）。
 Garde le jeu sélectionné dans la barre « Jeux en direct » au prochain lancement.	下次啟動時保留在「直播中的遊戲」列中選擇的遊戲。
@@ -121,15 +110,12 @@ Nombre de chaînes proposées quand un live est hors ligne ou terminé.	直播�
 Les boutons latéraux de la souris changent de page, comme dans un navigateur. Alt + flèche gauche ou droite fait pareil.	滑鼠側鍵可以切換頁面，就像在瀏覽器中一樣。Alt + 向左鍵或向右鍵也可以。
 Le pointeur devient une main au-dessus des boutons et des cartes.	滑鼠指標在按鈕和卡片上方時變成手形。
 Complet : fondus, glissements, cascades et compteurs animés. Réduit : fondus et changements de couleur seulement, sans déplacement. Désactivé : aucune animation (utile sur un ordinateur lent). Le réglage d'animations de Windows n'est pas pris en compte.	完整：淡入淡出、滑動、依序出現與動態計數器。減少：僅保留淡入淡出與顏色變化，不含位移。關閉：無任何動畫（適合較慢的電腦）。不會參考 Windows 的動畫設定。
-Affiche une notification Windows quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	最愛的頻道開播時顯示 Windows 通知。應用程式需要保持開啟（可以最小化）。
 Lance Velka automatiquement quand vous ouvrez votre session Windows.	登入 Windows 時自動啟動 Velka。
 Photos de profil et émotes déjà téléchargées. Les vider libère de la place ; elles se retéléchargent au besoin.	已下載的頭像和表情符號。清除可釋放空間；需要時會重新下載。
 Notifications Windows	Windows 通知
-Prévient quand un favori passe en direct. Vérifie vos favoris toutes les minutes, même pendant un live : utilise un peu plus d'internet et de mémoire.	最愛的頻道開播時通知你。即使在觀看直播時也會每分鐘檢查最愛：會多用一點網路和記憶體。
 Envoyer une notification de test	傳送測試通知
 est en direct	正在直播
 Notification de test : tout fonctionne.	測試通知：一切正常。
-Volume et lecteur	音量和播放器
 Démarrer en muet	啟動時靜音
 Volume fixe au lancement	啟動時固定音量
 Sinon : le dernier volume utilisé	否則：使用上次的音量
@@ -154,7 +140,7 @@ Images perdues au décodage	解碼遺失影格
 Mémoire tampon	緩衝
 Format vidéo	影片格式
 Décodage	解碼
-Arrête le live automatiquement après la durée choisie, à partir du moment où vous changez ce réglage. Une minute avant, un compte à rebours s'affiche sur la vidéo. Le minuteur revient sur Désactivé à chaque nouveau live et à chaque lancement de l'application.	在所選時間後自動停止直播，從你變更此設定的時刻開始計時。提前一分鐘會在影片上顯示倒數。每次開啟新直播和每次啟動應用程式時，計時器都會恢復為「停用」。
+Arrête le live automatiquement après la durée choisie, à partir du moment où vous changez ce réglage. Une minute avant, un compte à rebours s'affiche sur la vidéo. Le minuteur continue d'un live à l'autre, et revient sur Désactivé à chaque lancement de l'application.	在所選時間後自動停止直播，從你變更此設定的時刻開始計時。提前一分鐘會在影片上顯示倒數。切換到其他直播時，計時器會繼續計時；每次啟動應用程式時會恢復為「關閉」。
 Émotes 7TV, BTTV et FFZ	7TV、BTTV 和 FFZ 表情符號
 Émotes animées	動態表情符號
 Badges du chat	聊天室徽章
@@ -170,7 +156,7 @@ Forte	強
 Image plus fine en 480p et 720p	480p 和 720p 下畫面更細緻
 Renforce les contours de l'image (calculé par la carte graphique). Utile sur un flux flou ; trop fort, l'image paraît granuleuse.	強化畫面邊緣（由顯示卡計算）。適合模糊的串流；過強會讓畫面顯得粗糙。
 Utilise un filtre d'agrandissement plus fin quand la vidéo est plus petite que la fenêtre (480p, 720p). Demande davantage à la carte graphique.	當影片小於視窗時（480p、720p）使用更精細的放大濾鏡。對顯示卡要求更高。
-Compte	帳戶
+Compte	帳號
 Qualité et flux	畫質與串流
 Audio	聲音
 Lecteur et comportement	播放器與行為
@@ -180,6 +166,7 @@ Notifications	通知
 Avancé et Système	進階與系統
 Stockage et configuration	儲存空間與設定
 Émotes et badges	表情符號和徽章
+1,5 s	1.5 秒
 2,5 s	2.5 秒
 Mo	MB
 Ko	KB
@@ -196,8 +183,6 @@ Aperçus des lives	直播預覽
 Images du direct sur les cartes	卡片上的直播畫面
 Chaînes suivies sur Twitch	Twitch 上追隨的頻道
 Dans la barre latérale, sur l'accueil et dans les recommandations	在側邊欄、首頁和推薦中
-Dans la barre latérale	在側邊欄中
-Sur l'accueil	在首頁上
 Se souvenir du jeu choisi	記住選擇的遊戲
 Clic sur une carte	點擊卡片
 Ouvrir	開啟
@@ -205,7 +190,7 @@ Taille du texte	文字大小
 Masquer les bots	隱藏機器人
 Horodatage des messages	訊息時間
 Mots surlignés	醒目標示的字詞
-mot, pseudo… (séparés par des virgules)	字詞、暱稱…（以逗號分隔）
+mot, pseudo… (séparés par des virgules)	字詞，暱稱…（以逗號分隔）
 Recommandations	推薦
 Recommandations de chaînes	頻道推薦
 Proposer des chaînes quand un live est hors ligne ou terminé	直播離線或結束時推薦頻道
@@ -223,7 +208,7 @@ Animations	動畫
 Raccourcis clavier	鍵盤快捷鍵
 Appuyez sur une touche…	請按一個鍵…
 Rétablir les raccourcis	還原預設快捷鍵
-Raccourcis non modifiables	無法修改的快速鍵
+Raccourcis non modifiables	無法修改的快捷鍵
 Quitter le plein écran, le PiP ou le live	退出全螢幕、子母畫面或直播
 Rechercher une chaîne	搜尋頻道
 Zoom de l'interface	介面縮放
@@ -244,7 +229,6 @@ Flèche bas	向下鍵
 Flèche gauche	向左鍵
 Flèche droite	向右鍵
 Entrée	Enter
-Jeux en direct	直播中的遊戲
 Aucun live pour ce jeu en ce moment.	這個遊戲目前沒有直播。
 Chaînes recommandées	推薦頻道
 Ajouter aux favoris	加入最愛
@@ -282,7 +266,6 @@ Ouvrir le dossier du journal	開啟記錄資料夾
 Connexion au chat…	正在連線至聊天室…
 Reconnexion du chat	正在重新連線聊天室
 Envoyer un message	傳送訊息
-Jeton requis pour écrire (Réglages)	發言需要權杖（設定）
 Revenir en bas	回到底部
 Réponse de Twitch inattendue pour ce jeton.	Twitch 對此權杖的回應異常。
 Jeton refusé par Twitch (expiré ou invalide).	Twitch 拒絕了權杖（已過期或無效）。
@@ -300,7 +283,6 @@ Préparation…	正在準備…
 Le rendu OpenGL n'est pas disponible.	無法使用 OpenGL 繪製。
 Impossible de joindre GitHub :	無法連線至 GitHub：
 Réponse GitHub illisible :	無法讀取 GitHub 的回應：
-Aucune archive compatible dans la dernière version.	最新版本中沒有相容的壓縮檔。
 Téléchargement impossible :	下載失敗：
 Écriture impossible :	寫入失敗：
 Téléchargement interrompu :	下載中斷：
@@ -324,20 +306,12 @@ Contraste élevé	高對比
 Automatique	自動
 Activé	開
 Focus clavier renforcé	加強鍵盤焦點
-Couleurs	顏色
-Code couleur	色碼
-Couleur non appliquée : le contraste est trop faible.	未套用此顏色：對比過低。
-Couleur conforme la plus proche :	最接近的合規顏色：
-Utiliser cette couleur	使用此顏色
 Mises à jour	更新
 À jour	已是最新
-Mise à jour disponible	有可用更新
 Chemin personnalisé	自訂路徑
 Version inconnue	版本未知
 Installée :	已安裝：
 Disponible :	可用版本：
-Mise à jour en cours…	正在更新…
-Redémarrage nécessaire	需要重新啟動
 Impossible de vérifier les mises à jour :	無法檢查更新：
 Échec de la mise à jour, version précédente conservée :	更新失敗，已保留先前的版本：
 Versions des composants non validées par l'éditeur.	元件版本未經發行者驗證。
@@ -358,19 +332,17 @@ Option du lecteur refusée :	播放器拒絕了選項：
 Propriété du lecteur refusée :	播放器拒絕了屬性：
 Commande du lecteur refusée :	播放器拒絕了命令：
 Se connecter	登入
-Replier le chat	收合聊天
-Chat du live	直播聊天室
+Replier le chat	收合聊天室
 Changer le côté du chat	將聊天室移到另一側
-Afficher le chat	顯示聊天
-Qualité maximale proposée par la chaîne, sans réduction.	頻道提供的最高畫質，不做縮減。
+Afficher le chat	顯示聊天室
 Fenêtre PiP au format de la vidéo	子母畫面視窗符合影片比例
 En mini-fenêtre PiP, la fenêtre prend le format du live pour supprimer les bandes noires.	在子母畫面小視窗中，視窗採用直播的畫面比例，以消除黑邊。
-spectateur	觀眾
+spectateur	位觀眾
 Actualisation en cours	正在重新整理…
 Qualité	畫質
 Redémarrer l'application	重新啟動應用程式
 Passer	略過
-Suivant	下一步
+Suivant	下一個
 C'est parti	開始吧
 Chat avec émotes	附表情的聊天
 Mini-lecteur et PiP	迷你播放器與子母畫面
@@ -385,43 +357,37 @@ Revoir le didacticiel	重新檢視導覽
 Le live démarre sans le son ; vous le réactivez quand vous voulez.	直播會靜音開始，你可以隨時開啟聲音。
 Agrandit ou réduit le texte des messages du chat.	放大或縮小聊天訊息的文字。
 Affiche l'heure devant chaque message du chat.	在每則聊天訊息前顯示時間。
-Place le chat à gauche de la vidéo au lieu de la droite.	將聊天放在影片左側而不是右側。
-Favori	收藏
-Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux favoris ».	尚無收藏。搜尋頻道後選擇「加入收藏」。
-Retirer des favoris	從收藏中移除
+Place le chat à gauche de la vidéo au lieu de la droite.	將聊天室放在影片左側而不是右側。
+Favori	最愛
+Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux favoris ».	尚無最愛。搜尋頻道後選擇「加入最愛」。
+Retirer des favoris	從最愛中移除
 Connexion en cours	連線中
 Audio du live uniquement	僅直播音訊
-Dans la fenêtre principale, l'image prend exactement le format du live (coins arrondis, sans bandes autour) et reste centrée.	在主視窗中，畫面完全採用直播的比例（圓角，無黑邊）並置中顯示。
 Taille et place d'origine	原始大小與位置
 Chaîne ouverte au démarrage	啟動時開啟的頻道
 Démarrage et fenêtre	啟動與視窗
 Son live s'ouvre au lancement si elle est en direct. Sinon, l'accueil s'affiche normalement.	若該頻道正在直播，啟動時會直接開啟其直播。否則照常顯示首頁。
 Nom de la chaîne	頻道名稱
 Au lancement, si cette chaîne est en direct, son live s'ouvre directement dans le lecteur. Hors ligne ou introuvable, l'accueil s'affiche normalement.	啟動時若該頻道正在直播，會直接在播放器中開啟。離線或找不到時照常顯示首頁。
-Enregistrée	已儲存
 En attente de messages…	正在等待訊息…
 Confirmer la déconnexion	確認登出
 Affiche d'abord les lives qui ont le plus de spectateurs.	優先顯示觀眾最多的直播。
 Affiche d'abord les lives qui ont le moins de spectateurs.	優先顯示觀眾最少的直播。
-Spectateurs : décroissant	觀眾：遞減
-Spectateurs : croissant	觀眾：遞增
 5 s	5 秒
 10 s	10 秒
-Pour charger vos chaînes suivies, déconnectez-vous puis reconnectez-vous.	要載入你追蹤的頻道，請先登出再重新登入。
-Reconnectez-vous dans Réglages pour afficher vos chaînes suivies sur Twitch.	請在設定中重新登入，以顯示你在 Twitch 上追蹤的頻道。
+Pour charger vos chaînes suivies, déconnectez-vous puis reconnectez-vous.	要載入你追隨的頻道，請先登出再重新登入。
+Reconnectez-vous dans Réglages pour afficher vos chaînes suivies sur Twitch.	請在設定中重新登入，以顯示你在 Twitch 上追隨的頻道。
 Une page Twitch s'est ouverte. Vérifiez ce code, puis cliquez sur « Autoriser » :	已開啟 Twitch 頁面。請核對此代碼，然後點擊「授權」：
 Utilisée en ce moment : redémarrez l'application pour la mettre à jour.	正在使用中：請重新啟動應用程式以更新。
-Réinitialiser remet les réglages, les favoris et l'historique à zéro. Les outils restent installés.	重設會將設定、收藏和歷史記錄恢復為初始狀態。工具仍保持已安裝。
-Désinstaller supprime les outils, les réglages, l'historique et le cache, puis ferme l'application.	解除安裝會刪除工具、設定、歷史記錄和快取，然後關閉應用程式。
-Tout remettre à zéro ? Réglages, favoris et historique seront perdus.	全部重設？設定、收藏和歷史記錄將會遺失。
-Tout supprimer ? Outils, réglages, historique et cache seront effacés définitivement.	全部刪除？工具、設定、歷史記錄和快取將被永久清除。
-Ce jeton n'a pas le droit d'écrire dans le chat (chat:edit).	此權杖無權在聊天中發言（chat:edit）。
+Réinitialiser remet les réglages, les favoris et l'historique à zéro. Les outils restent installés.	重設會將設定、最愛和歷史紀錄恢復為初始狀態。工具仍保持已安裝。
+Désinstaller supprime les outils, les réglages, l'historique et le cache, puis ferme l'application.	解除安裝會刪除工具、設定、歷史紀錄和快取，然後關閉應用程式。
+Tout remettre à zéro ? Réglages, favoris et historique seront perdus.	全部重設？設定、最愛和歷史紀錄將會遺失。
+Tout supprimer ? Outils, réglages, historique et cache seront effacés définitivement.	全部刪除？工具、設定、歷史紀錄和快取將被永久清除。
+Ce jeton n'a pas le droit d'écrire dans le chat (chat:edit).	此權杖無權在聊天室發言（chat:edit）。
 Ils sont installés dans votre dossier utilisateur, sans droits administrateur.	它們安裝在你的使用者資料夾中，無需系統管理員權限。
 libmpv est introuvable. Réinstallez les outils depuis les réglages.	找不到 libmpv。請在設定中重新安裝工具。
 Streamlink est introuvable. Réinstallez les outils depuis les réglages.	找不到 Streamlink。請在設定中重新安裝工具。
-Afficher le menu	顯示選單
-Masquer le menu	隱藏選單
-Chat réservé aux followers	僅限追隨者的聊天
+Chat réservé aux followers	僅限追隨者的聊天室
 Échec de la connexion.	連線失敗。
 Connexion annulée	連線已取消
 Rapport de la dernière fermeture inattendue, sans donnée personnelle. Rien n'est envoyé automatiquement.	上次意外關閉的報告，不含個人資料。不會自動傳送任何內容。
@@ -436,24 +402,24 @@ Réduit	減少
 Ouvre le dossier du journal, copie le diagnostic (version, Windows, carte graphique, composants) ou le rapport de plantage local pour le support. Rien n'est envoyé automatiquement.	開啟記錄檔資料夾，並複製診斷資訊（版本、Windows、顯示卡、元件）或本機當機報告以供支援使用。不會自動傳送任何內容。
 À propos	關於
 Version de l'application	應用程式版本
-Décodage vidéo matériel (GPU)	硬體視訊解碼(GPU)
-Utile si la vidéo saccade ou si le processeur chauffe. « Automatique » : réglage d'origine de l'application. « Activé » : la carte graphique décode la vidéo, avec retour automatique au décodage normal si elle n'y arrive pas. « Désactivé » : décodage normal par le processeur. Le changement s'applique tout de suite : le live en cours est relancé.	影片卡頓或處理器發熱時很有幫助。「自動」:應用程式的原始設定。「開啟」:由顯示卡解碼影片,失敗時自動回到一般解碼。「關閉」:由處理器進行一般解碼。變更會立即生效:進行中的直播將重新啟動。
+Décodage vidéo matériel (GPU)	硬體視訊解碼（GPU）
+Utile si la vidéo saccade ou si le processeur chauffe. « Automatique » : réglage d'origine de l'application. « Activé » : la carte graphique décode la vidéo, avec retour automatique au décodage normal si elle n'y arrive pas. « Désactivé » : décodage normal par le processeur. Le changement s'applique tout de suite : le live en cours est relancé.	影片卡頓或處理器發熱時很有幫助。「自動」：應用程式的原始設定。「開」：由顯示卡解碼影片，失敗時自動回到一般解碼。「關閉」：由處理器進行一般解碼。變更會立即生效：進行中的直播將重新啟動。
 Périphérique de sortie	輸出裝置
 Périphérique par défaut du système	系統預設裝置
-Choisit le casque ou les enceintes pour le son des lives, sans changer le son de Windows. « Périphérique par défaut du système » suit le choix de Windows. Le changement s'applique tout de suite. Si le périphérique choisi disparaît (casque débranché), l'application revient au choix par défaut.	為直播聲音選擇耳機或喇叭,而不變更 Windows 的音效設定。「系統預設裝置」會跟隨 Windows 的選擇。變更會立即生效。若所選裝置消失(耳機被拔除),應用程式會回到預設選擇。
-Le périphérique audio choisi n'est plus disponible : retour au périphérique par défaut.	所選音訊裝置已無法使用:已回到系統預設裝置。
+Choisit le casque ou les enceintes pour le son des lives, sans changer le son de Windows. « Périphérique par défaut du système » suit le choix de Windows. Le changement s'applique tout de suite. Si le périphérique choisi disparaît (casque débranché), l'application revient au choix par défaut.	為直播聲音選擇耳機或喇叭，而不變更 Windows 的音效設定。「系統預設裝置」會跟隨 Windows 的選擇。變更會立即生效。若所選裝置消失（耳機被拔除），應用程式會回到預設選擇。
+Le périphérique audio choisi n'est plus disponible : retour au périphérique par défaut.	所選音訊裝置已無法使用：已回到系統預設裝置。
 Captures d'écran	螢幕擷取畫面
 Dossier d'enregistrement	儲存資料夾
 Parcourir…	瀏覽…
 Ouvrir le dossier	開啟資料夾
-Dossier où la touche S enregistre les captures d'écran. Par défaut : le dossier « Velka » de vos Images. Le dossier choisi doit accepter l'écriture ; s'il disparaît (disque débranché, dossier supprimé), l'application revient au dossier par défaut. Le changement s'applique à la prochaine capture.	按 S 鍵儲存螢幕擷取畫面的資料夾。預設:「圖片」中的「Velka」資料夾。所選資料夾必須允許寫入;若它消失(磁碟被拔除、資料夾被刪除),應用程式會回到預設資料夾。變更會在下一次擷取時生效。
-Le dossier des captures n'est plus disponible : retour au dossier par défaut.	擷取畫面資料夾已無法使用:已回到預設資料夾。
-Ce dossier n'accepte pas l'écriture : choisissez-en un autre.	此資料夾不允許寫入:請選擇其他資料夾。
+Dossier où la touche S enregistre les captures d'écran. Par défaut : le dossier « Velka » de vos Images. Le dossier choisi doit accepter l'écriture ; s'il disparaît (disque débranché, dossier supprimé), l'application revient au dossier par défaut. Le changement s'applique à la prochaine capture.	按 S 鍵儲存螢幕擷取畫面的資料夾。預設：「圖片」中的「Velka」資料夾。所選資料夾必須允許寫入；若它消失（磁碟被拔除、資料夾被刪除），應用程式會回到預設資料夾。變更會在下一次擷取時生效。
+Le dossier des captures n'est plus disponible : retour au dossier par défaut.	擷取畫面資料夾已無法使用：已回到預設資料夾。
+Ce dossier n'accepte pas l'écriture : choisissez-en un autre.	此資料夾不允許寫入：請選擇其他資料夾。
 Aucun	無
 Effacer un raccourci	清除快捷鍵
 Réduire dans la zone de notification à la fermeture	關閉時最小化到通知區域
 L'application reste active en fond pour les notifications	應用程式會在背景繼續執行以傳送通知
-La croix de fermeture cache la fenêtre dans la zone de notification (près de l'horloge) au lieu de quitter ; le live en cours est arrêté. Clic gauche sur l'icône : rouvrir. Clic droit : Ouvrir ou Quitter. Pour être prévenu quand un favori passe en direct, activez aussi « Notifications Windows ».	按下關閉按鈕時，視窗會隱藏到通知區域（時鐘旁）而不是結束；正在播放的直播會停止。左鍵按一下圖示可重新開啟，右鍵按一下可選擇「開啟」或「結束」。若要在收藏的實況主開播時收到提醒，請同時開啟「Windows 通知」。
+La croix de fermeture cache la fenêtre dans la zone de notification (près de l'horloge) au lieu de quitter ; le live en cours est arrêté. Clic gauche sur l'icône : rouvrir. Clic droit : Ouvrir ou Quitter. Pour être prévenu quand un favori passe en direct, activez aussi « Notifications Windows ».	按下關閉按鈕時，視窗會隱藏到通知區域（時鐘旁）而不是結束；正在播放的直播會停止。左鍵按一下圖示可重新開啟，右鍵按一下可選擇「開啟」或「結束」。若要在最愛的頻道開播時收到提醒，請同時開啟「Windows 通知」。
 Ouvrir Velka	開啟 Velka
 Quitter	結束
 Velka reste actif dans la zone de notification. Clic droit sur l'icône pour quitter.	Velka 仍在通知區域執行。右鍵按一下圖示可結束。
@@ -462,9 +428,9 @@ Vous utilisez la dernière version.	你使用的已是最新版本。
 Mise à jour {version} disponible	有可用更新 {version}
 Impossible de se connecter. Vérifiez votre connexion internet.	無法連線。請檢查網路連線。
 La recherche de mise à jour a échoué.	檢查更新失敗。
-Historique des chaînes	頻道記錄
-Effacer l'historique	清除記錄
-Historique effacé.	記錄已清除。
+Historique des chaînes	頻道歷史紀錄
+Effacer l'historique	清除歷史紀錄
+Historique effacé.	歷史紀錄已清除。
 Ouvrir le dossier de configuration	開啟設定資料夾
 Options du lecteur	播放器選項
 Perso	自訂
@@ -485,8 +451,6 @@ Lance Velka automatiquement quand vous ouvrez votre session macOS.	登入 macOS 
 Lance Velka automatiquement quand vous ouvrez votre session Linux.	登入 Linux 時自動啟動 Velka。
 Notifications macOS	macOS 通知
 Notifications Linux	Linux 通知
-Affiche une notification macOS quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	最愛的頻道開播時顯示 macOS 通知。應用程式需要保持開啟（可以最小化）。
-Affiche une notification Linux quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	最愛的頻道開播時顯示 Linux 通知。應用程式需要保持開啟（可以最小化）。
 Multistream	多路直播
 Regardez jusqu'à 4 lives en même temps.	最多同時觀看 4 個直播。
 Ajouter une chaîne	新增頻道
@@ -512,7 +476,6 @@ Signaler un bug	回報問題
 La connexion Twitch n'a pas pu être enregistrée de façon sécurisée (trousseau du système indisponible) : elle sera perdue à la fermeture de Velka.	無法安全儲存 Twitch 登入（系統鑰匙圈無法使用）：關閉 Velka 後登入將會遺失。
 Velka est gratuit et le restera. Si l'application vous plaît, un petit don aide à la faire vivre.	Velka 免費，並將一直免費。如果你喜歡這個應用程式，一點小小的贊助能幫助它持續發展。
 Plus tard	稍後
-En direct maintenant	正在直播
 Tous	全部
 Couleur	顏色
 Thème et couleur de l'application.	應用程式的主題和顏色。
@@ -526,11 +489,8 @@ Bleu	藍色
 Cyan	青色
 Sarcelle	藍綠色
 Vert	綠色
-Récent en direct	最近直播
 Filtrer les langues	篩選語言
 Aucune langue trouvée.	找不到語言。
-Remplir la fenêtre	填滿視窗
-Revenir à la page	返回頁面
 Lueur du lecteur	播放器光暈
 Aucune	無
 Statique	靜態
@@ -545,19 +505,186 @@ Il y a {n} jours	{n} 天前
 Impossible de charger les rediffusions.	無法載入過往直播。
 Cette vidéo est réservée aux abonnés.	此影片僅限訂閱者觀看。
 Cette vidéo n'est plus disponible.	此影片已無法觀看。
-Position dans la vidéo	影片中的位置
+Cette vidéo n'a pas pu être lue.	無法播放此影片。
 Aucune chaîne trouvée.	找不到頻道。
 Vidéos	影片
 Clips	剪輯
 Impossible de charger les clips.	無法載入剪輯。
-Aucun clip sur cette chaîne ces 30 derniers jours.	此頻道最近 30 天沒有剪輯。
 Revenir au Multistream	返回多路直播
 Son coupé	已靜音
 Répondre	回覆
 Réponse à	回覆
 Annuler la réponse	取消回覆
 Ajouté aux favoris	已加入最愛
-Retiré des favoris	已從最愛中移除
 Revenez plus tard, ou regardez une autre chaîne en direct.	稍後再來，或觀看其他正在直播的頻道。
 Chargement de la VOD en cours	正在載入重播
 Chargement du clip en cours	正在載入剪輯
+Suivre le son	跟隨聲音
+Plus d'actions	更多操作
+Message non envoyé : mode lent, vous pourrez écrire dans {n} s.	訊息未送出：慢速模式，{n} 秒後可再次發言。
+Message non envoyé : mode lent, attendez avant d'écrire à nouveau.	訊息未送出：慢速模式，請稍候再發言。
+Message non envoyé : identique à votre message précédent.	訊息未送出：與你上一則訊息相同。
+Message non envoyé : ce chat refuse les messages déjà écrits par quelqu'un.	訊息未送出：此聊天室不接受他人已發過的訊息。
+Message non envoyé : chat réservé aux abonnés.	訊息未送出：僅限訂閱者的聊天室。
+Message non envoyé : chat réservé aux emotes.	訊息未送出：僅限表情符號的聊天室。
+Message non envoyé : chat réservé aux followers.	訊息未送出：僅限追隨者的聊天室。
+Message non envoyé : vous êtes exclu temporairement de ce chat.	訊息未送出：你在此聊天室被暫時禁言。
+Message non envoyé : vous êtes banni de ce chat.	訊息未送出：你已被此聊天室封鎖。
+Message non envoyé : trop de messages, patientez un peu.	訊息未送出：傳送過於頻繁，請稍候。
+Message non envoyé : ce chat demande un compte vérifié (téléphone ou e-mail).	訊息未送出：此聊天室需要已驗證的帳號（手機或電子郵件）。
+Message non envoyé : retenu par la modération automatique.	訊息未送出：已被自動管理攔截。
+Message non envoyé : refusé par Twitch.	訊息未送出：被 Twitch 拒絕。
+Message supprimé par la modération	訊息已被管理員刪除
+Mode lent : un message toutes les {n} s	慢速模式：每 {n} 秒一則訊息
+Chat réservé aux emotes	僅限表情符號的聊天室
+Chat réservé aux abonnés	僅限訂閱者的聊天室
+Abonnements et raids dans le chat	在聊天室顯示訂閱和突襲
+Affiche dans le chat les abonnements, les abonnements offerts, les raids et les annonces des modérateurs.	在聊天室顯示訂閱、贈送訂閱、突襲和管理員公告。
+Ouvrir ce lien ?	開啟此連結？
+Ce lien mène hors de Twitch, vers :	此連結將離開 Twitch，前往：
+Populaires en ce moment	目前熱門
+Installer ({taille})	安裝（{taille}）
+Détails	詳細資訊
+Se connecter pour écrire	登入後發言
+Dernières VOD	最新重播
+Pseudos ignorés	已忽略的使用者
+pseudo, pseudo… (séparés par des virgules)	使用者，使用者…（以逗號分隔）
+Les messages de ces comptes ne s'affichent plus dans le chat de Velka. Ils ne sont pas bloqués sur Twitch.	這些帳號的訊息不再顯示在 Velka 的聊天室中。它們不會在 Twitch 上被封鎖。
+Ouvrir sa chaîne	開啟其頻道
+Copier le pseudo	複製使用者名稱
+Ignorer ce pseudo	忽略此使用者
+Emotes	表情符號
+Vitesse	速度
+Vitesse des VOD	重播速度
+Vitesse de lecture des VOD et des clips, gardée d'une vidéo à l'autre. Le live est toujours lu à vitesse normale.	重播和剪輯的播放速度，切換影片時維持不變。直播一律以正常速度播放。
+Tout	全部
+24 h	24 小時
+7 jours	7 天
+30 jours	30 天
+Temps fort	精華
+Vidéo importée	上傳的影片
+Afficher plus	顯示更多
+Aucun clip sur cette chaîne pour cette période.	此頻道在這段期間沒有剪輯。
+Chat rejoué	聊天重播
+Parcourir	瀏覽
+Catégories	分類
+Ma langue	我的語言
+Toutes les langues	所有語言
+Impossible de charger les lives de cette catégorie.	無法載入此分類的直播。
+Aucun live dans cette catégorie pour cette langue.	此語言下該分類目前沒有直播。
+Impossible de charger les catégories.	無法載入分類。
+Me prévenir quand elle passe en direct	開台時通知我
+Vos chaînes en direct	正在直播的頻道
+Choisissez jusqu'à {n} lives.	最多選擇 {n} 個直播。
+Ajouter ({n})	新增（{n}）
+Annonce	公告
+son activé	聲音已開啟
+Planning	排程
+Ajoutez des favoris ou connectez votre compte Twitch pour voir le planning de vos chaînes.	加入最愛或連結 Twitch 帳號，即可查看你的頻道排程。
+Impossible de charger le planning.	無法載入排程。
+Aucun live prévu cette semaine par vos chaînes.	你的頻道本週都沒有安排直播。
+Demain	明天
+Lundi	星期一
+Mardi	星期二
+Mercredi	星期三
+Jeudi	星期四
+Vendredi	星期五
+Samedi	星期六
+Dimanche	星期日
+Groupes	群組
+Retirer le groupe	移除群組
+Nom du groupe	群組名稱
+Enregistrer	儲存
+Enregistrer ce groupe	儲存此群組
+Groupe {n}	群組 {n}
+{de} part en raid chez {vers} avec {n} spectateurs.	{de} 正帶著 {n} 名觀眾突襲 {vers}。
+Raid vers {nom}	突襲 {nom}
+Suivre le raid	跟隨突襲
+Vérifie au démarrage, puis toutes les 6 heures, si une nouvelle version est disponible. Velka ne s'installe jamais sans votre clic ; Streamlink, qui ouvre les lives, se met à jour tout seul.	啟動時檢查新版本，之後每 6 小時檢查一次。未經你點擊，Velka 絕不會安裝；用於開啟直播的 Streamlink 會自動更新。
+Rediffusion	重播
+Clip	剪輯
+La plus regardée	觀看人數最多
+Voir les lives	查看直播
+Les plus regardées ensuite	其次熱門
+Toutes les catégories	所有分類
+Autres lives	其他直播
+Toutes	全部
+Précédent	上一個
+Ajouter au Multistream	加入多路直播
+Connexion perdue. Reprise…	連線中斷。正在重新連線…
+Son rétabli	聲音已開啟
+Tapez le nom d'une chaîne.	輸入頻道名稱。
+Recherche…	正在搜尋…
+{nom} retiré des favoris	已從最愛移除 {nom}
+{nom} retiré	已移除 {nom}
+{nom} arrêté	已停止 {nom}
+Nouvel essai…	正在重試…
+Volume général	總音量
+Volume de ce live	此直播的音量
+Prochain live dans {durée}	距離下一場直播 {durée}
+Prochain live	下一場直播
+{n} lives	{n} 場直播
+{n} live	{n} 場直播
+Me prévenir	通知我
+Notification activée	已開啟通知
+janvier	1月
+février	2月
+mars	3月
+avril	4月
+mai	5月
+juin	6月
+juillet	7月
+août	8月
+septembre	9月
+octobre	10月
+novembre	11月
+décembre	12月
+Lun.	週一
+Mar.	週二
+Mer.	週三
+Jeu.	週四
+Ven.	週五
+Sam.	週六
+Dim.	週日
+{jour} {mois}	{mois}{jour}日
+{semaine} {jour} {mois}	{mois}{jour}日 {semaine}
+{semaine} {jour}	{semaine} {jour}日
+{de} part en raid chez {vers} avec {n} spectateur.	{de} 正帶著 {n} 名觀眾突襲 {vers}。
+Cette semaine	本週
+Avant	更早
+Les plus vus	觀看最多
+Il reste {durée}	剩餘 {durée}
+Reprendre	繼續觀看
+Revenir	返回
+En lecture	正在播放
+Réservée aux abonnés de la chaîne	僅限頻道訂閱者
+Entrée pour voir ses vidéos	按 Enter 查看影片
+Vos réglages n'ont pas pu être lus : vos changements ne seront pas enregistrés. Fermez Velka, puis rouvrez-le.	無法讀取你的設定，因此你的變更不會儲存。請關閉 Velka，然後重新開啟。
+Prévient quand un favori, ou une chaîne dont la cloche est activée, passe en direct	最愛的頻道或已開啟鈴鐺的頻道開播時通知你
+Velka doit rester ouvert, il peut être réduit. Les chaînes sont vérifiées toutes les minutes, même pendant un live : cela utilise un peu plus d'internet et de mémoire.	Velka 需要保持開啟，可以最小化。即使正在看直播，也會每分鐘檢查一次頻道：會多用一點網路和記憶體。
+Essayez un autre mot, comme « son » ou « chat ».	請換一個詞，例如「音量」或「聊天室」。
+À l'essai	試用中
+Effacer la recherche	清除搜尋
+Fichier introuvable.	找不到檔案。
+La version de Velka est utilisée à la place.	改用 Velka 內建的版本。
+Cette touche sert déjà à se déplacer dans Velka.	此按鍵已用於在 Velka 中移動。
+{h} h {m} min	{h} 小時 {m} 分鐘
+{m} min	{m} 分鐘
+{h} h	{h} 小時
+{h} h {m}	{h} 小時 {m} 分鐘
+{n} s	{n} 秒
+Connexion impossible	無法連線
+Vérifiez votre connexion. Ce qui est déjà installé est gardé.	請檢查你的網路連線。已安裝的內容會保留。
+Installation impossible	安裝失敗
+C'est prêt	準備就緒
+Velka s'ouvre.	正在開啟 Velka。
+Accès aux lives	直播存取
+Lecteur vidéo	影片播放器
+À installer	待安裝
+Un composant n'est plus disponible au téléchargement. Installez la dernière version de Velka.	有一個元件已無法下載。請安裝最新版本的 Velka。
+Le lecteur ne répond pas. Le son de l'ordinateur est peut-être bloqué : redémarrez l'ordinateur, puis réessayez.	播放器沒有回應。電腦的聲音可能已卡住：請重新啟動電腦，然後再試一次。
+Message épinglé	置頂訊息
+Épinglé par {nom}	由 {nom} 置頂
+Afficher le message épinglé	顯示置頂訊息
+Replier le message épinglé	收合置頂訊息
+Lire le message épinglé en entier	閱讀完整的置頂訊息

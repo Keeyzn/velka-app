@@ -1,7 +1,9 @@
 //! Détection, téléchargement et extraction des outils (Streamlink, libmpv).
 //! Les versions validées (étiquette, archive, empreinte) sont inscrites dans `commun::outils` ; l'adresse de
-//! téléchargement vient toujours de l'API des releases GitHub et doit pointer vers le dépôt attendu.
+//! téléchargement vient de l'API des releases GitHub, ou se déduit de l'étiquette quand l'API refuse de répondre. Elle
+//! doit toujours pointer vers le dépôt attendu.
 #![cfg_attr(not(test), deny(clippy::indexing_slicing))] // données reçues du réseau, aucune indexation qui panique
+use crate::streamlink_maj;
 use serde::Deserialize;
 use std::fs::{self, File};
 use std::io::{Read, Write};
@@ -25,7 +27,7 @@ impl Tool {
     }
 
     /// Nom court utilisé dans le manifeste des versions validées.
-    fn key(self) -> &'static str {
+    pub(crate) fn key(self) -> &'static str {
         match self {
             Tool::Streamlink if cfg!(target_os = "macos") => commun::outils::STREAMLINK_MACOS,
             Tool::Libmpv if cfg!(target_os = "macos") => commun::outils::LIBMPV_MACOS,
@@ -49,6 +51,60 @@ impl Tool {
             Tool::Streamlink => "streamlink.exe",
             Tool::Libmpv => "libmpv-2.dll",
         }
+    }
+}
+
+/// Pourquoi une installation a échoué. Le texte est celui à montrer.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Echec {
+    /// Pas de réseau, ou coupé en route : réessayer suffit quand il est revenu.
+    Connexion(String),
+    /// Tout le reste : disque plein, fichier refusé, réponse inattendue.
+    Autre(String),
+}
+
+const PLUS_LA: &str =
+    "Un composant n'est plus disponible au téléchargement. Installez la dernière version de Velka.";
+
+impl Echec {
+    /// Une réponse du serveur, même un refus, n'est pas une coupure.
+    fn du_reseau(quoi: &'static str, e: &ureq::Error) -> Self {
+        use crate::i18n::tr;
+        match e {
+            // Retiré du site : réessayer n'y changera rien.
+            ureq::Error::StatusCode(404 | 410) => Self::Autre(tr(PLUS_LA).to_owned()),
+            ureq::Error::StatusCode(n) => Self::Autre(format!(
+                "{} ({n})",
+                tr("Téléchargement refusé par le serveur.")
+            )),
+            ureq::Error::Json(_) => Self::Autre(format!("{} {e}", tr(quoi))),
+            _ => Self::Connexion(format!("{} {e}", tr(quoi))),
+        }
+    }
+}
+
+impl std::fmt::Display for Echec {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let (Self::Connexion(t) | Self::Autre(t)) = self;
+        f.write_str(t)
+    }
+}
+
+impl From<String> for Echec {
+    fn from(t: String) -> Self {
+        Self::Autre(t)
+    }
+}
+
+impl From<&str> for Echec {
+    fn from(t: &str) -> Self {
+        Self::Autre(t.to_owned())
+    }
+}
+
+impl From<Echec> for String {
+    fn from(e: Echec) -> Self {
+        e.to_string()
     }
 }
 
@@ -85,6 +141,11 @@ pub fn detect(tool: Tool, custom: &str) -> Option<PathBuf> {
     candidates.into_iter().find(|p| p.is_file())
 }
 
+/// Un chemin est donné dans les Réglages, mais il ne mène à aucun fichier : `detect` l'ignore.
+pub fn chemin_introuvable(tool: Tool, custom: &str) -> bool {
+    custom_candidate(tool, custom).is_some_and(|p| !p.is_file())
+}
+
 /// Mac et Linux : un outil trouvé hors du dossier `tools` (Streamlink d'un dossier du `PATH`) est géré par l'utilisateur,
 /// comme un chemin personnalisé : jamais remplacé par l'application.
 fn managed_elsewhere(path: &Path) -> bool {
@@ -99,13 +160,17 @@ fn searches_path(tool: Tool) -> bool {
 /// Cherche l'outil installé par l'application. L'archive de Streamlink place l'exécutable
 /// dans un sous-dossier (`streamlink\bin\streamlink.exe`) : on cherche donc aussi en profondeur.
 pub fn find_in_tools_dir(tool: Tool, tools: &Path) -> Option<PathBuf> {
-    let base = tools.join(tool_subdir(tool));
+    trouver(tool, &tools.join(tool_subdir(tool)))
+}
+
+/// Cherche l'outil dans son propre dossier `base`.
+pub(crate) fn trouver(tool: Tool, base: &Path) -> Option<PathBuf> {
     let name = tool.file_name();
     let direct = [base.join(name), base.join("bin").join(name)];
     direct
         .into_iter()
         .find(|p| p.is_file())
-        .or_else(|| find_file(&base, &[name]))
+        .or_else(|| find_file(base, &[name]))
 }
 
 fn tool_subdir(tool: Tool) -> &'static str {
@@ -124,6 +189,9 @@ struct Release {
 struct Asset {
     name: String,
     browser_download_url: String,
+    /// Taille de l'archive en octets (API GitHub), 0 si elle n'est pas connue.
+    #[serde(default)]
+    size: u64,
 }
 
 fn agent() -> ureq::Agent {
@@ -133,39 +201,88 @@ fn agent() -> ureq::Agent {
         .into()
 }
 
-/// Version validée de ce composant (inscrite dans `commun::outils`). Sans version validée, rien n'est installé.
+/// Version validée de ce composant : inscrite dans `commun::outils`, ou, pour Streamlink, désignée par le dernier
+/// manifeste signé reçu (`streamlink_maj`). Sans version validée, rien n'est installé.
 pub fn validated(tool: Tool) -> Result<commun::outils::Pinned, String> {
+    if tool == Tool::Streamlink {
+        if let Some(p) = streamlink_maj::designee() {
+            return Ok(p);
+        }
+    }
     commun::outils::pinned(tool.key()).ok_or_else(|| {
         crate::i18n::tr("Versions des composants non validées par l'éditeur.").to_string()
     })
 }
 
-/// Release GitHub d'une étiquette validée, et son archive au nom exact du manifeste. L'adresse vient toujours de
-/// l'API GitHub ; elle doit pointer vers les releases du dépôt attendu.
-fn fetch_release(tool: Tool, pinned: &commun::outils::Pinned) -> Result<Asset, String> {
-    let url = format!(
-        "https://api.github.com/repos/{}/releases/tags/{}",
-        tool.repo(),
-        pinned.tag
-    );
-    let mut resp = agent()
+/// Release GitHub d'une étiquette validée, et son archive au nom exact du manifeste. L'adresse doit pointer vers les
+/// releases du dépôt attendu.
+fn fetch_release(tool: Tool, pinned: &commun::outils::Pinned) -> Result<Asset, Echec> {
+    fetch_release_de("https://api.github.com", tool, pinned)
+}
+
+/// Archive validée à son adresse de téléchargement, sans passer par l'API. Son empreinte reste vérifiée à l'arrivée.
+fn asset_direct(tool: Tool, pinned: &commun::outils::Pinned) -> Asset {
+    let (depot, tag, nom) = (tool.repo(), &pinned.tag, &pinned.asset);
+    Asset {
+        name: nom.clone(),
+        browser_download_url: format!("https://github.com/{depot}/releases/download/{tag}/{nom}"),
+        size: 0,
+    }
+}
+
+fn fetch_release_de(
+    api: &str,
+    tool: Tool,
+    pinned: &commun::outils::Pinned,
+) -> Result<Asset, Echec> {
+    let url = format!("{api}/repos/{}/releases/tags/{}", tool.repo(), pinned.tag);
+    let reponse = agent()
         .get(&url)
         .header("Accept", "application/vnd.github+json")
-        .call()
-        .map_err(|e| format!("{} {e}", crate::i18n::tr("Impossible de joindre GitHub :")))?;
-    let release: Release = resp
-        .body_mut()
-        .read_json()
-        .map_err(|e| format!("{} {e}", crate::i18n::tr("Réponse GitHub illisible :")))?;
-    let asset = release
-        .assets
-        .into_iter()
-        .find(|a| a.name == pinned.asset)
-        .ok_or_else(|| crate::i18n::tr("Archive validée introuvable sur GitHub.").to_string())?;
+        .call();
+    let asset = match reponse {
+        // L'API compte 60 demandes par heure et par adresse Internet, partagée par tout un foyer ou une école.
+        Err(ureq::Error::StatusCode(n @ (403 | 429))) => {
+            crate::logging::log(&format!(
+                "{tool:?} : API GitHub refusée ({n}), adresse directe"
+            ));
+            asset_direct(tool, pinned)
+        }
+        Err(e) => return Err(Echec::du_reseau("Impossible de joindre GitHub :", &e)),
+        Ok(mut resp) => {
+            let release: Release = resp
+                .body_mut()
+                .read_json()
+                .map_err(|e| Echec::du_reseau("Réponse GitHub illisible :", &e))?;
+            let trouve = release.assets.into_iter().find(|a| a.name == pinned.asset);
+            trouve.ok_or_else(|| {
+                crate::i18n::tr("Archive validée introuvable sur GitHub.").to_string()
+            })?
+        }
+    };
     if !commun::outils::download_url_ok(tool.key(), &asset.browser_download_url) {
         return Err(crate::i18n::tr("Adresse de téléchargement inattendue.").into());
     }
     Ok(asset)
+}
+
+/// Taille à télécharger pour chacun de ces composants (octets, API GitHub), pour l'annoncer avant l'installation.
+/// `None` si GitHub ne répond pas ou ne les donne pas.
+pub fn tailles(tools: &[Tool]) -> Option<Vec<(Tool, u64)>> {
+    let taille = |&t: &Tool| {
+        let pinned = validated(t).ok()?;
+        let taille = fetch_release(t, &pinned).ok()?.size;
+        (taille > 0).then_some((t, taille))
+    };
+    tools.iter().map(taille).collect()
+}
+
+/// GitHub répond (bloquant, 5 s au plus). La page d'accueil, pas l'API, qui compte les demandes.
+pub fn github_repond() -> bool {
+    let r = crate::net::agent_status(Duration::from_secs(5))
+        .head("https://github.com/")
+        .call();
+    r.is_ok()
 }
 
 /// Taille maximale d'une archive de composant téléchargée.
@@ -173,7 +290,7 @@ const MAX_TOOL_DOWNLOAD: u64 = 500_000_000;
 
 /// Téléchargement d'un composant abandonné après ce délai sans aucune donnée reçue. Pas de durée totale : une
 /// connexion lente mais vivante va jusqu'au bout.
-const DOWNLOAD_IDLE: Duration = Duration::from_secs(60);
+const DOWNLOAD_IDLE: Duration = Duration::from_secs(20);
 
 fn download_agent() -> ureq::Agent {
     crate::net::builder(Duration::from_secs(600))
@@ -190,9 +307,9 @@ fn copy_idle(
     mut reader: impl Read + Send + 'static,
     idle: Duration,
     sink: &mut dyn FnMut(&[u8]) -> Result<(), String>,
-) -> Result<u64, String> {
+) -> Result<u64, Echec> {
     let (tx, rx) = std::sync::mpsc::sync_channel::<std::io::Result<Vec<u8>>>(4);
-    std::thread::spawn(move || {
+    crate::fils::lancer(move || {
         let mut buf = vec![0u8; 64 * 1024];
         loop {
             let r = reader
@@ -204,8 +321,10 @@ fn copy_idle(
             }
         }
     });
-    let interrupted =
-        |e: std::io::Error| format!("{} {e}", crate::i18n::tr("Téléchargement interrompu :"));
+    let interrupted = |e: std::io::Error| {
+        let t = crate::i18n::tr("Téléchargement interrompu :");
+        Echec::Connexion(format!("{t} {e}"))
+    };
     let mut done: u64 = 0;
     loop {
         match rx.recv_timeout(idle) {
@@ -221,12 +340,12 @@ fn copy_idle(
 }
 
 /// Télécharge vers `dest` et renvoie l'empreinte SHA-256 (hexadécimal minuscule) du fichier reçu.
-fn download(url: &str, dest: &Path, progress: &dyn Fn(f32)) -> Result<String, String> {
+fn download(url: &str, dest: &Path, progress: &dyn Fn(f32)) -> Result<String, Echec> {
     use sha2::{Digest, Sha256};
     let resp = download_agent()
         .get(url)
         .call()
-        .map_err(|e| format!("{} {e}", crate::i18n::tr("Téléchargement impossible :")))?;
+        .map_err(|e| Echec::du_reseau("Téléchargement impossible :", &e))?;
     let total = resp.body().content_length().unwrap_or(0);
     // Plafond : une archive remplacée chez le tiers qui l'héberge ne peut pas remplir le disque avant l'échec de
     // l'empreinte (`MAX_TOOL_DOWNLOAD`, bien au-dessus des archives validées).
@@ -426,23 +545,6 @@ pub enum ToolsCheck {
     Done(Vec<ToolReport>),
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ButtonState {
-    /// Vérification en cours : bouton désactivé.
-    Checking,
-    /// Mise à jour en cours : bouton désactivé (pas de double clic, pas de mises à jour simultanées).
-    Updating,
-    /// Au moins un composant à mettre à jour : bouton actif.
-    Update,
-    /// Tout est à jour : bouton désactivé, « À jour ».
-    UpToDate,
-    /// Vérification impossible : bouton actif, pour réessayer.
-    Retry,
-    /// Seule une mise à jour de libmpv reste, et libmpv est en cours d'utilisation : bouton actif « Redémarrage
-    /// nécessaire » qui redémarre l'application et met à jour au démarrage suivant.
-    RestartRequired,
-}
-
 /// Composants à mettre à jour (tous ceux qui en ont besoin) ; libmpv est ignoré tant qu'il est chargé (Windows ne
 /// permet pas de remplacer une DLL en cours d'utilisation).
 pub fn update_targets(check: &ToolsCheck, libmpv_locked: bool) -> Vec<Tool> {
@@ -456,27 +558,11 @@ pub fn update_targets(check: &ToolsCheck, libmpv_locked: bool) -> Vec<Tool> {
     }
 }
 
-pub fn button_state(check: &ToolsCheck, busy: bool, libmpv_locked: bool) -> ButtonState {
-    if busy {
-        return ButtonState::Updating;
-    }
-    match check {
-        ToolsCheck::Idle | ToolsCheck::Checking => ButtonState::Checking,
-        ToolsCheck::Failed(_) => ButtonState::Retry,
-        ToolsCheck::Done(reports) => {
-            if !update_targets(check, libmpv_locked).is_empty() {
-                ButtonState::Update
-            } else if reports.iter().any(|r| r.state.needs_update()) {
-                ButtonState::RestartRequired
-            } else {
-                ButtonState::UpToDate
-            }
-        }
-    }
-}
-
 /// Dernière version publiée pour l'outil (étiquette de la release GitHub).
 pub fn latest_tag(tool: Tool) -> Result<String, String> {
+    if tool == Tool::Streamlink {
+        streamlink_maj::rafraichir();
+    }
     let p = validated(tool)?;
     if tool == Tool::Libmpv {
         MANIFEST_LIBMPV_LGPL.store(
@@ -549,7 +635,18 @@ pub fn report(tool: Tool, custom: &str, latest: &str) -> ToolReport {
         _ => false,
     } || path.as_deref().is_some_and(managed_elsewhere);
     let installed = path.as_deref().and_then(|p| installed_version(tool, p));
-    let state = evaluate(present, custom_used, installed.as_deref(), latest);
+    let mut state = evaluate(present, custom_used, installed.as_deref(), latest);
+    // Le manifeste signé peut aussi demander une version plus ancienne (retrait d'une version qui pose problème).
+    if tool == Tool::Streamlink
+        && state == UpdateState::UpToDate
+        && path
+            .as_deref()
+            .is_some_and(|p| p.starts_with(tools_dir().join(tool_subdir(tool))))
+        && installed.as_deref() != Some(latest)
+        && streamlink_maj::designee().is_some_and(|p| p.tag == latest)
+    {
+        state = UpdateState::Outdated;
+    }
     ToolReport {
         tool,
         path,
@@ -652,7 +749,7 @@ pub fn take_update_pending() -> bool {
 }
 
 /// Remet en place une ancienne version si une mise à jour a été interrompue entre le retrait et la mise en place.
-fn recover_interrupted(root: &Path, tool: Tool) {
+pub(crate) fn recover_interrupted(root: &Path, tool: Tool) {
     let dest = root.join(tool_subdir(tool));
     let backup = root.join(format!("old-{}", tool_subdir(tool)));
     if !dest.exists() && backup.exists() {
@@ -662,34 +759,71 @@ fn recover_interrupted(root: &Path, tool: Tool) {
 
 /// Télécharge et installe l'outil ; renvoie le chemin de l'exécutable ou de la DLL.
 /// `progress` reçoit (fraction 0..1, message).
-pub fn install(tool: Tool, progress: &dyn Fn(f32, &str)) -> Result<PathBuf, String> {
+pub fn install(tool: Tool, progress: &dyn Fn(f32, &str)) -> Result<PathBuf, Echec> {
     progress(0.0, crate::i18n::tr("Recherche de la dernière version…"));
-    recover_interrupted(&tools_dir(), tool);
-    let pinned = validated(tool)?;
-    let asset = fetch_release(tool, &pinned)?;
-    crate::logging::log(&format!("{:?} : {} ({})", tool, pinned.tag, asset.name));
-
     let root = tools_dir();
-    let work = root.join(format!("tmp-{}", tool_subdir(tool)));
-    let _ = fs::remove_dir_all(&work);
-    fs::create_dir_all(&work)
-        .map_err(|e| format!("{} {e}", crate::i18n::tr("Dossier inaccessible :")))?;
-    let result = install_inner(tool, &asset, &pinned, &root, &work, progress);
-    let _ = fs::remove_dir_all(&work);
-    result
+    recover_interrupted(&root, tool);
+    if tool == Tool::Streamlink {
+        streamlink_maj::rafraichir();
+    }
+    let pinned = validated(tool)?;
+    let staging = preparer(tool, &pinned, &root, tool_subdir(tool), progress)?;
+    // Un Streamlink qui marche n'est remplacé que par un Streamlink qui démarre.
+    if tool == Tool::Streamlink && find_in_tools_dir(tool, &root).is_some() {
+        if let Err(e) = streamlink_maj::repond(&staging) {
+            let _ = fs::remove_dir_all(&staging);
+            let t = crate::i18n::tr("Installation impossible :");
+            return Err(Echec::Autre(format!("{t} {e}")));
+        }
+    }
+    let p = mettre_en_place(tool, &root, &staging);
+    if p.is_ok() {
+        progress(1.0, crate::i18n::tr("Installé"));
+    } else {
+        let _ = fs::remove_dir_all(&staging);
+    }
+    Ok(p?)
 }
 
-fn install_inner(
+/// Part de `progress` prise par le téléchargement ; le reste est l'extraction et la mise en place.
+pub const TELECHARGE: f32 = 0.8;
+
+/// Télécharge l'archive validée `pinned`, vérifie son empreinte et l'extrait dans le dossier `new-<nom>` de `root`,
+/// renvoyé prêt à être mis en place. En cas d'échec, rien ne reste.
+pub(crate) fn preparer(
+    tool: Tool,
+    pinned: &commun::outils::Pinned,
+    root: &Path,
+    nom: &str,
+    progress: &dyn Fn(f32, &str),
+) -> Result<PathBuf, Echec> {
+    let asset = fetch_release(tool, pinned)?;
+    crate::logging::log(&format!("{:?} : {} ({})", tool, pinned.tag, asset.name));
+    let work = root.join(format!("tmp-{nom}"));
+    let staging = root.join(format!("new-{nom}"));
+    let _ = fs::remove_dir_all(&work);
+    let _ = fs::remove_dir_all(&staging);
+    let result = fs::create_dir_all(&work)
+        .map_err(|e| Echec::Autre(format!("{} {e}", crate::i18n::tr("Dossier inaccessible :"))))
+        .and_then(|()| preparer_dans(tool, &asset, pinned, &work, &staging, progress));
+    let _ = fs::remove_dir_all(&work);
+    if result.is_err() {
+        let _ = fs::remove_dir_all(&staging);
+    }
+    result.map(|()| staging)
+}
+
+fn preparer_dans(
     tool: Tool,
     asset: &Asset,
     pinned: &commun::outils::Pinned,
-    root: &Path,
     work: &Path,
+    staging: &Path,
     progress: &dyn Fn(f32, &str),
-) -> Result<PathBuf, String> {
+) -> Result<(), Echec> {
     let archive = work.join(&asset.name);
     let sha = download(&asset.browser_download_url, &archive, &|f| {
-        progress(f * 0.8, crate::i18n::tr("Téléchargement…"))
+        progress(f * TELECHARGE, crate::i18n::tr("Téléchargement…"))
     })?;
     // Seule l'archive dont l'empreinte a été validée par l'éditeur est extraite.
     if sha != pinned.sha256 {
@@ -699,64 +833,56 @@ fn install_inner(
         ));
         return Err(crate::i18n::tr("Empreinte du fichier téléchargé incorrecte.").into());
     }
-    progress(0.8, crate::i18n::tr("Extraction…"));
+    progress(TELECHARGE, crate::i18n::tr("Extraction…"));
     let extracted = work.join("out");
     fs::create_dir_all(&extracted)
         .map_err(|e| format!("{} {e}", crate::i18n::tr("Extraction impossible :")))?;
-
-    let dest_dir = root.join(tool_subdir(tool));
-    let staging = root.join(format!("new-{}", tool_subdir(tool)));
-    let _ = fs::remove_dir_all(&staging);
-    fs::create_dir_all(&staging)
+    fs::create_dir_all(staging)
         .map_err(|e| format!("{} {e}", crate::i18n::tr("Dossier inaccessible :")))?;
+    build_staging(tool, &archive, &extracted, staging)?;
 
-    let built = build_staging(tool, &archive, &extracted, &staging);
-    if let Err(e) = built {
-        let _ = fs::remove_dir_all(&staging);
-        return Err(e);
-    }
-
-    // La version installée est notée dans le dossier même de l'outil (elle suit donc l'échange ci-dessous).
-    if let Err(e) = fs::write(staging.join(VERSION_FILE), &pinned.tag) {
-        let _ = fs::remove_dir_all(&staging);
-        return Err(format!("{} {e}", crate::i18n::tr("Écriture impossible :")));
-    }
-
+    // La version installée est notée dans le dossier même de l'outil (elle suit donc l'échange de `mettre_en_place`).
+    let ecrire = |nom: &str, texte: &str| {
+        fs::write(staging.join(nom), texte)
+            .map_err(|e| format!("{} {e}", crate::i18n::tr("Écriture impossible :")))
+    };
+    ecrire(VERSION_FILE, &pinned.tag)?;
     // libmpv : on note aussi quelle archive (GPL ou LGPL) vient d'être installée.
     if tool == Tool::Libmpv {
-        if let Err(e) = fs::write(staging.join(ASSET_FILE), &asset.name) {
-            let _ = fs::remove_dir_all(&staging);
-            return Err(format!("{} {e}", crate::i18n::tr("Écriture impossible :")));
-        }
+        ecrire(ASSET_FILE, &asset.name)?;
     }
+    Ok(())
+}
 
-    // Échange sûr : l'ancienne version est mise de côté, puis remise en place si quoi que ce soit échoue
-    // (fichier verrouillé, disque plein, archive vide…) : la version précédente qui fonctionne est conservée.
+/// Échange sûr : l'ancienne version est mise de côté, puis remise en place si quoi que ce soit échoue (fichier
+/// verrouillé, disque plein, archive vide…) : la version précédente qui fonctionne est conservée.
+/// Streamlink : l'ancienne version reste dans `old-streamlink` tant que la nouvelle n'a pas montré une image
+/// (`streamlink_maj::confirmer`).
+pub(crate) fn mettre_en_place(tool: Tool, root: &Path, staging: &Path) -> Result<PathBuf, String> {
+    let dest_dir = root.join(tool_subdir(tool));
     let backup = root.join(format!("old-{}", tool_subdir(tool)));
-    let _ = fs::remove_dir_all(&backup);
     let had_old = dest_dir.exists();
+    // Version en place encore à l'essai : c'est elle qui part, la dernière version sûre reste dans `old-streamlink`.
+    let a_l_essai = tool == Tool::Streamlink && had_old && backup.exists();
+    let cote = if a_l_essai {
+        root.join("rebut-streamlink")
+    } else {
+        backup
+    };
+    let _ = fs::remove_dir_all(&cote);
+    let echec = |e: std::io::Error| format!("{} {e}", crate::i18n::tr("Installation impossible :"));
     if had_old {
-        if let Err(e) = fs::rename(&dest_dir, &backup) {
-            let _ = fs::remove_dir_all(&staging);
-            return Err(format!(
-                "{} {e}",
-                crate::i18n::tr("Installation impossible :")
-            ));
-        }
+        fs::rename(&dest_dir, &cote).map_err(echec)?;
     }
     let restore = || {
         let _ = fs::remove_dir_all(&dest_dir);
         if had_old {
-            let _ = fs::rename(&backup, &dest_dir);
+            let _ = fs::rename(&cote, &dest_dir);
         }
     };
-    if let Err(e) = fs::rename(&staging, &dest_dir) {
-        let _ = fs::remove_dir_all(&staging);
+    if let Err(e) = fs::rename(staging, &dest_dir) {
         restore();
-        return Err(format!(
-            "{} {e}",
-            crate::i18n::tr("Installation impossible :")
-        ));
+        return Err(echec(e));
     }
 
     let final_path = match tool {
@@ -766,8 +892,12 @@ fn install_inner(
     .filter(|p| p.is_file() && fs::metadata(p).map(|m| m.len() > 0).unwrap_or(false));
     match final_path {
         Some(p) => {
-            let _ = fs::remove_dir_all(&backup);
-            progress(1.0, crate::i18n::tr("Installé"));
+            if a_l_essai {
+                // Dans un fil : appelé aussi depuis l'interface, et Streamlink compte des centaines de fichiers.
+                crate::fils::lancer(move || fs::remove_dir_all(cote));
+            } else if tool == Tool::Libmpv {
+                let _ = fs::remove_dir_all(&cote);
+            }
             Ok(p)
         }
         None => {
@@ -1110,26 +1240,13 @@ mod tests {
         }
     }
 
-    /// État du bouton : actif seulement si au moins un composant a une mise à jour ; jamais grisé sur une erreur.
     #[test]
-    fn etat_du_bouton() {
+    fn composants_a_mettre_a_jour() {
         use UpdateState::*;
         let done =
             |a, b| ToolsCheck::Done(vec![rapport(Tool::Streamlink, a), rapport(Tool::Libmpv, b)]);
-        // 1. Tout à jour : désactivé, « À jour ».
-        assert_eq!(
-            button_state(&done(UpToDate, UpToDate), false, false),
-            ButtonState::UpToDate
-        );
-        assert_eq!(
-            button_state(&done(UpToDate, Custom), false, false),
-            ButtonState::UpToDate
-        );
-        // 2. Un seul à mettre à jour : actif, et la cible est celui-là seulement.
-        assert_eq!(
-            button_state(&done(Outdated, UpToDate), false, false),
-            ButtonState::Update
-        );
+        assert!(update_targets(&done(UpToDate, Custom), false).is_empty());
+        // Un seul à mettre à jour : lui seulement.
         assert_eq!(
             update_targets(&done(Outdated, UpToDate), false),
             vec![Tool::Streamlink]
@@ -1138,46 +1255,16 @@ mod tests {
             update_targets(&done(UpToDate, Outdated), false),
             vec![Tool::Libmpv]
         );
-        // 3. Les deux : actif, les deux sont ciblés (pas seulement le premier).
-        assert_eq!(
-            button_state(&done(Outdated, Missing), false, false),
-            ButtonState::Update
-        );
+        // Les deux : pas seulement le premier.
         assert_eq!(
             update_targets(&done(Outdated, Missing), false),
             vec![Tool::Streamlink, Tool::Libmpv]
         );
-        // Pendant une opération : désactivé (pas de double clic).
-        assert_eq!(
-            button_state(&done(Outdated, Outdated), true, false),
-            ButtonState::Updating
-        );
-        assert_eq!(
-            button_state(&ToolsCheck::Checking, false, false),
-            ButtonState::Checking
-        );
-        assert_eq!(
-            button_state(&ToolsCheck::Idle, false, false),
-            ButtonState::Checking
-        );
-        // 4. Erreur de vérification : le bouton reste actif pour réessayer.
-        assert_eq!(
-            button_state(&ToolsCheck::Failed("réseau".into()), false, false),
-            ButtonState::Retry
-        );
         assert!(update_targets(&ToolsCheck::Failed("réseau".into()), false).is_empty());
-        // libmpv en cours d'utilisation : ignoré ; s'il reste le seul, redémarrage nécessaire (jamais « À jour »).
+        // libmpv en cours d'utilisation : ignoré.
         assert_eq!(
             update_targets(&done(Outdated, Outdated), true),
             vec![Tool::Streamlink]
-        );
-        assert_eq!(
-            button_state(&done(Outdated, Outdated), false, true),
-            ButtonState::Update
-        );
-        assert_eq!(
-            button_state(&done(UpToDate, Outdated), false, true),
-            ButtonState::RestartRequired
         );
     }
 
@@ -1561,6 +1648,38 @@ mod tests {
 mod reseau {
     use super::*;
 
+    /// API qui refuse (trop de demandes depuis cette adresse) : l'archive validée se prend à son adresse directe, du
+    /// dépôt attendu. Un autre refus reste une erreur.
+    #[test]
+    fn api_github_qui_refuse() {
+        let api = |statut: &'static str| {
+            let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+            let adresse = format!("http://{}", l.local_addr().unwrap());
+            crate::fils::lancer(move || {
+                let (mut s, _) = l.accept().unwrap();
+                let _ = s.read(&mut [0; 4096]);
+                let r =
+                    format!("HTTP/1.1 {statut}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+                s.write_all(r.as_bytes()).unwrap();
+            });
+            adresse
+        };
+        for t in Tool::ALL {
+            let p = commun::outils::pinned(t.key()).unwrap();
+            for statut in ["403 rate limit exceeded", "429 Too Many Requests"] {
+                let a = fetch_release_de(&api(statut), t, &p).unwrap();
+                let fin = format!("/releases/download/{}/{}", p.tag, p.asset);
+                assert_eq!(a.name, p.asset);
+                assert!(a.browser_download_url.ends_with(&fin));
+                assert_eq!(a.size, 0, "taille inconnue");
+            }
+            for statut in ["404 Not Found", "500 Internal Server Error"] {
+                let r = fetch_release_de(&api(statut), t, &p);
+                assert!(matches!(r, Err(Echec::Autre(_))), "{statut}");
+            }
+        }
+    }
+
     /// Test manuel : `cargo test -- --ignored --nocapture`
     #[test]
     #[ignore]
@@ -1569,6 +1688,10 @@ mod reseau {
             let p = validated(t).expect("manifeste");
             let a = fetch_release(t, &p).expect("release");
             println!("{t:?} {} -> {}", p.tag, a.browser_download_url);
+            assert_eq!(
+                a.browser_download_url,
+                asset_direct(t, &p).browser_download_url
+            );
         }
     }
 }

@@ -18,6 +18,11 @@
 //!     même Release. La Release reste un brouillon : elle se publie à la main sur GitHub.
 //!     Si `assets/publication-pq.pub` contient une clé, chaque fichier est aussi signé avec la clé post-quantique dont
 //!     le chemin est dans `VELKA_SIGNING_KEY_PQ_FILE` (obligatoire alors : sans elle, rien n'est signé).
+//!
+//!   cargo run -p sign-release -- streamlink [windows=<étiquette>] [macos=<étiquette>] [linux=<étiquette>]
+//!     Propose une autre version de Streamlink aux Velka déjà installés, sans nouvelle version de Velka
+//!     (docs/STREAMLINK.md). Télécharge l'archive de chaque étiquette donnée, calcule son empreinte, garde les autres
+//!     systèmes tels que publiés, signe avec les deux clés, demande confirmation, puis publie `velka-streamlink.json`.
 #![cfg_attr(not(test), deny(clippy::unwrap_used, clippy::expect_used))]
 use ed25519_dalek::SigningKey;
 use sha2::{Digest, Sha256};
@@ -27,6 +32,22 @@ use std::process::Command;
 
 /// Code de l'application : source unique du nom du dépôt et du nom du manifeste.
 const UPDATE_RS: &str = include_str!("../../../src/update.rs");
+/// Idem pour la Release et le nom du manifeste de Streamlink.
+const STREAMLINK_RS: &str = include_str!("../../../src/streamlink_maj.rs");
+/// Systèmes du manifeste de Streamlink : nom court, clé de `commun::outils`, fin du nom de l'archive.
+const STREAMLINK: [(&str, &str, &str); 3] = [
+    ("windows", commun::outils::STREAMLINK, "-x86_64.zip"),
+    (
+        "macos",
+        commun::outils::STREAMLINK_MACOS,
+        "-macos-arm64.zip",
+    ),
+    (
+        "linux",
+        commun::outils::STREAMLINK_LINUX,
+        "-linux-x86_64.zip",
+    ),
+];
 /// Fichiers de mise à jour de chaque plateforme, tels que produits par `.github/workflows/release.yml`.
 const FILES: [(&str, &str); 3] = [
     ("windows", "velka.exe"),
@@ -530,6 +551,229 @@ fn sign(tag: &str) -> Result<(), String> {
     result
 }
 
+/// Étiquettes demandées : `windows=8.7.0-1`… Chaque système une fois au plus, au moins un.
+fn etiquettes_demandees(args: &[&str]) -> Result<Vec<(usize, String)>, String> {
+    let mut out: Vec<(usize, String)> = Vec::new();
+    for a in args {
+        let (nom, tag) = a
+            .split_once('=')
+            .filter(|(_, tag)| !tag.is_empty() && !tag.starts_with('-'))
+            .ok_or(format!("argument invalide : {a}"))?;
+        let i = STREAMLINK
+            .iter()
+            .position(|(n, _, _)| *n == nom)
+            .filter(|i| out.iter().all(|(j, _)| j != i))
+            .ok_or(format!("système inconnu ou en double : {nom}"))?;
+        out.push((i, tag.to_string()));
+    }
+    if out.is_empty() {
+        return Err("donnez au moins un système, par exemple windows=8.7.0-1".into());
+    }
+    Ok(out)
+}
+
+/// Manifeste de Streamlink : `nouvelles` remplace les entrées de `publie` (déjà vérifié), les autres sont reprises.
+/// Tout est signé de nouveau sous le numéro suivant, puis relu comme le fera l'application.
+fn manifeste_streamlink(
+    sk: &SigningKey,
+    public: &[u8; 32],
+    pq: &PqKey,
+    publie: Option<&serde_json::Value>,
+    nouvelles: &[commun::outils::Pinned],
+) -> Result<serde_json::Value, String> {
+    let mut serie = commun::outils::SERIE;
+    let mut entrees = Vec::new();
+    for (_, outil, _) in STREAMLINK {
+        let ancienne = match publie {
+            Some(m) => commun::outils::entree_signee(m, outil, public, &pq.1)?,
+            None => None,
+        };
+        if let Some((n, _)) = &ancienne {
+            serie = serie.max(*n);
+        }
+        let nouvelle = nouvelles.iter().find(|p| p.outil == outil).cloned();
+        entrees.extend(nouvelle.or(ancienne.map(|(_, p)| p)));
+    }
+    serie += 1;
+    let mut m = serde_json::json!({ "serie": serie });
+    for p in &entrees {
+        let (texte, usage) = (
+            commun::outils::texte_signe(serie, p),
+            commun::Publication::Composant,
+        );
+        m[&p.outil] = serde_json::json!({
+            "tag": p.tag, "asset": p.asset, "sha256": p.sha256,
+            "sig": commun::publication_sign(sk, usage, &texte),
+            "sigpq": commun::publication_pq_sign(&pq.0, usage, &texte),
+        });
+        if commun::outils::entree_signee(&m, &p.outil, public, &pq.1)? != Some((serie, p.clone())) {
+            return Err(format!("{} : relecture du manifeste différente", p.outil));
+        }
+    }
+    Ok(m)
+}
+
+/// Télécharge l'archive de Streamlink d'une étiquette et calcule son empreinte.
+fn archive_streamlink(i: usize, tag: &str, dir: &Path) -> Result<commun::outils::Pinned, String> {
+    let (nom, outil, fin) = STREAMLINK.get(i).ok_or("système inconnu")?;
+    let depot = commun::outils::repo(outil).ok_or("dépôt inconnu")?;
+    let dir = dir.join(nom);
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    gh(&[
+        "release",
+        "download",
+        tag,
+        "--repo",
+        depot,
+        "--dir",
+        &dir.to_string_lossy(),
+        "--pattern",
+        &format!("streamlink-*{fin}"),
+    ])?;
+    let fichiers: Vec<PathBuf> = std::fs::read_dir(&dir)
+        .map_err(|e| e.to_string())?
+        .flatten()
+        .map(|e| e.path())
+        .collect();
+    let [fichier] = fichiers.as_slice() else {
+        return Err(format!(
+            "{depot} {tag} : une archive attendue, {} trouvée(s)",
+            fichiers.len()
+        ));
+    };
+    // Releases de Streamlink pour Windows : figées et attestées par GitHub. Celles de velka-composants-* ne le sont pas.
+    if *outil == commun::outils::STREAMLINK {
+        gh(&[
+            "release",
+            "verify-asset",
+            tag,
+            &fichier.to_string_lossy(),
+            "--repo",
+            depot,
+        ])
+        .map_err(|e| format!("attestation refusée ({e}) : rien n'est signé"))?;
+    }
+    let data = std::fs::read(fichier).map_err(|e| e.to_string())?;
+    let asset = fichier.file_name().unwrap_or_default().to_string_lossy();
+    println!(
+        "  {nom:8} {asset}  {} octets  {}",
+        data.len(),
+        sha256_hex(&data)
+    );
+    Ok(commun::outils::Pinned {
+        outil: outil.to_string(),
+        tag: tag.into(),
+        asset: asset.into_owned(),
+        sha256: sha256_hex(&data),
+    })
+}
+
+fn streamlink(args: &[&str]) -> Result<(), String> {
+    let demandees = etiquettes_demandees(args)?;
+    let (sk, public) = load_key()?;
+    let pq = load_key_pq()?.ok_or("assets/publication-pq.pub est vide : rien n'est signé")?;
+    let repo = repo()?;
+    let release = const_str(STREAMLINK_RS, "RELEASE").ok_or("RELEASE introuvable")?;
+    let nom = const_str(STREAMLINK_RS, "MANIFESTE").ok_or("MANIFESTE introuvable")?;
+    let dir = std::env::temp_dir().join(format!("velka-streamlink-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let result = (|| {
+        let fichier = dir.join(&nom);
+        // Seule l'absence de la Release autorise à repartir de zéro : toute autre erreur (réseau) arrête tout, sinon le
+        // numéro repartirait à 1 et les Velka installés ignoreraient le manifeste.
+        let existe = match gh(&["release", "view", &release, "--repo", &repo]) {
+            Ok(_) => true,
+            Err(e) if e.contains("release not found") => false,
+            Err(e) => return Err(e),
+        };
+        let publie: Option<serde_json::Value> = if existe {
+            gh(&[
+                "release",
+                "download",
+                &release,
+                "--repo",
+                &repo,
+                "--dir",
+                &dir.to_string_lossy(),
+                "--pattern",
+                &nom,
+            ])?;
+            let t = std::fs::read_to_string(&fichier).map_err(|e| e.to_string())?;
+            Some(
+                serde_json::from_str(&t)
+                    .map_err(|e| format!("manifeste publié illisible : {e}"))?,
+            )
+        } else {
+            None
+        };
+        println!("Archives de Streamlink :");
+        let nouvelles = demandees
+            .iter()
+            .map(|(i, tag)| archive_streamlink(*i, tag, &dir))
+            .collect::<Result<Vec<_>, _>>()?;
+        let m = manifeste_streamlink(&sk, &public, &pq, publie.as_ref(), &nouvelles)?;
+        std::fs::write(
+            &fichier,
+            serde_json::to_string_pretty(&m).map_err(|e| e.to_string())?,
+        )
+        .map_err(|e| e.to_string())?;
+        println!("Manifeste n° {}, signé par les deux clés :", m["serie"]);
+        for (n, outil, _) in STREAMLINK {
+            println!(
+                "  {n:8} {}",
+                m[outil]["tag"]
+                    .as_str()
+                    .unwrap_or("inchangé (version inscrite dans Velka)")
+            );
+        }
+        print!(
+            "Tous les Velka installés vont recevoir ces versions. Tapez « oui » pour publier : "
+        );
+        std::io::stdout().flush().map_err(|e| e.to_string())?;
+        let mut answer = String::new();
+        std::io::stdin()
+            .read_line(&mut answer)
+            .map_err(|e| e.to_string())?;
+        if answer.trim() != "oui" {
+            println!("Annulé : rien n'a été publié.");
+            return Ok(());
+        }
+        let fichier = fichier.to_string_lossy();
+        if existe {
+            gh(&[
+                "release",
+                "upload",
+                &release,
+                &fichier,
+                "--repo",
+                &repo,
+                "--clobber",
+            ])?;
+        } else {
+            // Pré-version : jamais « la dernière Release », que lisent les mises à jour de Velka.
+            gh(&[
+                "release",
+                "create",
+                &release,
+                &fichier,
+                "--repo",
+                &repo,
+                "--prerelease",
+                "--latest=false",
+                "--title",
+                "Composants",
+                "--notes",
+                "Version de Streamlink proposée aux Velka installés. Rien à télécharger ici.",
+            ])?;
+        }
+        println!("Publié.");
+        Ok(())
+    })();
+    let _ = std::fs::remove_dir_all(&dir);
+    result
+}
+
 fn run() -> Result<(), String> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.iter().map(String::as_str).collect::<Vec<_>>()[..] {
@@ -538,8 +782,10 @@ fn run() -> Result<(), String> {
         ["keygen-pq", path] => keygen_pq(path, false),
         ["keygen-pq", path, "--remplacer"] => keygen_pq(path, true),
         ["sign", tag] => sign(tag),
+        ["streamlink", ref reste @ ..] => streamlink(reste),
         _ => Err("utilisation : sign-release keygen <chemin hors du dépôt> [--remplacer] | sign-release keygen-pq \
-                  <chemin hors du dépôt> [--remplacer] | sign-release sign <vX.Y.Z>"
+                  <chemin hors du dépôt> [--remplacer] | sign-release sign <vX.Y.Z> | sign-release streamlink \
+                  [windows=<étiquette>] [macos=<étiquette>] [linux=<étiquette>]"
             .into()),
     }
 }
@@ -564,6 +810,60 @@ mod tests {
             Some("a")
         );
         assert_eq!(const_str("pub const Y: &str = \"a\";", "X"), None);
+    }
+
+    #[test]
+    fn manifeste_de_streamlink() {
+        use commun::outils::{entree_signee, Pinned, SERIE};
+        assert_eq!(
+            const_str(STREAMLINK_RS, "RELEASE").as_deref(),
+            Some("composants")
+        );
+        assert_eq!(
+            const_str(STREAMLINK_RS, "MANIFESTE").as_deref(),
+            Some("velka-streamlink.json")
+        );
+        assert_eq!(
+            etiquettes_demandees(&["linux=2026-12-30", "windows=8.7.0-1"]).unwrap(),
+            vec![(2, "2026-12-30".into()), (0, "8.7.0-1".into())]
+        );
+        for faux in [
+            &[][..],
+            &["windows"],
+            &["windows="],
+            &["windows=--x"],
+            &["bsd=1"],
+            &["linux=1", "linux=2"],
+        ] {
+            assert!(etiquettes_demandees(faux).is_err(), "{faux:?}");
+        }
+        let sk = SigningKey::from_bytes(&[5; 32]);
+        let pk = sk.verifying_key().to_bytes();
+        let pq: PqKey = ([8; 32], commun::pq_public_from_seed(&[8; 32]));
+        let p = |outil: &str, tag: &str| Pinned {
+            outil: outil.into(),
+            tag: tag.into(),
+            asset: format!("streamlink-{tag}.zip"),
+            sha256: "ab".repeat(32),
+        };
+        let (win, linux) = (STREAMLINK[0].1, STREAMLINK[2].1);
+        let un = manifeste_streamlink(&sk, &pk, &pq, None, &[p(win, "8.7.0-1")]).unwrap();
+        assert_eq!(
+            entree_signee(&un, win, &pk, &pq.1),
+            Ok(Some((SERIE + 1, p(win, "8.7.0-1"))))
+        );
+        assert_eq!(entree_signee(&un, linux, &pk, &pq.1), Ok(None));
+        // Linux plus tard : Windows est repris tel quel, sous le nouveau numéro.
+        let deux =
+            manifeste_streamlink(&sk, &pk, &pq, Some(&un), &[p(linux, "2026-12-30")]).unwrap();
+        for q in [p(win, "8.7.0-1"), p(linux, "2026-12-30")] {
+            let lu = entree_signee(&deux, &q.outil, &pk, &pq.1);
+            assert_eq!(lu, Ok(Some((SERIE + 2, q))));
+        }
+        // Manifeste publié modifié par quelqu'un d'autre : rien n'est repris ni signé.
+        let mut faux = un.clone();
+        faux[win]["tag"] = "9.9.9-1".into();
+        assert!(manifeste_streamlink(&sk, &pk, &pq, Some(&faux), &[p(linux, "x")]).is_err());
     }
 
     #[test]

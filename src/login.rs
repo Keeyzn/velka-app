@@ -20,21 +20,21 @@ pub fn normalize(input: &str) -> Option<String> {
     valid.then_some(s)
 }
 
-/// Formate un nombre de spectateurs : 950 → « 950 », 1234 → « 1,2 k ».
+/// Formate un nombre de spectateurs, en court et dans la langue courante : 950 → « 950 », 1234 → « 1,2 k ».
 pub fn format_viewers(n: u64) -> String {
-    format_viewers_in(n, !crate::i18n::uses_comma())
+    format_viewers_in(n, crate::i18n::current())
 }
 
-/// Même chose avec la langue précisée : « 1,2 k » en français, « 1.2 k » en anglais.
-pub fn format_viewers_in(n: u64, english: bool) -> String {
-    let sep = if english { '.' } else { ',' };
-    if n < 1000 {
-        n.to_string()
-    } else if n < 1_000_000 {
-        format!("{:.1} k", n as f64 / 1000.0).replace('.', &sep.to_string())
-    } else {
-        format!("{:.1} M", n as f64 / 1_000_000.0).replace('.', &sep.to_string())
-    }
+/// Même chose dans une langue précise : « 1,2 k » en français, « 1.2K » en anglais, « 1.8万 » (dix-milliers) en chinois.
+/// Arrondi vers le bas : 9 999 ne devient pas « 10,0 k », ni 999 950 « 1000,0 k ».
+pub fn format_viewers_in(n: u64, langue: &crate::i18n::Language) -> String {
+    let unites = crate::i18n::unites_courtes(langue.code);
+    let Some((valeur, nom)) = unites.iter().find(|(v, _)| n >= *v) else {
+        return n.to_string();
+    };
+    let virgule = if langue.comma { ',' } else { '.' };
+    let dixieme = n % valeur / (valeur / 10);
+    format!("{}{virgule}{dixieme}{nom}", n / valeur)
 }
 
 #[cfg(test)]
@@ -69,9 +69,24 @@ mod tests {
     fn spectateurs() {
         assert_eq!(format_viewers(0), "0");
         assert_eq!(format_viewers(999), "999");
-        assert_eq!(format_viewers(1234), "1,2 k");
-        assert_eq!(format_viewers(25_000), "25,0 k");
-        assert_eq!(format_viewers(1_500_000), "1,5 M");
-        assert_eq!(format_viewers_in(1234, true), "1.2 k");
+        assert_eq!(format_viewers(1234), "1,2\u{a0}k");
+        assert_eq!(format_viewers(25_000), "25,0\u{a0}k");
+        assert_eq!(format_viewers(1_500_000), "1,5\u{a0}M");
+        // Vers le bas, comme le nombre entier écrit ailleurs.
+        assert_eq!(format_viewers(9_999), "9,9\u{a0}k");
+        assert_eq!(format_viewers(999_950), "999,9\u{a0}k");
+        assert_eq!(format_viewers(1_999_999), "1,9\u{a0}M");
+        let dans = |n, code| {
+            let l = crate::i18n::LANGUAGES.iter().find(|l| l.code == code);
+            format_viewers_in(n, l.unwrap())
+        };
+        assert_eq!(dans(1234, "en"), "1.2K");
+        assert_eq!(dans(18_432, "ru"), "18,4К");
+        assert_eq!(dans(1_500_000, "es"), "1,5\u{a0}M");
+        // Chinois, japonais et coréen comptent par dix-milliers.
+        assert_eq!(
+            (dans(9_871, "ja"), dans(18_432, "zh-CN"), dans(18_432, "ko")),
+            ("9871".into(), "1.8万".into(), "1.8만".into())
+        );
     }
 }

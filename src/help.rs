@@ -56,12 +56,20 @@ const HELP: &[(&str, &str)] = &[
         "Masquage des contrôles",
         "Temps sans bouger la souris avant que les boutons posés sur la vidéo disparaissent.",
     ),
-    ("Minuteur de veille", "Arrête le live automatiquement après la durée choisie, à partir du moment où vous changez ce réglage. Une minute avant, un compte à rebours s'affiche sur la vidéo. Le minuteur revient sur Désactivé à chaque nouveau live et à chaque lancement de l'application."),
+    ("Minuteur de veille", "Arrête le live automatiquement après la durée choisie, à partir du moment où vous changez ce réglage. Une minute avant, un compte à rebours s'affiche sur la vidéo. Le minuteur continue d'un live à l'autre, et revient sur Désactivé à chaque lancement de l'application."),
     ("Émotes 7TV, BTTV et FFZ", "Affiche les émotes des extensions 7TV, BetterTTV et FrankerFaceZ (globales et propres à la chaîne). Elles sont chargées à l'ouverture du live."),
     ("Émotes animées", "Anime les émotes qui le sont (Twitch et extensions). Utilise un peu plus le processeur quand le chat en affiche."),
     ("Badges du chat", "Affiche les badges (abonné, modérateur, VIP…) devant les pseudos."),
+    (
+        "Abonnements et raids dans le chat",
+        "Affiche dans le chat les abonnements, les abonnements offerts, les raids et les annonces des modérateurs.",
+    ),
     ("Netteté de l'image", "Renforce les contours de l'image (calculé par la carte graphique). Utile sur un flux flou ; trop fort, l'image paraît granuleuse."),
     ("Agrandissement de haute qualité", "Utilise un filtre d'agrandissement plus fin quand la vidéo est plus petite que la fenêtre (480p, 720p). Demande davantage à la carte graphique."),
+    (
+        "Vitesse des VOD",
+        "Vitesse de lecture des VOD et des clips, gardée d'une vidéo à l'autre. Le live est toujours lu à vitesse normale.",
+    ),
     (
         "Décodage vidéo matériel (GPU)",
         "Utile si la vidéo saccade ou si le processeur chauffe. « Automatique » : réglage d'origine de l'application. « Activé » : la carte graphique décode la vidéo, avec retour automatique au décodage normal si elle n'y arrive pas. « Désactivé » : décodage normal par le processeur. Le changement s'applique tout de suite : le live en cours est relancé.",
@@ -99,6 +107,10 @@ const HELP: &[(&str, &str)] = &[
         "Ouvrir : le live s'affiche en grand. PiP : il s'ouvre directement dans une petite fenêtre flottante.",
     ),
     (
+        "Pseudos ignorés",
+        "Les messages de ces comptes ne s'affichent plus dans le chat de Velka. Ils ne sont pas bloqués sur Twitch.",
+    ),
+    (
         "Mots surlignés",
         "Les messages qui contiennent un de ces mots (séparés par des virgules) sont surlignés en jaune dans le chat.",
     ),
@@ -112,7 +124,7 @@ const HELP: &[(&str, &str)] = &[
     ),
     (
         "Vérification des mises à jour",
-        "Vérifie au démarrage, puis toutes les 6 heures, si une nouvelle version est disponible. Rien n'est installé sans votre clic.",
+        "Vérifie au démarrage, puis toutes les 6 heures, si une nouvelle version est disponible. Velka ne s'installe jamais sans votre clic ; Streamlink, qui ouvre les lives, se met à jour tout seul.",
     ),
     (
         "Boutons Précédent / Suivant de la souris",
@@ -125,7 +137,7 @@ const HELP: &[(&str, &str)] = &[
     ),
     (
         crate::i18n::os::NOTIFY,
-        crate::i18n::os::NOTIFY_HELP,
+        "Velka doit rester ouvert, il peut être réduit. Les chaînes sont vérifiées toutes les minutes, même pendant un live : cela utilise un peu plus d'internet et de mémoire.",
     ),
     (
         "Chaîne ouverte au démarrage",

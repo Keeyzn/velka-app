@@ -1,4 +1,3 @@
-Aide	Ajutor
 Réduire	Minimizează
 Agrandir	Maximizează
 Restaurer	Restabilește
@@ -33,23 +32,15 @@ Annuler	Anulează
 spectateurs	spectatori
 Hors ligne	Offline
 Cette chaîne n'existe pas.	Acest canal nu există.
-Statut indisponible, vous pouvez quand même essayer.	Stare indisponibilă, poți încerca totuși.
 Accueil	Acasă
 En direct	În direct
 chaînes	canale
-Favoris	Favorite
-Spectateurs	Spectatori
-au total	în total
-Résultat	Rezultat
 Vérification…	Se verifică…
 Regarder	Urmărește
-Nom de chaîne invalide.	Nume de canal nevalid.
-En direct parmi vos favoris	În direct dintre favoritele tale
 Aucun favori en direct pour le moment.	Niciun favorit nu e în direct acum.
 Récents	Recente
 Retirer de l'historique	Elimină din istoric
 Rechercher	Caută
-Plateforme	Platformă
 Réglages	Setări
 Quitter le PiP	Ieși din PiP
 Pause	Pauză
@@ -70,6 +61,8 @@ Lecture vidéo	Redare video
 Qualité par défaut	Calitate implicită
 Faible latence	Latență redusă
 Désactiver pour un flux plus stable	Dezactivează pentru un flux mai stabil
+Ouverture rapide des lives	Deschidere rapidă a live-urilor
+Jusqu'à 1,5 s de gagné au clic, pour 40 à 90 Mo de mémoire en plus.	Cu până la 1,5 s mai rapid după clic, pentru 40–90 MB de memorie în plus.
 Codecs avancés (jusqu'à 1440p)	Codecuri avansate (până la 1440p)
 H.265 et AV1, sur les chaînes qui les diffusent. Au prochain live.	H.265 și AV1, pe canalele care le difuzează. De la următorul live.
 Réduire la barre latérale	Restrânge bara laterală
@@ -90,10 +83,6 @@ Vous pouvez écrire dans le chat.	Poți scrie în chat.
 chaînes suivies sur Twitch chargées.	canale Twitch urmărite încărcate.
 Impossible de charger vos chaînes suivies pour le moment.	Canalele urmărite nu pot fi încărcate acum.
 Chargement de vos chaînes suivies…	Se încarcă canalele urmărite…
-En direct parmi vos chaînes suivies sur Twitch	În direct dintre canalele tale urmărite pe Twitch
-Suivies sur Twitch	Urmărite pe Twitch
-Prévient quand un favori passe en direct	Te anunță când un favorit intră live
-Activé : vos favoris sont vérifiés toutes les minutes en arrière-plan, même pendant un live. Cela utilise un peu plus d'internet et de mémoire.	Activat: favoritele sunt verificate în fiecare minut în fundal, chiar și în timpul unui live. Folosește puțin mai mult internet și memorie.
 Chaînes dans la barre latérale	Canale în bara laterală
 Chaînes sur l'accueil	Canale pe pagina principală
 Qualité utilisée à l'ouverture d'un live. « Source » est la qualité maximale de la chaîne ; « Audio » ne joue que le son.	Calitatea folosită la deschiderea unui live. „Source” este calitatea maximă a canalului; „Audio” redă doar sunetul.
@@ -121,15 +110,12 @@ Nombre de chaînes proposées quand un live est hors ligne ou terminé.	Numărul
 Les boutons latéraux de la souris changent de page, comme dans un navigateur. Alt + flèche gauche ou droite fait pareil.	Butoanele laterale ale mouse-ului schimbă pagina, ca într-un browser. Alt + săgeată stânga sau dreapta face la fel.
 Le pointeur devient une main au-dessus des boutons et des cartes.	Cursorul devine o mână deasupra butoanelor și cardurilor.
 Complet : fondus, glissements, cascades et compteurs animés. Réduit : fondus et changements de couleur seulement, sans déplacement. Désactivé : aucune animation (utile sur un ordinateur lent). Le réglage d'animations de Windows n'est pas pris en compte.	Complete: estompări, glisări, apariții în cascadă și contoare animate. Reduse: doar estompări și schimbări de culoare, fără mișcare. Dezactivate: nicio animație (util pe un calculator lent). Setarea de animații din Windows nu este luată în considerare.
-Affiche une notification Windows quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	Afișează o notificare Windows când unul dintre favoritele tale intră în direct. Aplicația trebuie să rămână deschisă (poate fi minimizată).
 Lance Velka automatiquement quand vous ouvrez votre session Windows.	Pornește Velka automat când te conectezi la Windows.
 Photos de profil et émotes déjà téléchargées. Les vider libère de la place ; elles se retéléchargent au besoin.	Fotografii de profil și emote-uri deja descărcate. Golirea eliberează spațiu; se descarcă din nou când e nevoie.
 Notifications Windows	Notificări Windows
-Prévient quand un favori passe en direct. Vérifie vos favoris toutes les minutes, même pendant un live : utilise un peu plus d'internet et de mémoire.	Te anunță când un favorit intră în direct. Verifică favoritele în fiecare minut, chiar și în timpul unui live: folosește puțin mai mult internet și memorie.
 Envoyer une notification de test	Trimite o notificare de test
 est en direct	este în direct
 Notification de test : tout fonctionne.	Notificare de test: totul funcționează.
-Volume et lecteur	Volum și player
 Démarrer en muet	Pornește fără sunet
 Volume fixe au lancement	Volum fix la pornire
 Sinon : le dernier volume utilisé	Altfel: ultimul volum folosit
@@ -154,7 +140,7 @@ Images perdues au décodage	Cadre pierdute la decodare
 Mémoire tampon	Memorie tampon
 Format vidéo	Format video
 Décodage	Decodare
-Arrête le live automatiquement après la durée choisie, à partir du moment où vous changez ce réglage. Une minute avant, un compte à rebours s'affiche sur la vidéo. Le minuteur revient sur Désactivé à chaque nouveau live et à chaque lancement de l'application.	Oprește automat transmisiunea după durata aleasă, socotită din momentul în care schimbi această setare. Cu un minut înainte apare o numărătoare inversă peste video. Temporizatorul revine la Dezactivat la fiecare transmisiune nouă și la fiecare pornire a aplicației.
+Arrête le live automatiquement après la durée choisie, à partir du moment où vous changez ce réglage. Une minute avant, un compte à rebours s'affiche sur la vidéo. Le minuteur continue d'un live à l'autre, et revient sur Désactivé à chaque lancement de l'application.	Oprește automat live-ul după durata aleasă, socotită din momentul în care schimbi această setare. Cu un minut înainte apare o numărătoare inversă peste video. Temporizatorul continuă de la un live la altul și revine la Dezactivat la fiecare pornire a aplicației.
 Émotes 7TV, BTTV et FFZ	Emote-uri 7TV, BTTV și FFZ
 Émotes animées	Emote-uri animate
 Badges du chat	Insigne în chat
@@ -180,6 +166,7 @@ Notifications	Notificări
 Avancé et Système	Avansat și sistem
 Stockage et configuration	Stocare și configurare
 Émotes et badges	Emote-uri și insigne
+1,5 s	1,5 s
 2,5 s	2,5 s
 Mo	MB
 Ko	KB
@@ -196,8 +183,6 @@ Aperçus des lives	Previzualizări live
 Images du direct sur les cartes	Imagini din live pe carduri
 Chaînes suivies sur Twitch	Canale urmărite pe Twitch
 Dans la barre latérale, sur l'accueil et dans les recommandations	În bara laterală, pe pagina principală și în recomandări
-Dans la barre latérale	În bara laterală
-Sur l'accueil	Pe pagina principală
 Se souvenir du jeu choisi	Ține minte jocul ales
 Clic sur une carte	Clic pe un card
 Ouvrir	Deschide
@@ -220,10 +205,10 @@ Mise à jour impossible :	Actualizarea nu a reușit:
 Boutons Précédent / Suivant de la souris	Butoanele Înapoi / Înainte ale mouse-ului
 Main sur les éléments cliquables	Mână deasupra elementelor pe care se poate da clic
 Animations	Animații
-Raccourcis clavier	Comenzi rapide de la tastatură
+Raccourcis clavier	Comenzi rapide
 Appuyez sur une touche…	Apasă o tastă…
 Rétablir les raccourcis	Resetează comenzile rapide
-Raccourcis non modifiables	Scurtături fixe
+Raccourcis non modifiables	Comenzi rapide fixe
 Quitter le plein écran, le PiP ou le live	Ieșire din ecran complet, PiP sau din live
 Rechercher une chaîne	Caută un canal
 Zoom de l'interface	Zoom interfață
@@ -244,7 +229,6 @@ Flèche bas	Săgeată jos
 Flèche gauche	Săgeată stânga
 Flèche droite	Săgeată dreapta
 Entrée	Enter
-Jeux en direct	Jocuri în direct
 Aucun live pour ce jeu en ce moment.	Niciun live pentru acest joc acum.
 Chaînes recommandées	Canale recomandate
 Ajouter aux favoris	Adaugă la favorite
@@ -282,7 +266,6 @@ Ouvrir le dossier du journal	Deschide dosarul jurnalului
 Connexion au chat…	Conectare la chat…
 Reconnexion du chat	Reconectare chat
 Envoyer un message	Trimite un mesaj
-Jeton requis pour écrire (Réglages)	E nevoie de token pentru a scrie (Setări)
 Revenir en bas	Înapoi jos
 Réponse de Twitch inattendue pour ce jeton.	Răspuns neașteptat de la Twitch pentru acest token.
 Jeton refusé par Twitch (expiré ou invalide).	Token respins de Twitch (expirat sau nevalid).
@@ -300,7 +283,6 @@ Préparation…	Pregătire…
 Le rendu OpenGL n'est pas disponible.	Randarea OpenGL nu este disponibilă.
 Impossible de joindre GitHub :	GitHub nu poate fi accesat:
 Réponse GitHub illisible :	Răspuns GitHub ilizibil:
-Aucune archive compatible dans la dernière version.	Nicio arhivă compatibilă în ultima versiune.
 Téléchargement impossible :	Descărcarea nu a reușit:
 Écriture impossible :	Scrierea nu a reușit:
 Téléchargement interrompu :	Descărcare întreruptă:
@@ -324,20 +306,12 @@ Contraste élevé	Contrast ridicat
 Automatique	Automat
 Activé	Activat
 Focus clavier renforcé	Focalizare tastatură întărită
-Couleurs	Culori
-Code couleur	Cod culoare
-Couleur non appliquée : le contraste est trop faible.	Culoarea nu a fost aplicată: contrastul este prea mic.
-Couleur conforme la plus proche :	Cea mai apropiată culoare conformă:
-Utiliser cette couleur	Folosește această culoare
 Mises à jour	Actualizări
 À jour	La zi
-Mise à jour disponible	Actualizare disponibilă
 Chemin personnalisé	Cale personalizată
 Version inconnue	Versiune necunoscută
 Installée :	Instalată:
 Disponible :	Disponibilă:
-Mise à jour en cours…	Se actualizează…
-Redémarrage nécessaire	Repornire necesară
 Impossible de vérifier les mises à jour :	Nu s-au putut verifica actualizările:
 Échec de la mise à jour, version précédente conservée :	Actualizarea a eșuat, versiunea anterioară a fost păstrată:
 Versions des composants non validées par l'éditeur.	Versiunile componentelor nu sunt validate de editor.
@@ -359,18 +333,16 @@ Propriété du lecteur refusée :	Playerul a refuzat proprietatea:
 Commande du lecteur refusée :	Playerul a refuzat comanda:
 Se connecter	Conectează-te
 Replier le chat	Restrânge chatul
-Chat du live	Chatul transmisiunii
 Changer le côté du chat	Mută chatul pe cealaltă parte
 Afficher le chat	Afișează chatul
-Qualité maximale proposée par la chaîne, sans réduction.	Cea mai înaltă calitate oferită de canal, fără reducere.
 Fenêtre PiP au format de la vidéo	Fereastră PiP în formatul videoclipului
-En mini-fenêtre PiP, la fenêtre prend le format du live pour supprimer les bandes noires.	În mini-fereastra PiP, fereastra preia raportul de aspect al transmisiunii pentru a elimina barele negre.
+En mini-fenêtre PiP, la fenêtre prend le format du live pour supprimer les bandes noires.	În mini-fereastra PiP, fereastra preia raportul de aspect al live-ului pentru a elimina barele negre.
 spectateur	spectator
 Actualisation en cours	Se actualizează…
 Qualité	Calitate
 Redémarrer l'application	Repornește aplicația
 Passer	Omite
-Suivant	Înainte
+Suivant	Următorul
 C'est parti	Să începem
 Chat avec émotes	Chat cu emote-uri
 Mini-lecteur et PiP	Mini-player și PiP
@@ -382,7 +354,7 @@ Les réglages les plus utiles, en un coup d'œil.	Cele mai utile setări dintr-o
 Ne ratez plus vos streamers préférés.	Nu mai pierde niciodată streamerii preferați.
 Ultra légère et optimisée, parfaite pour jouer en même temps.	Ultrausoară și optimizată, perfectă pentru a juca în același timp.
 Revoir le didacticiel	Revezi introducerea
-Le live démarre sans le son ; vous le réactivez quand vous voulez.	Transmisiunea pornește fără sunet; îl reactivezi când vrei.
+Le live démarre sans le son ; vous le réactivez quand vous voulez.	Live-ul pornește fără sunet; îl reactivezi când vrei.
 Agrandit ou réduit le texte des messages du chat.	Mărește sau micșorează textul mesajelor din chat.
 Affiche l'heure devant chaque message du chat.	Afișează ora înaintea fiecărui mesaj din chat.
 Place le chat à gauche de la vidéo au lieu de la droite.	Plasează chatul în stânga videoclipului în loc de dreapta.
@@ -390,28 +362,24 @@ Favori	Favorit
 Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux favoris ».	Niciun favorit încă. Caută un canal și alege „Adaugă la favorite”.
 Retirer des favoris	Elimină din favorite
 Connexion en cours	Se conectează
-Audio du live uniquement	Doar sunetul transmisiunii live
-Dans la fenêtre principale, l'image prend exactement le format du live (coins arrondis, sans bandes autour) et reste centrée.	În fereastra principală, imaginea ia exact formatul transmisiunii (colțuri rotunjite, fără benzi) și rămâne centrată.
+Audio du live uniquement	Doar sunetul live-ului
 Taille et place d'origine	Dimensiunea și poziția inițiale
 Chaîne ouverte au démarrage	Canal deschis la pornire
 Démarrage et fenêtre	Pornire și fereastră
-Son live s'ouvre au lancement si elle est en direct. Sinon, l'accueil s'affiche normalement.	Transmisiunea sa se deschide la pornire dacă canalul este live. Altfel apare pagina principală ca de obicei.
+Son live s'ouvre au lancement si elle est en direct. Sinon, l'accueil s'affiche normalement.	Live-ul canalului se deschide la pornire dacă este în direct. Altfel apare pagina principală, ca de obicei.
 Nom de la chaîne	Numele canalului
-Au lancement, si cette chaîne est en direct, son live s'ouvre directement dans le lecteur. Hors ligne ou introuvable, l'accueil s'affiche normalement.	Dacă canalul este live la pornire, transmisiunea se deschide direct în player. Offline sau negăsit: pagina principală obișnuită.
-Enregistrée	Salvat
+Au lancement, si cette chaîne est en direct, son live s'ouvre directement dans le lecteur. Hors ligne ou introuvable, l'accueil s'affiche normalement.	Dacă canalul este în direct la pornire, live-ul se deschide direct în player. Offline sau negăsit: pagina principală obișnuită.
 En attente de messages…	Se așteaptă mesaje…
 Confirmer la déconnexion	Confirmă deconectarea
 Affiche d'abord les lives qui ont le plus de spectateurs.	Afișează mai întâi live-urile cu cei mai mulți spectatori.
 Affiche d'abord les lives qui ont le moins de spectateurs.	Afișează mai întâi live-urile cu cei mai puțini spectatori.
-Spectateurs : décroissant	Spectatori: descrescător
-Spectateurs : croissant	Spectatori: crescător
 5 s	5 s
 10 s	10 s
 Pour charger vos chaînes suivies, déconnectez-vous puis reconnectez-vous.	Pentru a încărca canalele urmărite, deconectează-te și conectează-te din nou.
 Reconnectez-vous dans Réglages pour afficher vos chaînes suivies sur Twitch.	Conectează-te din nou în Setări pentru a afișa canalele urmărite pe Twitch.
 Une page Twitch s'est ouverte. Vérifiez ce code, puis cliquez sur « Autoriser » :	S-a deschis o pagină Twitch. Verifică acest cod, apoi apasă pe „Autorizează”:
 Utilisée en ce moment : redémarrez l'application pour la mettre à jour.	Folosită chiar acum: repornește aplicația pentru a o actualiza.
-Réinitialiser remet les réglages, les favoris et l'historique à zéro. Les outils restent installés.	Resetarea readuce setările, favoritele și istoricul la zero. Instrumentele rămân instalate.
+Réinitialiser remet les réglages, les favoris et l'historique à zéro. Les outils restent installés.	Resetarea șterge setările, favoritele și istoricul. Instrumentele rămân instalate.
 Désinstaller supprime les outils, les réglages, l'historique et le cache, puis ferme l'application.	Dezinstalarea șterge instrumentele, setările, istoricul și memoria cache, apoi închide aplicația.
 Tout remettre à zéro ? Réglages, favoris et historique seront perdus.	Resetezi totul? Setările, favoritele și istoricul vor fi pierdute.
 Tout supprimer ? Outils, réglages, historique et cache seront effacés définitivement.	Ștergi totul? Instrumentele, setările, istoricul și memoria cache vor fi șterse definitiv.
@@ -419,8 +387,6 @@ Ce jeton n'a pas le droit d'écrire dans le chat (chat:edit).	Acest token nu are
 Ils sont installés dans votre dossier utilisateur, sans droits administrateur.	Se instalează în folderul tău de utilizator, fără drepturi de administrator.
 libmpv est introuvable. Réinstallez les outils depuis les réglages.	libmpv nu a fost găsit. Reinstalează instrumentele din setări.
 Streamlink est introuvable. Réinstallez les outils depuis les réglages.	Streamlink nu a fost găsit. Reinstalează instrumentele din setări.
-Afficher le menu	Afișează meniul
-Masquer le menu	Ascunde meniul
 Chat réservé aux followers	Chat doar pentru urmăritori
 Échec de la connexion.	Conectarea a eșuat.
 Connexion annulée	Conectare anulată
@@ -433,7 +399,7 @@ Adresse copiée.	Adresă copiată.
 Complet	Complete
 Réduit	Reduse
 État et version de Streamlink et de libmpv, mise à jour, et chemins personnalisés (facultatifs) vers streamlink.exe et libmpv-2.dll.	Starea și versiunea Streamlink și libmpv, actualizare și căi personalizate opționale către streamlink.exe și libmpv-2.dll.
-Ouvre le dossier du journal, copie le diagnostic (version, Windows, carte graphique, composants) ou le rapport de plantage local pour le support. Rien n'est envoyé automatiquement.	Deschide folderul jurnalului și copiază diagnosticul (versiune, Windows, placă video, componente) sau raportul local de blocare pentru asistență. Nimic nu este trimis automat.
+Ouvre le dossier du journal, copie le diagnostic (version, Windows, carte graphique, composants) ou le rapport de plantage local pour le support. Rien n'est envoyé automatiquement.	Deschide dosarul jurnalului și copiază diagnosticul (versiune, Windows, placă video, componente) sau raportul de eroare local pentru asistență. Nimic nu este trimis automat.
 À propos	Despre
 Version de l'application	Versiunea aplicației
 Décodage vidéo matériel (GPU)	Decodare video hardware (GPU)
@@ -448,24 +414,24 @@ Parcourir…	Răsfoiește…
 Ouvrir le dossier	Deschide dosarul
 Dossier où la touche S enregistre les captures d'écran. Par défaut : le dossier « Velka » de vos Images. Le dossier choisi doit accepter l'écriture ; s'il disparaît (disque débranché, dossier supprimé), l'application revient au dossier par défaut. Le changement s'applique à la prochaine capture.	Dosarul în care tasta S salvează capturile de ecran. Implicit: dosarul „Velka” din Imagini. Dosarul ales trebuie să permită scrierea; dacă dispare (unitate deconectată, dosar șters), aplicația revine la dosarul implicit. Modificarea se aplică la următoarea captură.
 Le dossier des captures n'est plus disponible : retour au dossier par défaut.	Dosarul capturilor nu mai este disponibil: revenire la dosarul implicit.
-Ce dossier n'accepte pas l'écriture : choisissez-en un autre.	Acest dosar nu permite scrierea: alegeți altul.
+Ce dossier n'accepte pas l'écriture : choisissez-en un autre.	Acest dosar nu permite scrierea: alege altul.
 Aucun	Niciuna
 Effacer un raccourci	Șterge comanda rapidă
 Réduire dans la zone de notification à la fermeture	Minimizează în zona de notificare la închidere
 L'application reste active en fond pour les notifications	Aplicația rămâne activă în fundal pentru notificări
-La croix de fermeture cache la fenêtre dans la zone de notification (près de l'horloge) au lieu de quitter ; le live en cours est arrêté. Clic gauche sur l'icône : rouvrir. Clic droit : Ouvrir ou Quitter. Pour être prévenu quand un favori passe en direct, activez aussi « Notifications Windows ».	Butonul de închidere ascunde fereastra în zona de notificare (lângă ceas) în loc să iasă din aplicație; transmisiunea în curs este oprită. Clic stânga pe pictogramă: redeschidere. Clic dreapta: Deschide sau Ieșire. Activează și „Notificări Windows” pentru a fi anunțat când un favorit intră live.
+La croix de fermeture cache la fenêtre dans la zone de notification (près de l'horloge) au lieu de quitter ; le live en cours est arrêté. Clic gauche sur l'icône : rouvrir. Clic droit : Ouvrir ou Quitter. Pour être prévenu quand un favori passe en direct, activez aussi « Notifications Windows ».	Butonul de închidere ascunde fereastra în zona de notificare (lângă ceas) în loc să iasă din aplicație; live-ul în curs este oprit. Clic stânga pe pictogramă: redeschidere. Clic dreapta: Deschide sau Ieșire. Activează și „Notificări Windows” pentru a fi anunțat când un favorit intră în direct.
 Ouvrir Velka	Deschide Velka
 Quitter	Ieșire
 Velka reste actif dans la zone de notification. Clic droit sur l'icône pour quitter.	Velka rămâne activ în zona de notificare. Clic dreapta pe pictogramă pentru a ieși.
 Rechercher des mises à jour	Caută actualizări
 Vous utilisez la dernière version.	Folosești cea mai recentă versiune.
 Mise à jour {version} disponible	Actualizarea {version} este disponibilă
-Impossible de se connecter. Vérifiez votre connexion internet.	Nu m-am putut conecta. Verifică conexiunea la internet.
+Impossible de se connecter. Vérifiez votre connexion internet.	Conectarea nu a reușit. Verifică conexiunea la internet.
 La recherche de mise à jour a échoué.	Căutarea actualizării a eșuat.
 Historique des chaînes	Istoricul canalelor
 Effacer l'historique	Șterge istoricul
 Historique effacé.	Istoric șters.
-Ouvrir le dossier de configuration	Deschide folderul de setări
+Ouvrir le dossier de configuration	Deschide dosarul de setări
 Options du lecteur	Opțiunile playerului
 Perso	Altul
 Durée personnalisée	Durată personalizată
@@ -475,32 +441,30 @@ Connectez-vous à Twitch pour activer	Conectează-te la Twitch pentru a activa
 Pas de connexion Internet.	Nu există conexiune la internet.
 La connexion Internet s'est coupée.	Conexiunea la internet s-a întrerupt.
 Licences des composants	Licențele componentelor
-Le lecteur vidéo utilise libmpv (mpv) et FFmpeg, sous licence LGPL version 2.1 ou ultérieure. Vous pouvez remplacer libmpv par votre propre version dans {section}.	Playerul video folosește libmpv (mpv) și FFmpeg, sub licența LGPL versiunea 2.1 sau o versiune ulterioară. Puteți înlocui libmpv cu propria versiune în {section}.
+Le lecteur vidéo utilise libmpv (mpv) et FFmpeg, sous licence LGPL version 2.1 ou ultérieure. Vous pouvez remplacer libmpv par votre propre version dans {section}.	Playerul video folosește libmpv (mpv) și FFmpeg, sub licența LGPL versiunea 2.1 sau o versiune ulterioară. Poți înlocui libmpv cu propria versiune în {section}.
 Code source et compilation	Cod sursă și scripturi de compilare
-Velka n'a pas pu ouvrir sa fenêtre : la carte graphique ou son pilote ne prend pas en charge OpenGL 3.0. Mettez à jour le pilote de la carte graphique, puis relancez Velka. Sur un bureau à distance ou une machine virtuelle, l'affichage peut ne pas être pris en charge.	Velka nu și-a putut deschide fereastra: placa grafică sau driverul ei nu acceptă OpenGL 3.0. Actualizați driverul plăcii grafice, apoi reporniți Velka. Pe un desktop la distanță sau pe o mașină virtuală, afișarea poate să nu fie acceptată.
-La carte graphique n'annonce pas OpenGL 3.0 : la vidéo peut rester noire. Mettez à jour le pilote de la carte graphique. Sur un bureau à distance ou une machine virtuelle, l'affichage peut ne pas être pris en charge.	Placa grafică nu raportează OpenGL 3.0: videoclipul poate rămâne negru. Actualizați driverul plăcii grafice. Pe un desktop la distanță sau pe o mașină virtuală, afișarea poate să nu fie acceptată.
+Velka n'a pas pu ouvrir sa fenêtre : la carte graphique ou son pilote ne prend pas en charge OpenGL 3.0. Mettez à jour le pilote de la carte graphique, puis relancez Velka. Sur un bureau à distance ou une machine virtuelle, l'affichage peut ne pas être pris en charge.	Velka nu și-a putut deschide fereastra: placa video sau driverul ei nu acceptă OpenGL 3.0. Actualizează driverul plăcii video, apoi repornește Velka. Pe un desktop la distanță sau pe o mașină virtuală, afișarea poate să nu fie acceptată.
+La carte graphique n'annonce pas OpenGL 3.0 : la vidéo peut rester noire. Mettez à jour le pilote de la carte graphique. Sur un bureau à distance ou une machine virtuelle, l'affichage peut ne pas être pris en charge.	Placa video nu raportează OpenGL 3.0: videoclipul poate rămâne negru. Actualizează driverul plăcii video. Pe un desktop la distanță sau pe o mașină virtuală, afișarea poate să nu fie acceptată.
 Démarrer avec macOS	Pornește odată cu macOS
 Démarrer avec Linux	Pornește odată cu Linux
 Lance Velka automatiquement quand vous ouvrez votre session macOS.	Pornește Velka automat când te conectezi la macOS.
 Lance Velka automatiquement quand vous ouvrez votre session Linux.	Pornește Velka automat când te conectezi la Linux.
 Notifications macOS	Notificări macOS
 Notifications Linux	Notificări Linux
-Affiche une notification macOS quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	Afișează o notificare macOS când unul dintre favoritele tale intră în direct. Aplicația trebuie să rămână deschisă (poate fi minimizată).
-Affiche une notification Linux quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	Afișează o notificare Linux când unul dintre favoritele tale intră în direct. Aplicația trebuie să rămână deschisă (poate fi minimizată).
 Multistream	Multistream
-Regardez jusqu'à 4 lives en même temps.	Urmărește până la 4 transmisiuni live în același timp.
+Regardez jusqu'à 4 lives en même temps.	Urmărește până la 4 live-uri în același timp.
 Ajouter une chaîne	Adaugă un canal
 Tout arrêter	Oprește tot
 Grille	Grilă
 Focus	Focalizare
 Cette chaîne est déjà affichée.	Acest canal este deja afișat.
-4 lives au maximum.	Cel mult 4 transmisiuni live.
+4 lives au maximum.	Cel mult 4 live-uri.
 Ajoutez une chaîne pour commencer.	Adaugă un canal pentru a începe.
-Retirer ce live	Elimină această transmisiune
-Écouter ce live	Ascultă această transmisiune
-Cumuler le son des lives en Multistream	Combină sunetul transmisiunilor în Multistream
-Un clic sur un live ajoute son son au lieu de le remplacer	Un clic pe o transmisiune îi adaugă sunetul în loc să-l înlocuiască
-Sur la page Multistream, un clic sur un live fait entendre son son en plus de ceux déjà écoutés, jusqu'aux quatre lives. Le bouton du son de chaque live le coupe.	Pe pagina Multistream, un clic pe o transmisiune îi pornește sunetul pe lângă cele deja ascultate, până la toate cele patru transmisiuni. Butonul de sunet al fiecărei transmisiuni o face silențioasă.
+Retirer ce live	Elimină acest live
+Écouter ce live	Ascultă acest live
+Cumuler le son des lives en Multistream	Combină sunetul live-urilor în Multistream
+Un clic sur un live ajoute son son au lieu de le remplacer	Un clic pe un live îi adaugă sunetul în loc să-l înlocuiască
+Sur la page Multistream, un clic sur un live fait entendre son son en plus de ceux déjà écoutés, jusqu'aux quatre lives. Le bouton du son de chaque live le coupe.	Pe pagina Multistream, un clic pe un live îi pornește sunetul pe lângă cele deja ascultate, până la toate cele patru live-uri. Butonul de sunet al fiecărui live îl face silențios.
 Couper tous les sons	Oprește tot sunetul
 Lecteur Twitch léger avec multistream, chat et notifications.	Player Twitch ușor, cu multistream, chat și notificări.
 Quelques composants sont nécessaires pour lire les lives Twitch.	Sunt necesare câteva componente pentru a reda transmisiunile Twitch.
@@ -512,7 +476,6 @@ Signaler un bug	Raportează o eroare
 La connexion Twitch n'a pas pu être enregistrée de façon sécurisée (trousseau du système indisponible) : elle sera perdue à la fermeture de Velka.	Conectarea la Twitch nu a putut fi salvată în siguranță (portcheiul sistemului nu este disponibil): se va pierde la închiderea Velka.
 Velka est gratuit et le restera. Si l'application vous plaît, un petit don aide à la faire vivre.	Velka este gratuit și va rămâne așa. Dacă îți place aplicația, o mică donație ajută la menținerea ei.
 Plus tard	Mai târziu
-En direct maintenant	Live acum
 Tous	Toate
 Couleur	Culoare
 Thème et couleur de l'application.	Tema și culoarea aplicației.
@@ -526,18 +489,15 @@ Bleu	Albastru
 Cyan	Cyan
 Sarcelle	Turcoaz închis
 Vert	Verde
-Récent en direct	Recent în direct
 Filtrer les langues	Filtrează limbile
 Aucune langue trouvée.	Nicio limbă găsită.
-Remplir la fenêtre	Umple fereastra
-Revenir à la page	Înapoi la pagină
-Lueur du lecteur	Strălucirea playerului
+Lueur du lecteur	Lumină în jurul playerului
 Aucune	Niciuna
 Statique	Statică
 Vidéo	Video
 VOD	VOD-uri
 Abonnés	Abonați
-Ajoutez des favoris ou connectez votre compte Twitch pour voir les rediffusions de vos chaînes.	Adăugați favorite sau conectați contul Twitch pentru a vedea transmisiunile anterioare ale canalelor.
+Ajoutez des favoris ou connectez votre compte Twitch pour voir les rediffusions de vos chaînes.	Adaugă favorite sau conectează contul Twitch pentru a vedea transmisiunile anterioare ale canalelor tale.
 Aujourd'hui	Astăzi
 Cette chaîne n'a aucune rediffusion.	Acest canal nu are transmisiuni anterioare.
 Hier	Ieri
@@ -545,19 +505,186 @@ Il y a {n} jours	Acum {n} zile
 Impossible de charger les rediffusions.	Transmisiunile anterioare nu au putut fi încărcate.
 Cette vidéo est réservée aux abonnés.	Acest videoclip este doar pentru abonați.
 Cette vidéo n'est plus disponible.	Acest videoclip nu mai este disponibil.
-Position dans la vidéo	Poziția în videoclip
+Cette vidéo n'a pas pu être lue.	Acest videoclip nu a putut fi redat.
 Aucune chaîne trouvée.	Niciun canal găsit.
 Vidéos	Videoclipuri
 Clips	Clipuri
 Impossible de charger les clips.	Clipurile nu au putut fi încărcate.
-Aucun clip sur cette chaîne ces 30 derniers jours.	Niciun clip pe acest canal în ultimele 30 de zile.
 Revenir au Multistream	Înapoi la Multistream
 Son coupé	Sunet oprit
 Répondre	Răspunde
 Réponse à	Răspuns pentru
 Annuler la réponse	Anulează răspunsul
 Ajouté aux favoris	Adăugat la favorite
-Retiré des favoris	Eliminat din favorite
 Revenez plus tard, ou regardez une autre chaîne en direct.	Revino mai târziu sau urmărește alt canal în direct.
 Chargement de la VOD en cours	Se încarcă VOD-ul
 Chargement du clip en cours	Se încarcă clipul
+Suivre le son	Urmărește sunetul
+Plus d'actions	Mai multe acțiuni
+Message non envoyé : mode lent, vous pourrez écrire dans {n} s.	Mesajul nu a fost trimis: mod lent, poți scrie din nou peste {n} s.
+Message non envoyé : mode lent, attendez avant d'écrire à nouveau.	Mesajul nu a fost trimis: mod lent, așteaptă înainte să scrii din nou.
+Message non envoyé : identique à votre message précédent.	Mesajul nu a fost trimis: identic cu mesajul tău anterior.
+Message non envoyé : ce chat refuse les messages déjà écrits par quelqu'un.	Mesajul nu a fost trimis: acest chat refuză mesajele scrise deja de cineva.
+Message non envoyé : chat réservé aux abonnés.	Mesajul nu a fost trimis: chat doar pentru abonați.
+Message non envoyé : chat réservé aux emotes.	Mesajul nu a fost trimis: chat doar cu emote-uri.
+Message non envoyé : chat réservé aux followers.	Mesajul nu a fost trimis: chat doar pentru urmăritori.
+Message non envoyé : vous êtes exclu temporairement de ce chat.	Mesajul nu a fost trimis: ești exclus temporar din acest chat.
+Message non envoyé : vous êtes banni de ce chat.	Mesajul nu a fost trimis: ești blocat în acest chat.
+Message non envoyé : trop de messages, patientez un peu.	Mesajul nu a fost trimis: prea multe mesaje, așteaptă puțin.
+Message non envoyé : ce chat demande un compte vérifié (téléphone ou e-mail).	Mesajul nu a fost trimis: acest chat cere un cont verificat (telefon sau e-mail).
+Message non envoyé : retenu par la modération automatique.	Mesajul nu a fost trimis: reținut de moderarea automată.
+Message non envoyé : refusé par Twitch.	Mesajul nu a fost trimis: refuzat de Twitch.
+Message supprimé par la modération	Mesaj șters de moderatori
+Mode lent : un message toutes les {n} s	Mod lent: un mesaj la fiecare {n} s
+Chat réservé aux emotes	Chat doar cu emote-uri
+Chat réservé aux abonnés	Chat doar pentru abonați
+Abonnements et raids dans le chat	Abonamente și raiduri în chat
+Affiche dans le chat les abonnements, les abonnements offerts, les raids et les annonces des modérateurs.	Afișează în chat abonamentele, abonamentele oferite, raidurile și anunțurile moderatorilor.
+Ouvrir ce lien ?	Deschizi acest link?
+Ce lien mène hors de Twitch, vers :	Acest link duce în afara Twitch, către:
+Populaires en ce moment	Populare acum
+Installer ({taille})	Instalează ({taille})
+Détails	Detalii
+Se connecter pour écrire	Conectează-te pentru a scrie
+Dernières VOD	Cele mai noi VOD-uri
+Pseudos ignorés	Utilizatori ignorați
+pseudo, pseudo… (séparés par des virgules)	utilizator, utilizator… (separați prin virgulă)
+Les messages de ces comptes ne s'affichent plus dans le chat de Velka. Ils ne sont pas bloqués sur Twitch.	Mesajele acestor conturi nu mai apar în chatul Velka. Nu sunt blocate pe Twitch.
+Ouvrir sa chaîne	Deschide canalul
+Copier le pseudo	Copiază numele
+Ignorer ce pseudo	Ignoră acest utilizator
+Emotes	Emote-uri
+Vitesse	Viteză
+Vitesse des VOD	Viteza VOD-urilor
+Vitesse de lecture des VOD et des clips, gardée d'une vidéo à l'autre. Le live est toujours lu à vitesse normale.	Viteza de redare a VOD-urilor și a clipurilor, păstrată de la un video la altul. Live-ul rulează mereu la viteză normală.
+Tout	Toate
+24 h	24 h
+7 jours	7 zile
+30 jours	30 de zile
+Temps fort	Moment important
+Vidéo importée	Videoclip încărcat
+Afficher plus	Afișează mai multe
+Aucun clip sur cette chaîne pour cette période.	Niciun clip pe acest canal în această perioadă.
+Chat rejoué	Chat reluat
+Parcourir	Explorează
+Catégories	Categorii
+Ma langue	Limba mea
+Toutes les langues	Toate limbile
+Impossible de charger les lives de cette catégorie.	Nu s-au putut încărca live-urile acestei categorii.
+Aucun live dans cette catégorie pour cette langue.	Niciun live în această categorie pentru această limbă.
+Impossible de charger les catégories.	Nu s-au putut încărca categoriile.
+Me prévenir quand elle passe en direct	Anunță-mă când intră în direct
+Vos chaînes en direct	Canalele tale în direct
+Choisissez jusqu'à {n} lives.	Alege până la {n} live-uri.
+Ajouter ({n})	Adaugă ({n})
+Annonce	Anunț
+son activé	sunet pornit
+Planning	Program
+Ajoutez des favoris ou connectez votre compte Twitch pour voir le planning de vos chaînes.	Adaugă favorite sau conectează contul Twitch pentru a vedea programul canalelor tale.
+Impossible de charger le planning.	Programul nu a putut fi încărcat.
+Aucun live prévu cette semaine par vos chaînes.	Niciunul dintre canalele tale nu are un live programat săptămâna aceasta.
+Demain	Mâine
+Lundi	Luni
+Mardi	Marți
+Mercredi	Miercuri
+Jeudi	Joi
+Vendredi	Vineri
+Samedi	Sâmbătă
+Dimanche	Duminică
+Groupes	Grupuri
+Retirer le groupe	Elimină grupul
+Nom du groupe	Numele grupului
+Enregistrer	Salvează
+Enregistrer ce groupe	Salvează acest grup
+Groupe {n}	Grupul {n}
+{de} part en raid chez {vers} avec {n} spectateurs.	{de} face raid la {vers} cu {n} spectatori.
+Raid vers {nom}	Raid la {nom}
+Suivre le raid	Alătură-te raidului
+Vérifie au démarrage, puis toutes les 6 heures, si une nouvelle version est disponible. Velka ne s'installe jamais sans votre clic ; Streamlink, qui ouvre les lives, se met à jour tout seul.	Caută o versiune nouă la pornire, apoi la fiecare 6 ore. Velka nu se instalează niciodată fără clicul tău; Streamlink, care deschide live-urile, se actualizează singur.
+Rediffusion	Reluare
+Clip	Clip
+La plus regardée	Cea mai urmărită
+Voir les lives	Vezi live-urile
+Les plus regardées ensuite	Următoarele ca popularitate
+Toutes les catégories	Toate categoriile
+Autres lives	Alte live-uri
+Toutes	Toate
+Précédent	Anterior
+Ajouter au Multistream	Adaugă în Multistream
+Connexion perdue. Reprise…	Conexiune pierdută. Se reconectează…
+Son rétabli	Sunet pornit
+Tapez le nom d'une chaîne.	Scrie numele unui canal.
+Recherche…	Se caută…
+{nom} retiré des favoris	{nom} eliminat din favorite
+{nom} retiré	{nom} eliminat
+{nom} arrêté	{nom} oprit
+Nouvel essai…	Se reîncearcă…
+Volume général	Volum general
+Volume de ce live	Volumul acestui live
+Prochain live dans {durée}	Următorul live în {durée}
+Prochain live	Următorul live
+{n} lives	{n} live-uri
+{n} live	{n} live
+Me prévenir	Anunță-mă
+Notification activée	Notificare activă
+janvier	ianuarie
+février	februarie
+mars	martie
+avril	aprilie
+mai	mai
+juin	iunie
+juillet	iulie
+août	august
+septembre	septembrie
+octobre	octombrie
+novembre	noiembrie
+décembre	decembrie
+Lun.	Lun.
+Mar.	Mar.
+Mer.	Mie.
+Jeu.	Joi
+Ven.	Vin.
+Sam.	Sâm.
+Dim.	Dum.
+{jour} {mois}	{jour} {mois}
+{semaine} {jour} {mois}	{semaine}, {jour} {mois}
+{semaine} {jour}	{semaine} {jour}
+{de} part en raid chez {vers} avec {n} spectateur.	{de} face raid la {vers} cu {n} spectator.
+Cette semaine	Săptămâna aceasta
+Avant	Mai vechi
+Les plus vus	Cele mai vizionate
+Il reste {durée}	Au rămas {durée}
+Reprendre	Continuă
+Revenir	Înapoi
+En lecture	Se redă
+Réservée aux abonnés de la chaîne	Doar pentru abonații canalului
+Entrée pour voir ses vidéos	Enter pentru a vedea videoclipurile
+Vos réglages n'ont pas pu être lus : vos changements ne seront pas enregistrés. Fermez Velka, puis rouvrez-le.	Setările tale nu au putut fi citite, așa că modificările nu vor fi salvate. Închide Velka, apoi deschide-l din nou.
+Prévient quand un favori, ou une chaîne dont la cloche est activée, passe en direct	Te anunță când un favorit sau un canal cu clopoțelul activat intră în direct
+Velka doit rester ouvert, il peut être réduit. Les chaînes sont vérifiées toutes les minutes, même pendant un live : cela utilise un peu plus d'internet et de mémoire.	Velka trebuie să rămână deschis, dar poate fi minimizat. Canalele sunt verificate în fiecare minut, chiar și în timpul unui live: se folosesc puțin mai mult internet și memorie.
+Essayez un autre mot, comme « son » ou « chat ».	Încearcă alt cuvânt, cum ar fi „Volum” sau „Chat”.
+À l'essai	În probă
+Effacer la recherche	Șterge căutarea
+Fichier introuvable.	Fișierul nu a fost găsit.
+La version de Velka est utilisée à la place.	În locul lui se folosește versiunea Velka.
+Cette touche sert déjà à se déplacer dans Velka.	Această tastă servește deja la deplasarea în Velka.
+{h} h {m} min	{h} h {m} min
+{m} min	{m} min
+{h} h	{h} h
+{h} h {m}	{h} h {m}
+{n} s	{n} s
+Connexion impossible	Conectare imposibilă
+Vérifiez votre connexion. Ce qui est déjà installé est gardé.	Verifică conexiunea. Ce este deja instalat se păstrează.
+Installation impossible	Instalarea nu a reușit
+C'est prêt	Totul este gata
+Velka s'ouvre.	Velka se deschide.
+Accès aux lives	Acces la transmisiuni
+Lecteur vidéo	Player video
+À installer	De instalat
+Un composant n'est plus disponible au téléchargement. Installez la dernière version de Velka.	O componentă nu mai poate fi descărcată. Instalează cea mai recentă versiune Velka.
+Le lecteur ne répond pas. Le son de l'ordinateur est peut-être bloqué : redémarrez l'ordinateur, puis réessayez.	Playerul nu răspunde. Este posibil ca sunetul calculatorului să fie blocat: repornește calculatorul, apoi încearcă din nou.
+Message épinglé	Mesaj fixat
+Épinglé par {nom}	Fixat de {nom}
+Afficher le message épinglé	Afișează mesajul fixat
+Replier le message épinglé	Restrânge mesajul fixat
+Lire le message épinglé en entier	Citește tot mesajul fixat

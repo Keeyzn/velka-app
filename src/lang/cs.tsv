@@ -1,4 +1,3 @@
-Aide	Nápověda
 Réduire	Minimalizovat
 Agrandir	Maximalizovat
 Restaurer	Obnovit
@@ -33,23 +32,15 @@ Annuler	Zrušit
 spectateurs	diváků
 Hors ligne	Offline
 Cette chaîne n'existe pas.	Tento kanál neexistuje.
-Statut indisponible, vous pouvez quand même essayer.	Stav není dostupný, přesto to můžete zkusit.
 Accueil	Domů
 En direct	Živě
 chaînes	kanálů
-Favoris	Oblíbené
-Spectateurs	Diváci
-au total	celkem
-Résultat	Výsledek
 Vérification…	Ověřování…
 Regarder	Sledovat
-Nom de chaîne invalide.	Neplatný název kanálu.
-En direct parmi vos favoris	Živě z oblíbených
 Aucun favori en direct pour le moment.	Teď nevysílá žádný oblíbený kanál.
 Récents	Nedávné
 Retirer de l'historique	Odebrat z historie
 Rechercher	Hledat
-Plateforme	Platforma
 Réglages	Nastavení
 Quitter le PiP	Ukončit PiP
 Pause	Pozastavit
@@ -65,11 +56,13 @@ Couper le son	Ztlumit
 Chat	Chat
 Changement de qualité…	Změna kvality…
 Réessayer	Zkusit znovu
-depuis	od
+depuis	už
 Lecture vidéo	Přehrávání videa
 Qualité par défaut	Výchozí kvalita
 Faible latence	Nízká latence
 Désactiver pour un flux plus stable	Vypněte pro stabilnější stream
+Ouverture rapide des lives	Rychlé otevírání streamů
+Jusqu'à 1,5 s de gagné au clic, pour 40 à 90 Mo de mémoire en plus.	Až o 1,5 s rychleji po kliknutí, za cenu 40 až 90 MB paměti navíc.
 Codecs avancés (jusqu'à 1440p)	Pokročilé kodeky (až 1440p)
 H.265 et AV1, sur les chaînes qui les diffusent. Au prochain live.	H.265 a AV1 na kanálech, které je vysílají. Od dalšího živého vysílání.
 Réduire la barre latérale	Sbalit boční panel
@@ -90,10 +83,6 @@ Vous pouvez écrire dans le chat.	Můžete psát do chatu.
 chaînes suivies sur Twitch chargées.	sledovaných kanálů Twitch načteno.
 Impossible de charger vos chaînes suivies pour le moment.	Sledované kanály teď nelze načíst.
 Chargement de vos chaînes suivies…	Načítání sledovaných kanálů…
-En direct parmi vos chaînes suivies sur Twitch	Živě ze sledovaných kanálů Twitch
-Suivies sur Twitch	Sledované na Twitchi
-Prévient quand un favori passe en direct	Upozorní, když oblíbený kanál začne vysílat
-Activé : vos favoris sont vérifiés toutes les minutes en arrière-plan, même pendant un live. Cela utilise un peu plus d'internet et de mémoire.	Zapnuto: oblíbené se kontrolují každou minutu na pozadí, i během sledování. Spotřebuje to o něco víc internetu a paměti.
 Chaînes dans la barre latérale	Kanály v bočním panelu
 Chaînes sur l'accueil	Kanály na domovské stránce
 Qualité utilisée à l'ouverture d'un live. « Source » est la qualité maximale de la chaîne ; « Audio » ne joue que le son.	Kvalita při otevření streamu. „Source“ je nejvyšší kvalita kanálu; „Audio“ přehrává jen zvuk.
@@ -121,15 +110,12 @@ Nombre de chaînes proposées quand un live est hors ligne ou terminé.	Počet n
 Les boutons latéraux de la souris changent de page, comme dans un navigateur. Alt + flèche gauche ou droite fait pareil.	Boční tlačítka myši přepínají stránky jako v prohlížeči. Alt + šipka vlevo nebo vpravo udělá totéž.
 Le pointeur devient une main au-dessus des boutons et des cartes.	Ukazatel se nad tlačítky a kartami změní v ruku.
 Complet : fondus, glissements, cascades et compteurs animés. Réduit : fondus et changements de couleur seulement, sans déplacement. Désactivé : aucune animation (utile sur un ordinateur lent). Le réglage d'animations de Windows n'est pas pris en compte.	Plné: prolínání, posuny, kaskády a animované čítače. Omezené: jen prolínání a změny barev, bez pohybu. Vypnuto: žádné animace (vhodné pro pomalý počítač). Nastavení animací ve Windows se nebere v úvahu.
-Affiche une notification Windows quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	Zobrazí oznámení Windows, když některý oblíbený kanál začne vysílat. Aplikace musí zůstat otevřená (může být minimalizovaná).
-Lance Velka automatiquement quand vous ouvrez votre session Windows.	Spustí Velka automaticky po přihlášení do Windows.
+Lance Velka automatiquement quand vous ouvrez votre session Windows.	Spustí Velku automaticky po přihlášení do Windows.
 Photos de profil et émotes déjà téléchargées. Les vider libère de la place ; elles se retéléchargent au besoin.	Již stažené profilové obrázky a emoty. Vymazání uvolní místo; v případě potřeby se stáhnou znovu.
 Notifications Windows	Oznámení Windows
-Prévient quand un favori passe en direct. Vérifie vos favoris toutes les minutes, même pendant un live : utilise un peu plus d'internet et de mémoire.	Upozorní, když oblíbený kanál začne vysílat. Kontroluje oblíbené každou minutu, i během sledování: spotřebuje o něco víc internetu a paměti.
 Envoyer une notification de test	Odeslat zkušební oznámení
 est en direct	vysílá živě
 Notification de test : tout fonctionne.	Zkušební oznámení: vše funguje.
-Volume et lecteur	Hlasitost a přehrávač
 Démarrer en muet	Spouštět ztlumené
 Volume fixe au lancement	Pevná hlasitost při spuštění
 Sinon : le dernier volume utilisé	Jinak: naposledy použitá hlasitost
@@ -154,7 +140,7 @@ Images perdues au décodage	Snímky ztracené při dekódování
 Mémoire tampon	Vyrovnávací paměť
 Format vidéo	Formát videa
 Décodage	Dekódování
-Arrête le live automatiquement après la durée choisie, à partir du moment où vous changez ce réglage. Une minute avant, un compte à rebours s'affiche sur la vidéo. Le minuteur revient sur Désactivé à chaque nouveau live et à chaque lancement de l'application.	Po zvolené době živý přenos automaticky zastaví, počítáno od chvíle, kdy toto nastavení změníte. Minutu předem se na videu zobrazí odpočet. Časovač se při každém novém přenosu a při každém spuštění aplikace vrátí na Vypnuto.
+Arrête le live automatiquement après la durée choisie, à partir du moment où vous changez ce réglage. Une minute avant, un compte à rebours s'affiche sur la vidéo. Le minuteur continue d'un live à l'autre, et revient sur Désactivé à chaque lancement de l'application.	Po zvolené době stream automaticky zastaví, počítáno od chvíle, kdy toto nastavení změníte. Minutu předem se na videu zobrazí odpočet. Časovač běží dál i při přechodu na jiný stream a při každém spuštění aplikace se vrátí na Vypnuto.
 Émotes 7TV, BTTV et FFZ	Emoty 7TV, BTTV a FFZ
 Émotes animées	Animované emoty
 Badges du chat	Odznaky v chatu
@@ -180,6 +166,7 @@ Notifications	Oznámení
 Avancé et Système	Pokročilé a systém
 Stockage et configuration	Úložiště a konfigurace
 Émotes et badges	Emoty a odznaky
+1,5 s	1,5 s
 2,5 s	2,5 s
 Mo	MB
 Ko	kB
@@ -196,8 +183,6 @@ Aperçus des lives	Náhledy streamů
 Images du direct sur les cartes	Obrázky ze streamu na kartách
 Chaînes suivies sur Twitch	Sledované kanály Twitch
 Dans la barre latérale, sur l'accueil et dans les recommandations	V bočním panelu, na domovské stránce a v doporučeních
-Dans la barre latérale	V bočním panelu
-Sur l'accueil	Na domovské stránce
 Se souvenir du jeu choisi	Pamatovat si zvolenou hru
 Clic sur une carte	Kliknutí na kartu
 Ouvrir	Otevřít
@@ -244,13 +229,12 @@ Flèche bas	Šipka dolů
 Flèche gauche	Šipka vlevo
 Flèche droite	Šipka vpravo
 Entrée	Enter
-Jeux en direct	Živé hry
 Aucun live pour ce jeu en ce moment.	Tuto hru teď nikdo nevysílá.
 Chaînes recommandées	Doporučené kanály
 Ajouter aux favoris	Přidat do oblíbených
 Se déconnecter	Odhlásit se
 En attente de votre accord sur Twitch…	Čekání na váš souhlas na Twitchi…
-Rouvrir la page Twitch	Znovu otevřít stránku Twitch
+Rouvrir la page Twitch	Znovu otevřít stránku Twitche
 Connexion à Twitch…	Připojování k Twitchi…
 Connectez-vous pour écrire dans le chat.	Pro psaní do chatu se přihlaste.
 Se connecter avec Twitch	Přihlásit přes Twitch
@@ -282,12 +266,11 @@ Ouvrir le dossier du journal	Otevřít složku protokolu
 Connexion au chat…	Připojování k chatu…
 Reconnexion du chat	Opětovné připojování chatu
 Envoyer un message	Odeslat zprávu
-Jeton requis pour écrire (Réglages)	Pro psaní je potřeba token (Nastavení)
 Revenir en bas	Zpět dolů
 Réponse de Twitch inattendue pour ce jeton.	Neočekávaná odpověď Twitche pro tento token.
 Jeton refusé par Twitch (expiré ou invalide).	Twitch token odmítl (vypršel nebo je neplatný).
 Connexion refusée avec ce jeton.	Připojení s tímto tokenem bylo odmítnuto.
-Bienvenue dans Velka	Vítejte v Velka
+Bienvenue dans Velka	Vítejte ve Velce
 Tout installer	Nainstalovat vše
 Installation en cours…	Instalace…
 La chaîne est hors ligne.	Kanál je offline.
@@ -300,7 +283,6 @@ Préparation…	Příprava…
 Le rendu OpenGL n'est pas disponible.	Vykreslování OpenGL není dostupné.
 Impossible de joindre GitHub :	GitHub není dostupný:
 Réponse GitHub illisible :	Nečitelná odpověď GitHubu:
-Aucune archive compatible dans la dernière version.	V nejnovější verzi není kompatibilní archiv.
 Téléchargement impossible :	Stažení se nezdařilo:
 Écriture impossible :	Zápis se nezdařil:
 Téléchargement interrompu :	Stahování přerušeno:
@@ -324,23 +306,15 @@ Contraste élevé	Vysoký kontrast
 Automatique	Automaticky
 Activé	Zapnuto
 Focus clavier renforcé	Zvýrazněné zaměření klávesnice
-Couleurs	Barvy
-Code couleur	Kód barvy
-Couleur non appliquée : le contraste est trop faible.	Barva nebyla použita: kontrast je příliš nízký.
-Couleur conforme la plus proche :	Nejbližší vyhovující barva:
-Utiliser cette couleur	Použít tuto barvu
 Mises à jour	Aktualizace
 À jour	Aktuální
-Mise à jour disponible	Je dostupná aktualizace
 Chemin personnalisé	Vlastní cesta
 Version inconnue	Neznámá verze
 Installée :	Nainstalováno:
 Disponible :	Dostupné:
-Mise à jour en cours…	Probíhá aktualizace…
-Redémarrage nécessaire	Nutný restart
 Impossible de vérifier les mises à jour :	Aktualizace se nepodařilo zkontrolovat:
 Échec de la mise à jour, version précédente conservée :	Aktualizace selhala, předchozí verze zachována:
-Versions des composants non validées par l'éditeur.	Verze součástí nejsou schváleny vydavatelem.
+Versions des composants non validées par l'éditeur.	Verze komponent nejsou schváleny vydavatelem.
 Archive validée introuvable sur GitHub.	Schválený archiv nebyl na GitHubu nalezen.
 Adresse de téléchargement inattendue.	Neočekávaná adresa stahování.
 Empreinte du fichier téléchargé incorrecte.	Kontrolní součet staženého souboru nesouhlasí.
@@ -359,10 +333,8 @@ Propriété du lecteur refusée :	Přehrávač odmítl vlastnost:
 Commande du lecteur refusée :	Přehrávač odmítl příkaz:
 Se connecter	Přihlásit se
 Replier le chat	Sbalit chat
-Chat du live	Chat živého vysílání
 Changer le côté du chat	Přesunout chat na druhou stranu
 Afficher le chat	Zobrazit chat
-Qualité maximale proposée par la chaîne, sans réduction.	Nejvyšší kvalita, kterou kanál nabízí, bez zmenšení.
 Fenêtre PiP au format de la vidéo	Okno PiP ve formátu videa
 En mini-fenêtre PiP, la fenêtre prend le format du live pour supprimer les bandes noires.	V okně PiP má okno poměr stran živého vysílání, aby zmizely černé pruhy.
 spectateur	divák
@@ -391,36 +363,30 @@ Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux
 Retirer des favoris	Odebrat z oblíbených
 Connexion en cours	Připojování
 Audio du live uniquement	Pouze zvuk živého vysílání
-Dans la fenêtre principale, l'image prend exactement le format du live (coins arrondis, sans bandes autour) et reste centrée.	V hlavním okně má obraz přesně formát vysílání (zaoblené rohy, bez pruhů kolem) a je vystředěný.
 Taille et place d'origine	Původní velikost a poloha
 Chaîne ouverte au démarrage	Kanál otevřený při spuštění
 Démarrage et fenêtre	Spuštění a okno
-Son live s'ouvre au lancement si elle est en direct. Sinon, l'accueil s'affiche normalement.	Jeho živý přenos se při spuštění otevře, pokud je kanál online. Jinak se zobrazí úvodní stránka.
+Son live s'ouvre au lancement si elle est en direct. Sinon, l'accueil s'affiche normalement.	Pokud kanál při spuštění vysílá, otevře se jeho stream. Jinak se jako obvykle zobrazí domovská stránka.
 Nom de la chaîne	Název kanálu
-Au lancement, si cette chaîne est en direct, son live s'ouvre directement dans le lecteur. Hors ligne ou introuvable, l'accueil s'affiche normalement.	Pokud je kanál při spuštění online, jeho přenos se otevře přímo v přehrávači. Offline nebo nenalezený: zobrazí se úvodní stránka.
-Enregistrée	Uloženo
+Au lancement, si cette chaîne est en direct, son live s'ouvre directement dans le lecteur. Hors ligne ou introuvable, l'accueil s'affiche normalement.	Pokud kanál při spuštění vysílá, jeho stream se otevře přímo v přehrávači. Offline nebo nenalezený: zobrazí se domovská stránka.
 En attente de messages…	Čekání na zprávy…
 Confirmer la déconnexion	Potvrdit odhlášení
-Affiche d'abord les lives qui ont le plus de spectateurs.	Nejdříve zobrazí vysílání s nejvíce diváky.
-Affiche d'abord les lives qui ont le moins de spectateurs.	Nejdříve zobrazí vysílání s nejméně diváky.
-Spectateurs : décroissant	Diváci: sestupně
-Spectateurs : croissant	Diváci: vzestupně
+Affiche d'abord les lives qui ont le plus de spectateurs.	Nejdříve zobrazí streamy s nejvíce diváky.
+Affiche d'abord les lives qui ont le moins de spectateurs.	Nejdříve zobrazí streamy s nejméně diváky.
 5 s	5 s
 10 s	10 s
 Pour charger vos chaînes suivies, déconnectez-vous puis reconnectez-vous.	Chcete-li načíst sledované kanály, odhlaste se a znovu přihlaste.
 Reconnectez-vous dans Réglages pour afficher vos chaînes suivies sur Twitch.	Znovu se přihlaste v části Nastavení, aby se zobrazily sledované kanály na Twitchi.
 Une page Twitch s'est ouverte. Vérifiez ce code, puis cliquez sur « Autoriser » :	Otevřela se stránka Twitche. Zkontrolujte tento kód a klikněte na „Autorizovat“:
 Utilisée en ce moment : redémarrez l'application pour la mettre à jour.	Právě se používá: restartujte aplikaci, aby se aktualizovala.
-Réinitialiser remet les réglages, les favoris et l'historique à zéro. Les outils restent installés.	Obnovit nastavení vrátí nastavení, oblíbené a historii do původního stavu. Nástroje zůstanou nainstalované.
+Réinitialiser remet les réglages, les favoris et l'historique à zéro. Les outils restent installés.	Obnovení smaže nastavení, oblíbené a historii. Nástroje zůstanou nainstalované.
 Désinstaller supprime les outils, les réglages, l'historique et le cache, puis ferme l'application.	Odinstalování smaže nástroje, nastavení, historii a mezipaměť a zavře aplikaci.
-Tout remettre à zéro ? Réglages, favoris et historique seront perdus.	Vše vynulovat? Nastavení, oblíbené a historie budou ztraceny.
+Tout remettre à zéro ? Réglages, favoris et historique seront perdus.	Obnovit vše do výchozího stavu? Nastavení, oblíbené a historie budou ztraceny.
 Tout supprimer ? Outils, réglages, historique et cache seront effacés définitivement.	Vše smazat? Nástroje, nastavení, historie a mezipaměť budou trvale smazány.
 Ce jeton n'a pas le droit d'écrire dans le chat (chat:edit).	Tento token nemá oprávnění psát do chatu (chat:edit).
 Ils sont installés dans votre dossier utilisateur, sans droits administrateur.	Instalují se do vaší uživatelské složky, bez práv správce.
 libmpv est introuvable. Réinstallez les outils depuis les réglages.	Knihovna libmpv nebyla nalezena. Nainstalujte nástroje znovu v nastavení.
 Streamlink est introuvable. Réinstallez les outils depuis les réglages.	Streamlink nebyl nalezen. Nainstalujte nástroje znovu v nastavení.
-Afficher le menu	Zobrazit nabídku
-Masquer le menu	Skrýt nabídku
 Chat réservé aux followers	Chat jen pro sledující
 Échec de la connexion.	Přihlášení se nezdařilo.
 Connexion annulée	Přihlášení zrušeno
@@ -433,7 +399,7 @@ Adresse copiée.	Adresa zkopírována.
 Complet	Plné
 Réduit	Omezené
 État et version de Streamlink et de libmpv, mise à jour, et chemins personnalisés (facultatifs) vers streamlink.exe et libmpv-2.dll.	Stav a verze Streamlink a libmpv, aktualizace a volitelné vlastní cesty k streamlink.exe a libmpv-2.dll.
-Ouvre le dossier du journal, copie le diagnostic (version, Windows, carte graphique, composants) ou le rapport de plantage local pour le support. Rien n'est envoyé automatiquement.	Otevře složku protokolů, zkopíruje diagnostiku (verze, Windows, grafická karta, součásti) nebo místní zprávu o pádu pro podporu. Nic se neodesílá automaticky.
+Ouvre le dossier du journal, copie le diagnostic (version, Windows, carte graphique, composants) ou le rapport de plantage local pour le support. Rien n'est envoyé automatiquement.	Otevře složku protokolu, zkopíruje diagnostiku (verze, Windows, grafická karta, komponenty) nebo místní zprávu o pádu pro podporu. Nic se neodesílá automaticky.
 À propos	O aplikaci
 Version de l'application	Verze aplikace
 Décodage vidéo matériel (GPU)	Hardwarové dekódování videa (GPU)
@@ -453,10 +419,10 @@ Aucun	Žádná
 Effacer un raccourci	Smazat zkratku
 Réduire dans la zone de notification à la fermeture	Při zavření minimalizovat do oznamovací oblasti
 L'application reste active en fond pour les notifications	Aplikace zůstane na pozadí kvůli oznámením
-La croix de fermeture cache la fenêtre dans la zone de notification (près de l'horloge) au lieu de quitter ; le live en cours est arrêté. Clic gauche sur l'icône : rouvrir. Clic droit : Ouvrir ou Quitter. Pour être prévenu quand un favori passe en direct, activez aussi « Notifications Windows ».	Křížek skryje okno do oznamovací oblasti (u hodin) místo ukončení; probíhající živý přenos se zastaví. Levé kliknutí na ikonu okno znovu otevře, pravé nabídne Otevřít nebo Ukončit. Aby vás aplikace upozornila, když oblíbený kanál začne vysílat, zapněte také „Oznámení Windows“.
-Ouvrir Velka	Otevřít Velka
+La croix de fermeture cache la fenêtre dans la zone de notification (près de l'horloge) au lieu de quitter ; le live en cours est arrêté. Clic gauche sur l'icône : rouvrir. Clic droit : Ouvrir ou Quitter. Pour être prévenu quand un favori passe en direct, activez aussi « Notifications Windows ».	Křížek skryje okno do oznamovací oblasti (u hodin) místo ukončení; probíhající stream se zastaví. Levé kliknutí na ikonu okno znovu otevře, pravé nabídne Otevřít nebo Ukončit. Aby vás aplikace upozornila, když oblíbený kanál začne vysílat, zapněte také „Oznámení Windows“.
+Ouvrir Velka	Otevřít Velku
 Quitter	Ukončit
-Velka reste actif dans la zone de notification. Clic droit sur l'icône pour quitter.	Velka stále běží v oznamovací oblasti. Pravým kliknutím na ikonu ho ukončíte.
+Velka reste actif dans la zone de notification. Clic droit sur l'icône pour quitter.	Velka stále běží v oznamovací oblasti. Pravým kliknutím na ikonu ji ukončíte.
 Rechercher des mises à jour	Vyhledat aktualizace
 Vous utilisez la dernière version.	Používáte nejnovější verzi.
 Mise à jour {version} disponible	Dostupná aktualizace {version}
@@ -477,30 +443,28 @@ La connexion Internet s'est coupée.	Připojení k internetu bylo přerušeno.
 Licences des composants	Licence komponent
 Le lecteur vidéo utilise libmpv (mpv) et FFmpeg, sous licence LGPL version 2.1 ou ultérieure. Vous pouvez remplacer libmpv par votre propre version dans {section}.	Přehrávač videa používá libmpv (mpv) a FFmpeg pod licencí LGPL verze 2.1 nebo novější. Knihovnu libmpv můžete nahradit vlastní verzí v části {section}.
 Code source et compilation	Zdrojový kód a skripty sestavení
-Velka n'a pas pu ouvrir sa fenêtre : la carte graphique ou son pilote ne prend pas en charge OpenGL 3.0. Mettez à jour le pilote de la carte graphique, puis relancez Velka. Sur un bureau à distance ou une machine virtuelle, l'affichage peut ne pas être pris en charge.	Velka nemohl otevřít své okno: grafická karta nebo její ovladač nepodporuje OpenGL 3.0. Aktualizujte ovladač grafické karty a poté Velka spusťte znovu. Na vzdálené ploše nebo ve virtuálním počítači nemusí být zobrazení podporováno.
+Velka n'a pas pu ouvrir sa fenêtre : la carte graphique ou son pilote ne prend pas en charge OpenGL 3.0. Mettez à jour le pilote de la carte graphique, puis relancez Velka. Sur un bureau à distance ou une machine virtuelle, l'affichage peut ne pas être pris en charge.	Velka nemohla otevřít své okno: grafická karta nebo její ovladač nepodporuje OpenGL 3.0. Aktualizujte ovladač grafické karty a poté Velku spusťte znovu. Na vzdálené ploše nebo ve virtuálním počítači nemusí být zobrazení podporováno.
 La carte graphique n'annonce pas OpenGL 3.0 : la vidéo peut rester noire. Mettez à jour le pilote de la carte graphique. Sur un bureau à distance ou une machine virtuelle, l'affichage peut ne pas être pris en charge.	Grafická karta nehlásí OpenGL 3.0: video může zůstat černé. Aktualizujte ovladač grafické karty. Na vzdálené ploše nebo ve virtuálním počítači nemusí být zobrazení podporováno.
 Démarrer avec macOS	Spouštět s macOS
 Démarrer avec Linux	Spouštět se systémem Linux
-Lance Velka automatiquement quand vous ouvrez votre session macOS.	Spustí Velka automaticky po přihlášení do macOS.
-Lance Velka automatiquement quand vous ouvrez votre session Linux.	Spustí Velka automaticky po přihlášení do systému Linux.
+Lance Velka automatiquement quand vous ouvrez votre session macOS.	Spustí Velku automaticky po přihlášení do macOS.
+Lance Velka automatiquement quand vous ouvrez votre session Linux.	Spustí Velku automaticky po přihlášení do systému Linux.
 Notifications macOS	Oznámení macOS
 Notifications Linux	Oznámení systému Linux
-Affiche une notification macOS quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	Zobrazí oznámení macOS, když některý oblíbený kanál začne vysílat. Aplikace musí zůstat otevřená (může být minimalizovaná).
-Affiche une notification Linux quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	Zobrazí oznámení systému Linux, když některý oblíbený kanál začne vysílat. Aplikace musí zůstat otevřená (může být minimalizovaná).
 Multistream	Multistream
-Regardez jusqu'à 4 lives en même temps.	Sledujte až 4 přenosy najednou.
+Regardez jusqu'à 4 lives en même temps.	Sledujte až 4 streamy najednou.
 Ajouter une chaîne	Přidat kanál
 Tout arrêter	Zastavit vše
 Grille	Mřížka
-Focus	Zaostření
+Focus	Fokus
 Cette chaîne est déjà affichée.	Tento kanál se už zobrazuje.
-4 lives au maximum.	Nejvýše 4 přenosy.
+4 lives au maximum.	Nejvýše 4 streamy.
 Ajoutez une chaîne pour commencer.	Začněte přidáním kanálu.
-Retirer ce live	Odebrat tento přenos
-Écouter ce live	Poslouchat tento přenos
-Cumuler le son des lives en Multistream	Kombinovat zvuk přenosů v Multistreamu
-Un clic sur un live ajoute son son au lieu de le remplacer	Kliknutí na přenos přidá jeho zvuk místo nahrazení
-Sur la page Multistream, un clic sur un live fait entendre son son en plus de ceux déjà écoutés, jusqu'aux quatre lives. Le bouton du son de chaque live le coupe.	Na stránce Multistream kliknutí na přenos pustí jeho zvuk navíc ke zvuku už poslouchaných přenosů, až ke všem čtyřem. Tlačítko zvuku každého přenosu ho ztlumí.
+Retirer ce live	Odebrat tento stream
+Écouter ce live	Poslouchat tento stream
+Cumuler le son des lives en Multistream	Kombinovat zvuk streamů v Multistreamu
+Un clic sur un live ajoute son son au lieu de le remplacer	Kliknutí na stream přidá jeho zvuk místo nahrazení
+Sur la page Multistream, un clic sur un live fait entendre son son en plus de ceux déjà écoutés, jusqu'aux quatre lives. Le bouton du son de chaque live le coupe.	Na stránce Multistream kliknutí na stream pustí jeho zvuk navíc ke zvuku už poslouchaných streamů, až ke všem čtyřem. Tlačítko zvuku každého streamu ho ztlumí.
 Couper tous les sons	Ztlumit vše
 Lecteur Twitch léger avec multistream, chat et notifications.	Lehký přehrávač Twitche s multistreamem, chatem a oznámeními.
 Quelques composants sont nécessaires pour lire les lives Twitch.	K přehrávání přenosů z Twitche je potřeba několik součástí.
@@ -512,7 +476,6 @@ Signaler un bug	Nahlásit chybu
 La connexion Twitch n'a pas pu être enregistrée de façon sécurisée (trousseau du système indisponible) : elle sera perdue à la fermeture de Velka.	Přihlášení k Twitchi se nepodařilo bezpečně uložit (systémová klíčenka není dostupná): po zavření Velky bude ztraceno.
 Velka est gratuit et le restera. Si l'application vous plaît, un petit don aide à la faire vivre.	Velka je zdarma a zůstane zdarma. Pokud se vám aplikace líbí, malý dar pomáhá ji udržet.
 Plus tard	Později
-En direct maintenant	Právě živě
 Tous	Vše
 Couleur	Barva
 Thème et couleur de l'application.	Motiv a barva aplikace.
@@ -526,11 +489,8 @@ Bleu	Modrá
 Cyan	Azurová
 Sarcelle	Modrozelená
 Vert	Zelená
-Récent en direct	Nedávno živě
 Filtrer les langues	Filtrovat jazyky
 Aucune langue trouvée.	Žádný jazyk nenalezen.
-Remplir la fenêtre	Vyplnit okno
-Revenir à la page	Zpět na stránku
 Lueur du lecteur	Záře přehrávače
 Aucune	Žádná
 Statique	Statická
@@ -545,19 +505,186 @@ Il y a {n} jours	Před {n} dny
 Impossible de charger les rediffusions.	Minulá vysílání se nepodařilo načíst.
 Cette vidéo est réservée aux abonnés.	Toto video je jen pro odběratele.
 Cette vidéo n'est plus disponible.	Toto video už není k dispozici.
-Position dans la vidéo	Pozice ve videu
+Cette vidéo n'a pas pu être lue.	Toto video se nepodařilo přehrát.
 Aucune chaîne trouvée.	Žádný kanál nenalezen.
 Vidéos	Videa
 Clips	Klipy
 Impossible de charger les clips.	Klipy se nepodařilo načíst.
-Aucun clip sur cette chaîne ces 30 derniers jours.	Na tomto kanálu nejsou za posledních 30 dní žádné klipy.
 Revenir au Multistream	Zpět na Multistream
 Son coupé	Zvuk vypnut
 Répondre	Odpovědět
 Réponse à	Odpověď pro
 Annuler la réponse	Zrušit odpověď
 Ajouté aux favoris	Přidáno do oblíbených
-Retiré des favoris	Odebráno z oblíbených
 Revenez plus tard, ou regardez une autre chaîne en direct.	Vraťte se později, nebo sledujte jiný kanál živě.
 Chargement de la VOD en cours	Načítání záznamu
 Chargement du clip en cours	Načítání klipu
+Suivre le son	Sledovat zvuk
+Plus d'actions	Další akce
+Message non envoyé : mode lent, vous pourrez écrire dans {n} s.	Zpráva nebyla odeslána: pomalý režim, znovu můžete psát za {n} s.
+Message non envoyé : mode lent, attendez avant d'écrire à nouveau.	Zpráva nebyla odeslána: pomalý režim, počkejte, než napíšete znovu.
+Message non envoyé : identique à votre message précédent.	Zpráva nebyla odeslána: je stejná jako vaše předchozí zpráva.
+Message non envoyé : ce chat refuse les messages déjà écrits par quelqu'un.	Zpráva nebyla odeslána: tento chat odmítá zprávy, které už někdo napsal.
+Message non envoyé : chat réservé aux abonnés.	Zpráva nebyla odeslána: chat jen pro odběratele.
+Message non envoyé : chat réservé aux emotes.	Zpráva nebyla odeslána: chat jen pro emoty.
+Message non envoyé : chat réservé aux followers.	Zpráva nebyla odeslána: chat jen pro sledující.
+Message non envoyé : vous êtes exclu temporairement de ce chat.	Zpráva nebyla odeslána: máte v tomto chatu dočasný zákaz.
+Message non envoyé : vous êtes banni de ce chat.	Zpráva nebyla odeslána: v tomto chatu jste zablokováni.
+Message non envoyé : trop de messages, patientez un peu.	Zpráva nebyla odeslána: příliš mnoho zpráv, chvíli počkejte.
+Message non envoyé : ce chat demande un compte vérifié (téléphone ou e-mail).	Zpráva nebyla odeslána: tento chat vyžaduje ověřený účet (telefon nebo e-mail).
+Message non envoyé : retenu par la modération automatique.	Zpráva nebyla odeslána: zadržela ji automatická moderace.
+Message non envoyé : refusé par Twitch.	Zpráva nebyla odeslána: Twitch ji odmítl.
+Message supprimé par la modération	Zprávu smazala moderace
+Mode lent : un message toutes les {n} s	Pomalý režim: jedna zpráva každých {n} s
+Chat réservé aux emotes	Chat jen pro emoty
+Chat réservé aux abonnés	Chat jen pro odběratele
+Abonnements et raids dans le chat	Odběry a raidy v chatu
+Affiche dans le chat les abonnements, les abonnements offerts, les raids et les annonces des modérateurs.	Zobrazí v chatu odběry, darované odběry, raidy a oznámení moderátorů.
+Ouvrir ce lien ?	Otevřít tento odkaz?
+Ce lien mène hors de Twitch, vers :	Tento odkaz vede mimo Twitch, na:
+Populaires en ce moment	Právě populární
+Installer ({taille})	Instalovat ({taille})
+Détails	Podrobnosti
+Se connecter pour écrire	Přihlásit se a psát
+Dernières VOD	Nejnovější záznamy
+Pseudos ignorés	Ignorovaní uživatelé
+pseudo, pseudo… (séparés par des virgules)	uživatel, uživatel… (oddělené čárkami)
+Les messages de ces comptes ne s'affichent plus dans le chat de Velka. Ils ne sont pas bloqués sur Twitch.	Zprávy z těchto účtů se už v chatu Velky nezobrazují. Na Twitchi zablokované nejsou.
+Ouvrir sa chaîne	Otevřít jeho kanál
+Copier le pseudo	Kopírovat jméno
+Ignorer ce pseudo	Ignorovat tohoto uživatele
+Emotes	Emoty
+Vitesse	Rychlost
+Vitesse des VOD	Rychlost záznamů
+Vitesse de lecture des VOD et des clips, gardée d'une vidéo à l'autre. Le live est toujours lu à vitesse normale.	Rychlost přehrávání záznamů a klipů, zachovaná mezi videi. Živé vysílání se vždy přehrává normální rychlostí.
+Tout	Vše
+24 h	24 h
+7 jours	7 dní
+30 jours	30 dní
+Temps fort	Highlight
+Vidéo importée	Nahrané video
+Afficher plus	Zobrazit více
+Aucun clip sur cette chaîne pour cette période.	Na tomto kanálu nejsou za toto období žádné klipy.
+Chat rejoué	Přehrání chatu
+Parcourir	Procházet
+Catégories	Kategorie
+Ma langue	Můj jazyk
+Toutes les langues	Všechny jazyky
+Impossible de charger les lives de cette catégorie.	Živá vysílání této kategorie se nepodařilo načíst.
+Aucun live dans cette catégorie pour cette langue.	V této kategorii nejsou pro tento jazyk žádná živá vysílání.
+Impossible de charger les catégories.	Kategorie se nepodařilo načíst.
+Me prévenir quand elle passe en direct	Upozornit mě, až začne vysílat
+Vos chaînes en direct	Vaše kanály naživo
+Choisissez jusqu'à {n} lives.	Vyberte až {n} streamů.
+Ajouter ({n})	Přidat ({n})
+Annonce	Oznámení
+son activé	zvuk zapnutý
+Planning	Plán
+Ajoutez des favoris ou connectez votre compte Twitch pour voir le planning de vos chaînes.	Přidejte oblíbené nebo připojte účet Twitch, abyste viděli plán svých kanálů.
+Impossible de charger le planning.	Plán se nepodařilo načíst.
+Aucun live prévu cette semaine par vos chaînes.	Žádný z vašich kanálů nemá tento týden naplánovaný stream.
+Demain	Zítra
+Lundi	Pondělí
+Mardi	Úterý
+Mercredi	Středa
+Jeudi	Čtvrtek
+Vendredi	Pátek
+Samedi	Sobota
+Dimanche	Neděle
+Groupes	Skupiny
+Retirer le groupe	Odebrat skupinu
+Nom du groupe	Název skupiny
+Enregistrer	Uložit
+Enregistrer ce groupe	Uložit tuto skupinu
+Groupe {n}	Skupina {n}
+{de} part en raid chez {vers} avec {n} spectateurs.	{de} posílá raid na {vers} s {n} diváky.
+Raid vers {nom}	Raid na {nom}
+Suivre le raid	Připojit se k raidu
+Vérifie au démarrage, puis toutes les 6 heures, si une nouvelle version est disponible. Velka ne s'installe jamais sans votre clic ; Streamlink, qui ouvre les lives, se met à jour tout seul.	Při spuštění a pak každých 6 hodin zkontroluje, zda je k dispozici nová verze. Velka se nikdy nenainstaluje bez vašeho kliknutí; Streamlink, který otevírá streamy, se aktualizuje sám.
+Rediffusion	Záznam
+Clip	Klip
+La plus regardée	Nejsledovanější
+Voir les lives	Zobrazit streamy
+Les plus regardées ensuite	Další nejsledovanější
+Toutes les catégories	Všechny kategorie
+Autres lives	Další streamy
+Toutes	Všechny
+Précédent	Předchozí
+Ajouter au Multistream	Přidat do Multistreamu
+Connexion perdue. Reprise…	Spojení ztraceno. Obnovuje se…
+Son rétabli	Zvuk zapnut
+Tapez le nom d'une chaîne.	Napište název kanálu.
+Recherche…	Hledání…
+{nom} retiré des favoris	{nom} odebrán z oblíbených
+{nom} retiré	{nom} odebráno
+{nom} arrêté	{nom} zastaveno
+Nouvel essai…	Nový pokus…
+Volume général	Celková hlasitost
+Volume de ce live	Hlasitost tohoto streamu
+Prochain live dans {durée}	Další stream za {durée}
+Prochain live	Další stream
+{n} lives	Streamy: {n}
+{n} live	{n} stream
+Me prévenir	Upozornit mě
+Notification activée	Upozornění zapnuto
+janvier	ledna
+février	února
+mars	března
+avril	dubna
+mai	května
+juin	června
+juillet	července
+août	srpna
+septembre	září
+octobre	října
+novembre	listopadu
+décembre	prosince
+Lun.	Po
+Mar.	Út
+Mer.	St
+Jeu.	Čt
+Ven.	Pá
+Sam.	So
+Dim.	Ne
+{jour} {mois}	{jour}. {mois}
+{semaine} {jour} {mois}	{semaine} {jour}. {mois}
+{semaine} {jour}	{semaine} {jour}.
+{de} part en raid chez {vers} avec {n} spectateur.	{de} posílá raid na {vers} s {n} divákem.
+Cette semaine	Tento týden
+Avant	Dříve
+Les plus vus	Nejsledovanější
+Il reste {durée}	Zbývá {durée}
+Reprendre	Pokračovat
+Revenir	Vrátit se
+En lecture	Přehrává se
+Réservée aux abonnés de la chaîne	Jen pro odběratele kanálu
+Entrée pour voir ses vidéos	Enter zobrazí videa
+Vos réglages n'ont pas pu être lus : vos changements ne seront pas enregistrés. Fermez Velka, puis rouvrez-le.	Vaše nastavení se nepodařilo načíst, takže se vaše změny neuloží. Zavřete aplikaci Velka a znovu ji otevřete.
+Prévient quand un favori, ou une chaîne dont la cloche est activée, passe en direct	Upozorní, když začne vysílat oblíbený kanál nebo kanál se zapnutým zvonkem
+Velka doit rester ouvert, il peut être réduit. Les chaînes sont vérifiées toutes les minutes, même pendant un live : cela utilise un peu plus d'internet et de mémoire.	Velka musí zůstat otevřená, ale může být minimalizovaná. Kanály se kontrolují každou minutu, i během vysílání: spotřebuje to o něco více internetu a paměti.
+Essayez un autre mot, comme « son » ou « chat ».	Zkuste jiné slovo, například „Hlasitost“ nebo „Chat“.
+À l'essai	Zkouší se
+Effacer la recherche	Vymazat hledání
+Fichier introuvable.	Soubor nenalezen.
+La version de Velka est utilisée à la place.	Místo něj se používá verze z Velky.
+Cette touche sert déjà à se déplacer dans Velka.	Tato klávesa už slouží k pohybu ve Velce.
+{h} h {m} min	{h} h {m} min
+{m} min	{m} min
+{h} h	{h} h
+{h} h {m}	{h} h {m}
+{n} s	{n} s
+Connexion impossible	Nelze se připojit
+Vérifiez votre connexion. Ce qui est déjà installé est gardé.	Zkontrolujte připojení. Co už je nainstalované, zůstane zachováno.
+Installation impossible	Instalace se nezdařila
+C'est prêt	Hotovo
+Velka s'ouvre.	Velka se otevírá.
+Accès aux lives	Přístup k přenosům
+Lecteur vidéo	Přehrávač videa
+À installer	K instalaci
+Un composant n'est plus disponible au téléchargement. Installez la dernière version de Velka.	Jedna součást už není ke stažení. Nainstalujte nejnovější verzi Velky.
+Le lecteur ne répond pas. Le son de l'ordinateur est peut-être bloqué : redémarrez l'ordinateur, puis réessayez.	Přehrávač neodpovídá. Zvuk počítače je možná zablokovaný: restartujte počítač a zkuste to znovu.
+Message épinglé	Připnutá zpráva
+Épinglé par {nom}	Připnul(a) {nom}
+Afficher le message épinglé	Zobrazit připnutou zprávu
+Replier le message épinglé	Sbalit připnutou zprávu
+Lire le message épinglé en entier	Zobrazit celou připnutou zprávu

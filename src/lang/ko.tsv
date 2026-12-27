@@ -1,4 +1,3 @@
-Aide	도움말
 Réduire	최소화
 Agrandir	최대화
 Restaurer	이전 크기로
@@ -33,26 +32,18 @@ Annuler	취소
 spectateurs	명 시청 중
 Hors ligne	오프라인
 Cette chaîne n'existe pas.	존재하지 않는 채널입니다.
-Statut indisponible, vous pouvez quand même essayer.	상태를 알 수 없지만 시도해 볼 수 있습니다.
 Accueil	홈
 En direct	생방송
 chaînes	개 채널
-Favoris	즐겨찾기
-Spectateurs	시청자
-au total	합계
-Résultat	결과
 Vérification…	확인 중…
 Regarder	시청
-Nom de chaîne invalide.	채널 이름이 올바르지 않습니다.
-En direct parmi vos favoris	즐겨찾기 중 생방송
 Aucun favori en direct pour le moment.	지금 생방송 중인 즐겨찾기가 없습니다.
 Récents	최근
 Retirer de l'historique	기록에서 삭제
 Rechercher	검색
-Plateforme	플랫폼
 Réglages	설정
 Quitter le PiP	PiP 종료
-Pause	일시정지
+Pause	일시 정지
 Fenêtre flottante (PiP)	플로팅 창 (PiP)
 Reprise dans un instant…	잠시 후 다시 시작됩니다…
 Retour	뒤로
@@ -70,6 +61,8 @@ Lecture vidéo	동영상 재생
 Qualité par défaut	기본 화질
 Faible latence	낮은 지연 시간
 Désactiver pour un flux plus stable	방송을 더 안정적으로 보려면 끄세요
+Ouverture rapide des lives	방송 빠르게 열기
+Jusqu'à 1,5 s de gagné au clic, pour 40 à 90 Mo de mémoire en plus.	클릭 후 최대 1.5초 더 빨리 열리며, 메모리를 40~90MB 더 사용합니다.
 Codecs avancés (jusqu'à 1440p)	고급 코덱(최대 1440p)
 H.265 et AV1, sur les chaînes qui les diffusent. Au prochain live.	H.265 및 AV1로 방송하는 채널에서 사용됩니다. 다음 방송부터 적용됩니다.
 Réduire la barre latérale	사이드바 접기
@@ -90,10 +83,6 @@ Vous pouvez écrire dans le chat.	채팅에 글을 쓸 수 있습니다.
 chaînes suivies sur Twitch chargées.	개의 팔로우한 Twitch 채널을 불러왔습니다.
 Impossible de charger vos chaînes suivies pour le moment.	지금은 팔로우한 채널을 불러올 수 없습니다.
 Chargement de vos chaînes suivies…	팔로우한 채널을 불러오는 중…
-En direct parmi vos chaînes suivies sur Twitch	팔로우한 Twitch 채널 중 생방송
-Suivies sur Twitch	Twitch 팔로우
-Prévient quand un favori passe en direct	즐겨찾기가 방송을 시작하면 알려 줍니다
-Activé : vos favoris sont vérifiés toutes les minutes en arrière-plan, même pendant un live. Cela utilise un peu plus d'internet et de mémoire.	켜짐: 시청 중에도 즐겨찾기를 1분마다 백그라운드에서 확인합니다. 인터넷과 메모리를 조금 더 사용합니다.
 Chaînes dans la barre latérale	사이드바의 채널
 Chaînes sur l'accueil	홈의 채널
 Qualité utilisée à l'ouverture d'un live. « Source » est la qualité maximale de la chaîne ; « Audio » ne joue que le son.	방송을 열 때 사용하는 화질입니다. "Source"는 채널의 최고 화질이고 "Audio"는 소리만 재생합니다.
@@ -120,16 +109,13 @@ Quand une chaîne est hors ligne ou que son live se termine, propose d'autres li
 Nombre de chaînes proposées quand un live est hors ligne ou terminé.	방송이 오프라인이거나 끝났을 때 추천할 채널 수입니다.
 Les boutons latéraux de la souris changent de page, comme dans un navigateur. Alt + flèche gauche ou droite fait pareil.	마우스 옆 버튼으로 브라우저처럼 페이지를 이동합니다. Alt + 왼쪽 또는 오른쪽 화살표도 같습니다.
 Le pointeur devient une main au-dessus des boutons et des cartes.	버튼과 카드 위에서 포인터가 손 모양으로 바뀝니다.
-Complet : fondus, glissements, cascades et compteurs animés. Réduit : fondus et changements de couleur seulement, sans déplacement. Désactivé : aucune animation (utile sur un ordinateur lent). Le réglage d'animations de Windows n'est pas pris en compte.	전체: 페이드, 이동, 순차 표시, 애니메이션 카운터. 축소: 페이드와 색상 변화만 사용하고 움직임은 없음. 끔: 애니메이션 없음(느린 컴퓨터에 유용). Windows의 애니메이션 설정은 반영되지 않습니다.
-Affiche une notification Windows quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	즐겨찾기가 방송을 시작하면 Windows 알림을 표시합니다. 앱이 열려 있어야 합니다(최소화 가능).
+Complet : fondus, glissements, cascades et compteurs animés. Réduit : fondus et changements de couleur seulement, sans déplacement. Désactivé : aucune animation (utile sur un ordinateur lent). Le réglage d'animations de Windows n'est pas pris en compte.	전체: 페이드, 이동, 순차 표시, 애니메이션 카운터. 축소: 페이드와 색상 변화만 사용하고 움직임은 없음. 꺼짐: 애니메이션 없음(느린 컴퓨터에 유용). Windows의 애니메이션 설정은 반영되지 않습니다.
 Lance Velka automatiquement quand vous ouvrez votre session Windows.	Windows에 로그인하면 Velka를 자동으로 실행합니다.
 Photos de profil et émotes déjà téléchargées. Les vider libère de la place ; elles se retéléchargent au besoin.	이미 내려받은 프로필 사진과 이모트입니다. 비우면 공간이 생기며, 필요할 때 다시 내려받습니다.
 Notifications Windows	Windows 알림
-Prévient quand un favori passe en direct. Vérifie vos favoris toutes les minutes, même pendant un live : utilise un peu plus d'internet et de mémoire.	즐겨찾기가 방송을 시작하면 알려 줍니다. 시청 중에도 1분마다 즐겨찾기를 확인하므로 인터넷과 메모리를 조금 더 사용합니다.
 Envoyer une notification de test	테스트 알림 보내기
 est en direct	님이 생방송 중
 Notification de test : tout fonctionne.	테스트 알림: 모두 정상입니다.
-Volume et lecteur	볼륨과 플레이어
 Démarrer en muet	음소거로 시작
 Volume fixe au lancement	시작할 때 고정 볼륨
 Sinon : le dernier volume utilisé	아니면: 마지막으로 사용한 볼륨
@@ -154,7 +140,7 @@ Images perdues au décodage	디코딩 중 손실된 프레임
 Mémoire tampon	버퍼
 Format vidéo	영상 형식
 Décodage	디코딩
-Arrête le live automatiquement après la durée choisie, à partir du moment où vous changez ce réglage. Une minute avant, un compte à rebours s'affiche sur la vidéo. Le minuteur revient sur Désactivé à chaque nouveau live et à chaque lancement de l'application.	선택한 시간이 지나면 라이브를 자동으로 중지합니다. 이 설정을 바꾼 시점부터 계산합니다. 1분 전에 영상 위에 카운트다운이 표시됩니다. 타이머는 새 라이브를 열 때마다, 앱을 시작할 때마다 '사용 안 함'으로 돌아갑니다.
+Arrête le live automatiquement après la durée choisie, à partir du moment où vous changez ce réglage. Une minute avant, un compte à rebours s'affiche sur la vidéo. Le minuteur continue d'un live à l'autre, et revient sur Désactivé à chaque lancement de l'application.	선택한 시간이 지나면 방송을 자동으로 정지합니다. 이 설정을 바꾼 시점부터 계산합니다. 1분 전에 영상 위에 카운트다운이 표시됩니다. 타이머는 다른 방송으로 옮겨도 계속되며, 앱을 시작할 때마다 '꺼짐'으로 돌아갑니다.
 Émotes 7TV, BTTV et FFZ	7TV, BTTV, FFZ 이모트
 Émotes animées	움직이는 이모트
 Badges du chat	채팅 배지
@@ -180,6 +166,7 @@ Notifications	알림
 Avancé et Système	고급 및 시스템
 Stockage et configuration	저장소 및 구성
 Émotes et badges	이모트와 배지
+1,5 s	1.5초
 2,5 s	2.5초
 Mo	MB
 Ko	KB
@@ -196,8 +183,6 @@ Aperçus des lives	방송 미리보기
 Images du direct sur les cartes	카드에 방송 이미지 표시
 Chaînes suivies sur Twitch	Twitch에서 팔로우한 채널
 Dans la barre latérale, sur l'accueil et dans les recommandations	사이드바, 홈, 추천에 표시
-Dans la barre latérale	사이드바에 표시
-Sur l'accueil	홈에 표시
 Se souvenir du jeu choisi	선택한 게임 기억
 Clic sur une carte	카드 클릭
 Ouvrir	열기
@@ -224,7 +209,7 @@ Raccourcis clavier	키보드 단축키
 Appuyez sur une touche…	키를 누르세요…
 Rétablir les raccourcis	단축키 초기화
 Raccourcis non modifiables	변경할 수 없는 단축키
-Quitter le plein écran, le PiP ou le live	전체 화면, PiP, 라이브 나가기
+Quitter le plein écran, le PiP ou le live	전체 화면, PiP, 방송에서 나가기
 Rechercher une chaîne	채널 검색
 Zoom de l'interface	인터페이스 확대/축소
 Page précédente / suivante	이전 / 다음 페이지
@@ -244,7 +229,6 @@ Flèche bas	아래쪽 화살표
 Flèche gauche	왼쪽 화살표
 Flèche droite	오른쪽 화살표
 Entrée	Enter
-Jeux en direct	생방송 중인 게임
 Aucun live pour ce jeu en ce moment.	지금 이 게임의 방송이 없습니다.
 Chaînes recommandées	추천 채널
 Ajouter aux favoris	즐겨찾기에 추가
@@ -282,7 +266,6 @@ Ouvrir le dossier du journal	로그 폴더 열기
 Connexion au chat…	채팅에 연결 중…
 Reconnexion du chat	채팅 다시 연결 중
 Envoyer un message	메시지 보내기
-Jeton requis pour écrire (Réglages)	글을 쓰려면 토큰이 필요합니다(설정)
 Revenir en bas	맨 아래로
 Réponse de Twitch inattendue pour ce jeton.	이 토큰에 대한 Twitch 응답이 예상과 다릅니다.
 Jeton refusé par Twitch (expiré ou invalide).	Twitch가 토큰을 거부했습니다(만료되었거나 유효하지 않음).
@@ -300,7 +283,6 @@ Préparation…	준비 중…
 Le rendu OpenGL n'est pas disponible.	OpenGL 렌더링을 사용할 수 없습니다.
 Impossible de joindre GitHub :	GitHub에 연결할 수 없습니다:
 Réponse GitHub illisible :	GitHub 응답을 읽을 수 없습니다:
-Aucune archive compatible dans la dernière version.	최신 버전에 호환되는 압축 파일이 없습니다.
 Téléchargement impossible :	다운로드 실패:
 Écriture impossible :	쓰기 실패:
 Téléchargement interrompu :	다운로드 중단:
@@ -324,20 +306,12 @@ Contraste élevé	고대비
 Automatique	자동
 Activé	켜짐
 Focus clavier renforcé	키보드 포커스 강조
-Couleurs	색상
-Code couleur	색상 코드
-Couleur non appliquée : le contraste est trop faible.	색상이 적용되지 않았습니다. 대비가 너무 낮습니다.
-Couleur conforme la plus proche :	기준을 충족하는 가장 가까운 색상:
-Utiliser cette couleur	이 색상 사용
 Mises à jour	업데이트
 À jour	최신 상태
-Mise à jour disponible	업데이트 가능
 Chemin personnalisé	사용자 지정 경로
 Version inconnue	알 수 없는 버전
 Installée :	설치됨:
 Disponible :	사용 가능:
-Mise à jour en cours…	업데이트 중…
-Redémarrage nécessaire	다시 시작 필요
 Impossible de vérifier les mises à jour :	업데이트를 확인할 수 없습니다:
 Échec de la mise à jour, version précédente conservée :	업데이트 실패, 이전 버전을 유지했습니다:
 Versions des composants non validées par l'éditeur.	구성 요소 버전이 게시자의 승인을 받지 않았습니다.
@@ -359,13 +333,11 @@ Propriété du lecteur refusée :	플레이어가 속성을 거부했습니다:
 Commande du lecteur refusée :	플레이어가 명령을 거부했습니다:
 Se connecter	로그인
 Replier le chat	채팅 접기
-Chat du live	라이브 채팅
 Changer le côté du chat	채팅을 반대쪽으로 이동
 Afficher le chat	채팅 표시
-Qualité maximale proposée par la chaîne, sans réduction.	채널이 제공하는 최고 화질이며 축소되지 않습니다.
 Fenêtre PiP au format de la vidéo	PiP 창을 영상 비율에 맞춤
-En mini-fenêtre PiP, la fenêtre prend le format du live pour supprimer les bandes noires.	PiP 미니 창이 라이브의 화면 비율에 맞춰져 검은 띠가 사라집니다.
-spectateur	시청자
+En mini-fenêtre PiP, la fenêtre prend le format du live pour supprimer les bandes noires.	PiP 미니 창이 방송의 화면 비율에 맞춰져 검은 띠가 사라집니다.
+spectateur	명 시청 중
 Actualisation en cours	새로 고치는 중…
 Qualité	화질
 Redémarrer l'application	앱 다시 시작
@@ -390,26 +362,22 @@ Favori	즐겨찾기
 Aucun favori pour le moment. Cherchez une chaîne puis choisissez « Ajouter aux favoris ».	아직 즐겨찾기가 없습니다. 채널을 검색한 뒤 '즐겨찾기에 추가'를 선택하세요.
 Retirer des favoris	즐겨찾기에서 제거
 Connexion en cours	연결 중
-Audio du live uniquement	라이브 오디오만
-Dans la fenêtre principale, l'image prend exactement le format du live (coins arrondis, sans bandes autour) et reste centrée.	메인 창에서 화면이 라이브의 비율에 정확히 맞춰지고(둥근 모서리, 검은 띠 없음) 가운데에 배치됩니다.
+Audio du live uniquement	방송 소리만
 Taille et place d'origine	원래 크기와 위치
 Chaîne ouverte au démarrage	시작 시 여는 채널
 Démarrage et fenêtre	시작 및 창
-Son live s'ouvre au lancement si elle est en direct. Sinon, l'accueil s'affiche normalement.	채널이 방송 중이면 시작할 때 라이브가 열립니다. 아니면 평소처럼 홈이 표시됩니다.
+Son live s'ouvre au lancement si elle est en direct. Sinon, l'accueil s'affiche normalement.	채널이 방송 중이면 시작할 때 방송이 열립니다. 아니면 평소처럼 홈이 표시됩니다.
 Nom de la chaîne	채널 이름
 Au lancement, si cette chaîne est en direct, son live s'ouvre directement dans le lecteur. Hors ligne ou introuvable, l'accueil s'affiche normalement.	시작 시 채널이 방송 중이면 플레이어에서 바로 열립니다. 오프라인이거나 찾을 수 없으면 홈이 평소처럼 표시됩니다.
-Enregistrée	저장됨
 En attente de messages…	메시지를 기다리는 중…
 Confirmer la déconnexion	로그아웃 확인
 Affiche d'abord les lives qui ont le plus de spectateurs.	시청자가 많은 방송을 먼저 표시합니다.
 Affiche d'abord les lives qui ont le moins de spectateurs.	시청자가 적은 방송을 먼저 표시합니다.
-Spectateurs : décroissant	시청자: 내림차순
-Spectateurs : croissant	시청자: 오름차순
 5 s	5초
 10 s	10초
 Pour charger vos chaînes suivies, déconnectez-vous puis reconnectez-vous.	팔로우한 채널을 불러오려면 로그아웃한 뒤 다시 로그인하세요.
 Reconnectez-vous dans Réglages pour afficher vos chaînes suivies sur Twitch.	Twitch에서 팔로우한 채널을 표시하려면 설정에서 다시 로그인하세요.
-Une page Twitch s'est ouverte. Vérifiez ce code, puis cliquez sur « Autoriser » :	Twitch 페이지가 열렸습니다. 이 코드를 확인한 뒤 “승인”을(를) 누르세요:
+Une page Twitch s'est ouverte. Vérifiez ce code, puis cliquez sur « Autoriser » :	Twitch 페이지가 열렸습니다. 이 코드를 확인한 뒤 '승인'을 누르세요:
 Utilisée en ce moment : redémarrez l'application pour la mettre à jour.	현재 사용 중입니다. 업데이트하려면 앱을 다시 시작하세요.
 Réinitialiser remet les réglages, les favoris et l'historique à zéro. Les outils restent installés.	초기화하면 설정, 즐겨찾기, 기록이 처음 상태로 돌아갑니다. 도구는 설치된 채로 남습니다.
 Désinstaller supprime les outils, les réglages, l'historique et le cache, puis ferme l'application.	제거하면 도구, 설정, 기록, 캐시가 삭제되고 앱이 종료됩니다.
@@ -419,8 +387,6 @@ Ce jeton n'a pas le droit d'écrire dans le chat (chat:edit).	이 토큰은 채�
 Ils sont installés dans votre dossier utilisateur, sans droits administrateur.	관리자 권한 없이 사용자 폴더에 설치됩니다.
 libmpv est introuvable. Réinstallez les outils depuis les réglages.	libmpv를 찾을 수 없습니다. 설정에서 도구를 다시 설치하세요.
 Streamlink est introuvable. Réinstallez les outils depuis les réglages.	Streamlink를 찾을 수 없습니다. 설정에서 도구를 다시 설치하세요.
-Afficher le menu	메뉴 표시
-Masquer le menu	메뉴 숨기기
 Chat réservé aux followers	팔로워 전용 채팅
 Échec de la connexion.	연결에 실패했습니다.
 Connexion annulée	연결이 취소되었습니다
@@ -437,10 +403,10 @@ Ouvre le dossier du journal, copie le diagnostic (version, Windows, carte graphi
 À propos	정보
 Version de l'application	앱 버전
 Décodage vidéo matériel (GPU)	하드웨어 비디오 디코딩(GPU)
-Utile si la vidéo saccade ou si le processeur chauffe. « Automatique » : réglage d'origine de l'application. « Activé » : la carte graphique décode la vidéo, avec retour automatique au décodage normal si elle n'y arrive pas. « Désactivé » : décodage normal par le processeur. Le changement s'applique tout de suite : le live en cours est relancé.	영상이 끊기거나 프로세서가 뜨거워질 때 도움이 됩니다. '자동': 앱의 원래 설정입니다. '켜짐': 그래픽 카드가 영상을 디코딩하며, 실패하면 자동으로 일반 디코딩으로 돌아갑니다. '꺼짐': 프로세서로 일반 디코딩합니다. 변경 사항은 즉시 적용되며 진행 중인 라이브가 다시 시작됩니다.
+Utile si la vidéo saccade ou si le processeur chauffe. « Automatique » : réglage d'origine de l'application. « Activé » : la carte graphique décode la vidéo, avec retour automatique au décodage normal si elle n'y arrive pas. « Désactivé » : décodage normal par le processeur. Le changement s'applique tout de suite : le live en cours est relancé.	영상이 끊기거나 프로세서가 뜨거워질 때 도움이 됩니다. '자동': 앱의 원래 설정입니다. '켜짐': 그래픽 카드가 영상을 디코딩하며, 실패하면 자동으로 일반 디코딩으로 돌아갑니다. '꺼짐': 프로세서로 일반 디코딩합니다. 변경 사항은 즉시 적용되며 재생 중인 방송이 다시 시작됩니다.
 Périphérique de sortie	출력 장치
 Périphérique par défaut du système	시스템 기본 장치
-Choisit le casque ou les enceintes pour le son des lives, sans changer le son de Windows. « Périphérique par défaut du système » suit le choix de Windows. Le changement s'applique tout de suite. Si le périphérique choisi disparaît (casque débranché), l'application revient au choix par défaut.	Windows 사운드를 바꾸지 않고 라이브 소리를 낼 헤드폰이나 스피커를 선택합니다. '시스템 기본 장치'는 Windows의 선택을 따릅니다. 변경 사항은 즉시 적용됩니다. 선택한 장치가 사라지면(헤드폰을 뺀 경우 등) 앱이 기본 선택으로 돌아갑니다.
+Choisit le casque ou les enceintes pour le son des lives, sans changer le son de Windows. « Périphérique par défaut du système » suit le choix de Windows. Le changement s'applique tout de suite. Si le périphérique choisi disparaît (casque débranché), l'application revient au choix par défaut.	Windows 사운드를 바꾸지 않고 방송 소리를 낼 헤드폰이나 스피커를 선택합니다. '시스템 기본 장치'는 Windows의 선택을 따릅니다. 변경 사항은 즉시 적용됩니다. 선택한 장치가 사라지면(헤드폰을 뺀 경우 등) 앱이 기본 선택으로 돌아갑니다.
 Le périphérique audio choisi n'est plus disponible : retour au périphérique par défaut.	선택한 오디오 장치를 더 이상 사용할 수 없어 기본 장치로 돌아갑니다.
 Captures d'écran	스크린샷
 Dossier d'enregistrement	저장 폴더
@@ -453,7 +419,7 @@ Aucun	없음
 Effacer un raccourci	단축키 지우기
 Réduire dans la zone de notification à la fermeture	닫을 때 알림 영역으로 최소화
 L'application reste active en fond pour les notifications	알림을 위해 앱이 백그라운드에서 계속 실행됩니다
-La croix de fermeture cache la fenêtre dans la zone de notification (près de l'horloge) au lieu de quitter ; le live en cours est arrêté. Clic gauche sur l'icône : rouvrir. Clic droit : Ouvrir ou Quitter. Pour être prévenu quand un favori passe en direct, activez aussi « Notifications Windows ».	닫기 버튼을 누르면 종료하지 않고 창을 알림 영역(시계 옆)에 숨깁니다. 재생 중인 라이브는 중지됩니다. 아이콘을 왼쪽 클릭하면 다시 열리고, 오른쪽 클릭하면 열기 또는 종료를 선택할 수 있습니다. 즐겨찾기가 방송을 시작할 때 알림을 받으려면 'Windows 알림'도 켜세요.
+La croix de fermeture cache la fenêtre dans la zone de notification (près de l'horloge) au lieu de quitter ; le live en cours est arrêté. Clic gauche sur l'icône : rouvrir. Clic droit : Ouvrir ou Quitter. Pour être prévenu quand un favori passe en direct, activez aussi « Notifications Windows ».	닫기 버튼을 누르면 종료하지 않고 창을 알림 영역(시계 옆)에 숨깁니다. 재생 중인 방송은 정지됩니다. 아이콘을 왼쪽 클릭하면 다시 열리고, 오른쪽 클릭하면 열기 또는 종료를 선택할 수 있습니다. 즐겨찾기가 방송을 시작할 때 알림을 받으려면 'Windows 알림'도 켜세요.
 Ouvrir Velka	Velka 열기
 Quitter	종료
 Velka reste actif dans la zone de notification. Clic droit sur l'icône pour quitter.	Velka가 알림 영역에서 계속 실행 중입니다. 종료하려면 아이콘을 마우스 오른쪽 버튼으로 클릭하세요.
@@ -467,7 +433,7 @@ Effacer l'historique	기록 지우기
 Historique effacé.	기록을 지웠습니다.
 Ouvrir le dossier de configuration	설정 폴더 열기
 Options du lecteur	플레이어 옵션
-Perso	사용자
+Perso	직접 설정
 Durée personnalisée	사용자 지정 시간
 Ajuster uniquement la taille du texte du chat	채팅 글자 크기만 조정
 Ajuster la taille globale de l'interface	인터페이스 전체 크기 조정
@@ -485,22 +451,20 @@ Lance Velka automatiquement quand vous ouvrez votre session macOS.	macOS에 로�
 Lance Velka automatiquement quand vous ouvrez votre session Linux.	Linux에 로그인하면 Velka를 자동으로 실행합니다.
 Notifications macOS	macOS 알림
 Notifications Linux	Linux 알림
-Affiche une notification macOS quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	즐겨찾기가 방송을 시작하면 macOS 알림을 표시합니다. 앱이 열려 있어야 합니다(최소화 가능).
-Affiche une notification Linux quand l'un de vos favoris passe en direct. L'application doit rester ouverte (elle peut être réduite).	즐겨찾기가 방송을 시작하면 Linux 알림을 표시합니다. 앱이 열려 있어야 합니다(최소화 가능).
 Multistream	멀티스트림
-Regardez jusqu'à 4 lives en même temps.	최대 4개의 라이브를 동시에 시청하세요.
+Regardez jusqu'à 4 lives en même temps.	최대 4개의 방송을 동시에 시청하세요.
 Ajouter une chaîne	채널 추가
 Tout arrêter	모두 정지
 Grille	격자
 Focus	포커스
 Cette chaîne est déjà affichée.	이 채널은 이미 표시되고 있습니다.
-4 lives au maximum.	라이브는 최대 4개입니다.
+4 lives au maximum.	방송은 최대 4개입니다.
 Ajoutez une chaîne pour commencer.	시작하려면 채널을 추가하세요.
-Retirer ce live	이 라이브 제거
-Écouter ce live	이 라이브 듣기
-Cumuler le son des lives en Multistream	멀티스트림에서 라이브 소리 합치기
-Un clic sur un live ajoute son son au lieu de le remplacer	라이브를 클릭하면 소리를 바꾸지 않고 추가합니다
-Sur la page Multistream, un clic sur un live fait entendre son son en plus de ceux déjà écoutés, jusqu'aux quatre lives. Le bouton du son de chaque live le coupe.	멀티스트림 페이지에서 라이브를 클릭하면 이미 듣고 있는 라이브들과 함께 그 소리도 들립니다(최대 네 개 모두). 각 라이브의 소리 버튼으로 음소거합니다.
+Retirer ce live	이 방송 제거
+Écouter ce live	이 방송 듣기
+Cumuler le son des lives en Multistream	멀티스트림에서 방송 소리 합치기
+Un clic sur un live ajoute son son au lieu de le remplacer	방송을 클릭하면 소리를 바꾸지 않고 추가합니다
+Sur la page Multistream, un clic sur un live fait entendre son son en plus de ceux déjà écoutés, jusqu'aux quatre lives. Le bouton du son de chaque live le coupe.	멀티스트림 페이지에서 방송을 클릭하면 이미 듣고 있는 방송과 함께 그 소리도 들립니다(최대 네 개 모두). 각 방송의 소리 버튼으로 음소거합니다.
 Couper tous les sons	모두 음소거
 Lecteur Twitch léger avec multistream, chat et notifications.	멀티스트림, 채팅, 알림을 지원하는 가벼운 Twitch 플레이어.
 Quelques composants sont nécessaires pour lire les lives Twitch.	Twitch 방송을 재생하려면 몇 가지 구성 요소가 필요합니다.
@@ -512,7 +476,6 @@ Signaler un bug	버그 신고
 La connexion Twitch n'a pas pu être enregistrée de façon sécurisée (trousseau du système indisponible) : elle sera perdue à la fermeture de Velka.	Twitch 로그인을 안전하게 저장하지 못했습니다(시스템 키체인을 사용할 수 없음). Velka를 닫으면 로그인이 사라집니다.
 Velka est gratuit et le restera. Si l'application vous plaît, un petit don aide à la faire vivre.	Velka는 무료이며 앞으로도 무료입니다. 앱이 마음에 드신다면 작은 후원이 큰 힘이 됩니다.
 Plus tard	나중에
-En direct maintenant	지금 라이브
 Tous	전체
 Couleur	색상
 Thème et couleur de l'application.	앱 테마 및 색상.
@@ -523,15 +486,12 @@ Framboise	라즈베리
 Violet	보라
 Indigo	남색
 Bleu	파랑
-Cyan	청록
-Sarcelle	틸
+Cyan	시안
+Sarcelle	청록
 Vert	초록
-Récent en direct	최근 생방송
 Filtrer les langues	언어 필터
 Aucune langue trouvée.	언어를 찾을 수 없습니다.
-Remplir la fenêtre	창 채우기
-Revenir à la page	페이지로 돌아가기
-Lueur du lecteur	플레이어 광
+Lueur du lecteur	플레이어 후광
 Aucune	없음
 Statique	고정
 Vidéo	영상
@@ -545,19 +505,186 @@ Il y a {n} jours	{n}일 전
 Impossible de charger les rediffusions.	지난 방송을 불러오지 못했습니다.
 Cette vidéo est réservée aux abonnés.	구독자 전용 동영상입니다.
 Cette vidéo n'est plus disponible.	더 이상 볼 수 없는 동영상입니다.
-Position dans la vidéo	동영상 내 위치
+Cette vidéo n'a pas pu être lue.	이 동영상을 재생할 수 없습니다.
 Aucune chaîne trouvée.	채널을 찾을 수 없습니다.
 Vidéos	동영상
 Clips	클립
 Impossible de charger les clips.	클립을 불러올 수 없습니다.
-Aucun clip sur cette chaîne ces 30 derniers jours.	최근 30일 동안 이 채널에 클립이 없습니다.
 Revenir au Multistream	멀티스트림으로 돌아가기
 Son coupé	소리 꺼짐
 Répondre	답장
 Réponse à	답장 대상
 Annuler la réponse	답장 취소
 Ajouté aux favoris	즐겨찾기에 추가됨
-Retiré des favoris	즐겨찾기에서 제거됨
 Revenez plus tard, ou regardez une autre chaîne en direct.	나중에 다시 오시거나 방송 중인 다른 채널을 시청하세요.
 Chargement de la VOD en cours	다시보기 불러오는 중
 Chargement du clip en cours	클립 불러오는 중
+Suivre le son	소리 따라가기
+Plus d'actions	더 보기
+Message non envoyé : mode lent, vous pourrez écrire dans {n} s.	메시지를 보내지 못했습니다: 슬로우 모드입니다. {n}초 후에 다시 쓸 수 있습니다.
+Message non envoyé : mode lent, attendez avant d'écrire à nouveau.	메시지를 보내지 못했습니다: 슬로우 모드입니다. 잠시 후 다시 쓰세요.
+Message non envoyé : identique à votre message précédent.	메시지를 보내지 못했습니다: 이전 메시지와 같습니다.
+Message non envoyé : ce chat refuse les messages déjà écrits par quelqu'un.	메시지를 보내지 못했습니다: 이 채팅은 이미 누군가 쓴 메시지를 받지 않습니다.
+Message non envoyé : chat réservé aux abonnés.	메시지를 보내지 못했습니다: 구독자 전용 채팅입니다.
+Message non envoyé : chat réservé aux emotes.	메시지를 보내지 못했습니다: 이모트 전용 채팅입니다.
+Message non envoyé : chat réservé aux followers.	메시지를 보내지 못했습니다: 팔로워 전용 채팅입니다.
+Message non envoyé : vous êtes exclu temporairement de ce chat.	메시지를 보내지 못했습니다: 이 채팅에서 일시적으로 차단되었습니다.
+Message non envoyé : vous êtes banni de ce chat.	메시지를 보내지 못했습니다: 이 채팅에서 영구 차단되었습니다.
+Message non envoyé : trop de messages, patientez un peu.	메시지를 보내지 못했습니다: 메시지가 너무 많습니다. 잠시 기다리세요.
+Message non envoyé : ce chat demande un compte vérifié (téléphone ou e-mail).	메시지를 보내지 못했습니다: 이 채팅은 인증된 계정(전화 또는 이메일)이 필요합니다.
+Message non envoyé : retenu par la modération automatique.	메시지를 보내지 못했습니다: 자동 관리 기능에 의해 보류되었습니다.
+Message non envoyé : refusé par Twitch.	메시지를 보내지 못했습니다: Twitch가 거부했습니다.
+Message supprimé par la modération	관리자가 삭제한 메시지
+Mode lent : un message toutes les {n} s	슬로우 모드: {n}초마다 메시지 1개
+Chat réservé aux emotes	이모트 전용 채팅
+Chat réservé aux abonnés	구독자 전용 채팅
+Abonnements et raids dans le chat	채팅에 구독과 레이드 표시
+Affiche dans le chat les abonnements, les abonnements offerts, les raids et les annonces des modérateurs.	구독, 선물 구독, 레이드, 관리자 공지를 채팅에 표시합니다.
+Ouvrir ce lien ?	이 링크를 열까요?
+Ce lien mène hors de Twitch, vers :	이 링크는 Twitch 밖으로 연결됩니다. 연결 대상:
+Populaires en ce moment	지금 인기
+Installer ({taille})	설치 ({taille})
+Détails	자세히
+Se connecter pour écrire	로그인하고 채팅하기
+Dernières VOD	최근 다시보기
+Pseudos ignorés	무시한 사용자
+pseudo, pseudo… (séparés par des virgules)	사용자, 사용자… (쉼표로 구분)
+Les messages de ces comptes ne s'affichent plus dans le chat de Velka. Ils ne sont pas bloqués sur Twitch.	이 계정들의 메시지는 Velka 채팅에 더 이상 표시되지 않습니다. Twitch에서 차단되지는 않습니다.
+Ouvrir sa chaîne	채널 열기
+Copier le pseudo	이름 복사
+Ignorer ce pseudo	이 사용자 무시
+Emotes	이모트
+Vitesse	속도
+Vitesse des VOD	다시보기 재생 속도
+Vitesse de lecture des VOD et des clips, gardée d'une vidéo à l'autre. Le live est toujours lu à vitesse normale.	다시보기와 클립의 재생 속도로, 영상을 바꿔도 유지됩니다. 생방송은 항상 보통 속도로 재생됩니다.
+Tout	전체
+24 h	24시간
+7 jours	7일
+30 jours	30일
+Temps fort	하이라이트
+Vidéo importée	업로드
+Afficher plus	더 보기
+Aucun clip sur cette chaîne pour cette période.	이 기간에 이 채널의 클립이 없습니다.
+Chat rejoué	채팅 다시보기
+Parcourir	둘러보기
+Catégories	카테고리
+Ma langue	내 언어
+Toutes les langues	모든 언어
+Impossible de charger les lives de cette catégorie.	이 카테고리의 방송을 불러오지 못했습니다.
+Aucun live dans cette catégorie pour cette langue.	이 언어로는 이 카테고리에 방송이 없습니다.
+Impossible de charger les catégories.	카테고리를 불러오지 못했습니다.
+Me prévenir quand elle passe en direct	방송을 시작하면 알림
+Vos chaînes en direct	방송 중인 내 채널
+Choisissez jusqu'à {n} lives.	최대 {n}개의 방송을 선택하세요.
+Ajouter ({n})	추가 ({n})
+Annonce	공지
+son activé	소리 켜짐
+Planning	일정
+Ajoutez des favoris ou connectez votre compte Twitch pour voir le planning de vos chaînes.	즐겨찾기를 추가하거나 Twitch 계정을 연결하면 채널 일정을 볼 수 있습니다.
+Impossible de charger le planning.	일정을 불러오지 못했습니다.
+Aucun live prévu cette semaine par vos chaînes.	이번 주에 예정된 방송이 있는 채널이 없습니다.
+Demain	내일
+Lundi	월요일
+Mardi	화요일
+Mercredi	수요일
+Jeudi	목요일
+Vendredi	금요일
+Samedi	토요일
+Dimanche	일요일
+Groupes	그룹
+Retirer le groupe	그룹 삭제
+Nom du groupe	그룹 이름
+Enregistrer	저장
+Enregistrer ce groupe	이 그룹 저장
+Groupe {n}	그룹 {n}
+{de} part en raid chez {vers} avec {n} spectateurs.	{de} 님이 시청자 {n}명과 함께 {vers} 님에게 레이드 중입니다.
+Raid vers {nom}	{nom} 님에게 레이드
+Suivre le raid	레이드 따라가기
+Vérifie au démarrage, puis toutes les 6 heures, si une nouvelle version est disponible. Velka ne s'installe jamais sans votre clic ; Streamlink, qui ouvre les lives, se met à jour tout seul.	시작할 때와 이후 6시간마다 새 버전을 확인합니다. Velka는 클릭 없이 설치되지 않으며, 방송을 여는 Streamlink는 자동으로 업데이트됩니다.
+Rediffusion	지난 방송
+Clip	클립
+La plus regardée	시청자 수 1위
+Voir les lives	방송 보기
+Les plus regardées ensuite	그다음 인기 카테고리
+Toutes les catégories	모든 카테고리
+Autres lives	다른 방송
+Toutes	전체
+Précédent	이전
+Ajouter au Multistream	멀티스트림에 추가
+Connexion perdue. Reprise…	연결이 끊겼습니다. 다시 연결 중…
+Son rétabli	소리 켜짐
+Tapez le nom d'une chaîne.	채널 이름을 입력하세요.
+Recherche…	검색 중…
+{nom} retiré des favoris	{nom} 즐겨찾기에서 삭제됨
+{nom} retiré	{nom} 삭제됨
+{nom} arrêté	{nom} 정지됨
+Nouvel essai…	다시 시도 중…
+Volume général	전체 볼륨
+Volume de ce live	이 방송의 볼륨
+Prochain live dans {durée}	다음 방송까지 {durée}
+Prochain live	다음 방송
+{n} lives	{n}개
+{n} live	{n}개
+Me prévenir	알림 받기
+Notification activée	알림 켜짐
+janvier	1월
+février	2월
+mars	3월
+avril	4월
+mai	5월
+juin	6월
+juillet	7월
+août	8월
+septembre	9월
+octobre	10월
+novembre	11월
+décembre	12월
+Lun.	월
+Mar.	화
+Mer.	수
+Jeu.	목
+Ven.	금
+Sam.	토
+Dim.	일
+{jour} {mois}	{mois} {jour}일
+{semaine} {jour} {mois}	{mois} {jour}일 {semaine}
+{semaine} {jour}	{jour}일({semaine})
+{de} part en raid chez {vers} avec {n} spectateur.	{de} 님이 시청자 {n}명과 함께 {vers} 님에게 레이드 중입니다.
+Cette semaine	이번 주
+Avant	이전
+Les plus vus	많이 본 클립
+Il reste {durée}	{durée} 남음
+Reprendre	이어보기
+Revenir	돌아가기
+En lecture	재생 중
+Réservée aux abonnés de la chaîne	채널 구독자 전용
+Entrée pour voir ses vidéos	Enter를 누르면 동영상 보기
+Vos réglages n'ont pas pu être lus : vos changements ne seront pas enregistrés. Fermez Velka, puis rouvrez-le.	설정을 읽을 수 없어 변경 사항이 저장되지 않습니다. Velka를 닫았다가 다시 여세요.
+Prévient quand un favori, ou une chaîne dont la cloche est activée, passe en direct	즐겨찾기나 종을 켠 채널이 방송을 시작하면 알려 줍니다
+Velka doit rester ouvert, il peut être réduit. Les chaînes sont vérifiées toutes les minutes, même pendant un live : cela utilise un peu plus d'internet et de mémoire.	Velka가 열려 있어야 하며 최소화해도 됩니다. 방송을 보는 중에도 1분마다 채널을 확인하므로 인터넷과 메모리를 조금 더 사용합니다.
+Essayez un autre mot, comme « son » ou « chat ».	‘볼륨’이나 ‘채팅’처럼 다른 단어로 찾아보세요.
+À l'essai	시험 중
+Effacer la recherche	검색 지우기
+Fichier introuvable.	파일을 찾을 수 없습니다.
+La version de Velka est utilisée à la place.	대신 Velka의 버전을 사용합니다.
+Cette touche sert déjà à se déplacer dans Velka.	이 키는 이미 Velka에서 이동하는 데 쓰입니다.
+{h} h {m} min	{h}시간 {m}분
+{m} min	{m}분
+{h} h	{h}시간
+{h} h {m}	{h}시간 {m}분
+{n} s	{n}초
+Connexion impossible	연결할 수 없음
+Vérifiez votre connexion. Ce qui est déjà installé est gardé.	연결을 확인하세요. 이미 설치된 항목은 그대로 유지됩니다.
+Installation impossible	설치 실패
+C'est prêt	준비 완료
+Velka s'ouvre.	Velka를 여는 중입니다.
+Accès aux lives	방송 접속
+Lecteur vidéo	동영상 플레이어
+À installer	설치 필요
+Un composant n'est plus disponible au téléchargement. Installez la dernière version de Velka.	구성 요소 하나를 더 이상 내려받을 수 없습니다. 최신 버전의 Velka를 설치하세요.
+Le lecteur ne répond pas. Le son de l'ordinateur est peut-être bloqué : redémarrez l'ordinateur, puis réessayez.	플레이어가 응답하지 않습니다. 컴퓨터의 소리가 멈췄을 수 있습니다. 컴퓨터를 다시 시작한 후 다시 시도하세요.
+Message épinglé	고정된 메시지
+Épinglé par {nom}	{nom} 님이 고정함
+Afficher le message épinglé	고정된 메시지 표시
+Replier le message épinglé	고정된 메시지 접기
+Lire le message épinglé en entier	고정된 메시지 전체 읽기

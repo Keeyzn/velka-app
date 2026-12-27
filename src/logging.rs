@@ -83,6 +83,7 @@ fn format_line(secs: u64, msg: &str) -> String {
     )
 }
 
+#[allow(clippy::disallowed_methods)] // fils des essais
 #[cfg(test)]
 mod tests {
     use super::*;
