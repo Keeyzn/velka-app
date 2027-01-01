@@ -3606,7 +3606,7 @@ dependencies = [
  "image",
  "libc",
  "libloading 0.9.1",
- "miniz_oxide 0.8.9",
+ "miniz_oxide 0.9.1",
  "serde",
  "serde_json",
  "sevenz-rust2",
